@@ -1,0 +1,16 @@
+{
+  "name": "Ember.FeatureGate.Editor",
+  "rootNamespace": "Ember.FeatureGate",
+  "references": [
+    "Ember.FeatureGate.Runtime",
+    "Ember.FeatureGate.Integration",
+    "Ember.FeatureGate.Table",
+    "Ember.FeatureGate.UI",
+    "Ember.Core.Runtime",
+    "Ember.Table.Editor"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "autoReferenced": true
+}

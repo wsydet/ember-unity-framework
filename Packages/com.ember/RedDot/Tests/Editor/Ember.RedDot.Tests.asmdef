@@ -1,0 +1,8 @@
+{
+  "name": "Ember.RedDot.Tests",
+  "references": ["Ember.RedDot.Runtime", "Ember.RedDot.Integration", "Ember.RedDot.FeatureGate", "Ember.RedDot.UI", "Ember.FeatureGate.Runtime", "Ember.Core.Runtime", "Ember.Basic.Runtime", "Ember.UIExtension.Runtime", "UniRx", "UnityEngine.UI", "Unity.TextMeshPro"],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"],
+  "defineConstraints": ["UNITY_INCLUDE_TESTS"],
+  "autoReferenced": false
+}

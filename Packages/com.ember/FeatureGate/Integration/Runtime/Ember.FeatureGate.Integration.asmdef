@@ -1,0 +1,11 @@
+{
+  "name": "Ember.FeatureGate.Integration",
+  "rootNamespace": "Ember.FeatureGate",
+  "references": [
+    "Ember.FeatureGate.Runtime",
+    "Ember.Core.Runtime",
+    "Ember.Basic.Runtime"
+  ],
+  "includePlatforms": [],
+  "autoReferenced": true
+}

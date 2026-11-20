@@ -161,3 +161,6 @@ Packages/com.ember/SharedAssets/**/*.txt text eol=lf diff merge=text
 
 # Keep the official PPT Master skill byte-for-byte for its integrity and update checks.
 .agents/skills/ppt-master/** -text -filter -working-tree-encoding !diff !merge
+
+# Generated skill bundles preserve committed source blob bytes, including binary files.
+/Packages/com.ember/AISkills~/** -text -filter -working-tree-encoding

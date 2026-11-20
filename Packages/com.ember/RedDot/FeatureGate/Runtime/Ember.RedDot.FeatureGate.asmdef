@@ -1,0 +1,5 @@
+{
+  "name": "Ember.RedDot.FeatureGate",
+  "references": ["Ember.RedDot.Runtime", "Ember.FeatureGate.Runtime", "UniRx"],
+  "autoReferenced": true
+}

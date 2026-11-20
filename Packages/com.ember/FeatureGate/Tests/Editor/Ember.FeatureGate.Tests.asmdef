@@ -1,0 +1,23 @@
+{
+  "name": "Ember.FeatureGate.Tests",
+  "references": [
+    "Ember.FeatureGate.Runtime",
+    "Ember.FeatureGate.Table",
+    "Ember.FeatureGate.UI",
+    "Ember.FeatureGate.Integration",
+    "Ember.Core.Runtime",
+    "UniRx",
+    "UnityEngine.UI",
+    "Ember.UIExtension.Runtime"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "precompiledReferences": [
+    "nunit.framework.dll"
+  ],
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "autoReferenced": true
+}

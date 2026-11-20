@@ -63,6 +63,8 @@ Rainbow 两包、Console Pro、InputDeviceDetector、Feel 也已确定纳入团�
 | Resource / Scene | [资源](Documentation~/resource/README.md)、[场景](Documentation~/scene/README.md) |
 | Audio / Camera / Input | [音频](Documentation~/audio/README.md)、[相机](Documentation~/camera/README.md)、[输入](Documentation~/input/README.md) |
 | 多语言中心 | [编辑、注册与辅助翻译](Documentation~/manual/localization-center.md) |
+| 可选 UI 功能开放 | [条件、四表、业务观察、EUI 绑定与消费技能](Documentation~/manual/ui-feature-gate.md) |
+| 可选通用红点 | [业务来源、传播森林、EUI呈现、扩展和旧模板迁移](Documentation~/manual/ui-red-dot.md) |
 | UI / UIExtension | [UI](Documentation~/ui/README.md) |
 | SceneUI | [接入](Documentation~/scene-ui/README.md)、[API](SceneUI/README.md) |
 | Table | [强类型配置表](Table/Documentation~/table/README.md) |

@@ -1,0 +1,5 @@
+Id,NodeId,Name,Type,Number,Boolean,Text,Choice
+p_building,level,buildingId,Text,0,false,town-hall,0
+p_minimum,level,minimum,Number,5,false,,0
+p_intro,intro,questId,Text,0,false,q_intro,0
+p_extra,extra,questId,Text,0,false,q_extra,0

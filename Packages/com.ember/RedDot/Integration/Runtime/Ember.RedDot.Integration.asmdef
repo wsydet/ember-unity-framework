@@ -1,0 +1,5 @@
+{
+  "name": "Ember.RedDot.Integration",
+  "references": ["Ember.RedDot.Runtime", "Ember.Core.Runtime", "Ember.Basic.Runtime"],
+  "autoReferenced": true
+}

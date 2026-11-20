@@ -1,0 +1,16 @@
+{
+  "taskId": "20261120-skill-bundle-newlines",
+  "mode": "full-existing-chats",
+  "phase": "complete",
+  "status": "worktree-fix-independently-accepted",
+  "mainThreadId": "01a1f2a7-d1b7-7073-b4d0-4331239ed002",
+  "implementationThreadId": "01a1f366-9c93-7cc0-b2dd-3f29baa7c3b1",
+  "acceptanceThreadId": "01a1f39c-e305-7490-93a6-2f8bafb4524c",
+  "hostId": "local",
+  "implementationCursor": "f3c6ca3a-3908-4915-92c9-d50f54d1d853:535",
+  "baselineCommit": "e30a81c7800cbbd65a29917e65973ff1d38074ea",
+  "submissionPublicationAuthorized": false,
+  "V1Issue": "V1-NL-001 closed",
+  "acceptanceCursor": "59424389-fce7-4c81-ab8e-1200fa479e35:190",
+  "commitOrPushPerformed": false
+}

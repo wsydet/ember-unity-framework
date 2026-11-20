@@ -1,0 +1,14 @@
+{
+  "taskId": "20261120-ui-red-dot",
+  "date": "2026-11-20",
+  "timezone": "Asia/Shanghai",
+  "status": "source accepted; release paused by user; local commit pending",
+  "directory": ".utmp/ember-task-archives/20261120-ui-red-dot",
+  "archive": ".utmp/ember-task-archives/20261120-ui-red-dot/evidence.zip",
+  "sha256": "02ee4e500e65dde2ceaf1e84e6065d97c22980fa96711b36518fdcb5b3b67e73",
+  "bytes": 6437237,
+  "files": 1566,
+  "rawRoot": ".utmp/ember-task-archives/20261120-ui-red-dot/raw",
+  "purpose": "R3/D1/I1/I2/A1/A2、原始测试/探针/截图/备份及暂停发版取证；仅本地保存，未随Git上传",
+  "temporaryDirectoryRetained": true
+}

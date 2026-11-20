@@ -336,14 +336,21 @@ namespace Ember.UPMManager.Editor
         }
 
         internal static string Incompatibility(Definition definition, string frameworkVersion, bool hasEuiApi)
+            => Incompatibility(definition, frameworkVersion, capability => capability == "eui-regenerate-v1"
+                ? hasEuiApi : capability == "ui-feature-bind-v1" && hasEuiApi && EmberAISkillCapabilities.Supports(capability));
+
+        internal static string Incompatibility(Definition definition, string frameworkVersion, Func<string, bool> supports)
         {
             if (!string.IsNullOrEmpty(definition.minimumFrameworkVersion)
                 && (!Version.TryParse(definition.minimumFrameworkVersion, out var minimum)
                     || !Version.TryParse(frameworkVersion, out var current) || current < minimum))
                 return "需要 Ember " + definition.minimumFrameworkVersion + " 或更新版本。";
-            if (definition.requiredCapability == "eui-regenerate-v1" && !hasEuiApi)
+            if (definition.requiredCapability == "eui-regenerate-v1" && !supports("eui-regenerate-v1"))
                 return "当前框架尚未提供 EUI 自动生成公共 API，请先升级框架并完成编译。";
-            if (!string.IsNullOrEmpty(definition.requiredCapability) && definition.requiredCapability != "eui-regenerate-v1")
+            if (definition.requiredCapability == "ui-feature-bind-v1" && !supports("ui-feature-bind-v1"))
+                return "当前框架缺少功能开放、条件源、Table 或 EUI 绑定公共 API；请通过 UPM Manager 升级框架、完成编译后更新技能并重载会话。";
+            if (!string.IsNullOrEmpty(definition.requiredCapability) && definition.requiredCapability != "eui-regenerate-v1"
+                && definition.requiredCapability != "ui-feature-bind-v1")
                 return "此技能需要新版 AI Skill 管理器，请先升级框架。";
             return null;
         }

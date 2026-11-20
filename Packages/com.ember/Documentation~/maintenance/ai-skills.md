@@ -1,10 +1,18 @@
 # AI Skill 独立安装与更新
 
+## UI 功能开放接入（工作区 0.27.0，待发布）
+
+公共 schema v1 catalog 新增第13项 `ember-ui-feature-bind`，最低框架0.27.0并要求复合能力 `ui-feature-bind-v1`。它为指定 EUI 完成条件配表、数据读取/变化适配、可选 Module 启用、展示与点击接线，并按稳定身份更新已有接入。正式用法见 [UI 功能开放](../manual/ui-feature-gate.md)。
+
+安装器以反射核对查询/观察/激活、源与条件契约、可选 Module、Table 转换/校验及 EUI scope 的公开签名，并同时检查 EUI 再生成 API。独立列表、安装前、随包补缺和模板/项目技能共用该检查；旧包即使版本号相同也会因缺 API 被拒绝。安装技能本身不启用业务。
+
+本次只有维护源与本地源码 fixture 验证，正式 AISkills~/ bundle 尚未构建；技能源提交后再按下文构建与检查、发布及消费安装，不把工作区版本当作已发布能力。
+
 ## 开发工作流双模式（0.26.0）
 
 `ember-solution-design` 复用原 ID 作为[公共工作流](ai-workflow.md)入口，移除原独立方案评估用法。调用并说明需求后按工程量推荐完整多对话或简化单对话模式，由用户选择；已有指定或接续任务沿用。完整模式的选项明确包含创建阶段对话及向它们发送任务内工作/返工，选择后由主对话顺序派发、等待结果、处理返工和收束；简化模式在当前对话完成并记录自检，不要求三份提示词。验收地点独立于模式，消费项目问题可按安排省略框架侧独立验收对话，仍完成本地验证，保留“待消费端验收”及证据，收到结果后再收束。工具缺失时保留提示词交接，不伪称自动调度成功。
 
-材料格式见[交接模板](ai-handoff-template.md)。公共技能总数保持 12 项；catalog 最低框架基线仍为 0.25.1，同时必须核对实际包中协议文件及其模式/调度约定，本批工作流从 0.26.0 分发，旧 tag 仍保留发布时的内容。旧包缺失时指出所缺内容，保留需求并说明恢复方式，不退回旧功能或宣称协议已安装。
+材料格式见[交接模板](ai-handoff-template.md)。0.26.0 工作流批次的公共技能为 12 项（当前工作区新增项见上文）；该技能 catalog 最低框架基线仍为 0.25.1，同时必须核对实际包中协议文件及其模式/调度约定，本批工作流从 0.26.0 分发，旧 tag 仍保留发布时的内容。旧包缺失时指出所缺内容，保留需求并说明恢复方式，不退回旧功能或宣称协议已安装。
 
 修改维护源不会更新已安装技能或旧 tag。发布前需提交技能源并运行 bundle 构建与 `-Check`；新项目从包含本次更新的包首次安装，已有项目通过此页的独立更新入口显式更新原技能，重新加载 AI 会话后使用。公共规则入口随包自动同步，不依赖 Skill 是否更新，也不需要重新部署业务模板。
 
@@ -91,5 +99,28 @@ API 接收已保存 Prefab 资源上的 EUIBinding，调用原统一生成流程
 ## 维护与验证
 
 维护源只提交 `.agents/skills`；本地 `.claude/skills` 兼容 junction 不重复跟踪。维护一个技能时更新源目录及相关接口说明；新增可供消费端使用的技能时在 catalog 中声明 id、显示名、描述、最低框架版本及需要的能力。catalog schemaVersion 当前为 1，未知能力会被拒绝。
+
+### 框架 bundle 构建与检查
+
+在框架源码仓库先提交技能源，再执行：
+
+```powershell
+pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/build-ai-skill-bundle.ps1
+pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/build-ai-skill-bundle.ps1 -Check
+```
+
+Windows PowerShell 5.1 可将 `pwsh` 换为 `powershell`。工具只依赖 PowerShell/.NET 和 Git；`-ExecutionPolicy Bypass` 仅作用于当前进程。生成前仍拒绝 `.agents/skills` 内未提交或未跟踪的源码改动，拒绝路径越界及链接目录。`sourceCommit` 记录实际已提交的源基线，不要求后来仅打包的 HEAD 与它相同；检查会确认该 commit 存在且对应文件与当前已提交源一致。
+
+生成器直接读取 Git blob 原始字节，不再复制工作区的 LF/CRLF 检出内容。包括二进制在内的技能文件按提交字节写入，manifest 使用稳定顺序和 UTF-8 无 BOM、LF 格式；`AISkills~/` 的精确 Git attributes 禁止检出换行或过滤转换。因此同一源提交在不同 `core.autocrlf` 与 PowerShell 版本下生成相同产物。
+
+`-Check` 只读，不修改源码、bundle、manifest、sourceCommit、index 或 Git 配置。每份产物始终先核对 manifest 中的原始 SHA256。兼容旧构建器复制的 CRLF 文本时，还会自动验证其与真实提交源码仅有 CRLF/LF 差异；仅对已声明的文本或明确文本类型（JSON、Markdown、YAML、Python、PowerShell、C#、TXT、Shell、TOML）允许该兼容，且必须为无 NUL 的有效 UTF-8，BOM 也必须保持。显式 `-text` 文件、未声明为文本的 `.bin` 等类型和无效 UTF-8 字节均按原始字节核对。缺失、额外文件、原始 hash 不符、真实源或产物内容变化仍失败，不通过忽略错误或手改 manifest 解决。
+
+相关小型 CLI 回归可运行：
+
+```powershell
+python scripts/test-ai-skill-bundle.py --shell pwsh --shell powershell
+```
+
+测试需要 Python 3.9+、Git 和所选 PowerShell；非 Windows 环境选择可用的 `pwsh`。它只在新的 `.utmp/skill-bundle-tests-<id>/` 内建立本地 fixture 仓库，验证两种换行检出、生成后检出、二进制和篡改拒绝，保留日志，不操作真实仓库的暂存、提交或 Git 配置，不访问网络。该 CLI 验证不需要 Unity 编译；旧发布中的 CHECK-N01 及其当时的检查结果继续保留历史事实。
 
 回归覆盖目录范围、固定 tag 下载、取消/超时/重试、首次安装、清理旧文件、本地修改与未管理副本、预览后变化、替换失败恢复和源码保护。Unity EditMode 测试与实际 IMGUI/消费端验收需在 Unity 中完成，不能用 Git 或 JSON 静态检查替代。

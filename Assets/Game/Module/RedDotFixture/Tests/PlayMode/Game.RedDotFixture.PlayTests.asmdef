@@ -1,0 +1,7 @@
+{
+  "name": "Game.RedDotFixture.PlayTests",
+  "references": ["Game.RedDotFixture", "Game.RedDotFixture.UI", "Ember.RedDot.Runtime", "Ember.RedDot.Integration", "Ember.RedDot.UI", "Ember.RedDot.FeatureGate", "Ember.FeatureGate.Runtime", "Ember.FeatureGate.UI", "Ember.Core.Runtime", "Ember.Basic.Runtime", "Ember.UI.Runtime", "Ember.UIExtension.Runtime", "UniRx", "UniTask", "UnityEngine.UI", "Unity.TextMeshPro"],
+  "optionalUnityReferences": ["TestAssemblies"],
+  "defineConstraints": ["UNITY_INCLUDE_TESTS"],
+  "autoReferenced": true
+}

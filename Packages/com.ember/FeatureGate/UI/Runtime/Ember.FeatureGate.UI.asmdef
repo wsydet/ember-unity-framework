@@ -1,0 +1,14 @@
+{
+  "name": "Ember.FeatureGate.UI",
+  "rootNamespace": "Ember.FeatureGate",
+  "references": [
+    "Ember.FeatureGate.Runtime",
+    "Ember.UI.Runtime",
+    "Ember.UIExtension.Runtime",
+    "Ember.Basic.Runtime",
+    "UnityEngine.UI",
+    "UniRx"
+  ],
+  "includePlatforms": [],
+  "autoReferenced": true
+}

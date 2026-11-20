@@ -1,0 +1,5 @@
+{
+  "name": "Ember.RedDot.UI",
+  "references": ["Ember.RedDot.Runtime", "Ember.Basic.Runtime", "Ember.UI.Runtime", "Ember.UIExtension.Runtime", "UniRx", "UnityEngine.UI", "Unity.TextMeshPro"],
+  "autoReferenced": true
+}

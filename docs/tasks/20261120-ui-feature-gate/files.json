@@ -1,0 +1,626 @@
+[
+  {
+    "path": ".agents/skills/catalog.json",
+    "sha256": "576f1a7bee5d7599c0e489a344a32939e240d4a9426736f6eeceb82a14d46fef"
+  },
+  {
+    "path": ".agents/skills/ember-ui-feature-bind/SKILL.md",
+    "sha256": "1992344e09ff2e75a10e33367e04730ff9f7b9d19e7d1bb24ef5f61c4898bdcb"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture.meta",
+    "sha256": "59ea4426548e57762fe0d0d763ec743549802f41c9f72d6610e573b1be20cc9f"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests.meta",
+    "sha256": "80ec952ea93c0c12dd2f30a258a0a642a80a67bfc08398bac659acd91c14eda7"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Editor.meta",
+    "sha256": "412efece084b565f4bfc255f4c1cb13ba59fcade3cbc267e8ec52e4f46ef417d"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Editor/FeatureFixtureAuthoring.cs",
+    "sha256": "abc648bbf9b018555bb63c5b64b625ccd4b84d6f5f3e6a492cf1e489904793c1"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Editor/FeatureFixtureAuthoring.cs.meta",
+    "sha256": "c0fef6eac55a62bfdde6ffe1a3dc4520319fffac6759edf755f1f384b65b5685"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Editor/FeatureFixtureTableAuthoring.cs",
+    "sha256": "11a17ed3dbf24662ef3da4c67e8024ee2b6b252718ad0b92c01053e902211f0b"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Editor/FeatureFixtureTableAuthoring.cs.meta",
+    "sha256": "71b22cfd6c310372cdd0e9a7ecd0c5413656635575773f4e22378103568e2f55"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Editor/Game.FeatureGateSkillFixture.Editor.asmdef",
+    "sha256": "029e767cdc188e2a9f73a378537c3d2eba9a30e04569bb03e5b6dc5920e15acf"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Editor/Game.FeatureGateSkillFixture.Editor.asmdef.meta",
+    "sha256": "de6195112892a88d587003a2ea3e65fc1285600c801b70dac2e22abfa12faa8c"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/FeatureFixtureData.cs",
+    "sha256": "684e8c4b8f3b9031c85a8ea076517fe65005ea72f33517b7a65bad6fec381dac"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/FeatureFixtureData.cs.meta",
+    "sha256": "d4877326c764c80033d5e77ae857f66960e16fe7a0a071f460a2994280de77f3"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/FeatureFixtureGateModule.cs",
+    "sha256": "cd9286d67687997fb093d2d3e9859c42a07bc60090a90cc6c509d94cf9c79e5b"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/FeatureFixtureGateModule.cs.meta",
+    "sha256": "07e16e1dc67f30bdffc8d1d791155b698d86f0b051e557175e04ed374ba782e6"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures.meta",
+    "sha256": "bc0e57032819d230375fba8807da21f956ee3f615ae332d1fe32ca378fa5ddb8"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Definitions.meta",
+    "sha256": "0ed2ea021b48a46dac88d3e4081423c2cf50a6cfdbb18ec849445bccf0753b81"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Definitions/ember_feature_edges.asset.txt",
+    "sha256": "e54213fab267eae0784c8514aed881a379d5389a672b2f649ba58191abe2fde2"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Definitions/ember_feature_edges.asset.txt.meta",
+    "sha256": "101fe0651efd54811b06b059f9636e470e94677a19f4b221a03d25d9d5e124a3"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Definitions/ember_feature_edges.meta.txt",
+    "sha256": "86d8536aae8d9eacf3df5b086319d76255b025b6fc630388b8e0039b33622472"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Definitions/ember_feature_edges.meta.txt.meta",
+    "sha256": "9df6328137bce26af40d6f8c4b611a5ef0938daba71038acfa7ae831c7bda840"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Definitions/ember_feature_nodes.asset.txt",
+    "sha256": "a4996d456a8bdafc01b6448cb50c413bd42b8c6cda202025b2e260523945d82d"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Definitions/ember_feature_nodes.asset.txt.meta",
+    "sha256": "df1dfaa128e478467a7cda722e923f1b2477e805d59f43ab7de499f37435bebe"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Definitions/ember_feature_nodes.meta.txt",
+    "sha256": "eb6d7304aa3e85dff6b9969a1d4649a96142f0b2e48bd5f3743738ca87641831"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Definitions/ember_feature_nodes.meta.txt.meta",
+    "sha256": "37a8bce417777acce7f04a8146fb110b4360b899bae41425858c0c7fe7ae22e2"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Definitions/ember_feature_parameters.asset.txt",
+    "sha256": "46756a392a7ec73f46967642b6af1831cef2be341db7ccee970f1370854ba34a"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Definitions/ember_feature_parameters.asset.txt.meta",
+    "sha256": "751525cae04901f899a83d39a0166961ae2ed5890904e18f015e2119494e6c33"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Definitions/ember_feature_parameters.meta.txt",
+    "sha256": "e88bf65b0fa1879a01e111a2c94b7e61f9c97223c55960a07ea20ec916da1eee"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Definitions/ember_feature_parameters.meta.txt.meta",
+    "sha256": "6e315719a4510578673cde2da9c7fa4c1b4e144b07d58376150fca2461edb43d"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Definitions/ember_features.asset.txt",
+    "sha256": "55cf022d7afbd2a12545958c21c356ae7b7e973ee0b1a2ec2bb01dd0e0634026"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Definitions/ember_features.asset.txt.meta",
+    "sha256": "8eb2fe2ec6944e1924eb655e6bffe2d1b1e7a5f904729c6b1641bb928a041ba4"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Definitions/ember_features.meta.txt",
+    "sha256": "00c100eac9c908c272d799b2eaac1e75a2c63ddcd9958664155d049967223d56"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Definitions/ember_features.meta.txt.meta",
+    "sha256": "2e0da5583116a2693f2d8a95f83c88ae1608babcd87d3843fd605764342a7375"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Generated.meta",
+    "sha256": "00ee2cd764a5b1234c81bad651187c4f8c7a1671e347c04117df8b343e929892"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Generated/Ember_FeatureGate_Table_EmberFeatureConditionEdgeRowTableBinding.TableBinding.g.cs",
+    "sha256": "0d28ccc83a806468a8be470849e3005410f424f0d407c814a94af5b6fc82a1bc"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Generated/Ember_FeatureGate_Table_EmberFeatureConditionEdgeRowTableBinding.TableBinding.g.cs.meta",
+    "sha256": "7e7c5dd1e5bd108873fa712bc819bcad2e8d52f21b730b1ee7621757cd3bc46d"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Generated/Ember_FeatureGate_Table_EmberFeatureConditionNodeRowTableBinding.TableBinding.g.cs",
+    "sha256": "58c215f34589ba9dae95c2cf3f6af80b51f7a6a72e316d854fbc877fda783f0a"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Generated/Ember_FeatureGate_Table_EmberFeatureConditionNodeRowTableBinding.TableBinding.g.cs.meta",
+    "sha256": "85d4a41ae9a9d8638c8a049002cae9554f4142396bfa4185f40beaab489d3c43"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Generated/Ember_FeatureGate_Table_EmberFeatureConditionParameterRowTableBinding.TableBinding.g.cs",
+    "sha256": "578176e3a3c068ebecad16cbac09f453f5720dc7c96d52d3ffc83fa4b0f59802"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Generated/Ember_FeatureGate_Table_EmberFeatureConditionParameterRowTableBinding.TableBinding.g.cs.meta",
+    "sha256": "0eb18215b926230b33f144333bc430941ad1cbadf4cc45bf47062a978c31b149"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Generated/Ember_FeatureGate_Table_EmberFeatureRowTableBinding.TableBinding.g.cs",
+    "sha256": "9d2a4d673607b516d51faf87b8f61524a5d506f6aff75edc3203a420603482a1"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Generated/Ember_FeatureGate_Table_EmberFeatureRowTableBinding.TableBinding.g.cs.meta",
+    "sha256": "0722f7b9e5e18b49e8e7328fd3836599f110c4785f34717035972f685c496066"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Generated/GameTables.Catalog.g.cs",
+    "sha256": "4e98d0dc54cab11fe266c933707e2e625afdfe0447dc4343fa8475bb70242edd"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Generated/GameTables.Catalog.g.cs.meta",
+    "sha256": "f47acc5e9f5f320f156f9cdf09a0bc5c0349c49aaa016111934e1752b56884e8"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Tables.meta",
+    "sha256": "2b6b401d7f572215c643f65113304a852adced34576c8adff15a5a25e9b6ecb9"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Tables/ember_feature_edges.bytes",
+    "sha256": "668848264f85b41b6c43bbdb488288e6e3c17c5cef4ac6825ff8c01379385073"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Tables/ember_feature_edges.bytes.meta",
+    "sha256": "b2ca60157d3b93d114e84db77e277d42feeda179065e58c92c8fbbb84a1ba2cd"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Tables/ember_feature_nodes.bytes",
+    "sha256": "103d3c12c65d08526235f4afc02a4a9234f1e496cf227daf82447b301c5026ef"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Tables/ember_feature_nodes.bytes.meta",
+    "sha256": "6b23a9a4a5f080be274aa534f47dbd6dbaa84c1c66ed929794e27fceed682f9e"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Tables/ember_feature_parameters.bytes",
+    "sha256": "8064d8322dde97d5747112aea80591de567fadd5ba928c246ae6341a30ed22dd"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Tables/ember_feature_parameters.bytes.meta",
+    "sha256": "1a7a851aed28282141a95ae26a8ee0552edd4cbb8747da8b23d587d7166f0cd2"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Tables/ember_features.bytes",
+    "sha256": "f57ec2933688b86dfbbb7128b2fd76186b4df373411cd0293698d2cbf19efd26"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Tables/ember_features.bytes.meta",
+    "sha256": "13dbd0581113beffa246053bf71965fdba0604cc152da51a9039198f4cea5dd5"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/stage.txt",
+    "sha256": "df7e70e5021544f4834bbee64a9e3789febc4be81470df629cad6ddb03320a5c"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/stage.txt.meta",
+    "sha256": "81dd9b15fc8c45bebc015bf7d44cfb349edac847db2c369c91b960db15366cfa"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Game.FeatureGateSkillFixture.asmdef",
+    "sha256": "3c3142a455c2fd6a41665fe1af05b3e34ea5f5dcdf3ead2e096c3e2a46de70f3"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Game.FeatureGateSkillFixture.asmdef.meta",
+    "sha256": "061a9cc33264748431b3a0a0e28e8ff691c8e46931bd601244ffda33a036c701"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/PlayMode.meta",
+    "sha256": "ea94236e27128a8beb5a1fe547f43b22ca1d1f6d38e95c29397fda82d0f81d48"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/PlayMode/FeatureFixturePlayTests.cs",
+    "sha256": "0ceb671db91dde446cb5340214fd25b0ab737c71deae390b38e98bb27cfb7c59"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/PlayMode/FeatureFixturePlayTests.cs.meta",
+    "sha256": "533a51d45e38ea0c40ee950859beb27af966031a1f3237edf4327c80cd36dd3c"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/PlayMode/Game.FeatureGateSkillFixture.PlayTests.asmdef",
+    "sha256": "d04aa11d0a5012a71ab2ff28ca3092dc065d1c121073d9ef2eec232fca14b6d3"
+  },
+  {
+    "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/PlayMode/Game.FeatureGateSkillFixture.PlayTests.asmdef.meta",
+    "sha256": "1fd14b1d52a71d311e127e71c6425ccf84614a648b9487f8ad690bb2217a000e"
+  },
+  {
+    "path": "Assets/Game/UI/Runtime/Module/FeatureGateSkillFixture.meta",
+    "sha256": "d15805568d5ba85b29125ccf45d5d92511e8bb46371e919fb66914a7f0801f3e"
+  },
+  {
+    "path": "Assets/Game/UI/Runtime/Module/FeatureGateSkillFixture/FeatureGateFixturePage.Binding.cs",
+    "sha256": "2d15ebb575cc4db9e9cb3ffeda9bd8befd320c24b7b15cf3259784ca66248e0e"
+  },
+  {
+    "path": "Assets/Game/UI/Runtime/Module/FeatureGateSkillFixture/FeatureGateFixturePage.Binding.cs.meta",
+    "sha256": "9a15d0425cd165a244ca51d18a3a5d25d95bb54f6625d7aa3f3d3bc809f5757c"
+  },
+  {
+    "path": "Assets/Game/UI/Runtime/Module/FeatureGateSkillFixture/FeatureGateFixturePage.cs",
+    "sha256": "1b684c2d4d65620bebb23b96f64cb77f30a302c2bd239782aa3c7a88b4113012"
+  },
+  {
+    "path": "Assets/Game/UI/Runtime/Module/FeatureGateSkillFixture/FeatureGateFixturePage.cs.meta",
+    "sha256": "46305150b4a827b42142e4a58b9339588adc092b2df92c5481edb071f27af58a"
+  },
+  {
+    "path": "Assets/Game/UI/Runtime/Module/FeatureGateSkillFixture/Game.FeatureGateSkillFixture.UI.asmdef",
+    "sha256": "fbf18e0de64b788901d64fec0eec0058907711814cd87ff900f30ed7afb4772e"
+  },
+  {
+    "path": "Assets/Game/UI/Runtime/Module/FeatureGateSkillFixture/Game.FeatureGateSkillFixture.UI.asmdef.meta",
+    "sha256": "821d6ec8285c94c864717793a1faba9dac466160ba0e98935d08ab44bedc5728"
+  },
+  {
+    "path": "Assets/GameResource/Resources/UI/Module/FeatureGateSkillFixture.meta",
+    "sha256": "4e86c23cf3f420e76fcaab611ba3f15eee0390a2984d176624e55ae266b7a9d7"
+  },
+  {
+    "path": "Assets/GameResource/Resources/UI/Module/FeatureGateSkillFixture/Animator.meta",
+    "sha256": "c63ed7d19dc15a4a08871ad31da65af9572a2aa27257a50b68b95593f3ecc691"
+  },
+  {
+    "path": "Assets/GameResource/Resources/UI/Module/FeatureGateSkillFixture/Atlas.meta",
+    "sha256": "7c200c48427934f496278ee326c8c8aa0d326f25fb64b69ad1da0be42c4b0ab3"
+  },
+  {
+    "path": "Assets/GameResource/Resources/UI/Module/FeatureGateSkillFixture/DynamicTexture.meta",
+    "sha256": "71383f78223fd5d6f19f8ba7c9b43ae7d5543f10d7c615ae1cdbbb6c5f25969a"
+  },
+  {
+    "path": "Assets/GameResource/Resources/UI/Module/FeatureGateSkillFixture/Prefabs.meta",
+    "sha256": "769536a196ef74035d4b4627f096ba9b563914b13e1de0c62b6a889e409bfd52"
+  },
+  {
+    "path": "Assets/GameResource/Resources/UI/Module/FeatureGateSkillFixture/Prefabs/FeatureGateFixturePage.prefab",
+    "sha256": "cfb3e56659db3f10cca885c659ad8492c61ea2317c79a9ce5f5d59a834cbe2cf"
+  },
+  {
+    "path": "Assets/GameResource/Resources/UI/Module/FeatureGateSkillFixture/Prefabs/FeatureGateFixturePage.prefab.meta",
+    "sha256": "2cf0b508719a46e410c3ed58bb4f18be7d65de106f15ef927c0be7cf4c159139"
+  },
+  {
+    "path": "Assets/GameResource/Resources/UI/Module/FeatureGateSkillFixture/StaticTexture.meta",
+    "sha256": "6c4d1e8f63db0be137028958f750a828a67d544026af4556304e2a9cc6f0cd4b"
+  },
+  {
+    "path": "Assets/GameResource/TableSources/FeatureGateSkillFixture.meta",
+    "sha256": "6331315361dc8dd48b08da3b319ad3bb428090555d644de895227b7961fb8232"
+  },
+  {
+    "path": "Assets/GameResource/TableSources/FeatureGateSkillFixture/ember_feature_edges.csv",
+    "sha256": "d9c71363f32f42f5cdb796b08223bf520e522d474f60acdce497d63d380026c8"
+  },
+  {
+    "path": "Assets/GameResource/TableSources/FeatureGateSkillFixture/ember_feature_edges.csv.meta",
+    "sha256": "b07e0ab06a23ac8631f5968b44205c7a49d53c271184ffce7820ba833ed63930"
+  },
+  {
+    "path": "Assets/GameResource/TableSources/FeatureGateSkillFixture/ember_feature_nodes.csv",
+    "sha256": "7ce1fea6e316ea9724ee4f90f8d3304a00fd54796f46151ec86643655c3ce2d5"
+  },
+  {
+    "path": "Assets/GameResource/TableSources/FeatureGateSkillFixture/ember_feature_nodes.csv.meta",
+    "sha256": "ae2b03e9d402b85fa64a1bcb0aa8644cd5aef3af8767c572d3a27012a49c9951"
+  },
+  {
+    "path": "Assets/GameResource/TableSources/FeatureGateSkillFixture/ember_feature_parameters.csv",
+    "sha256": "6508242b13110a7ba8ade10951ab13fc7908fe4f13f6270c0979f2168d4b8802"
+  },
+  {
+    "path": "Assets/GameResource/TableSources/FeatureGateSkillFixture/ember_feature_parameters.csv.meta",
+    "sha256": "7a172122c0e8bb4ad5a620db258405218804a98e9c87e5e7f0c1612233544373"
+  },
+  {
+    "path": "Assets/GameResource/TableSources/FeatureGateSkillFixture/ember_features.csv",
+    "sha256": "71c6b01f6a994c6f5dfb9d9bb9a82d4eb91ebc8d87db1365641c8e836cc79a90"
+  },
+  {
+    "path": "Assets/GameResource/TableSources/FeatureGateSkillFixture/ember_features.csv.meta",
+    "sha256": "ebd7c83b10ca954e73a042ac15a546e546c58a16d7768418fc5e1448d5e254a8"
+  },
+  {
+    "path": "Packages/com.ember/Documentation~/maintenance/ai-skills.md",
+    "sha256": "e17ec4850d6151e19138954ccf335b12a34caabc006caaf6e39cc8f76ed12299"
+  },
+  {
+    "path": "Packages/com.ember/Documentation~/maintenance/template-ai-skills.md",
+    "sha256": "1bf8e83c34e151661daa2810eb22a6f0ecba4fc9e9626d8504a36ee5f0cb408c"
+  },
+  {
+    "path": "Packages/com.ember/Documentation~/manual/ui-feature-gate.md",
+    "sha256": "3b9f80d6c825768df28fb4c4142968ceb36d2f4641f28f79b44f8cf584767987"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate.meta",
+    "sha256": "b9b29a18a14a238191400fdf863ad805c46c44773155ab78f1c25e2070404509"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Editor.meta",
+    "sha256": "a5e39f9af9034996d6e70fdd3eb60a81c75007ba20d484096ace17aa11e6b34b"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Editor/Ember.FeatureGate.Editor.asmdef",
+    "sha256": "0ac92c1b223d979fb9b94d9a01e33c8e85575cd8d2869b6db09c66daee6143c5"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Editor/Ember.FeatureGate.Editor.asmdef.meta",
+    "sha256": "1a3b35e3e6a8516d24052c8b01c76439a53bea410b8b0e8d16c78784c0049bc0"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Editor/EmberFeatureGateSetup.cs",
+    "sha256": "1865b0474924e775a61e48ea82caadf0ee77ab412c7fde0451c81de04eed2eff"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Editor/EmberFeatureGateSetup.cs.meta",
+    "sha256": "9909a30ddd7778b1df14e353a2ce6f3c1530dd288eec6c987a4f471577669429"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Integration.meta",
+    "sha256": "0abe9c60112c8a2a93dd415f804f0c715953701a80dc98bc2cfe5d67ba01e43a"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Integration/Runtime.meta",
+    "sha256": "4f203b6844aaf9f9b76f6ebbbde27941ffc71981fd1e702c769eae23abe22856"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Integration/Runtime/Ember.FeatureGate.Integration.asmdef",
+    "sha256": "e97acc05cdefbd5d13e0555ad489b5b2cb1b0e32837228234cdebed927330b69"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Integration/Runtime/Ember.FeatureGate.Integration.asmdef.meta",
+    "sha256": "7b81188c1a496dd5e18968ae9a97097d6ba3ae82f3977d1381419de5db59b826"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Integration/Runtime/EmberFeatureGateModuleBase.cs",
+    "sha256": "bce4ba33f18e9087031c5eb0ee24c2931e5a7927334e40ed01f04a2efb30027a"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Integration/Runtime/EmberFeatureGateModuleBase.cs.meta",
+    "sha256": "17d0e4c73a75e60d9f0c88cf212d1fee144981f88c8aadbe5700a9ce2acfca54"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Runtime.meta",
+    "sha256": "efbda7f9dcd0d590617c8144b4ea59d9c8b6889abd2a8bc62d1b1b0ab17c9d47"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Runtime/Conditions.meta",
+    "sha256": "e5e083e3acfba63136dbb69159629565f65cc9b50f4343cecb743c8af7667015"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Runtime/Conditions/EmberConditionSources.cs",
+    "sha256": "fcc8f1a28c13a86e1fee9a432c6de93195a6527e4f7a45ddf311d8142f54d509"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Runtime/Conditions/EmberConditionSources.cs.meta",
+    "sha256": "6596f8e3150bfe8469ef7eddf7b246a9d8bb69374949559a4d1a996b2b713f96"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Runtime/Conditions/EmberObservedCondition.cs",
+    "sha256": "076947b6a5f3b99782c9d49b377b31c2c8db85ba7a0f44831e254e924100109c"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Runtime/Conditions/EmberObservedCondition.cs.meta",
+    "sha256": "767102c9b28a067a81cdf36dbf7c34ac3e1f00ba95e896e1ab46ebcd7e69f7a5"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Runtime/Ember.FeatureGate.Runtime.asmdef",
+    "sha256": "cdaec309f614f17321085cc27967d97c757f31d47ffdbed2aa5d9055f80cbab1"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Runtime/Ember.FeatureGate.Runtime.asmdef.meta",
+    "sha256": "2222ceb1bb59cbf048c2905cde112c9d9ac31a48103a291a92c46ef1d9bc1730"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Runtime/EmberFeatureGate.cs",
+    "sha256": "9acefd369ee9ea069c9af6bec15bfc19b542df98f9e00d529b8502f10271ffb7"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Runtime/EmberFeatureGate.cs.meta",
+    "sha256": "05720e3277004691e1b829459807239a5fa11eb9d1d926157c33133ba460235f"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Runtime/EmberFeatureState.cs",
+    "sha256": "8f865a90b20cfa1607bb3117b5217d2d47aece75868bbb911a2b79b196cac22a"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Runtime/EmberFeatureState.cs.meta",
+    "sha256": "8a50c641d53bcf0056e22dd22dec8ca84660d9eb0d0379e28f3f0d9eb871d4d6"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Table.meta",
+    "sha256": "6b22162027317630f2a4c84099928f820ce1822bd846c24c76e24b1f4ec7e359"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Table/Editor.meta",
+    "sha256": "01c6c0fd3bab3c2609f6b406264c310073fe42334e02a5f559cdf930a1c568be"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Table/Editor/Ember.FeatureGate.Table.Editor.asmdef",
+    "sha256": "3f0d2a55e72bcd4b10f9b66b12338610a19237216ffba198ab7526783de5d95a"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Table/Editor/Ember.FeatureGate.Table.Editor.asmdef.meta",
+    "sha256": "0df44eedb883d670736006e2bf9e3e640855884067cd6265fbe9fdf7865a2f0c"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Table/Editor/EmberFeatureGateTableValidator.cs",
+    "sha256": "8f8543de897a39891a10acc5d28e7441a827d3ccaeeb585a95529764100ba8e5"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Table/Editor/EmberFeatureGateTableValidator.cs.meta",
+    "sha256": "882f3ee5125655d92c37890d2f2cfc6ac8370e23544d8a9db5f49f4297a2527e"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Table/Runtime.meta",
+    "sha256": "acd71738cc34272384f00a5caf07e9928b2b238dcc085404ee20b6c965262e94"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Table/Runtime/Ember.FeatureGate.Table.asmdef",
+    "sha256": "b7ef0985ddf322d5e107f5fd98ff096fe37409c0e03488081387fa706c1b8f62"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Table/Runtime/Ember.FeatureGate.Table.asmdef.meta",
+    "sha256": "957edcba14c2b213958e0a2f41c11db82bc97251ab51fcccc26d611f907e73ea"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Table/Runtime/EmberFeatureConditionEdgeRow.cs",
+    "sha256": "e114c11180a543094590845ba8cd8b1ec6ef61f752550d0fa5c11e142c7e34f1"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Table/Runtime/EmberFeatureConditionEdgeRow.cs.meta",
+    "sha256": "84feb28ddc2b75cceaf82ad279b878b2c673956fa0c15780796edfbd336146c4"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Table/Runtime/EmberFeatureConditionNodeRow.cs",
+    "sha256": "16db769c20a6afa041e2b4836b558df74dadcfe50cb9c778a133e27aa64e3a0d"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Table/Runtime/EmberFeatureConditionNodeRow.cs.meta",
+    "sha256": "2aaa3d340b8c3bf05d8fd43b541f09a34124cc1078f49992360d23704a7a328f"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Table/Runtime/EmberFeatureConditionParameterRow.cs",
+    "sha256": "bd7192dc54a66b66464a5dbad3bce65ca93b761fe8f7218faf6273f1e63e3469"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Table/Runtime/EmberFeatureConditionParameterRow.cs.meta",
+    "sha256": "8a0fb928824cdfb3784a3d7b29f57968c59fd0a646fe38730af2998985b7d245"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Table/Runtime/EmberFeatureRow.cs",
+    "sha256": "c72ecc6558f1dff9149499507859b549007f2b540c56bb3db2031c971bc1e193"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Table/Runtime/EmberFeatureRow.cs.meta",
+    "sha256": "9ff46b86efbcfef22b88c78bb70f433f76f99f2f97f3b2d5cc3f4186572187fc"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Table/Runtime/EmberFeatureTableAdapter.cs",
+    "sha256": "442dc2ec555dda0b69d515e6cdefbee17a07c93433182f0f943d5141d8edeed7"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Table/Runtime/EmberFeatureTableAdapter.cs.meta",
+    "sha256": "e6dd869f1a277d8f4400bc77189d5396619bc8916eef98d02e6ed1ac6812f79a"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Tests.meta",
+    "sha256": "d57352c2198aa7218a408abde34b39c0d8100f55c019f3f60af476280fecf37d"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Tests/Editor.meta",
+    "sha256": "70b5c27af404478a0c46d18989699af288cf2920696f4624dcbc7b99ea5d95a7"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Tests/Editor/Ember.FeatureGate.Tests.asmdef",
+    "sha256": "aba9d9d6325729be819437f4382557812fb1517256916ad632870848cbb77ee2"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Tests/Editor/Ember.FeatureGate.Tests.asmdef.meta",
+    "sha256": "bb38877d33770a134d45daf47e418fa25aff0313a5e2d579bcc0a1f5b57288ee"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Tests/Editor/EmberFeatureGateReentrancyRegressionTests.cs",
+    "sha256": "41cacb363217e09f7e6369f0494fcae72a6f31e3e4be003adfd705631e247baa"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Tests/Editor/EmberFeatureGateReentrancyRegressionTests.cs.meta",
+    "sha256": "96e66bd4170abb32cc8159f73aa0bde6a0f6a3193033e00a396c3a522d9ac68b"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Tests/Editor/EmberFeatureGateTests.cs",
+    "sha256": "776a46614c8f2538c14f34653468bb420f49db30737b1bb0ab42b5f398d5552a"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Tests/Editor/EmberFeatureGateTests.cs.meta",
+    "sha256": "02cc6f066f7b7c2c7b1a3081cd4291ec30d7c96adbdd5c824d51af1973b546f9"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Tests/Editor/EmberFeatureModuleTests.cs",
+    "sha256": "bdc592e6dd924a6492d3aa707c4684ace62bdb121f93b3fb90f78545c6f03807"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/Tests/Editor/EmberFeatureModuleTests.cs.meta",
+    "sha256": "83bdfc39ca12b27449d209c4ca7e204a9f9b219d0c5d378f6757f139f56d80c3"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/UI.meta",
+    "sha256": "cf0d499abab29904be7f1c2cb28f0fedc0175c0dee36ac4fe2f3c3bc2a078bca"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/UI/Runtime.meta",
+    "sha256": "af0d62c344676d5b108fc6f3d0cfd83367d7289e9336c97fc902b5af576e9327"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/UI/Runtime/EUIFeatureBindingScope.cs",
+    "sha256": "cf7417992b243fe4d1a39f9467742f7a97767d52271f3791fa0e57deda038708"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/UI/Runtime/EUIFeatureBindingScope.cs.meta",
+    "sha256": "7c2b8c78ed89c112dcaf4dc28e411b35d8ff16fe58bcacf2dc60d4a2dcf94892"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/UI/Runtime/Ember.FeatureGate.UI.asmdef",
+    "sha256": "4f525f9e92310c95b5a24658c1e8ed352adf46daa6580585c59191234eed24eb"
+  },
+  {
+    "path": "Packages/com.ember/FeatureGate/UI/Runtime/Ember.FeatureGate.UI.asmdef.meta",
+    "sha256": "c0584faced429e435fba86826be11c0194d4ccca73b51cb412942dde7602f14a"
+  },
+  {
+    "path": "Packages/com.ember/README.md",
+    "sha256": "9f54750b3656706d8a8c9539128d7469aaae476a6bb3665d2698288c43c8ed33"
+  },
+  {
+    "path": "Packages/com.ember/UPMManager/Editor/EmberAISkillCapabilities.cs",
+    "sha256": "b00d6626de63bc745d2e2f21ab154128e280122571afb4ff0a4b434d16d1dbb8"
+  },
+  {
+    "path": "Packages/com.ember/UPMManager/Editor/EmberAISkillCapabilities.cs.meta",
+    "sha256": "e83a4d2a2572e765f6bca7710bd76a0dfbc8bb97cfe05cf3c5c085167ba7f624"
+  },
+  {
+    "path": "Packages/com.ember/UPMManager/Editor/EmberAISkillInstaller.cs",
+    "sha256": "6d75fe2c50c6e5f679012a09d23abda11c4b586a4471825a5e0e0107af18cdf4"
+  },
+  {
+    "path": "Packages/com.ember/UPMManager/Tests/Editor/EmberFeatureSkillCapabilityTests.cs",
+    "sha256": "f74510e3196f19065349a97c93663490a548c27d0260a622d1369eab4d4b4ddf"
+  },
+  {
+    "path": "Packages/com.ember/UPMManager/Tests/Editor/EmberFeatureSkillCapabilityTests.cs.meta",
+    "sha256": "7aec86f36180be770422b8147024b8919403c8baf6386ef4208a14620e08ed6e"
+  },
+  {
+    "path": "docs/dev/ember-api-reference.md",
+    "sha256": "c5d500bf5db206f8684956ad579905187f4dc08f5dfd873a3c4c143478ed3c53"
+  },
+  {
+    "path": "ember-unity-framework.slnx",
+    "sha256": "e8b7f15fadc14c8fe778c3f3407261c5a340196390b5970bd4b1bd64593374b0"
+  }
+]

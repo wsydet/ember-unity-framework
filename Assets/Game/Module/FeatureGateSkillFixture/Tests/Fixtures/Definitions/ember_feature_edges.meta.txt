@@ -1,0 +1,8 @@
+fileFormatVersion: 2
+guid: b8a4561529f099d4eb541d03f52d1655
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 11400000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -1,0 +1,12 @@
+{
+  "taskId": "20261120-ui-feature-gate",
+  "status": "removed",
+  "removedPath": ".utmp/ember-workflow/20261120-ui-feature-gate",
+  "exactTargetVerified": true,
+  "ownershipFilesVerified": 332,
+  "sourceAndArchiveHashesMatched": true,
+  "reparsePoints": 0,
+  "formalLinksValid": true,
+  "preservedArchive": ".utmp/ember-task-archives/20261120-ui-feature-gate",
+  "otherTasksUntouched": true
+}

@@ -1,0 +1,21 @@
+{
+  "task": "20261120-skill-bundle-newlines",
+  "status": "complete",
+  "filename": "evidence-package.zip",
+  "sha256": "50b815d60ca2beebc661f13a4ab04c411c321d9c4fda86187b86bb1c4fb5bc51",
+  "bytes": 8796282,
+  "files": 2608,
+  "directory": ".utmp/ember-task-archives/20261120-skill-bundle-newlines",
+  "unpackedMaterials": ".utmp/ember-task-archives/20261120-skill-bundle-newlines/materials",
+  "copyHashesMatch": true,
+  "zipCrcVerified": true,
+  "gitIgnore": ".gitignore:13:.utmp/\t\"C:\\\\Users\\\\wuyu\\\\My\\\\ember-unity-framework\\\\.utmp\\\\ember-task-archives\\\\20261120-skill-bundle-newlines\\\\evidence-package.zip\"",
+  "cleanupPending": false,
+  "cleanupOnly": ".utmp/ember-workflow/20261120-skill-bundle-newlines",
+  "independentAcceptance": "V2 passed NL01-NL05; V1-NL-001 closed",
+  "baselineCommit": "e30a81c7800cbbd65a29917e65973ff1d38074ea",
+  "commitOrPushPerformed": false,
+  "formalLinksChecked": 11,
+  "brokenLinks": [],
+  "cleanup": "cleanup.json"
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Game.RedDotFixture",
+  "references": ["Ember.RedDot.Runtime", "Ember.RedDot.Integration", "Ember.Core.Runtime", "Ember.Basic.Runtime", "UniRx"],
+  "defineConstraints": ["UNITY_INCLUDE_TESTS"],
+  "autoReferenced": true
+}

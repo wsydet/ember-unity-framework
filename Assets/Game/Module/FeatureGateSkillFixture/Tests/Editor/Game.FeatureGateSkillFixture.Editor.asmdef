@@ -1,0 +1,27 @@
+{
+  "name": "Game.FeatureGateSkillFixture.Editor",
+  "references": [
+    "Ember.Core.Runtime",
+    "Ember.Basic.Runtime",
+    "Ember.UI.Runtime",
+    "Ember.UIExtension.Runtime",
+    "Ember.FeatureGate.Runtime",
+    "Ember.FeatureGate.Integration",
+    "Ember.FeatureGate.Table",
+    "Ember.Table.Runtime",
+    "UniRx",
+    "UniTask",
+    "UnityEngine.UI",
+    "Unity.TextMeshPro",
+    "Ember.UIExtension.Editor",
+    "Ember.Table.Editor",
+    "Ember.FeatureGate.Table.Editor"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "autoReferenced": true
+}

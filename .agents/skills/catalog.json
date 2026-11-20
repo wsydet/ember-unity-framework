@@ -74,6 +74,13 @@
       "description": "按统一规范整理消费项目的 UI 命名、目录与图片分类，保留 GUID 并同步引用和动态地址。",
       "minimumFrameworkVersion": "0.25.2",
       "requiredCapability": "eui-regenerate-v1"
+    },
+    {
+      "id": "ember-ui-feature-bind",
+      "displayName": "Ember UI 功能开放接入",
+      "description": "为指定 EUI 完成条件配表、业务数据观察、可选启用及展示和点击绑定，支持重复更新。",
+      "minimumFrameworkVersion": "0.27.0",
+      "requiredCapability": "ui-feature-bind-v1"
     }
   ]
 }

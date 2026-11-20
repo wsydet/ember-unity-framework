@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e33b98cba99ae274a976b7c2b6eec057, type: 3}
+  m_Name: LegacyRedDotConfig
+  m_EditorClassIdentifier: Game.RedDot.Runtime::Game.Module.RedDotConfig
+  items:
+  - itemType: 1
+    showAsNormal: 1
+    showAsNum: 1
+    showAsText: 1
+    showAsSpec: 1
+  - itemType: 2
+    showAsNormal: 1
+    showAsNum: 0
+    showAsText: 1
+    showAsSpec: 0
+  datas:
+  - id: 1
+    uis: 0100000002000000
+  - id: 2
+    uis: 01000000

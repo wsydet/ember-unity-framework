@@ -1519,6 +1519,10 @@ handle.Dispose();
 
 ## 配置表
 
+### 可选 UI 功能开放（工作区未发布）
+
+`Ember.FeatureGate.EmberFeatureGate` 提供 `Activate / Query / Observe / Deactivate / Dispose`；`EmberConditionSource<TRead>` 与 `EmberObservedConditionDefinition` 把项目只读接口和 UniRx 变化接到现有 `Ember.Core.Fsm` 条件计划。`EmberFeatureTableAdapter.TryBuild` 转换四张标量表；`EmberFeatureGateModuleBase<T>` 为显式可选装配；`EUIFeatureBindingScope` 由父 Logic 持有，提供 `Bind / SetService / Suspend / Resume / Refresh / Dispose`。完整协议与错误/生命周期见随包 [UI 功能开放](../../Packages/com.ember/Documentation~/manual/ui-feature-gate.md)，不默认启用任何项目业务。
+
 > Runtime：`Packages/com.ember/Table/Runtime/`，命名空间 `Ember.Table`；生命周期接线：`Ember.Table.Integration`；导表工具：`Ember.Table.Editor`。
 
 `EmberTableEngine` 是可独立构造和释放的纯实例引擎。项目声明带 `[EmberTable]`、`[EmberTableKey]`、`[EmberTableConstructor]` 的不可变 Row；Editor 从 `.etable.csv/.etable.tsv` 严格校验并生成每表 Binding、项目 Catalog 和 ETBL V1 `.bytes`。Runtime 不读取 CSV、不反射 Row，也不创建静态全局表缓存。
@@ -1550,6 +1554,10 @@ Editor 菜单 `Ember/配置表中心` 列出全部 Definition，并展示 Row Sc
 ---
 
 ## UI 管理
+
+### 可选通用红点（工作区未发布）
+
+`Ember.RedDot.EmberRedDotHost` 提供 `Activate / InvalidateConfiguration / Query / Observe / Deactivate / Dispose`；`EmberRedDotDefinition` 冻结单父森林与贡献映射，`EmberRedDotSource` / `EmberRedDotManualSource` 分离当前读取与变化流。`EmberRedDotState.TotalCount` 为原始真实数量，`IEmberRedDotAggregationPolicy` 只改本节点Signal，`IEmberRedDotPresentationPolicy` / `IEmberRedDotPresenter` 决定显示。可选 `EmberRedDotModuleBase<T>` 负责服务所有权；`EUIRedDotBindingScope` 提供 `Bind / Unbind / SetService / Resume / Suspend / Refresh / Dispose`，由父Logic持有。独立 `EmberFeatureRedDotSource` 可在聚合前抑制关闭功能贡献。完整API、生命周期、默认形态及旧 `RedDotModule` 迁移见[通用红点](../../Packages/com.ember/Documentation~/manual/ui-red-dot.md)。
 
 > 位置: `Packages/com.ember/UI/Runtime/`，命名空间 `Ember.UI`
 > v0.10.0 已完成页面类型、层级、遮罩、过渡、SafeArea 与代码生成收口。完整开发约定见 [UI开发参考.md](../user/UI开发参考.md)。

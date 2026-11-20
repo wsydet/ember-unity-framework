@@ -1,0 +1,11 @@
+{
+  "taskId": "20261120-ui-feature-gate",
+  "date": "2026-11-20",
+  "timezone": "Asia/Shanghai",
+  "archive": ".utmp/ember-task-archives/20261120-ui-feature-gate/evidence.zip",
+  "sha256": "cca36f8c0d8b5015d083feacf6efde356dd0da0aaf08297775b207ca40a80dff",
+  "bytes": 915799,
+  "files": 332,
+  "purpose": "完整需求/设计/实施/独立验收、失败与通过证据、原始探针、截图及备份；本地保留，未发布。",
+  "rawRoot": ".utmp/ember-task-archives/20261120-ui-feature-gate/raw"
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Ember.RedDot.Runtime",
+  "rootNamespace": "Ember.RedDot",
+  "references": ["Ember.Basic.Runtime", "UniRx"],
+  "autoReferenced": true
+}

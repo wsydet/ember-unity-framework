@@ -1,0 +1,15 @@
+{
+  "sourceAcceptance": "A2 passed R2/D1/I2; R3 changes closeout only",
+  "zipCrcVerified": true,
+  "rawCopyHashesVerified": true,
+  "rawFiles": 1566,
+  "formalLinksBroken": [],
+  "archiveIgnoredByProject": ".gitignore:13:.utmp/",
+  "archiveTrackedFiles": 0,
+  "temporaryDirectoryRetained": true,
+  "releasePaused": true,
+  "templateOperationsPerformed": false,
+  "versionBumpPerformed": false,
+  "tagOrPushPerformed": false,
+  "fixturesCommittedButExcludedFromFutureTemplateSave": 130
+}
