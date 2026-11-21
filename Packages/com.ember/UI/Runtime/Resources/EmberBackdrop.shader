@@ -47,12 +47,15 @@ Shader "Ember/UI/Backdrop"
             half4 frag(v2f i):SV_Target
             {
                 float2 halfSize=i.uv.zw*.5;
-                float radius=(i.optics.w>.5 && i.uv.y>.5)?0:i.shape.x;
+                // Viewport fills use a negative radius for exact quad coverage. Ordinary glass
+                // always supplies a nonnegative radius and retains its rounded SDF/edge lighting.
+                bool hardRectangle=i.shape.x<0;
+                float radius=hardRectangle?0:((i.optics.w>.5 && i.uv.y>.5)?0:i.shape.x);
                 float2 q=abs((i.uv.xy-.5)*i.uv.zw)-halfSize+radius;
                 float d=length(max(q,0))+min(max(q.x,q.y),0)-radius;
                 float aa=max(fwidth(d),.001);
-                float coverage=saturate(.5-d/aa);
-                float edge=1-saturate((-d-max(i.shape.z,aa))/aa);
+                float coverage=hardRectangle?1:saturate(.5-d/aa);
+                float edge=hardRectangle?0:1-saturate((-d-max(i.shape.z,aa))/aa);
                 float2 uv=i.screen.xy/i.screen.w;
                 half3 bg=tex2D(_MainTex,uv).rgb;
                 // A broad frosted wash and a soft inner bevel give glass volume at every size.

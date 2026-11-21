@@ -31,6 +31,7 @@ namespace Game.UI
             var launcher = GameLauncher.Instance;
             EUIBackdrop.DefaultSettings = Resources.Load<EUIBackdropSettings>("Config/UIFoundation/EUIBackdropSettings");
             EUIBackdrop.RequestInstallation(launcher.MainCamera, launcher.UICamera, launcher.UIRoot.transform);
+            EUIManager.Instance.SetViewportProjectDefault(Resources.Load<EUIViewportProfile>("Config/UIFoundation/OpaqueUIViewport"));
             UIFrameRatePolicy.Initialize();
             // 跟随 GameLauncher 会话和 PlayerLoop，关闭全部界面或暂停游戏时间也继续检查。
             var lifetime = launcher.Lifetime;

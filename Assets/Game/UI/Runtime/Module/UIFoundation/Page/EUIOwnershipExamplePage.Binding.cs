@@ -2,7 +2,7 @@
  * author       : Bingo
  * prefab name  : EUIOwnershipExamplePage
  * page name    : EUIOwnershipExamplePage
- * update time  : 2026/11/11 15:26:37
+ * update time  : 2026/11/20 19:05:51
  * ============================================================
  * 本文件为自动生成，请勿修改
 */

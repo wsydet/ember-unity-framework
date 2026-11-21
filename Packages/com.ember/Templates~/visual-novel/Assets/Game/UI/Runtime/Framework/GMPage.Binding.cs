@@ -2,7 +2,7 @@
  * author       : Bingo
  * prefab name  : GMPage
  * page name    : GMPage
- * update time  : 2026/10/27 12:14:31
+ * update time  : 2026/11/20 19:05:49
  * ============================================================
  * 本文件为自动生成，请勿修改
 */
@@ -40,7 +40,7 @@ namespace Game.UI
         private Toggle Tgl_Test;
 
         /// <summary>
-        /// Animator/EUISafeArea/Center/m_Panel_GM/Infos/ScrollRect/m_Scr_Test
+        /// Animator/EUISafeArea/Center/m_Panel_GM/Infos/ScrollRect/m_Scr_Test/Scroll
         /// </summary>
         private ScrollRect Scr_Test;
 

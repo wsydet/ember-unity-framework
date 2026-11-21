@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Static shared SDF policy check; does not simulate TMP packing or Unity rendering."""
 import argparse
+import hashlib
 from pathlib import Path
 import re
 import subprocess
@@ -92,6 +93,41 @@ def verify_shared_ownership(read, source):
     print(f'PASS {source}: four immutable dynamic font recipes excluded from TMP build clearing; project-owned copies required')
 
 
+def verify_alibaba(read, source):
+    folder = 'SharedAssets/Fonts/AlibabaPuHuiTi3/'
+    names = ['AlibabaPuHuiTi3-Regular SDF', 'AlibabaPuHuiTi3-RegularL3 Supplement SDF',
+             'AlibabaPuHuiTi3-SemiBold SDF']
+    sources = ['AlibabaPuHuiTi-3-55-Regular', 'AlibabaPuHuiTi-3-55-RegularL3', 'AlibabaPuHuiTi-3-75-SemiBold']
+    guids = [re.search(r'^guid: ([0-9a-f]+)$', read(folder+n+'.asset.meta').decode('utf-8-sig'), re.M).group(1) for n in names]
+    for i, name in enumerate(names):
+        text = read(folder+name+'.asset').decode('utf-8-sig')
+        font_meta = read(folder+sources[i]+'.ttf.meta').decode('utf-8-sig')
+        source_guid = re.search(r'^guid: ([0-9a-f]+)$', font_meta, re.M).group(1)
+        for field, value in {'m_AtlasPopulationMode':'1', 'm_IsMultiAtlasTexturesEnabled':'1',
+                             'm_AtlasWidth':'1024', 'm_AtlasHeight':'1024', 'm_AtlasPadding':'9',
+                             'm_PointSize':'90', 'm_AtlasRenderMode':'4165', 'm_ClearDynamicDataOnBuild':'0',
+                             'm_SourceFontFileGUID':source_guid}.items():
+            if re.findall(r'^\s+'+field+r': (\S+)\s*$', text, re.M) != [value]:
+                raise ValueError(f'{source}: {name}: invalid {field}')
+        if f'm_SourceFontFile: {{fileID: 12800000, guid: {source_guid}, type: 3}}' not in text or 'includeFontData: 1' not in font_meta:
+            raise ValueError(f'{source}: {name}: source font must be embedded')
+        fallback = [guids[1], SYMBOL_GUID, guids[0]][i]
+        if not re.search(r'^  m_FallbackFontAssetTable:\n  - \{fileID: 11400000, guid: '+fallback+r', type: 2\}\n  m_', text, re.M):
+            raise ValueError(f'{source}: {name}: incorrect fallback chain')
+        material = re.search(r'^  m_Material: \{fileID: (-?\d+)\}', text, re.M)
+        atlas = re.search(r'^  m_AtlasTextures:\n  - \{fileID: (-?\d+)\}', text, re.M)
+        if not material or not atlas or material.group(1) == '0' or atlas.group(1) == '0':
+            raise ValueError(f'{source}: {name}: missing persistent material/atlas')
+        if f'--- !u!21 &{material.group(1)}' not in text or f'--- !u!28 &{atlas.group(1)}' not in text or f'm_Texture: {{fileID: {atlas.group(1)}}}' not in text:
+            raise ValueError(f'{source}: {name}: subasset references do not match')
+    if hashlib.sha256(read(folder+'LICENSE.txt')).hexdigest() != '51c6104a679ae05c8572a20fe21d1af034c0e53990e425100b9327714a56dc8c':
+        raise ValueError(f'{source}: complete supplied Alibaba font license changed')
+    catalog = read('SharedAssets/Resources/Ember/FontSkins/DefaultFontSkins.asset').decode('utf-8-sig')
+    if '  DefaultSkinId: 1' not in catalog or '  NextSkinId: 6' not in catalog or '  - Id: 5\n' not in catalog or '    EnumName: AlibabaPuHuiTi3' not in catalog:
+        raise ValueError(f'{source}: optional skin ID/default/counter changed')
+    print(f'PASS {source}: Alibaba original embedded sources, persistent TMP subassets, ownership policy, fallback chain, license and optional ID5')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--revision', default='HEAD')
@@ -100,16 +136,25 @@ def main():
     verify((ROOT/PATH).read_bytes(), (ROOT/(PATH+'.meta')).read_bytes(), 'workspace')
     verify_symbol_fallback(lambda path: (ROOT/'Packages/com.ember'/path).read_bytes(), 'workspace')
     verify_shared_ownership(lambda path: (ROOT/'Packages/com.ember'/path).read_bytes(), 'workspace')
+    verify_alibaba(lambda path: (ROOT/'Packages/com.ember'/path).read_bytes(), 'workspace')
     prefix = ':' if args.revision == ':' else args.revision + ':'
     def blob(path):
         return subprocess.check_output(['git', 'show', prefix+path], cwd=ROOT)
     verify(blob(PATH), blob(PATH+'.meta'), 'Git '+args.revision)
     verify_symbol_fallback(lambda path: blob('Packages/com.ember/' + path), 'Git '+args.revision)
     verify_shared_ownership(lambda path: blob('Packages/com.ember/' + path), 'Git '+args.revision)
+    included = subprocess.check_output(['git', 'ls-files' if args.revision == ':' else 'ls-tree',
+        *(['-z', '--'] if args.revision == ':' else ['-r', '--name-only', '-z', args.revision, '--']),
+        'Packages/com.ember/SharedAssets/Fonts/AlibabaPuHuiTi3'], cwd=ROOT)
+    if included:
+        verify_alibaba(lambda path: blob('Packages/com.ember/' + path), 'Git '+args.revision)
+    else:
+        print('SKIP Alibaba Git '+args.revision+': predates these new uncommitted font assets')
     if args.package_root:
         verify((args.package_root/REL).read_bytes(), (args.package_root/(REL+'.meta')).read_bytes(), 'consumer')
         verify_symbol_fallback(lambda path: (args.package_root/path).read_bytes(), 'consumer')
         verify_shared_ownership(lambda path: (args.package_root/path).read_bytes(), 'consumer')
+        verify_alibaba(lambda path: (args.package_root/path).read_bytes(), 'consumer')
     print('Static configuration only: execute SharedFontAtlasPlayModeTests and visually accept SceneUI in Unity.')
 
 

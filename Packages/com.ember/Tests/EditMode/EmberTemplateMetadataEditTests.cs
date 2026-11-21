@@ -28,7 +28,7 @@ namespace Ember.UI.Tests
         public void SetUp()
         {
             _testRoot = Path.Combine(
-                Path.GetTempPath(),
+                Path.GetFullPath("Library"),
                 "EmberTemplateMetadataTests",
                 Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(_testRoot);

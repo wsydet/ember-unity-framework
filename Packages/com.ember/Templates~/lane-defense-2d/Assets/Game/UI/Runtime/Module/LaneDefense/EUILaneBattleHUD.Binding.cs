@@ -2,7 +2,7 @@
  * author       : Bingo
  * prefab name  : EUILaneBattleHUD
  * page name    : EUILaneBattleHUD
- * update time  : 2026/10/29 14:28:44
+ * update time  : 2026/11/21 17:08:12
  * ============================================================
  * 本文件为自动生成，请勿修改
 */

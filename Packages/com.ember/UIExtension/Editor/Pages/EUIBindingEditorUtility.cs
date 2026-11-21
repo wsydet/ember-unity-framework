@@ -38,6 +38,7 @@ namespace Ember.UIExtension.Editor
         public EUIBackdropSettings BackdropSettingsOverride;
         public bool? HasBackdropSettingsOverride;
         public int? BackdropSchema;
+        public EUIViewportSettings? Viewport;
         public float? FadeInTime, FadeOutTime;
         public bool IsDeletionProtected;
         public bool IsPage;
@@ -213,6 +214,7 @@ namespace Ember.UIExtension.Editor
                 BackdropSettingsOverride = binding.BackdropSettingsOverride,
                 HasBackdropSettingsOverride = true,
                 BackdropSchema = binding.BackdropSchema,
+                Viewport = binding.GetComponent<EUIViewportSurface>() ? binding.GetComponent<EUIViewportSurface>().Settings : (EUIViewportSettings?)null,
                 ClickMaskToClose = binding.ClickMaskToClose,
                 UsePresetFade = binding.UsePresetFade,
                 UseTransitionBlock = binding.UseTransitionBlock,
@@ -285,6 +287,8 @@ namespace Ember.UIExtension.Editor
             }
             SetPageInfo(binding, snapshot.PageName, snapshot.ClassPath, snapshot.ClassName,
                 snapshot.IsPage, snapshot.PageType, snapshot.NoCodeGen, snapshot.FixedSortingOrder);
+            if (snapshot.Viewport.HasValue && snapshot.IsPage)
+                EUIViewportEditorUtility.Apply(binding.gameObject, snapshot.Viewport.Value);
             SetOptionalCodeFeatures(binding, snapshot.UseUIUpdate,
                 snapshot.GenerateAutoCreateClickableMaskOverride,
                 snapshot.GenerateOnClickMaskOverride);
@@ -352,6 +356,8 @@ namespace Ember.UIExtension.Editor
             bool isPopup = request.IsPage && (request.PageType == PageType.Popup
                 || request.PageType == PageType.FullScreenPopup);
             var pageType = request.IsPage ? request.PageType : PageType.MainPage;
+            if (request.IsPage && request.Viewport.HasValue)
+                EUIViewportEditorUtility.Apply(binding.gameObject, request.Viewport.Value);
             using (var so = new SerializedObject(binding))
             {
                 so.FindProperty(CodePathModeProperty).intValue = (int)request.CodePathMode;

@@ -82,4 +82,4 @@ scope 独占目标属性，重复 target 跨 scope/不同 slot 拒绝。同 slot
 
 框架级 `ember-ui-feature-bind` 以 Prefab GUID、owner Logic、slotId、featureId 定位接入，首次创建配置/条件/接线并显式启用，第二次复用身份改门槛/组合。运行前检查 `ui-feature-bind-v1` 及上述实际 API；旧包通过 UPM Manager 正式升级，不修改 PackageCache 或静默升级 manifest。
 
-技能源 `.agents/skills` 与正式 `AISkills~/` bundle 分别维护。当前工作区的0.27.0不是发布声明；正式分发需技能源提交后由正式脚本构建/检查，再发布和消费端安装。隔离 fixture 验证不等于外部产品或已发布包通过。
+技能源 `.agents/skills` 与正式 `AISkills~/` bundle 分别维护。本能力准备随0.28.0交付，技能最低版本为0.28.0且保留真实API能力检查；已发布0.27.0不具备本轮能力。当前0.28.0候选不是已发布声明；正式分发需技能源提交后由正式脚本构建/检查，再发布和消费端安装。隔离 fixture 验证不等于外部产品或已发布包通过。

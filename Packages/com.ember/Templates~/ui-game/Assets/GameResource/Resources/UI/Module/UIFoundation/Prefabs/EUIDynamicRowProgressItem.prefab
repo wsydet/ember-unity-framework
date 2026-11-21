@@ -8,6 +8,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 793527333601327899, guid: 28fcf4ed35e930845bf65a8d66848536, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 3e7eb9902db92ae4daba9116603f2871, type: 2}
+    - target: {fileID: 793527333601327899, guid: 28fcf4ed35e930845bf65a8d66848536, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: -3081315422541949686, guid: 3e7eb9902db92ae4daba9116603f2871, type: 2}
     - target: {fileID: 1469958844223553740, guid: 28fcf4ed35e930845bf65a8d66848536, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5

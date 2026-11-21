@@ -19,6 +19,7 @@ namespace Game.State
     public class GameGameplayState : GameplayState
     {
         private NarrativeModule _narrative;
+        private System.IDisposable _viewportContext;
         private long _entryVersion;
         // [EmberManaged:begin OnGameplayEnter]
         protected override void OnGameplayEnter(object args)
@@ -31,6 +32,8 @@ namespace Game.State
             if (args is NovelPreparedGameRequest prepared) _narrative.BeginPrepared(prepared.Session);
             else _narrative.Begin(args as NovelNewGameRequest ?? new NovelNewGameRequest(), NovelSaveUI.Catalog);
             _narrative.PreparingEntryUnderCover = NovelSaveUI.IsStarting;
+            _viewportContext?.Dispose();
+            _viewportContext = EUIAppearanceBootstrap.EnterUIViewport();
             _narrative.MenuRequested += ReturnToMenu;
             _narrative.FatalRestoreError += ReportRestoreError;
             var session = _narrative.Session;
@@ -52,6 +55,7 @@ namespace Game.State
         protected override void OnGameplayExit()
         // [EmberManaged:end]
         {
+            _viewportContext?.Dispose(); _viewportContext = null;
             EUIManager.Instance.CloseAllPopups();
             NovelSaveUI.Module?.CancelLoad(); NovelSaveUI.Module?.Track(null);
             ++_entryVersion;

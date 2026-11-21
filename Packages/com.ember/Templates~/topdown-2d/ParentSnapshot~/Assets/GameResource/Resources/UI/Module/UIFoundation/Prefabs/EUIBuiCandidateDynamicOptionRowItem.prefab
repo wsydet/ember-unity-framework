@@ -24,6 +24,22 @@ PrefabInstance:
       propertyPath: bindings.Array.size
       value: 3
       objectReference: {fileID: 0}
+    - target: {fileID: 4866352430892587849, guid: 31e58672571f8fc45a944d3915096d0f, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 3e7eb9902db92ae4daba9116603f2871, type: 2}
+    - target: {fileID: 4866352430892587849, guid: 31e58672571f8fc45a944d3915096d0f, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: -3081315422541949686, guid: 3e7eb9902db92ae4daba9116603f2871, type: 2}
+    - target: {fileID: 6076801239528192325, guid: 31e58672571f8fc45a944d3915096d0f, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 3e7eb9902db92ae4daba9116603f2871, type: 2}
+    - target: {fileID: 6076801239528192325, guid: 31e58672571f8fc45a944d3915096d0f, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: -3081315422541949686, guid: 3e7eb9902db92ae4daba9116603f2871, type: 2}
     - target: {fileID: 7422248782698349816, guid: 31e58672571f8fc45a944d3915096d0f, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -108,6 +124,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: EUIBuiCandidateDynamicOptionRowItem
       objectReference: {fileID: 0}
+    - target: {fileID: 8679077980513930641, guid: 31e58672571f8fc45a944d3915096d0f, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 3e7eb9902db92ae4daba9116603f2871, type: 2}
+    - target: {fileID: 8679077980513930641, guid: 31e58672571f8fc45a944d3915096d0f, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: -3081315422541949686, guid: 3e7eb9902db92ae4daba9116603f2871, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

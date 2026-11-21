@@ -21,7 +21,7 @@ namespace Ember.UI.Tests
         #endregion
 
         #region 外部方法
-        [SetUp] public void SetUp() { _root = Path.Combine(Path.GetTempPath(), "EmberIO-" + Guid.NewGuid().ToString("N")); System.IO.Directory.CreateDirectory(_root); }
+        [SetUp] public void SetUp() { _root = Path.Combine(Path.GetFullPath("Library"), "EmberIO-" + Guid.NewGuid().ToString("N")); System.IO.Directory.CreateDirectory(_root); }
         [TearDown] public void TearDown() { O.Directory.Delete(_root, true); }
 
         [Test] public void Paths_DosUncDeviceDotAndEnumerationBoundaries()

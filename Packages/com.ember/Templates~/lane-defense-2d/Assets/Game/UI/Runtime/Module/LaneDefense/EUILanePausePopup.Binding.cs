@@ -2,7 +2,7 @@
  * author       : Bingo
  * prefab name  : EUILanePausePopup
  * page name    : EUILanePausePopup
- * update time  : 2026/10/29 14:28:45
+ * update time  : 2026/11/21 17:08:13
  * ============================================================
  * 本文件为自动生成，请勿修改
 */

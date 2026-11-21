@@ -8,8 +8,9 @@
 `Assets/GameResource/Resources/Config/FontSkins/EmberFontSkins.asset`，可随模板保存。
 包内默认库提供源配方。需要动态补字的项目应创建项目库，由工具生成一组项目自有字体资源；不按 UI 复制字库。
 
-预设为皮肤 1「思源宋体」、皮肤 2「钉钉进步体」、皮肤 3「阿里妈妈东方大楷」。
-每套预设有正文、标题、特殊文字三个字体选项，初始分别使用该皮肤的同一款字体。
+预设为皮肤 1「思源宋体」、皮肤 2「钉钉进步体」、皮肤 3「阿里妈妈东方大楷」及可选皮肤 5「阿里巴巴普惠体 3.0」。
+ID 4 保留给项目已有的 DefaultLightSans，不重排旧 ID；新增预设不改变默认皮肤 1。
+每套预设有正文、标题、特殊文字三个字体选项，前三套分别使用该皮肤的同一款字体，皮肤 5 按下方字重分配。
 可在面板添加/删除皮肤和字体选项，为同一皮肤的不同选项指定不同的 TMP Font Asset。
 “为此皮肤添加字体选项”只加入该皮肤，各皮肤允许不同数量的字体；顶部的“添加字体枚举”可一次加入所有皮肤。
 缺字回退通过对应 TMP Font Asset 的 `Fallback Font Assets` 配置；自动回退用于缺失字形，
@@ -74,7 +75,7 @@ text.SetFontSkin(-1, (int)Game.Fonts.FontSlotId.Body); // 固定当前字体
 ## 动态字体的可写归属（0.24.3）
 
 TMP 动态补字会修改字形表和 Atlas；Font Asset 本体 dirty=false 时，Atlas 子资源仍可能已被标脏。
-包内四份字体作为共享源保留 Dynamic、源 TTF、材质参数、fallback 和字重配方，但关闭源上的
+包内字体作为共享源保留 Dynamic、源 TTF、材质参数、fallback 和字重配方，但关闭源上的
 Clear Dynamic Data On Build，避免 TMP 的全工程构建预处理清空包资产。动态显示应使用项目生成资源。
 只关闭源构建清理不能替代引用迁移，也不能证明旧工程已经安全。
 
@@ -83,6 +84,7 @@ Clear Dynamic Data On Build，避免 TMP 的全工程构建预处理清空包资
 `Assets/GameResource/Resources/UI/Common/Fonts/EmberGenerated/<源GUID>/<源文件名>`。
 同一源 GUID 在项目中共享一份资源；TTF 和许可证继续引用包内源，不重复复制。
 生成器复制字体及其 Atlas/材质子资源，递归重定向共享 fallback 和字重引用，保持皮肤/槽位 ID。
+Assets 中的字体若间接依赖包内共享 fallback 或字重，也会生成隔离副本；原 Assets 字体不被重写，循环引用按源身份复用。
 已有项目生成资源不会被覆盖。生成资源保持 Dynamic 和 Multi Atlas 设置，并启用构建清理；
 Editor 动态缓存、构建清空及 Player 内存中的运行状态均由这些项目资产及 TMP 原有生命周期管理。
 不额外手动销毁共享源材质/Atlas，不引入每帧刷新或第二套字体渲染器。
@@ -111,3 +113,23 @@ TMPEx 在 TMP 的 Awake/OnEnable 准备之前选择映射字体，避免先用 P
 本轮只在框架夹具生成资源并定向验证，未更改、重部署或升级 Windward。消费项目应通过正式 UPM Manager
 取得0.24.3或后续包含该能力的版本，再执行资源差异迁移，保留活动模板部署身份，无需全量重新部署。
 详见[三项独立回归记录](../../../../docs/implementation/b03-player-exit-font-20261028.md)。
+
+## 阿里巴巴普惠体 3.0 可选皮肤
+
+源字体和真实 TMP 资源位于 SharedAssets/Fonts/AlibabaPuHuiTi3/。正文 Body（1）及特殊文字 Special（3）
+使用 AlibabaPuHuiTi-3-55-Regular.ttf；标题 Title（2）使用 AlibabaPuHuiTi-3-75-SemiBold.ttf。
+回退链为 Regular → RegularL3 → NotoSansSymbols2，SemiBold → Regular。
+RegularL3 是扩展汉字补充库，本身不包含常用汉字和拉丁字符，不应单独作为正文主字体。
+这里的 Special 沿用一般文字槽位；项目独立的图标/符号槽位应保留其专用字体。
+
+三份源 TTF 保持原字节，并通过源字体引用在构建中保留动态补字所需数据。三份 SDF 使用 Dynamic、
+90 点采样、9 像素 padding、1024×1024、多图集；项目应使用工具生成的可写字体、材质、图集和完整回退链。
+完整原授权在同目录 LICENSE.txt，归属与来源记录在 NOTICE.txt，字体授权不由框架许可证替代。
+来源记录来自用户提供的离线发行资料，不表示本轮重新完成官网在线核验。
+
+升级既有项目时，在项目库添加皮肤 5 后调用 SaveAndGenerate，确认 ID 无冲突并保留原默认。
+为跟随全局的 TMPEx 按其原语义调用 SetFontForSkin(5, 对应槽位)，即可使用运行时
+EmberFontSkins.SetSkin(5) 或字体皮肤窗口的会话切换验证，再切回原选择。
+固定字体（-1）、指定其他固定皮肤及普通 TMP 保持原外观；新增皮肤不会把它们强制改为全局跟随。
+当前 base 的既有 UI 使用固定字体或固定皮肤，不能把可选皮肤登记理解为现有页面已全部参与全局换肤。
+确需让某个文本参与时，通过 TMPEx 的“跟随全局皮肤”配置及对应槽位接入。

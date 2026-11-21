@@ -1,6 +1,6 @@
 {
     "schemaVersion": 1,
-    "inputDigest": "c879e26e82b5db50edf1ee94a7143e55a48e9f04059af0b5ac789ae515ec5cd7",
+    "inputDigest": "a13b6dc9a071a1606f9145dfbbd755d4088de3c86450c1edf22421093a7a546c",
     "entries": [
         {
             "id": "ember.actionbutton",
@@ -6257,6 +6257,60 @@
                     "properties": [
                         "children"
                     ]
+                },
+                {
+                    "id": "viewport-root",
+                    "role": "viewport-root",
+                    "targetId": "847b9816e9a8a724b95552cfe5e6dcd5:4329298751578118353",
+                    "path": "Viewport",
+                    "componentType": "UnityEngine.RectTransform",
+                    "state": "",
+                    "properties": []
+                },
+                {
+                    "id": "fullscreen-fill",
+                    "role": "fullscreen-fill",
+                    "targetId": "847b9816e9a8a724b95552cfe5e6dcd5:8332925356141581249",
+                    "path": "Viewport/FullscreenFill",
+                    "componentType": "Ember.UI.EUIViewportFillGraphic",
+                    "state": "",
+                    "properties": []
+                },
+                {
+                    "id": "device-outside-fill",
+                    "role": "device-outside-fill",
+                    "targetId": "847b9816e9a8a724b95552cfe5e6dcd5:8008870775087948466",
+                    "path": "Viewport/DeviceOutsideFill",
+                    "componentType": "Ember.UI.EUIViewportFillGraphic",
+                    "state": "",
+                    "properties": []
+                },
+                {
+                    "id": "aspect-outside-fill",
+                    "role": "aspect-outside-fill",
+                    "targetId": "847b9816e9a8a724b95552cfe5e6dcd5:8645230467613261007",
+                    "path": "Viewport/AspectOutsideFill",
+                    "componentType": "Ember.UI.EUIViewportFillGraphic",
+                    "state": "",
+                    "properties": []
+                },
+                {
+                    "id": "safe-area-root",
+                    "role": "safe-area-root",
+                    "targetId": "847b9816e9a8a724b95552cfe5e6dcd5:7321370155744956965",
+                    "path": "Animator/EUISafeArea",
+                    "componentType": "UnityEngine.RectTransform",
+                    "state": "",
+                    "properties": []
+                },
+                {
+                    "id": "content-root",
+                    "role": "content-root",
+                    "targetId": "847b9816e9a8a724b95552cfe5e6dcd5:4059971713483775257",
+                    "path": "Animator/EUISafeArea/Center/Content",
+                    "componentType": "UnityEngine.RectTransform",
+                    "state": "",
+                    "properties": []
                 }
             ]
         },
@@ -6345,6 +6399,60 @@
                     "properties": [
                         "children"
                     ]
+                },
+                {
+                    "id": "viewport-root",
+                    "role": "viewport-root",
+                    "targetId": "a7dab034ad3eeb141af5b2e88cb8145e:2398898072313646393",
+                    "path": "Viewport",
+                    "componentType": "UnityEngine.RectTransform",
+                    "state": "",
+                    "properties": []
+                },
+                {
+                    "id": "fullscreen-fill",
+                    "role": "fullscreen-fill",
+                    "targetId": "a7dab034ad3eeb141af5b2e88cb8145e:4969092290400039281",
+                    "path": "Viewport/FullscreenFill",
+                    "componentType": "Ember.UI.EUIViewportFillGraphic",
+                    "state": "",
+                    "properties": []
+                },
+                {
+                    "id": "device-outside-fill",
+                    "role": "device-outside-fill",
+                    "targetId": "a7dab034ad3eeb141af5b2e88cb8145e:6034137842819909635",
+                    "path": "Viewport/DeviceOutsideFill",
+                    "componentType": "Ember.UI.EUIViewportFillGraphic",
+                    "state": "",
+                    "properties": []
+                },
+                {
+                    "id": "aspect-outside-fill",
+                    "role": "aspect-outside-fill",
+                    "targetId": "a7dab034ad3eeb141af5b2e88cb8145e:45278585606028808",
+                    "path": "Viewport/AspectOutsideFill",
+                    "componentType": "Ember.UI.EUIViewportFillGraphic",
+                    "state": "",
+                    "properties": []
+                },
+                {
+                    "id": "safe-area-root",
+                    "role": "safe-area-root",
+                    "targetId": "a7dab034ad3eeb141af5b2e88cb8145e:5404271330211719673",
+                    "path": "Animator/EUISafeArea",
+                    "componentType": "UnityEngine.RectTransform",
+                    "state": "",
+                    "properties": []
+                },
+                {
+                    "id": "content-root",
+                    "role": "content-root",
+                    "targetId": "a7dab034ad3eeb141af5b2e88cb8145e:8139027076076896729",
+                    "path": "Animator/EUISafeArea/Center/Content",
+                    "componentType": "UnityEngine.RectTransform",
+                    "state": "",
+                    "properties": []
                 }
             ]
         },

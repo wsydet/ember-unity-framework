@@ -21,6 +21,24 @@
       "path": "SharedAssets/Fonts/NotoSerifSC/NotoSerifSC.ttf",
       "length": 25125512,
       "sha256": "050080D9255A86808F2945BFFAC582B31EF32BC36411CE29563B4961670C66F9"
+    },
+    {
+      "path": "SharedAssets/Fonts/AlibabaPuHuiTi3/AlibabaPuHuiTi-3-55-Regular.ttf",
+      "length": 8532824,
+      "sha256": "BE33BC8D45CED30FA5C542F6F056565BAF85003D4E079522110D76016F8A04E2",
+      "requiredCharacters": "中文ABC"
+    },
+    {
+      "path": "SharedAssets/Fonts/AlibabaPuHuiTi3/AlibabaPuHuiTi-3-55-RegularL3.ttf",
+      "length": 21725156,
+      "sha256": "CB7DECB86F3769CEC819108F49587BC4D08D921576BCE0987943CC35B4F91655",
+      "requiredCharacters": "𠀀𠀁𠀂"
+    },
+    {
+      "path": "SharedAssets/Fonts/AlibabaPuHuiTi3/AlibabaPuHuiTi-3-75-SemiBold.ttf",
+      "length": 8375164,
+      "sha256": "463818F16D73E8BCA7C4A1478DB0304BD0AAAAEB6C689476744D4713AA0BD7DC",
+      "requiredCharacters": "中文ABC"
     }
   ]
 }

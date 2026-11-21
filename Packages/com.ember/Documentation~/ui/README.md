@@ -59,4 +59,5 @@ SceneUI 的气泡就是 Item，见 [SceneUI 接入](../scene-ui/README.md)。
 - [缓冲进度条](buffered-progress-bar.md)：即时主条、独立慢尾、白条收缩/淡出、真实数值文字和正式 Extension 绑定。
 - [可选通用红点](../manual/ui-red-dot.md)：业务当前读取与变化流、传播森林、EUI Scope、可扩展策略和旧模板迁移。
 - [Popup 背景效果](popup-backdrop.md)：默认 Blur、逐页 Solid、旧配置迁移、URP17 安装与生命周期。
+- [视口背景与内容区域](viewport-background.md)：显式上下文、不透明保证、安全区和设计留白、页面接管与正式骨架。
 - [柔光玻璃控件](soft-glass.md)：共享采样、圆角 token、材质与裁切契约。

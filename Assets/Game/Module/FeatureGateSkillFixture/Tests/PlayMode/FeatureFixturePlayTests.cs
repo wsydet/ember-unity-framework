@@ -26,7 +26,8 @@ namespace Game.FeatureGateSkillFixture.Tests
     public sealed class FeatureFixturePlayTests
     {
         private const string PREFAB = "Assets/GameResource/Resources/UI/Module/FeatureGateSkillFixture/Prefabs/FeatureGateFixturePage.prefab";
-        private const string EVIDENCE = ".utmp/ember-workflow/20261120-ui-feature-gate/evidence";
+        private static string EVIDENCE => Environment.GetEnvironmentVariable("EMBER_UI_VALIDATION_EVIDENCE") is string root && !string.IsNullOrEmpty(root)
+            ? Path.Combine(root, "feature-gate") : ".utmp/ember-workflow/20261120-ui-feature-gate/evidence";
         private static readonly EUIPageDef Definition = new(PREFAB, UILayer.Normal, PageType.MainPage);
         private readonly List<GameObject> _owned = new();
         private readonly Dictionary<FieldInfo, object> _previous = new();

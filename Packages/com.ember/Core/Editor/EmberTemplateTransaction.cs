@@ -41,6 +41,7 @@ namespace Ember.Core.Editor
             var stagedAssets = Path.Combine(stageRoot, "Assets");
             var stagedSnapshot = Path.Combine(stageRoot, "ParentSnapshot~", "Assets");
             var stagedMetadata = Path.Combine(stageRoot, "template.json");
+            var commitOptions = EmberTemplateCommitOptions.ForWindows(stageRoot, 2);
 
             try
             {
@@ -98,25 +99,42 @@ namespace Ember.Core.Editor
                     request.ParentSnapshotAssetsPath,
                     request.Plan.SnapshotContentHash,
                     "父模板基线（提交前复核）");
-                CommitPreparedTargets(
-                    new[]
-                    {
-                        new TemplateTransactionTarget(
-                            stagedAssets,
-                            request.ChildAssetsPath),
-                        new TemplateTransactionTarget(
-                            stagedSnapshot,
-                            request.ParentSnapshotAssetsPath),
-                        new TemplateTransactionTarget(
-                            stagedMetadata,
-                            Path.Combine(request.ChildTemplateRoot, "template.json"))
-                    },
-                    request.FaultInjector);
+                if (commitOptions != null) commitOptions.ValidateOriginalData = (i, path) =>
+                    ValidateLiveAssets(path, i == 0 ? request.Plan.ChildContentHash : request.Plan.SnapshotContentHash, "同步原始数据（guard 内）");
+                if (commitOptions != null) commitOptions.ValidateData = (i, path) =>
+                {
+                    if (!EmberTemplateInheritanceEngine.TryValidateTemplateAssets(path, out string actual, out string error)
+                        || actual != (i == 0 ? contentHash : request.Parent.contentHash))
+                        throw new IOException("同步落位资源/GUID/hash 验证失败：" + path + " " + error);
+                };
+                if (commitOptions != null) UnityEditor.AssetDatabase.DisallowAutoRefresh();
+                try
+                {
+                    CommitPreparedTargets(
+                        new[]
+                        {
+                            new TemplateTransactionTarget(
+                                stagedAssets,
+                                request.ChildAssetsPath),
+                            new TemplateTransactionTarget(
+                                stagedSnapshot,
+                                request.ParentSnapshotAssetsPath),
+                            new TemplateTransactionTarget(
+                                stagedMetadata,
+                                Path.Combine(request.ChildTemplateRoot, "template.json"))
+                        },
+                        request.FaultInjector, commitOptions);
+                }
+                finally { if (commitOptions != null) UnityEditor.AssetDatabase.AllowAutoRefresh(); }
                 return updated;
             }
             finally
             {
-                try { CleanPath(stageRoot); }
+                try
+                {
+                    if (commitOptions?.RetainStage != true) CleanPath(stageRoot);
+                    else EmberDebug.LogWarning(LogTags.CoreEditor, "保留同步恢复现场：" + stageRoot);
+                }
                 catch (Exception error) { EmberDebug.LogWarning(LogTags.CoreEditor, $"暂存目录清理失败 [{stageRoot}]：{error}"); }
             }
         }
@@ -163,11 +181,12 @@ namespace Ember.Core.Editor
         /// </summary>
         internal static void CommitPreparedTargets(
             IReadOnlyList<TemplateTransactionTarget> targets,
-            Action<int> faultInjector = null)
+            Action<int> faultInjector = null,
+            EmberTemplateCommitOptions options = null)
         {
             if (System.Threading.Interlocked.CompareExchange(ref _commitActive, 1, 0) != 0)
                 throw new InvalidOperationException("模板事务正在提交，拒绝并发或嵌套提交。");
-            try { CommitPreparedTargetsCore(targets, faultInjector); }
+            try { CommitPreparedTargetsCore(targets, faultInjector, options); }
             finally
             {
                 System.Threading.Volatile.Write(ref _commitActive, 0);
@@ -177,62 +196,135 @@ namespace Ember.Core.Editor
         }
 
         private static void CommitPreparedTargetsCore(
-            IReadOnlyList<TemplateTransactionTarget> targets, Action<int> faultInjector)
+            IReadOnlyList<TemplateTransactionTarget> targets, Action<int> faultInjector, EmberTemplateCommitOptions options)
         {
             if (targets == null || targets.Count == 0)
                 throw new ArgumentException("事务目标不能为空。", nameof(targets));
-
             ValidateTargets(targets);
-            var states = new List<TemplateTransactionState>();
-            try
+            EmberTemplateCommitPlanner plan;
+            try { plan = options == null ? null : EmberTemplateCommitPlanner.Build(targets, options); }
+            catch (Exception error)
             {
-                for (int i = 0; i < targets.Count; i++)
+                if (options != null)
                 {
-                    var target = targets[i];
-                    var state = new TemplateTransactionState(target);
-                    states.Add(state);
-                    EnsureParentDirectory(target.DestinationPath);
-                    ValidatePathLinks(target.DestinationPath);
-                    ValidatePathLinks(state.BackupPath);
-                    if (PathExists(state.BackupPath))
-                        throw new IOException("事务备份已被占用，保留未知备份：" + state.BackupPath);
-                    if (PathExists(target.DestinationPath))
-                    {
-                        MovePath(target.DestinationPath, state.BackupPath);
-                        state.BackupCreated = true;
-                    }
-                }
-
-                for (int i = 0; i < states.Count; i++)
-                {
-                    var state = states[i];
-                    if (PathExists(state.Target.StagedPath))
-                    {
-                        MovePath(state.Target.StagedPath, state.Target.DestinationPath);
-                        state.NewContentPlaced = true;
-                    }
-
-                    faultInjector?.Invoke(i);
-                }
-            }
-            catch (Exception commitError)
-            {
-                try { Rollback(states); }
-                catch (Exception rollbackError)
-                {
-                    // 两种错误都必须保留；否则回滚失败会遮掉首次提交失败的路径与原因。
-                    throw new IOException(
-                        "模板提交与回滚均失败；请保留 *.ember-backup~，依据内部两项异常检查原始失败及恢复状态。",
-                        new AggregateException(commitError, rollbackError));
+                    EmberTemplateCommitPlanner.Annotate(error, TemplateCommitPhase.Plan, -1, -1, options.StageRoot);
+                    if (options.RetainStage) error.Data["EmberRetainStage"] = options.StageRoot;
                 }
                 throw;
             }
-
-            foreach (var state in states)
+            var states = plan == null
+                ? targets.Select((target, i) => new TemplateTransactionState(target, i)).ToList()
+                : plan.Nodes.Select(node => new TemplateTransactionState(node.Target, node.LogicalIndex, node)).ToList();
+            Exception primary = null;
+            try
             {
-                if (!state.BackupCreated) continue;
-                try { CleanPath(state.BackupPath); }
-                catch (Exception error) { EmberDebug.LogWarning(LogTags.CoreEditor, $"模板已提交；事务备份清理失败，保留残留 [{state.BackupPath}]：{error}"); }
+                try
+                {
+                    plan?.PrepareRecovery();
+                    foreach (var state in states)
+                    {
+                        var target = state.Target;
+                        if (plan == null) EnsureParentDirectory(target.DestinationPath);
+                        else
+                        {
+                            plan.EnsureParent(target.DestinationPath, state.LogicalIndex, state.PhysicalIndex);
+                            plan.EnsureParent(state.BackupPath, state.LogicalIndex, state.PhysicalIndex);
+                        }
+                        ValidatePathLinks(target.DestinationPath);
+                        ValidatePathLinks(state.BackupPath);
+                        if (PathExists(state.BackupPath)) throw new IOException("事务备份已被占用，保留未知备份：" + state.BackupPath);
+                        try
+                        {
+                            plan?.Hit(TemplateCommitPhase.BeforeBackup, state.LogicalIndex, state.PhysicalIndex, target.DestinationPath);
+                            state.Node?.OldTree.Verify(target.DestinationPath);
+                            if (PathExists(target.DestinationPath))
+                            {
+                                MovePath(target.DestinationPath, state.BackupPath);
+                                state.BackupCreated = true;
+                                if (state.Node != null) state.Node.BackupCreated = true;
+                                state.Node?.OldTree.Verify(state.BackupPath);
+                            }
+                            plan?.Hit(TemplateCommitPhase.AfterBackup, state.LogicalIndex, state.PhysicalIndex, target.DestinationPath);
+                        }
+                        catch (Exception error)
+                        {
+                            EmberTemplateCommitPlanner.Annotate(error, TemplateCommitPhase.BeforeBackup, state.LogicalIndex, state.PhysicalIndex, target.DestinationPath);
+                            throw;
+                        }
+                    }
+                    // 数据逻辑组在 metadata/editing 之前完成验证；所有组仍共用全部旧备份。
+                    for (int logical = 0; logical < targets.Count; logical++)
+                    {
+                        foreach (var state in states.Where(s => s.LogicalIndex == logical))
+                        {
+                            try
+                            {
+                                plan?.Hit(TemplateCommitPhase.BeforePlace, logical, state.PhysicalIndex, state.Target.DestinationPath);
+                                state.Node?.NewTree.Verify(state.Target.StagedPath);
+                                if (PathExists(state.Target.StagedPath))
+                                {
+                                    MovePath(state.Target.StagedPath, state.Target.DestinationPath);
+                                    state.NewContentPlaced = true;
+                                    if (state.Node != null) state.Node.NewContentPlaced = true;
+                                }
+                                plan?.Hit(TemplateCommitPhase.AfterPlace, logical, state.PhysicalIndex, state.Target.DestinationPath);
+                            }
+                            catch (Exception error)
+                            {
+                                EmberTemplateCommitPlanner.Annotate(error, TemplateCommitPhase.BeforePlace, logical, state.PhysicalIndex, state.Target.DestinationPath);
+                                throw;
+                            }
+                        }
+                        plan?.VerifyGroup(logical);
+                        faultInjector?.Invoke(logical);
+                    }
+                    plan?.VerifyAll(false);
+                }
+                catch (Exception commitError)
+                {
+                    primary = commitError;
+                    try { Rollback(states, plan); }
+                    catch (Exception rollbackError)
+                    {
+                        primary = new IOException("模板提交与回滚均失败；请保留备份与暂存恢复资料。", new AggregateException(commitError, rollbackError));
+                        plan?.Retain(primary);
+                        throw primary;
+                    }
+                    if (options?.RetainStage == true) plan?.Retain(commitError);
+                    throw;
+                }
+
+                foreach (var state in states)
+                {
+                    if (!state.BackupCreated) continue;
+                    try
+                    {
+                        plan?.Hit(TemplateCommitPhase.Cleanup, state.LogicalIndex, state.PhysicalIndex, state.BackupPath);
+                        state.Node?.OldTree.Verify(state.BackupPath);
+                        CleanPath(state.BackupPath);
+                    }
+                    catch (Exception error)
+                    {
+                        if (plan != null) EmberTemplateCommitPlanner.Annotate(error, TemplateCommitPhase.Cleanup, state.LogicalIndex, state.PhysicalIndex, state.BackupPath);
+                        plan?.Retain(error);
+                        EmberDebug.LogWarning(LogTags.CoreEditor, $"模板已提交；事务备份清理失败，保留残留 [{state.BackupPath}]：{error}");
+                        if (plan != null) break;
+                    }
+                }
+                if (options != null) EmberDebug.Log(LogTags.CoreEditor, options.Summary);
+            }
+            finally
+            {
+                if (plan != null)
+                {
+                    try { plan.Dispose(); }
+                    catch (Exception cleanup)
+                    {
+                        plan.Retain(cleanup);
+                        if (primary != null) primary.Data["EmberStageCleanupException"] = cleanup;
+                        EmberDebug.LogWarning(LogTags.CoreEditor, $"{(primary == null ? "模板已提交；" : "") }Recovery 清理待办，保留 [{options.StageRoot}]：{cleanup}");
+                    }
+                }
             }
         }
 
@@ -686,7 +778,7 @@ namespace Ember.Core.Editor
             }
         }
 
-        private static void Rollback(List<TemplateTransactionState> states)
+        private static void Rollback(List<TemplateTransactionState> states, EmberTemplateCommitPlanner plan = null)
         {
             var rollbackErrors = new List<Exception>();
             for (int i = states.Count - 1; i >= 0; i--)
@@ -694,17 +786,32 @@ namespace Ember.Core.Editor
                 var state = states[i];
                 try
                 {
-                    if (state.NewContentPlaced && PathExists(state.Target.DestinationPath))
-                        CleanPath(state.Target.DestinationPath);
-                    if (state.BackupCreated && PathExists(state.BackupPath))
-                        MovePath(state.BackupPath, state.Target.DestinationPath);
+                    plan?.Hit(TemplateCommitPhase.Rollback, state.LogicalIndex, state.PhysicalIndex, state.Target.DestinationPath);
+                    if (state.NewContentPlaced)
+                    {
+                        state.Node?.NewTree.Verify(state.Target.DestinationPath);
+                        if (PathExists(state.Target.DestinationPath)) CleanPath(state.Target.DestinationPath);
+                    }
+                    if (state.BackupCreated)
+                    {
+                        if (plan != null && PathExists(state.Target.DestinationPath))
+                            throw new IOException("恢复目标含未知内容，保留：" + state.Target.DestinationPath);
+                        state.Node?.OldTree.Verify(state.BackupPath);
+                        if (PathExists(state.BackupPath)) MovePath(state.BackupPath, state.Target.DestinationPath);
+                    }
                 }
                 catch (Exception ex)
                 {
+                    if (plan != null) EmberTemplateCommitPlanner.Annotate(ex, TemplateCommitPhase.Rollback, state.LogicalIndex, state.PhysicalIndex, state.Target.DestinationPath);
                     rollbackErrors.Add(new IOException($"恢复失败，目标 [{state.Target.DestinationPath}]，备份 [{state.BackupPath}]；请保留相关文件。", ex));
                 }
             }
 
+            if (plan != null)
+            {
+                try { plan.RollbackParents(); } catch (Exception error) { rollbackErrors.Add(error); }
+                try { plan.VerifyAll(true); } catch (Exception error) { rollbackErrors.Add(error); }
+            }
             if (rollbackErrors.Count != 0)
             {
                 throw new IOException(
@@ -778,6 +885,9 @@ namespace Ember.Core.Editor
 
             internal TemplateTransactionTarget Target { get; }
             internal string BackupPath { get; }
+            internal int LogicalIndex { get; }
+            internal int PhysicalIndex => Node?.PhysicalIndex ?? LogicalIndex;
+            internal EmberTemplateCommitNode Node { get; }
             internal bool BackupCreated { get; set; }
             internal bool NewContentPlaced { get; set; }
 
@@ -787,10 +897,12 @@ namespace Ember.Core.Editor
 
             #region 外部方法
 
-            internal TemplateTransactionState(TemplateTransactionTarget target)
+            internal TemplateTransactionState(TemplateTransactionTarget target, int logicalIndex, EmberTemplateCommitNode node = null)
             {
                 Target = target;
-                BackupPath = Path.GetFullPath(target.DestinationPath) + BackupSuffix;
+                LogicalIndex = logicalIndex;
+                Node = node;
+                BackupPath = node?.BackupPath ?? Path.GetFullPath(target.DestinationPath) + BackupSuffix;
             }
 
             #endregion

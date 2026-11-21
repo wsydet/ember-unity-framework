@@ -19,9 +19,22 @@ namespace Ember.UIExtension.Editor
         private static TMP_FontAsset CopyFont(TMP_FontAsset source, string folder,
             Dictionary<TMP_FontAsset, TMP_FontAsset> copies)
         {
-            if (!source || !AssetDatabase.GetAssetPath(source).StartsWith(SHARED_ROOT, StringComparison.Ordinal)) return source;
-            if (copies.TryGetValue(source, out var known)) return known;
+            if (!source) return source;
             string sourcePath = AssetDatabase.GetAssetPath(source);
+            if (!sourcePath.StartsWith(SHARED_ROOT, StringComparison.Ordinal))
+            {
+                // An Assets font may still borrow a mutable shared fallback/weight font.
+                // Copy that source rather than rewriting a user's font or its material.
+                if (!sourcePath.StartsWith("Assets/", StringComparison.Ordinal)
+                    || sourcePath.StartsWith(folder + "/", StringComparison.Ordinal)) return source;
+                bool sharedDependency = false;
+                foreach (var dependency in AssetDatabase.GetDependencies(sourcePath, true))
+                    if (dependency.StartsWith(SHARED_ROOT, StringComparison.Ordinal)
+                        && AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(dependency))
+                    { sharedDependency = true; break; }
+                if (!sharedDependency) return source;
+            }
+            if (copies.TryGetValue(source, out var known)) return known;
             string sourceFolder = folder + "/" + AssetDatabase.AssetPathToGUID(sourcePath);
             if (!AssetDatabase.IsValidFolder(sourceFolder))
                 AssetDatabase.CreateFolder(folder, AssetDatabase.AssetPathToGUID(sourcePath));

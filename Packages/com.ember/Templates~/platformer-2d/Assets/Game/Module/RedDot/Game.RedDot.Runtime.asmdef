@@ -1,0 +1,5 @@
+{
+  "name": "Game.RedDot.Runtime",
+  "references": ["Ember.RedDot.Runtime", "Ember.RedDot.Integration", "Ember.Basic.Runtime", "Ember.Core.Runtime", "UniRx"],
+  "autoReferenced": true
+}

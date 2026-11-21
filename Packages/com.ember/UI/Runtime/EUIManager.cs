@@ -79,6 +79,7 @@ namespace Ember.UI
             public Action<EUIPage> OnComplete;
             public Func<bool> IsCurrent;
             public EUIPage ParentPage; // SubPage 时非空
+            public EUIViewportSettings Viewport;
         }
 
         private sealed class ShowPresentation
@@ -152,6 +153,7 @@ namespace Ember.UI
         private void StopSessionPresentation()
         {
             _sessionStopped = true;
+            StopViewport();
             _presentations.Clear();
             foreach (var request in new List<PreloadRequest>(_preloads.Values))
                 DiscardPreload(request, notify: false);
@@ -629,6 +631,7 @@ namespace Ember.UI
         /// </summary>
         void IEmberUpdate.Update()
         {
+            _viewport?.Tick();
             CheckDestroyedPresentations();
             ProcessShowQueue();
             _viewEngine.BroadcastPageUpdate();
@@ -692,7 +695,7 @@ namespace Ember.UI
 
         #region 内部方法
 
-        private void EnqueueShow(EUIPageDef pageDef, object args, Action<EUIPage> onComplete, EUIPage parentPage = null, Func<bool> isCurrent = null)
+        private void EnqueueShow(EUIPageDef pageDef, object args, Action<EUIPage> onComplete, EUIPage parentPage = null, Func<bool> isCurrent = null, EUIViewportSettings viewport = default)
         {
             if (_sessionStopped) throw new OperationCanceledException("UI 会话已停止。");
             // SubPage 必须经 ShowSubPage 带父页面打开（对标 Burner：禁止全局入口打开 SubPage），否则会成为无归属的孤儿页
@@ -709,6 +712,7 @@ namespace Ember.UI
                 OnComplete = onComplete,
                 IsCurrent = isCurrent,
                 ParentPage = parentPage,
+                Viewport = viewport,
             });
         }
 
@@ -747,7 +751,7 @@ namespace Ember.UI
             var openedPage = FindVisiblePresentation(req);
             if (openedPage != null)
             {
-                _viewEngine.ReopenPage(openedPage, req.Args, () => req.OnComplete?.Invoke(openedPage));
+                _viewEngine.ReopenPageWithViewport(openedPage, req.Args, req.Viewport, () => req.OnComplete?.Invoke(openedPage));
                 return;
             }
 
@@ -798,7 +802,7 @@ namespace Ember.UI
         {
             if (request.EUIPageDef.PageType == PageType.SubPage || request.Args is EUICurtainOpenArgs) return null;
             var page = _context.FindOpenedPage(request.EUIPageDef);
-            return page != null && CanPresent(page) ? page : null;
+            return page != null && CanPresent(page) && (page.State == PageState.Opened || page.State == PageState.Paused || page.State == PageState.ViewHidden) ? page : null;
         }
 
         private ShowPresentation FindPresentation(ShowRequest request, ShowPresentation except = null)
@@ -889,7 +893,7 @@ namespace Ember.UI
                 {
                     if (page != null && CanPresent(page) &&
                         ((openedHere && i == presentation.InitialRequestIndex) ||
-                         _viewEngine.RefreshOpenedPage(page, request.Args)))
+                         _viewEngine.RefreshOpenedPage(page, request.Args, request.Viewport)))
                         result = page;
                 }
                 catch (Exception error)
@@ -953,6 +957,7 @@ namespace Ember.UI
             {
                 var curtain = (req.Args as EUICurtainOpenArgs)?.Session;
                 page.EUIPageDef = pageDef;
+                page.ViewportOverride = req.Viewport;
                 curtain?.PageAttached?.Invoke(page);
                 // 扩展点：允许 uiextension 等外部包配置 Logic（CreateLogic 内部防重，重复调用安全）
                 OnPageCreated?.Invoke(page);
@@ -1236,7 +1241,7 @@ namespace Ember.UI
                 if (page.IsDisposed) { HideBgMaskForPopup(page, false); continue; }
                 var mask = _activeMasks[page];
                 if (!mask) { _activeMasks.Remove(page); continue; }
-                bool visible = page.GameObject.activeInHierarchy && page.State != PageState.ViewHidden;
+                bool visible = page.GameObject.activeInHierarchy && page.State != PageState.ViewHidden && !page.RenderingCovered;
                 if (mask.activeSelf == visible) continue;
                 if (!visible) mask.SetActive(false);
                 else { HideBgMaskForPopup(page, false); ShowBgMaskForPopup(page); }
@@ -1247,7 +1252,13 @@ namespace Ember.UI
         {
             EUIBackdrop.MarkOrderDirty();
             var type = page.EUIPageDef?.PageType;
-            if (type != PageType.Popup && type != PageType.FullScreenPopup) return true;
+            _viewport?.Prepare(page, _context.CurrentMainPage);
+            if (type != PageType.Popup && type != PageType.FullScreenPopup)
+            {
+                var viewportLease = page.GetComponent<EUIViewportSurface>()?.Lease;
+                for (int i = 0; i < 2 && viewportLease != null && !viewportLease.IsReady && !viewportLease.IsDisposed; i++) await UniTask.NextFrame();
+                return !page.IsDisposed && !page.CloseRequested;
+            }
             if (page.IsDisposed || _closeRequestedPages.Contains(page)) return false;
             HideBgMaskForPopup(page, false);
             ShowBgMaskForPopup(page);

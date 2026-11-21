@@ -32,12 +32,14 @@ namespace Game.UI
         private void OnEnable()
         {
             _entry.LongPressEnabled = true; _entry.LongPressed += Toggle; _entry.DragStarted += Close;
+            _entry.SecondaryActivationEnabled = true; _entry.SecondaryActivated += Toggle;
             _entry.DockConstraint = ConstrainDock; _outside.onClick.AddListener(Close); GMFavorites.Changed += FavoritesChanged;
             Close();
         }
         private void OnDisable()
         {
             _entry.LongPressed -= Toggle; _entry.DragStarted -= Close; _entry.LongPressEnabled = false; _entry.DockConstraint = null;
+            _entry.SecondaryActivated -= Toggle; _entry.SecondaryActivationEnabled = false;
             _outside.onClick.RemoveListener(Close); GMFavorites.Changed -= FavoritesChanged; Close();
         }
         private void OnApplicationFocus(bool focused) { if (!focused) Close(); }
@@ -77,6 +79,9 @@ namespace Game.UI
         private Rect SafeBounds()
         {
             var parent = (RectTransform)_container.parent; var canvas = _entry.GetComponentInParent<Canvas>();
+            var viewport = _entry.GetComponentInParent<EUISafeArea>();
+            if (viewport && viewport.TryGetViewportContentRect(parent, out var content))
+                return Rect.MinMaxRect(content.xMin + 12, content.yMin + 12, content.xMax - 12, content.yMax - 12);
             RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, Screen.safeArea.min, canvas.worldCamera, out var min);
             RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, Screen.safeArea.max, canvas.worldCamera, out var max);
             return Rect.MinMaxRect(min.x + 12, min.y + 12, max.x - 12, max.y - 12);

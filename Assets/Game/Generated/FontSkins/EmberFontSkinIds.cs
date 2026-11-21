@@ -7,6 +7,7 @@ namespace Game.Fonts
         @DingTalk = 2,
         @DaKai = 3,
         @DefaultLightSans = 4,
+        @AlibabaPuHuiTi3 = 5,
     }
     public enum FontSlotId
     {

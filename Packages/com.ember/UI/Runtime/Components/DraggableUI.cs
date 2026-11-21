@@ -19,6 +19,9 @@ namespace Ember.UI
 
         private RectTransform _rect;
         private Selectable _control;
+        [SerializeField] private bool _constrainToViewport;
+        private readonly Vector3[] _corners = new Vector3[4];
+        public bool ConstrainToViewport { get => _constrainToViewport; set => _constrainToViewport = value; }
 
         #endregion
 
@@ -30,6 +33,34 @@ namespace Ember.UI
         {
             _rect = transform as RectTransform;
             _control = GetComponent<Selectable>();
+        }
+
+        private void LateUpdate() { if (_constrainToViewport) ClampToViewport(); }
+
+        private void ClampToViewport()
+        {
+            if (!_rect) _rect = transform as RectTransform;
+            var canvas = GetComponentInParent<Canvas>();
+            var root = canvas ? canvas.rootCanvas.transform as RectTransform : null;
+            if (!_rect || !root) return;
+            var bounds = root.rect;
+            var provider = GetComponentInParent<IEmberViewportGeometryProvider>();
+            if (provider != null && provider.Geometry.Full.width > 0) bounds = provider.Geometry.Content;
+            else
+            {
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(root, Screen.safeArea.min, canvas.worldCamera, out var min);
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(root, Screen.safeArea.max, canvas.worldCamera, out var max);
+                bounds = Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+            }
+            _rect.GetWorldCorners(_corners);
+            var low = new Vector2(float.PositiveInfinity, float.PositiveInfinity);
+            var high = new Vector2(float.NegativeInfinity, float.NegativeInfinity);
+            foreach (var corner in _corners)
+            { var p = (Vector2)root.InverseTransformPoint(corner); low = Vector2.Min(low, p); high = Vector2.Max(high, p); }
+            var delta = Vector2.zero;
+            delta.x = high.x - low.x > bounds.width ? bounds.center.x - (low.x + high.x) * .5f : low.x < bounds.xMin ? bounds.xMin - low.x : high.x > bounds.xMax ? bounds.xMax - high.x : 0;
+            delta.y = high.y - low.y > bounds.height ? bounds.center.y - (low.y + high.y) * .5f : low.y < bounds.yMin ? bounds.yMin - low.y : high.y > bounds.yMax ? bounds.yMax - high.y : 0;
+            _rect.position += root.TransformVector(delta);
         }
 
         #endregion
@@ -53,6 +84,7 @@ namespace Ember.UI
                     _rect, eventData.position, eventData.pressEventCamera, out var world))
             {
                 _rect.position = world;
+                if (_constrainToViewport) ClampToViewport();
             }
         }
 

@@ -23,6 +23,7 @@ MonoBehaviour:
     AutoMatch: 0
     Aliases:
     - Standard
+    - UIPage
     RequiredRoles:
     - label
     - image
@@ -60,6 +61,48 @@ MonoBehaviour:
       Required: 1
       Properties:
       - children
+    - Id: viewport-root
+      Role: viewport-root
+      ComponentType: UnityEngine.RectTransform
+      State: 
+      Target: {fileID: 4329298751578118353, guid: 847b9816e9a8a724b95552cfe5e6dcd5, type: 3}
+      Required: 1
+      Properties: []
+    - Id: fullscreen-fill
+      Role: fullscreen-fill
+      ComponentType: Ember.UI.EUIViewportFillGraphic
+      State: 
+      Target: {fileID: 8332925356141581249, guid: 847b9816e9a8a724b95552cfe5e6dcd5, type: 3}
+      Required: 1
+      Properties: []
+    - Id: device-outside-fill
+      Role: device-outside-fill
+      ComponentType: Ember.UI.EUIViewportFillGraphic
+      State: 
+      Target: {fileID: 8008870775087948466, guid: 847b9816e9a8a724b95552cfe5e6dcd5, type: 3}
+      Required: 1
+      Properties: []
+    - Id: aspect-outside-fill
+      Role: aspect-outside-fill
+      ComponentType: Ember.UI.EUIViewportFillGraphic
+      State: 
+      Target: {fileID: 8645230467613261007, guid: 847b9816e9a8a724b95552cfe5e6dcd5, type: 3}
+      Required: 1
+      Properties: []
+    - Id: safe-area-root
+      Role: safe-area-root
+      ComponentType: UnityEngine.RectTransform
+      State: 
+      Target: {fileID: 7321370155744956965, guid: 847b9816e9a8a724b95552cfe5e6dcd5, type: 3}
+      Required: 1
+      Properties: []
+    - Id: content-root
+      Role: content-root
+      ComponentType: UnityEngine.RectTransform
+      State: 
+      Target: {fileID: 4059971713483775257, guid: 847b9816e9a8a724b95552cfe5e6dcd5, type: 3}
+      Required: 1
+      Properties: []
   - Id: ember.standardpopup
     Family: StandardPopup
     Category: Skeleton
@@ -67,6 +110,7 @@ MonoBehaviour:
     AutoMatch: 0
     Aliases:
     - StandardPopup
+    - UIPopup
     RequiredRoles:
     - label
     - image
@@ -133,6 +177,48 @@ MonoBehaviour:
       Required: 1
       Properties:
       - children
+    - Id: viewport-root
+      Role: viewport-root
+      ComponentType: UnityEngine.RectTransform
+      State: 
+      Target: {fileID: 2398898072313646393, guid: a7dab034ad3eeb141af5b2e88cb8145e, type: 3}
+      Required: 1
+      Properties: []
+    - Id: fullscreen-fill
+      Role: fullscreen-fill
+      ComponentType: Ember.UI.EUIViewportFillGraphic
+      State: 
+      Target: {fileID: 4969092290400039281, guid: a7dab034ad3eeb141af5b2e88cb8145e, type: 3}
+      Required: 1
+      Properties: []
+    - Id: device-outside-fill
+      Role: device-outside-fill
+      ComponentType: Ember.UI.EUIViewportFillGraphic
+      State: 
+      Target: {fileID: 6034137842819909635, guid: a7dab034ad3eeb141af5b2e88cb8145e, type: 3}
+      Required: 1
+      Properties: []
+    - Id: aspect-outside-fill
+      Role: aspect-outside-fill
+      ComponentType: Ember.UI.EUIViewportFillGraphic
+      State: 
+      Target: {fileID: 45278585606028808, guid: a7dab034ad3eeb141af5b2e88cb8145e, type: 3}
+      Required: 1
+      Properties: []
+    - Id: safe-area-root
+      Role: safe-area-root
+      ComponentType: UnityEngine.RectTransform
+      State: 
+      Target: {fileID: 5404271330211719673, guid: a7dab034ad3eeb141af5b2e88cb8145e, type: 3}
+      Required: 1
+      Properties: []
+    - Id: content-root
+      Role: content-root
+      ComponentType: UnityEngine.RectTransform
+      State: 
+      Target: {fileID: 8139027076076896729, guid: a7dab034ad3eeb141af5b2e88cb8145e, type: 3}
+      Required: 1
+      Properties: []
   - Id: ember.actionbutton
     Family: ActionButton
     Category: Component

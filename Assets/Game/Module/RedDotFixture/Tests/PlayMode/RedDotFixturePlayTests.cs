@@ -28,7 +28,8 @@ namespace Game.RedDotFixture.Tests
     public sealed class RedDotFixturePlayTests
     {
         private const string PREFAB = "Assets/GameResource/Resources/UI/Module/RedDotFixture/Prefabs/RedDotFixturePage.prefab";
-        private const string EVIDENCE = ".utmp/ember-workflow/20261120-ui-red-dot/evidence/implementation";
+        private static string EVIDENCE => Environment.GetEnvironmentVariable("EMBER_UI_VALIDATION_EVIDENCE") is string root && !string.IsNullOrEmpty(root)
+            ? Path.Combine(root, "red-dot") : ".utmp/ember-workflow/20261120-ui-red-dot/evidence/implementation";
         private static readonly EUIPageDef Definition = new(PREFAB, UILayer.Normal, PageType.MainPage);
         private readonly List<GameObject> _owned = new();
         private readonly Dictionary<FieldInfo, object> _previous = new();

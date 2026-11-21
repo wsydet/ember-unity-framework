@@ -21,6 +21,7 @@ namespace Game.State
     public class GameGameplayState : GameplayState,IEmberInPlaceState
     {
         private GameSceneSession _sceneSession;
+        private IDisposable _viewportContext;
         private EUIPage _hudPage;
         private int _hudGeneration;
         private IDisposable _settingsPause;
@@ -101,6 +102,7 @@ namespace Game.State
             try
             {
                 _sceneSession.Start();
+                _viewportContext = EUIAppearanceBootstrap.EnterSceneViewport();
                 EUIManager.Instance.ShowMainPage(GamePages.EUIGamePlayPage);
                 int generation = ++_hudGeneration;
                 EUIManager.Instance.ShowFreePage(GamePages.EUITopdownHudPage, onComplete: page =>
@@ -113,7 +115,7 @@ namespace Game.State
                     _hudPage = page;
                 });
             }
-            catch { _sceneSession.Dispose(); _sceneSession = null; throw; }
+            catch { _viewportContext?.Dispose(); _viewportContext = null; _sceneSession.Dispose(); _sceneSession = null; throw; }
         }
 
         // [EmberManaged:begin OnGameplayExit]
@@ -125,6 +127,7 @@ namespace Game.State
             {
                 _settingsPause?.Dispose();_settingsPause=null;
                 _sceneSession = null;
+                _viewportContext?.Dispose(); _viewportContext = null;
                 EUIManager.Instance.CloseAllPopups();
                 EUIManager.Instance.ClosePageByDef(GamePages.EUIGamePlayPage);
                 _hudGeneration++;

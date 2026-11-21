@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: EmberFontSkins
   m_EditorClassIdentifier: Ember.UIExtension.Runtime::Ember.UIExtension.EmberFontSkinCatalog
   DefaultSkinId: 1
-  NextSkinId: 5
+  NextSkinId: 6
   NextSlotId: 4
   Slots:
   - Id: 1
@@ -31,38 +31,48 @@ MonoBehaviour:
     EnumName: Serif
     Fonts:
     - SlotId: 1
-      Font: {fileID: 11400000, guid: 410e2504c5fcf9f43a3d390f5cacdbd9, type: 2}
+      Font: {fileID: 11400000, guid: a960c0739f60d424eb423849de85c7b8, type: 2}
     - SlotId: 2
-      Font: {fileID: 11400000, guid: 410e2504c5fcf9f43a3d390f5cacdbd9, type: 2}
+      Font: {fileID: 11400000, guid: a960c0739f60d424eb423849de85c7b8, type: 2}
     - SlotId: 3
-      Font: {fileID: 11400000, guid: 410e2504c5fcf9f43a3d390f5cacdbd9, type: 2}
+      Font: {fileID: 11400000, guid: a960c0739f60d424eb423849de85c7b8, type: 2}
   - Id: 2
     Name: "\u76AE\u80A42 \xB7 \u9489\u9489\u8FDB\u6B65\u4F53"
     EnumName: DingTalk
     Fonts:
     - SlotId: 1
-      Font: {fileID: 11400000, guid: a32ba8ab7d4aa814e8b5f0a267b29b42, type: 2}
+      Font: {fileID: 11400000, guid: 764c363b4b3630c4da30fc15835359a1, type: 2}
     - SlotId: 2
-      Font: {fileID: 11400000, guid: a32ba8ab7d4aa814e8b5f0a267b29b42, type: 2}
+      Font: {fileID: 11400000, guid: 764c363b4b3630c4da30fc15835359a1, type: 2}
     - SlotId: 3
-      Font: {fileID: 11400000, guid: a32ba8ab7d4aa814e8b5f0a267b29b42, type: 2}
+      Font: {fileID: 11400000, guid: 764c363b4b3630c4da30fc15835359a1, type: 2}
   - Id: 3
     Name: "\u76AE\u80A43 \xB7 \u963F\u91CC\u5988\u5988\u4E1C\u65B9\u5927\u6977"
     EnumName: DaKai
     Fonts:
     - SlotId: 1
-      Font: {fileID: 11400000, guid: 77c89972350737f44a59171e94bffe21, type: 2}
+      Font: {fileID: 11400000, guid: f23f720d7322c4343a19a45e17d46ae5, type: 2}
     - SlotId: 2
-      Font: {fileID: 11400000, guid: 77c89972350737f44a59171e94bffe21, type: 2}
+      Font: {fileID: 11400000, guid: f23f720d7322c4343a19a45e17d46ae5, type: 2}
     - SlotId: 3
-      Font: {fileID: 11400000, guid: 77c89972350737f44a59171e94bffe21, type: 2}
+      Font: {fileID: 11400000, guid: f23f720d7322c4343a19a45e17d46ae5, type: 2}
   - Id: 4
     Name: Default Light Sans
     EnumName: DefaultLightSans
     Fonts:
     - SlotId: 1
-      Font: {fileID: 11400000, guid: c2f8d501f39a00440b53d72a9183ef8c, type: 2}
+      Font: {fileID: 11400000, guid: 3e7eb9902db92ae4daba9116603f2871, type: 2}
     - SlotId: 2
-      Font: {fileID: 11400000, guid: c2f8d501f39a00440b53d72a9183ef8c, type: 2}
+      Font: {fileID: 11400000, guid: 3e7eb9902db92ae4daba9116603f2871, type: 2}
     - SlotId: 3
-      Font: {fileID: 11400000, guid: c2f8d501f39a00440b53d72a9183ef8c, type: 2}
+      Font: {fileID: 11400000, guid: 3e7eb9902db92ae4daba9116603f2871, type: 2}
+  - Id: 5
+    Name: "\u963F\u91CC\u5DF4\u5DF4\u666E\u60E0\u4F53 3.0"
+    EnumName: AlibabaPuHuiTi3
+    Fonts:
+    - SlotId: 1
+      Font: {fileID: 11400000, guid: 4fb4f4d227e9b3f49aeee07a261e53d2, type: 2}
+    - SlotId: 2
+      Font: {fileID: 11400000, guid: 444fd884a7df2d0468a517f2e867d97e, type: 2}
+    - SlotId: 3
+      Font: {fileID: 11400000, guid: 4fb4f4d227e9b3f49aeee07a261e53d2, type: 2}

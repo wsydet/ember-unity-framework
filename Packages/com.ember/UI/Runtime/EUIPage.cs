@@ -103,6 +103,9 @@ namespace Ember.UI
         private bool _viewHiddenRaycasts;
         public EUIMaskEffect MaskEffectOverride { get; set; } = EUIMaskEffect.Inherit;
         public EUIBackdropSettings BackdropSettingsOverride { get; set; }
+        /// <summary>本次展示的字段覆盖；每条请求独立保存，未提供时恢复继承。</summary>
+        public EUIViewportSettings ViewportOverride { get; set; }
+        internal Action<EUIPage, bool> ViewportPresentationChanged;
         private EUICurtainSession _curtainSession;
 
         private PageState _state = PageState.Unloaded;
@@ -128,6 +131,7 @@ namespace Ember.UI
         internal bool CloseRequested { get; set; }
         internal bool IsPreloadOnly { get; set; }
         internal bool ModalInputBlocked => _modalInputBlocked;
+        internal bool RenderingCovered => _fullscreenCovered;
 
         private bool InteractionIntent => _modalInputBlocked || _fullscreenCovered
             ? _interactionEnabled : _canvasGroup.interactable;
@@ -463,6 +467,7 @@ namespace Ember.UI
                 return;
             }
             _state = PageState.Showing;
+            ViewportPresentationChanged?.Invoke(this, true);
 
             try { _logic?.BroadcastShow(); }
             catch (Exception ex) { EmberDebug.LogError(TAG, $"Logic.OnShow '{Name}': {ex}"); }
@@ -569,6 +574,7 @@ namespace Ember.UI
             _viewHiddenInteraction = InteractionIntent;
             _viewHiddenRaycasts = _fullscreenCovered ? _coveredRaycasts : _canvasGroup.blocksRaycasts;
             _state = PageState.ViewHidden;
+            ViewportPresentationChanged?.Invoke(this, false);
             _canvasGroup.alpha = 0f;
             _canvasGroup.blocksRaycasts = false;
             SetInteractionEnabled(false);
@@ -621,6 +627,7 @@ namespace Ember.UI
                 return;
             }
             if (_state != restoredState) return;
+            ViewportPresentationChanged?.Invoke(this, true);
 
             if (_fullscreenCovered)
             {
@@ -1109,6 +1116,8 @@ namespace Ember.UI
             SetInteractionEnabled(false);
             _state = PageState.Closed;
 
+            ViewportPresentationChanged?.Invoke(this, false);
+
             // 动画真正结束 → 播报事件 + 日志 + 回调（回调中包含 Cleanup + Destroy 调度）
             if (_pageDef != null)
                 EUIObserver.NotifyClosed(_pageDef, null);
@@ -1165,11 +1174,25 @@ namespace Ember.UI
         // FullScreenPopup culling must restore physical camera distance, never the sorting layer value.
         private float? _coveredPlaneDistance;
         private bool _fullscreenCovered;
+        private bool _fullscreenPopupCovered;
+        private bool _viewportCovered;
         private bool _coveredRaycasts;
         private float _coveredAlpha;
         private float _viewHiddenAlpha;
 
         internal void SetFullscreenCovered(bool covered)
+        {
+            _fullscreenPopupCovered = covered;
+            ApplyRenderingCovered(_fullscreenPopupCovered || _viewportCovered);
+        }
+
+        internal void SetViewportCovered(bool covered)
+        {
+            _viewportCovered = covered;
+            ApplyRenderingCovered(_fullscreenPopupCovered || _viewportCovered);
+        }
+
+        private void ApplyRenderingCovered(bool covered)
         {
             if (_fullscreenCovered == covered) return;
             if (covered)
@@ -1446,6 +1469,8 @@ namespace Ember.UI
         private void MarkDisposed()
         {
             _disposed = true;
+            ViewportPresentationChanged?.Invoke(this, false);
+            ViewportPresentationChanged = null;
             _state = PageState.Closed;
             DataBinding.End(forgetRegistrations: true);
             _curtainSession?.Dispose();

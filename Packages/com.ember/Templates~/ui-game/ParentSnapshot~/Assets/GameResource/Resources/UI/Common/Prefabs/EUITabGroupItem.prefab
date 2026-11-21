@@ -84,6 +84,10 @@ MonoBehaviour:
   useUIUpdate: 0
   useMask: 0
   maskColor: {r: 0, g: 0, b: 0, a: 0.5}
+  maskEffect: 0
+  overrideMaskTint: 0
+  backdropSettingsOverride: {fileID: 0}
+  backdropSchema: 0
   clickMaskToClose: 0
   generateAutoCreateClickableMaskOverride: 0
   generateOnClickMaskOverride: 0
@@ -265,6 +269,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7114916244841501981, guid: 57e18419214c5cc4298158efa28081db, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 3e7eb9902db92ae4daba9116603f2871, type: 2}
+    - target: {fileID: 7114916244841501981, guid: 57e18419214c5cc4298158efa28081db, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: -3081315422541949686, guid: 3e7eb9902db92ae4daba9116603f2871, type: 2}
     - target: {fileID: 7234616140752859219, guid: 57e18419214c5cc4298158efa28081db, type: 3}
       propertyPath: m_Name
       value: EUITabItem
@@ -383,6 +395,14 @@ PrefabInstance:
       propertyPath: m_text
       value: Advanced
       objectReference: {fileID: 0}
+    - target: {fileID: 7114916244841501981, guid: 57e18419214c5cc4298158efa28081db, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 3e7eb9902db92ae4daba9116603f2871, type: 2}
+    - target: {fileID: 7114916244841501981, guid: 57e18419214c5cc4298158efa28081db, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: -3081315422541949686, guid: 3e7eb9902db92ae4daba9116603f2871, type: 2}
     - target: {fileID: 7234616140752859219, guid: 57e18419214c5cc4298158efa28081db, type: 3}
       propertyPath: m_Name
       value: EUITabItem2
@@ -501,6 +521,14 @@ PrefabInstance:
       propertyPath: m_text
       value: Display
       objectReference: {fileID: 0}
+    - target: {fileID: 7114916244841501981, guid: 57e18419214c5cc4298158efa28081db, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 3e7eb9902db92ae4daba9116603f2871, type: 2}
+    - target: {fileID: 7114916244841501981, guid: 57e18419214c5cc4298158efa28081db, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: -3081315422541949686, guid: 3e7eb9902db92ae4daba9116603f2871, type: 2}
     - target: {fileID: 7234616140752859219, guid: 57e18419214c5cc4298158efa28081db, type: 3}
       propertyPath: m_Name
       value: EUITabItem1

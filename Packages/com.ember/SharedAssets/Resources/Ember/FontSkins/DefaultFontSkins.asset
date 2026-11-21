@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: DefaultFontSkins
   m_EditorClassIdentifier: Ember.UIExtension.Runtime::Ember.UIExtension.EmberFontSkinCatalog
   DefaultSkinId: 1
-  NextSkinId: 4
+  NextSkinId: 6
   NextSlotId: 4
   Slots:
   - Id: 1
@@ -56,3 +56,13 @@ MonoBehaviour:
       Font: {fileID: 11400000, guid: 77c89972350737f44a59171e94bffe21, type: 2}
     - SlotId: 3
       Font: {fileID: 11400000, guid: 77c89972350737f44a59171e94bffe21, type: 2}
+  - Id: 5
+    Name: "\u963F\u91CC\u5DF4\u5DF4\u666E\u60E0\u4F53 3.0"
+    EnumName: AlibabaPuHuiTi3
+    Fonts:
+    - SlotId: 1
+      Font: {fileID: 11400000, guid: 521ea8845c18e994e9e41b28572d18c5, type: 2}
+    - SlotId: 2
+      Font: {fileID: 11400000, guid: 72f943e104914db4ca84c69b531b8f91, type: 2}
+    - SlotId: 3
+      Font: {fileID: 11400000, guid: 521ea8845c18e994e9e41b28572d18c5, type: 2}

@@ -22,6 +22,7 @@ namespace Game.State
     public class GameGameplayState : GameplayState
     {
         private GameSceneSession _sceneSession;
+        private IDisposable _viewportContext;
         protected override void OnGameplayPause() { base.OnGameplayPause(); LaneDefenseModule.Instance.SetSuspended(true); }
         protected override void OnGameplayResume() { base.OnGameplayResume(); LaneDefenseModule.Instance.SetSuspended(false); }
 
@@ -60,9 +61,10 @@ namespace Game.State
             try
             {
                 _sceneSession.Start();
+                _viewportContext = EUIAppearanceBootstrap.EnterSceneViewport();
                 EUIManager.Instance.ShowMainPage(GamePages.EUILaneBattleHUD);
             }
-            catch { _sceneSession.Dispose(); _sceneSession = null; throw; }
+            catch { _viewportContext?.Dispose(); _viewportContext = null; _sceneSession.Dispose(); _sceneSession = null; throw; }
         }
 
         // [EmberManaged:begin OnGameplayExit]
@@ -73,6 +75,7 @@ namespace Game.State
             finally
             {
                 _sceneSession = null;
+                _viewportContext?.Dispose(); _viewportContext = null;
                 EUIManager.Instance.CloseAllPopups();
                 EUIManager.Instance.ClosePageByDef(GamePages.EUILaneBattleHUD);
                 base.OnGameplayExit();

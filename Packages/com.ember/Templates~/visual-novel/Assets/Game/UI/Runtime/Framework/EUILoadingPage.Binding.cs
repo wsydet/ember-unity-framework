@@ -2,7 +2,7 @@
  * author       : Bingo
  * prefab name  : EUILoadingPage
  * page name    : EUILoadingPage
- * update time  : 2026/10/27 12:14:31
+ * update time  : 2026/11/22 2:17:23
  * ============================================================
  * 本文件为自动生成，请勿修改
 */

@@ -666,6 +666,7 @@ namespace Ember.Core.Editor
             var stagedMetadata = Path.Combine(stageRoot, "template.json");
             var stagedEditingRecord = Path.Combine(stageRoot, "EmberEditingTemplate.json");
             int n = 0;
+            var commitOptions = EmberTemplateCommitOptions.ForWindows(stageRoot, 1);
             try
             {
                 n = CopyProjectBusinessLayer(projectRoot, stagedAssets);
@@ -690,24 +691,38 @@ namespace Ember.Core.Editor
                 var editing = CreateEditingRecord(info);
                 EmberTemplateTransaction.WriteTemplateJson(stagedMetadata, info);
                 EmberTemplateTransaction.WriteJson(stagedEditingRecord, editing);
-                EmberTemplateTransaction.CommitPreparedTargets(
-                    new[]
-                    {
-                        new TemplateTransactionTarget(stagedAssets, tplAssets),
-                        new TemplateTransactionTarget(
-                            stagedMetadata,
-                            Path.Combine(tplRoot, "template.json")),
-                        new TemplateTransactionTarget(
-                            stagedEditingRecord,
-                            ToFullPath(EditingRecordPath))
-                    });
+                if (commitOptions != null) commitOptions.ValidateOriginalData = (_, path) =>
+                    EnsureStoredContentMatchesMetadata(existing, path, "保存（guard 内）");
+                if (commitOptions != null) commitOptions.ValidateData = (_, path) =>
+                {
+                    if (!EmberTemplateInheritanceEngine.TryValidateTemplateAssets(path, out string actual, out string error)
+                        || actual != contentHash)
+                        throw new IOException("保存落位资源/GUID/hash 验证失败：" + path + " " + error);
+                };
+                if (commitOptions != null) AssetDatabase.DisallowAutoRefresh();
+                try
+                {
+                    EmberTemplateTransaction.CommitPreparedTargets(
+                        new[]
+                        {
+                            new TemplateTransactionTarget(stagedAssets, tplAssets),
+                            new TemplateTransactionTarget(
+                                stagedMetadata,
+                                Path.Combine(tplRoot, "template.json")),
+                            new TemplateTransactionTarget(
+                                stagedEditingRecord,
+                                ToFullPath(EditingRecordPath))
+                        }, options: commitOptions);
+                }
+                finally { if (commitOptions != null) AssetDatabase.AllowAutoRefresh(); }
 
                 EmberDebug.LogInit(TAG, $"模板 [{templateId}] 已保存（{n} 文件）。");
                 return n;
             }
             finally
             {
-                TryCleanTransactionPath(stageRoot);
+                if (commitOptions?.RetainStage != true) TryCleanTransactionPath(stageRoot);
+                else EmberDebug.LogWarning(TAG, "保留保存恢复现场：" + stageRoot);
             }
         }
 
@@ -726,7 +741,7 @@ namespace Ember.Core.Editor
             EnsureStoredContentMatchesMetadata(info, tplAssets, "加载");
             var skillPreview = ConfirmLifecycleSkills(projectRoot, tplAssets, info, true);
 
-            int count = CommitTemplateDeployment(projectRoot, tplAssets, info, true, skillPreview, editing: true);
+            int count = CommitTemplateDeployment(projectRoot, tplAssets, info, true, skillPreview, editing: true, preserveDirectoriesForLoad: true);
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             EmberDebug.LogInit(TAG, $"模板 [{templateId}] 已加载到项目业务层（{count} 文件）。");
             return count;

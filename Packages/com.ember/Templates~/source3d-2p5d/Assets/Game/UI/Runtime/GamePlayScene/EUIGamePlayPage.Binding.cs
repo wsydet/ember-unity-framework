@@ -2,7 +2,7 @@
  * author       : Bingo
  * prefab name  : EUIGamePlayPage
  * page name    : EUIGamePlayPage
- * update time  : 2026/10/27 11:47:35
+ * update time  : 2026/11/21 23:27:59
  * ============================================================
  * 本文件为自动生成，请勿修改
 */

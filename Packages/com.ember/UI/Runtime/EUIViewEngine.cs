@@ -430,6 +430,9 @@ namespace Ember.UI
         /// 重新打开已关闭的页面（OnReopen → PlayShow）。
         /// </summary>
         public void ReopenPage(EUIPage page, object args, Action onComplete = null)
+            => ReopenPageWithViewport(page, args, default, onComplete);
+
+        internal void ReopenPageWithViewport(EUIPage page, object args, EUIViewportSettings viewport, Action onComplete = null)
         {
             // 页面处于过渡状态（Hiding）时，挂起 Reopen 操作
             // 对标 Burner PageTargetState
@@ -440,13 +443,14 @@ namespace Ember.UI
             {
                 if (page.CloseRequested || page.IsDisposed || !page.GameObject) return;
                 // 已显示（Opened/Paused/ViewHidden）页面：纯数据刷新，无 Show 流程，直接回调
+                page.ViewportOverride = viewport;
                 bool refreshOnly = page.State == PageState.Opened
                     || page.State == PageState.Paused
                     || page.State == PageState.ViewHidden;
 
                 if (refreshOnly)
                 {
-                    if (RefreshOpenedPage(page, args)) onComplete?.Invoke();
+                    if (RefreshOpenedPage(page, args, viewport)) onComplete?.Invoke();
                     return;
                 }
 
@@ -467,13 +471,18 @@ namespace Ember.UI
         }
 
         internal bool RefreshOpenedPage(EUIPage page, object args)
+            => RefreshOpenedPage(page, args, default);
+
+        internal bool RefreshOpenedPage(EUIPage page, object args, EUIViewportSettings viewport)
         {
             if (page.CloseRequested || page.IsDisposed || !page.GameObject ||
                 (page.State != PageState.Opened && page.State != PageState.Paused && page.State != PageState.ViewHidden))
                 return false;
 
+            page.ViewportOverride = viewport;
             ((IEUIView)page).OnReopen(args);
             if (page.CloseRequested || page.IsDisposed || !page.GameObject) return false;
+            if (page.State != PageState.ViewHidden) page.ViewportPresentationChanged?.Invoke(page, true);
             EUIObserver.NotifyReopened(page.EUIPageDef, args);
             EmberDebug.LogEvent(TAG, $"页面数据已刷新: {page.EUIPageDef}");
             return true;

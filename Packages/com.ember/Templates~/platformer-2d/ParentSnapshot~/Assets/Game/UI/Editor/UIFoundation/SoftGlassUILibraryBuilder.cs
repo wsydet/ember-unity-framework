@@ -203,7 +203,7 @@ namespace Game.UI.Editor
             if (name == "InputItem" || name == "SearchItem") { Input(root, name == "SearchItem"); return; }
             if (name == "GMEntryItem")
             {
-                r.sizeDelta = new Vector2(64,64); var bg = Glass(r,new Color(.2f,.25f,.34f,.62f),32,true);
+                r.sizeDelta = new Vector2(76,76); var bg = Glass(r,new Color(.2f,.25f,.34f,.62f),38,true);
                 var ring = Rect("Ring",r,28,28); Glass(ring,new Color(.92f,.96f,1,.85f),14);
                 var dot = Rect("Dot",ring,18,18); Glass(dot,Neutral,9);
                 var button = root.AddComponent<EUIButtonEx>(); button.targetGraphic = bg;
@@ -304,7 +304,7 @@ namespace Game.UI.Editor
             root.AddComponent<EUIBackdropGroup>();
             if(name=="GMPage")
             {
-                var entry=Nest("GMEntryItem",center,64,64,560,130);
+                var entry=Nest("GMEntryItem",center,76,76,560,130);
                 var host=Rect("CenterHost",center,1200,660);Stretch(host,24);
                 var panel=Nest("GMCenterItem",host,1200,660);Stretch((RectTransform)panel.transform);host.gameObject.SetActive(false);
                 Bind(root,("Entry",entry.GetComponent<EUIBinding>()),("Center",panel.GetComponent<EUIBinding>()),("CenterHost",host));return;

@@ -19,7 +19,7 @@ namespace Ember.UIExtension
     /// </summary>
     [AddComponentMenu("UI/EUI/Rounded Image Modifier")]
     [RequireComponent(typeof(Image))]
-    public class EUIRoundedImageModifier : BaseMeshEffect
+    public class EUIRoundedImageModifier : BaseMeshEffect, ICanvasRaycastFilter
     {
         #region 编辑器面板参数
 
@@ -28,6 +28,9 @@ namespace Ember.UIExtension
         [LabelText("圆角半径")]
         [Tooltip("四个角的圆角半径（像素）")]
         private float _radius = 10f;
+
+        [SerializeField, Tooltip("点击区域跟随 Simple 图片的圆角轮廓，默认保留原矩形命中。")]
+        private bool _matchRaycastShape;
 
         [FoldoutGroup("圆角")]
         [SerializeField]
@@ -58,6 +61,19 @@ namespace Ember.UIExtension
         {
             get => _radius;
             set { _radius = value; if (graphic) graphic.SetVerticesDirty(); }
+        }
+
+        public bool MatchRaycastShape { get => _matchRaycastShape; set => _matchRaycastShape = value; }
+
+        public bool IsRaycastLocationValid(Vector2 screenPoint, Camera eventCamera)
+        {
+            if (!_matchRaycastShape || !IsActive() || !TargetImage || TargetImage.type != Image.Type.Simple) return true;
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(TargetImage.rectTransform, screenPoint, eventCamera, out var point)) return false;
+            var v = GetDrawingDimensions(TargetImage.preserveAspect);
+            if (point.x < v.x || point.x > v.z || point.y < v.y || point.y > v.w) return false;
+            float radius = float.IsFinite(_radius) ? Mathf.Clamp(_radius, 0, Mathf.Min(v.z - v.x, v.w - v.y) * .5f) : 0;
+            var nearest = new Vector2(Mathf.Clamp(point.x, v.x + radius, v.z - radius), Mathf.Clamp(point.y, v.y + radius, v.w - radius));
+            return (point - nearest).sqrMagnitude <= radius * radius;
         }
 
         /// <summary>每个角的三角形数量</summary>

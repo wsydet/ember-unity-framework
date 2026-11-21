@@ -12,6 +12,14 @@ PrefabInstance:
       propertyPath: m_text
       value: "\xD7"
       objectReference: {fileID: 0}
+    - target: {fileID: 2382465610493306526, guid: 8de0746071d460d43b66ac139770e9bc, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 3e7eb9902db92ae4daba9116603f2871, type: 2}
+    - target: {fileID: 2382465610493306526, guid: 8de0746071d460d43b66ac139770e9bc, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: -3081315422541949686, guid: 3e7eb9902db92ae4daba9116603f2871, type: 2}
     - target: {fileID: 3168977734811706165, guid: 8de0746071d460d43b66ac139770e9bc, type: 3}
       propertyPath: _frost
       value: 0.065
@@ -52,6 +60,14 @@ PrefabInstance:
       propertyPath: bindings.Array.size
       value: 4
       objectReference: {fileID: 0}
+    - target: {fileID: 7024181856136545019, guid: 8de0746071d460d43b66ac139770e9bc, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 3e7eb9902db92ae4daba9116603f2871, type: 2}
+    - target: {fileID: 7024181856136545019, guid: 8de0746071d460d43b66ac139770e9bc, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: -3081315422541949686, guid: 3e7eb9902db92ae4daba9116603f2871, type: 2}
     - target: {fileID: 8790914913682380228, guid: 8de0746071d460d43b66ac139770e9bc, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5

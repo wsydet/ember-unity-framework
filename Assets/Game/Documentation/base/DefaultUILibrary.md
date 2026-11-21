@@ -1,5 +1,7 @@
 # 默认公共 UI 库
 
+工作区新增视口契约：原 EUIStandardPage/Popup 骨架沿用 GUID/库 ID，并以 UIPage/UIPopup 别名搜索；原内容路径与绑定保留。新增 viewport-root/fullscreen-fill/device-outside-fill/aspect-outside-fill/safe-area-root/content-root 槽位，页面新建走 SourceSkeleton 真 Variant，既有独立资产原位组合适配。Item 仍由宿主管理。详见随包 [视口背景](../../../../Packages/com.ember/Documentation~/ui/viewport-background.md)。当前 Assets 预演与模板正式保存为不同状态，以任务20261120-ui-viewport-backdrop记录为准。
+
 皮肤：EmberDefaultLight 1.1.0；参考分辨率 1280×720，CanvasScaler 按宽高匹配。浅底、蓝色主操作、细边框、圆角九宫格与轻阴影；文本使用 TMPEx 动态文本。
 
 源资产位于 `Assets/GameResource/Resources/UI/Common/Prefabs/`：EUIStandardPage、EUIStandardPopupPage、EUIActionButtonItem、EUIChoiceToggleItem、EUIProgressItem、EUIContentHostItem。配置在 `Assets/Ember/Editor/UILibrary/DefaultLibrary.asset`，入口为 Ember/UI/UI 开发中心 → 公共库。

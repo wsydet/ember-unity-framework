@@ -21,6 +21,7 @@ namespace Game.State
     public class GameGameplayState : GameplayState
     {
         private GameSceneSession _sceneSession;
+        private IDisposable _viewportContext;
 
         public override async UniTask PrepareEnterAsync(SceneTransitionContext request)
         {
@@ -48,11 +49,12 @@ namespace Game.State
             try
             {
                 _sceneSession.Start();
+                _viewportContext = EUIAppearanceBootstrap.EnterUIViewport();
                 var session = Game.UiGame.UiGameModule.Instance.Session;
                 EUIManager.Instance.ShowMainPage(GamePages.EUIUiGamePlayPage, session,
                     isCurrent: () => Game.UiGame.UiGameModule.Instance.IsCurrent(session));
             }
-            catch { _sceneSession.Dispose(); _sceneSession = null; throw; }
+            catch { _viewportContext?.Dispose(); _viewportContext = null; _sceneSession.Dispose(); _sceneSession = null; throw; }
         }
 
         // [EmberManaged:begin OnGameplayExit]
@@ -63,6 +65,7 @@ namespace Game.State
             finally
             {
                 _sceneSession = null;
+                _viewportContext?.Dispose(); _viewportContext = null;
                 EUIManager.Instance.CloseAllPopups();
                 EUIManager.Instance.ClosePageByDef(GamePages.EUIUiGamePlayPage);
                 EUIManager.Instance.ClosePageByDef(GamePages.EUIUiGameResultPage);

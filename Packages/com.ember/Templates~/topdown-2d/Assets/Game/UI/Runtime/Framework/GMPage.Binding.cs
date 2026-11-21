@@ -2,7 +2,7 @@
  * author       : Bingo
  * prefab name  : GMPage
  * page name    : GMPage
- * update time  : 2026/10/27 10:34:46
+ * update time  : 2026/11/20 19:05:49
  * ============================================================
  * 本文件为自动生成，请勿修改
 */

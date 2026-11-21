@@ -61,5 +61,17 @@ namespace Game.UI
         /// <summary>EUISoftGlassGMPage 页面</summary>
         public static readonly EUIPageDef EUISoftGlassGMPage = new("Assets/GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUISoftGlassGMPage.prefab", UILayer.TopMost, PageType.FreePage, freePageSortingOrder: 30000);
 
+        /// <summary>FeatureGateFixturePage 页面</summary>
+        public static readonly EUIPageDef FeatureGateFixturePage = new("Assets/GameResource/Resources/UI/Module/FeatureGateSkillFixture/Prefabs/FeatureGateFixturePage.prefab", UILayer.Normal, PageType.MainPage);
+
+        /// <summary>RedDotFixturePage 页面</summary>
+        public static readonly EUIPageDef RedDotFixturePage = new("Assets/GameResource/Resources/UI/Module/RedDotFixture/Prefabs/RedDotFixturePage.prefab", UILayer.Normal, PageType.MainPage);
+
+        /// <summary>EUIViewportFixturePage 页面</summary>
+        public static readonly EUIPageDef EUIViewportFixturePage = new("Assets/GameResource/Resources/UI/Module/UIViewportFixture/Prefabs/EUIViewportFixturePage.prefab", UILayer.Normal, PageType.MainPage);
+
+        /// <summary>EUIViewportFixturePopupPage 页面</summary>
+        public static readonly EUIPageDef EUIViewportFixturePopupPage = new("Assets/GameResource/Resources/UI/Module/UIViewportFixture/Prefabs/EUIViewportFixturePopupPage.prefab", UILayer.Popup, PageType.Popup);
+
     }
 }

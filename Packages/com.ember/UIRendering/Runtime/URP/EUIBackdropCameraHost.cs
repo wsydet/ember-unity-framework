@@ -201,6 +201,8 @@ namespace Ember.UIRendering
 
         private static bool AtOrAbove(Canvas canvas, EUIBackdropRequest boundary)
         {
+            var viewport = canvas.GetComponent<EUIViewportSurface>();
+            if (viewport && viewport.CaptureBoundaryOwner == boundary.Foreground) return true;
             int layer = SortingLayer.GetLayerValueFromID(canvas.sortingLayerID).CompareTo(SortingLayer.GetLayerValueFromID(boundary.Foreground.sortingLayerID));
             return layer > 0 || (layer == 0 && canvas.sortingOrder >= boundary.CurrentSortingOrder);
         }

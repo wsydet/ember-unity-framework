@@ -22,6 +22,8 @@ namespace Ember.Scene.Tests
         private EUIPage _page;
         private EUIPageDef _def, _previousDefault;
         private Func<SceneTransitionContext, Func<UniTask>, UniTask> _previousWrapper;
+        private EUIViewEngine _previousEngine;
+        private EUIManager _previousManager;
 
         [SetUp]
         public void Setup()
@@ -37,13 +39,16 @@ namespace Ember.Scene.Tests
             Set(_engine, "_initialized", true);
             _engine.AutoAdjustCanvasScaler = false;
             _ui = new EUIManager();
+            var engineInstance = typeof(EmberSingleton<EUIViewEngine>).GetField("_instance", BindingFlags.Static | BindingFlags.NonPublic);
+            var managerInstance = typeof(EmberSingleton<EUIManager>).GetField("_instance", BindingFlags.Static | BindingFlags.NonPublic);
+            _previousEngine = (EUIViewEngine)engineInstance.GetValue(null);
+            _previousManager = (EUIManager)managerInstance.GetValue(null);
+            engineInstance.SetValue(null, _engine); managerInstance.SetValue(null, _ui);
             ((IEmberManager)_ui).Init();
             Set(_ui, "_viewEngine", _engine);
             _def = new EUIPageDef("test/curtain", UILayer.TopMost, PageType.TopMost);
             EUIManager.DefaultLoadingPageDef = _def;
-            var preloaded = (System.Collections.Generic.Dictionary<string, EUIPage>)
-                typeof(EUIManager).GetField("_preloadedPages", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(_ui);
-            preloaded.Add(_def.PrefabPath, _page);
+            SeedPreloaded();
         }
 
         [TearDown]
@@ -55,6 +60,8 @@ namespace Ember.Scene.Tests
             typeof(EUIPage).GetMethod("MarkDisposed", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(_page, null);
             Object.DestroyImmediate(_pageObject);
             Object.DestroyImmediate(_root);
+            typeof(EmberSingleton<EUIViewEngine>).GetField("_instance", BindingFlags.Static | BindingFlags.NonPublic).SetValue(null, _previousEngine);
+            typeof(EmberSingleton<EUIManager>).GetField("_instance", BindingFlags.Static | BindingFlags.NonPublic).SetValue(null, _previousManager);
         }
 
         [UnityTest]
@@ -494,8 +501,7 @@ namespace Ember.Scene.Tests
             yield return null;
             _pageObject = new GameObject("Replacement", typeof(RectTransform), typeof(CanvasGroup), typeof(Canvas));
             _page = new EUIPage(_pageObject);
-            var preloaded = (System.Collections.Generic.Dictionary<string, EUIPage>)typeof(EUIManager).GetField("_preloadedPages", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(_ui);
-            preloaded[_def.PrefabPath] = _page;
+            SeedPreloaded();
             var replacement = _ui.BeginCurtain(_def);
             yield return PumpUntil(replacement.Covered.AsTask());
             oldRelease.TrySetResult();
@@ -590,7 +596,17 @@ namespace Ember.Scene.Tests
         }
 
         private void ClearPreloaded() => ((System.Collections.IDictionary)typeof(EUIManager)
-            .GetField("_preloadedPages", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(_ui)).Clear();
+            .GetField("_preloads", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(_ui)).Clear();
+
+        private void SeedPreloaded()
+        {
+            var type = typeof(EUIManager).GetNestedType("PreloadRequest", BindingFlags.NonPublic);
+            var request = Activator.CreateInstance(type, true);
+            type.GetField("Path").SetValue(request, _def.PrefabPath);
+            type.GetField("Page").SetValue(request, _page);
+            type.GetField("Ready").SetValue(request, true);
+            ((IDictionary)typeof(EUIManager).GetField("_preloads", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(_ui))[_def.PrefabPath] = request;
+        }
 
         [UnityTest]
         public IEnumerator ExternalClose_SettlesOwnerInsteadOfLeavingCoveredHandle()

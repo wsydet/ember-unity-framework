@@ -33,7 +33,7 @@ namespace Ember.UI.Tests
             var counts = sources.Select(p => AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(p).characterTable.Count).ToArray();
             var catalog = Object.Instantiate(preset);
             AssetDatabase.CreateAsset(catalog, ROOT + "/Catalog.asset");
-            Assert.AreEqual(4, EmberWritableFonts.EnsureProjectFonts(catalog, ROOT + "/Fonts"));
+            Assert.AreEqual(sources.Length, EmberWritableFonts.EnsureProjectFonts(catalog, ROOT + "/Fonts"));
             Assert.AreEqual(0, EmberWritableFonts.EnsureProjectFonts(catalog, ROOT + "/Fonts"));
             foreach (var skin in catalog.Skins)
             {
@@ -51,9 +51,7 @@ namespace Ember.UI.Tests
                 foreach (var fallback in font.fallbackFontAssetTable)
                 {
                     Assert.IsTrue(AssetDatabase.GetAssetPath(fallback).StartsWith(ROOT));
-                    if (!fallback.characterLookupTable.ContainsKey('★'))
-                        Assert.IsTrue(fallback.TryAddCharacters("★", out string fallbackMissing, false), fallbackMissing);
-                    Assert.IsTrue(fallback.characterLookupTable.ContainsKey('★'));
+                    Assert.IsTrue(fallback.HasCharacter('★', true, true), "符号允许由项目自有回退链解析。");
                 }
             }
             for (int i = 0; i < sources.Length; i++)
@@ -104,6 +102,68 @@ namespace Ember.UI.Tests
                 Assert.IsTrue(AssetDatabase.GetAssetPath(after.font).StartsWith(ROOT));
             }
             finally { Object.DestroyImmediate(root); }
+        }
+
+        [Test]
+        public void ProjectFontWithSharedFallbackIsIsolatedWithoutOverwritingOriginalOrExistingCopy()
+        {
+            var shared = Resources.Load<EmberFontSkinCatalog>(EmberFontSkins.DefaultResourcePath).Skins[0].Fonts[0].Font;
+            string path = ROOT + "/UserFont.asset";
+            Assert.IsTrue(AssetDatabase.CopyAsset(AssetDatabase.GetAssetPath(shared), path));
+            var source = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(path);
+            source.fallbackFontAssetTable = new System.Collections.Generic.List<TMP_FontAsset> { shared };
+            EditorUtility.SetDirty(source); AssetDatabase.SaveAssetIfDirty(source);
+            var before = File.ReadAllBytes(path);
+            var catalog = ScriptableObject.CreateInstance<EmberFontSkinCatalog>();
+            catalog.Slots.Add(new EmberFontSkinCatalog.FontSlot { Id = 1, Name = "Body", EnumName = "Body" });
+            catalog.Skins.Add(new EmberFontSkinCatalog.FontSkin { Id = 1, Name = "Test", EnumName = "Test",
+                Fonts = { new EmberFontSkinCatalog.FontEntry { SlotId = 1, Font = source } } });
+            AssetDatabase.CreateAsset(catalog, ROOT + "/Catalog.asset");
+            Assert.Greater(EmberWritableFonts.EnsureProjectFonts(catalog, ROOT + "/Fonts"), 0);
+            var owned = catalog.Skins[0].Fonts[0].Font;
+            Assert.AreNotEqual(source, owned);
+            Assert.AreNotEqual(source.material, owned.material);
+            Assert.AreNotEqual(source.atlasTexture, owned.atlasTexture);
+            Assert.IsTrue(owned.material.mainTexture == owned.atlasTexture);
+            Assert.IsTrue(AssetDatabase.GetAssetPath(owned.fallbackFontAssetTable[0]).StartsWith(ROOT + "/Fonts/"));
+            Assert.IsTrue(new SerializedObject(owned).FindProperty("m_ClearDynamicDataOnBuild").boolValue);
+            CollectionAssert.AreEqual(before, File.ReadAllBytes(path));
+            var ownedBytes = File.ReadAllBytes(AssetDatabase.GetAssetPath(owned));
+            // Reintroducing the source proves that an existing generated destination is reused as-is.
+            catalog.Skins[0].Fonts[0].Font = source;
+            EmberWritableFonts.EnsureProjectFonts(catalog, ROOT + "/Fonts");
+            Assert.AreSame(owned, catalog.Skins[0].Fonts[0].Font);
+            CollectionAssert.AreEqual(ownedBytes, File.ReadAllBytes(AssetDatabase.GetAssetPath(owned)));
+        }
+
+        [Test]
+        public void IndirectSharedDependencyAndCyclesReuseOneCopyPerSource()
+        {
+            var shared = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(
+                "Packages/com.ember/SharedAssets/Fonts/NotoSansSymbols2/NotoSansSymbols2-Regular SDF.asset");
+            foreach (var name in new[] { "A", "B" })
+                Assert.IsTrue(AssetDatabase.CopyAsset(AssetDatabase.GetAssetPath(shared), ROOT + "/" + name + ".asset"));
+            var a = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(ROOT + "/A.asset");
+            var b = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(ROOT + "/B.asset");
+            a.fallbackFontAssetTable = new System.Collections.Generic.List<TMP_FontAsset> { b };
+            b.fallbackFontAssetTable = new System.Collections.Generic.List<TMP_FontAsset> { a, shared };
+            EditorUtility.SetDirty(a); EditorUtility.SetDirty(b);
+            AssetDatabase.SaveAssetIfDirty(a); AssetDatabase.SaveAssetIfDirty(b);
+            var aBytes = File.ReadAllBytes(ROOT + "/A.asset"); var bBytes = File.ReadAllBytes(ROOT + "/B.asset");
+            var catalog = ScriptableObject.CreateInstance<EmberFontSkinCatalog>();
+            catalog.Slots.Add(new EmberFontSkinCatalog.FontSlot { Id = 1, Name = "Body", EnumName = "Body" });
+            catalog.Skins.Add(new EmberFontSkinCatalog.FontSkin { Id = 1, Name = "Test", EnumName = "Test",
+                Fonts = { new EmberFontSkinCatalog.FontEntry { SlotId = 1, Font = a } } });
+            AssetDatabase.CreateAsset(catalog, ROOT + "/Catalog.asset");
+            Assert.AreEqual(3, EmberWritableFonts.EnsureProjectFonts(catalog, ROOT + "/Fonts"));
+            var ownedA = catalog.Skins[0].Fonts[0].Font;
+            var ownedB = ownedA.fallbackFontAssetTable[0];
+            Assert.AreNotEqual(a, ownedA); Assert.AreNotEqual(b, ownedB);
+            Assert.AreSame(ownedA, ownedB.fallbackFontAssetTable[0]);
+            Assert.AreNotEqual(shared, ownedB.fallbackFontAssetTable[1]);
+            Assert.AreEqual(0, EmberWritableFonts.EnsureProjectFonts(catalog, ROOT + "/Fonts"));
+            CollectionAssert.AreEqual(aBytes, File.ReadAllBytes(ROOT + "/A.asset"));
+            CollectionAssert.AreEqual(bBytes, File.ReadAllBytes(ROOT + "/B.asset"));
         }
     }
 }

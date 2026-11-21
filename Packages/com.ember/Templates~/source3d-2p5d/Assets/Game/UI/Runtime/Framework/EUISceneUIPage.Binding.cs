@@ -2,7 +2,7 @@
  * author       : Bingo
  * prefab name  : EUISceneUIPanel
  * page name    : EUISceneUIPage
- * update time  : 2026/9/4 15:45:39
+ * update time  : 2026/11/21 23:27:59
  * ============================================================
  * 本文件为自动生成，请勿修改
 */

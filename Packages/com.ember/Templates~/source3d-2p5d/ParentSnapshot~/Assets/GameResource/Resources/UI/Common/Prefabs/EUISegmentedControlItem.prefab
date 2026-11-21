@@ -92,6 +92,30 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3615581458913635229, guid: aa04ec1c114184d499ff9ef4d7392a73, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 3e7eb9902db92ae4daba9116603f2871, type: 2}
+    - target: {fileID: 3615581458913635229, guid: aa04ec1c114184d499ff9ef4d7392a73, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: -3081315422541949686, guid: 3e7eb9902db92ae4daba9116603f2871, type: 2}
+    - target: {fileID: 3670495361410893050, guid: aa04ec1c114184d499ff9ef4d7392a73, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 3e7eb9902db92ae4daba9116603f2871, type: 2}
+    - target: {fileID: 3670495361410893050, guid: aa04ec1c114184d499ff9ef4d7392a73, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: -3081315422541949686, guid: 3e7eb9902db92ae4daba9116603f2871, type: 2}
+    - target: {fileID: 5690338447090361040, guid: aa04ec1c114184d499ff9ef4d7392a73, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 3e7eb9902db92ae4daba9116603f2871, type: 2}
+    - target: {fileID: 5690338447090361040, guid: aa04ec1c114184d499ff9ef4d7392a73, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: -3081315422541949686, guid: 3e7eb9902db92ae4daba9116603f2871, type: 2}
     - target: {fileID: 7867201060082466683, guid: aa04ec1c114184d499ff9ef4d7392a73, type: 3}
       propertyPath: className
       value: EUISegmentedControlItem

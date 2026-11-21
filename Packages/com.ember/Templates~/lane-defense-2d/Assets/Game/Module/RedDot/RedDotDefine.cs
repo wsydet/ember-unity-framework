@@ -16,7 +16,7 @@ namespace Game.Module
         Mail_Unread = 1,
 
         /// <summary>示例：每日任务可领奖</summary>
-        Task_Daily_Reward,
+        Task_Daily_Reward = 2,
     }
 
     /// <summary>
@@ -32,6 +32,6 @@ namespace Game.Module
         Main_Mail = 1,
 
         /// <summary>示例：邮件列表页签</summary>
-        Mail_Tab,
+        Mail_Tab = 2,
     }
 }

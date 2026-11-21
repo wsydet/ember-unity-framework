@@ -67,8 +67,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Volume
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: c2f8d501f39a00440b53d72a9183ef8c, type: 2}
-  m_sharedMaterial: {fileID: -3081315422541949686, guid: c2f8d501f39a00440b53d72a9183ef8c, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 3e7eb9902db92ae4daba9116603f2871, type: 2}
+  m_sharedMaterial: {fileID: -3081315422541949686, guid: 3e7eb9902db92ae4daba9116603f2871, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -473,6 +473,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4567356570343860152, guid: 8ff841477cef6c44eb141731cb357726, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 3e7eb9902db92ae4daba9116603f2871, type: 2}
+    - target: {fileID: 4567356570343860152, guid: 8ff841477cef6c44eb141731cb357726, type: 3}
       propertyPath: m_fontColor.b
       value: 0.14
       objectReference: {fileID: 0}
@@ -484,6 +488,14 @@ PrefabInstance:
       propertyPath: m_fontColor.r
       value: 0.035
       objectReference: {fileID: 0}
+    - target: {fileID: 4567356570343860152, guid: 8ff841477cef6c44eb141731cb357726, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: -3081315422541949686, guid: 3e7eb9902db92ae4daba9116603f2871, type: 2}
+    - target: {fileID: 5199484795161551547, guid: 8ff841477cef6c44eb141731cb357726, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 3e7eb9902db92ae4daba9116603f2871, type: 2}
     - target: {fileID: 5199484795161551547, guid: 8ff841477cef6c44eb141731cb357726, type: 3}
       propertyPath: m_fontColor.b
       value: 0.14
@@ -496,6 +508,10 @@ PrefabInstance:
       propertyPath: m_fontColor.r
       value: 0.035
       objectReference: {fileID: 0}
+    - target: {fileID: 5199484795161551547, guid: 8ff841477cef6c44eb141731cb357726, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: -3081315422541949686, guid: 3e7eb9902db92ae4daba9116603f2871, type: 2}
     - target: {fileID: 5901528633663347538, guid: 8ff841477cef6c44eb141731cb357726, type: 3}
       propertyPath: m_Enabled
       value: 0
@@ -525,6 +541,10 @@ PrefabInstance:
       value: EUISliderItem
       objectReference: {fileID: 0}
     - target: {fileID: 7763956106807946068, guid: 8ff841477cef6c44eb141731cb357726, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 3e7eb9902db92ae4daba9116603f2871, type: 2}
+    - target: {fileID: 7763956106807946068, guid: 8ff841477cef6c44eb141731cb357726, type: 3}
       propertyPath: m_fontColor.b
       value: 0.14
       objectReference: {fileID: 0}
@@ -536,6 +556,10 @@ PrefabInstance:
       propertyPath: m_fontColor.r
       value: 0.035
       objectReference: {fileID: 0}
+    - target: {fileID: 7763956106807946068, guid: 8ff841477cef6c44eb141731cb357726, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: -3081315422541949686, guid: 3e7eb9902db92ae4daba9116603f2871, type: 2}
     - target: {fileID: 8428858701315277233, guid: 8ff841477cef6c44eb141731cb357726, type: 3}
       propertyPath: m_AnchorMax.x
       value: 0.5

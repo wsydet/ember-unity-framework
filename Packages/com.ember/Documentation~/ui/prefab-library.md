@@ -1,5 +1,7 @@
 # 公共预制体库
 
+视口骨架沿用原 `ember.standard` / `ember.standardpopup`（`EUIStandardPage` / `EUIStandardPopupPage`），UIPage/UIPopup 为搜索别名。保留原 title、surface-image、control、content 槽位；viewport-root、fullscreen-fill、device-outside-fill、aspect-outside-fill、safe-area-root、content-root 指向真实组件。新创建通过 SourceSkeleton 产生 Variant，`UseSkeletonDecoration=false` 可在实例上隐藏骨架标题与表面，不改源美术。字段、区域和迁移步骤见 [视口背景](viewport-background.md)；项目库配置及 catalog 仍需实际 Validate/GenerateCatalog。
+
 入口：`Ember/UI/UI 开发中心 → 公共库`。`EUILibrary` 是维护源，默认位于 `Assets/Ember/Editor/UILibrary/DefaultLibrary.asset`；`catalog.json` 是可重新生成的只读目录。默认资源随 base 分发，不依赖 EditorPrefs 或个人缓存。
 
 ## Odin 公共库浏览器

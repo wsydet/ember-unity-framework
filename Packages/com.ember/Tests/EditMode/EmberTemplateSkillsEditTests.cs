@@ -210,7 +210,7 @@ namespace Ember.UI.Tests
         [SetUp]
         public void SetUp()
         {
-            _root = Path.Combine(Path.GetTempPath(), "EmberTemplateSkills-" + Guid.NewGuid().ToString("N"));
+            _root = Path.Combine(Path.GetFullPath("Library"), "EmberTemplateSkills-" + Guid.NewGuid().ToString("N"));
             _project = Path.Combine(_root, "Project"); _assets = Path.Combine(_root, "Source", "Assets");
             Directory.CreateDirectory(_project);
             Source();

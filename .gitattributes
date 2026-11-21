@@ -152,12 +152,14 @@ Assets/Art/**/*.png     -filter -diff -merge text
 # Exceptions for .asset files such as lightning pre-baking
 LightingData.asset     binary
 Assets/Game/UI/Fonts/** filter=lfs diff=lfs merge=lfs -text
-# 框架包内共享资产（字体/精选图标）不走 LFS：UPM git 安装对 LFS 支持不可靠，总量 ~7MB 纯 git 可接受
+# 框架包内共享资产（字体/精选图标）不走 LFS：UPM git 安装对 LFS 支持不可靠，原始大小与 SHA 见 scripts/shared-binaries.json
 # 二进制默认原样入库；禁止 LFS 和任何换行转换。文本后缀单独恢复文本处理。
 Packages/com.ember/SharedAssets/** -filter -diff -merge -text
 Packages/com.ember/SharedAssets/**/*.meta text eol=lf diff merge=unityyamlmerge
 Packages/com.ember/SharedAssets/**/*.asset text=auto eol=lf diff merge=unityyamlmerge
 Packages/com.ember/SharedAssets/**/*.txt text eol=lf diff merge=text
+# Preserve the supplied complete legal notice byte-for-byte, including its original CRLF.
+Packages/com.ember/SharedAssets/Fonts/AlibabaPuHuiTi3/LICENSE.txt -text !eol diff merge=text
 
 # Keep the official PPT Master skill byte-for-byte for its integrity and update checks.
 .agents/skills/ppt-master/** -text -filter -working-tree-encoding !diff !merge

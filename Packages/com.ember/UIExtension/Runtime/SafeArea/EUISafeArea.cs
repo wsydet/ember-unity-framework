@@ -26,7 +26,7 @@ namespace Ember.UIExtension
     [RequireComponent(typeof(RectTransform))]
     [ExecuteAlways]
     [Preserve]
-    public class EUISafeArea : UIBehaviour, ILayoutSelfController, IEmberSafeAreaProvider
+    public class EUISafeArea : UIBehaviour, ILayoutSelfController, IEmberSafeAreaProvider, IEmberViewportGeometryProvider
     {
         #region 编辑器面板参数
 
@@ -69,6 +69,9 @@ namespace Ember.UIExtension
         [Tooltip("启用后将左右/上下 padding 互换")]
         private bool _flipPadding;
 
+        [SerializeField] private int _viewportSchema;
+        [SerializeField, Min(0)] private float _designAspect;
+
         #endregion
 
         // --------------------------------------------------------
@@ -84,6 +87,11 @@ namespace Ember.UIExtension
         private bool _hasAppliedLayout;
         private bool _isRefreshing;
         private bool _hasSafeArea;
+        private EUIViewportGeometry _geometry;
+        private float? _runtimeAspect;
+        private Rect _lastScreenSafeArea;
+        private Vector2Int _lastScreenSize;
+        private Rect? _viewportSafeAreaOverride;
 
         #endregion
 
@@ -107,6 +115,15 @@ namespace Ember.UIExtension
 
         protected override void OnRectTransformDimensionsChange()
         {
+            Refresh();
+        }
+
+        private void LateUpdate()
+        {
+            if (_viewportSchema == 0 && !_runtimeAspect.HasValue) return;
+            var size = new Vector2Int(Screen.width, Screen.height);
+            if (_lastScreenSafeArea == Screen.safeArea && _lastScreenSize == size) return;
+            _lastScreenSafeArea = Screen.safeArea; _lastScreenSize = size;
             Refresh();
         }
 
@@ -145,6 +162,39 @@ namespace Ember.UIExtension
 
         /// <summary>安全区域变化事件</summary>
         public event Action SafeAreaChanged;
+
+        public EUIViewportGeometry Geometry => _geometry;
+        public event Action ViewportGeometryChanged;
+        public void SetViewportAspect(float aspect)
+        {
+            _runtimeAspect = Mathf.Max(0, aspect);
+            Refresh();
+        }
+        public void RefreshViewportGeometry() => Refresh();
+        public bool TryGetViewportContentRect(RectTransform target, out Rect content)
+        {
+            content = default;
+            if (!target || _geometry.Full.width <= 0 || _geometry.Full.height <= 0) return false;
+            var canvas = GetComponentInParent<Canvas>();
+            var root = canvas ? canvas.rootCanvas.transform as RectTransform : null;
+            if (!root) return false;
+            var min = new Vector2(float.PositiveInfinity, float.PositiveInfinity);
+            var max = new Vector2(float.NegativeInfinity, float.NegativeInfinity);
+            for (int i = 0; i < 4; i++)
+            {
+                var local = new Vector3((i & 1) == 0 ? _geometry.Content.xMin : _geometry.Content.xMax,
+                    (i & 2) == 0 ? _geometry.Content.yMin : _geometry.Content.yMax);
+                var point = (Vector2)target.InverseTransformPoint(root.TransformPoint(local));
+                min = Vector2.Min(min, point); max = Vector2.Max(max, point);
+            }
+            content = Rect.MinMaxRect(min.x, min.y, max.x, max.y); return true;
+        }
+        /// <summary>预览或设备适配器显式注入像素安全区；null 恢复 Screen.safeArea，不写回资产。</summary>
+        public void SetViewportSafeAreaOverride(Rect? pixels) { _viewportSafeAreaOverride = pixels; Refresh(); }
+        public void ConfigureViewport(float aspect)
+        {
+            _viewportSchema = 1; _designAspect = Mathf.Max(0, aspect); Refresh();
+        }
 
         /// <summary>手动刷新安全区域</summary>
         [PropertyOrder(-8)]
@@ -229,6 +279,33 @@ namespace Ember.UIExtension
                 finalPadding = new Vector4(finalPadding.w, finalPadding.z, finalPadding.y, finalPadding.x);
 
             Sanitize(ref finalPadding);
+            var oldGeometry = _geometry;
+            if (_viewportSchema > 0 || _runtimeAspect.HasValue)
+            {
+                var canvas = GetComponentInParent<Canvas>();
+                var root = canvas ? canvas.rootCanvas : null;
+                var pixels = root ? root.pixelRect : new Rect(0, 0, Screen.width, Screen.height);
+                var safePixels = EUIViewportGeometry.Intersect(pixels, _viewportSafeAreaOverride ?? Screen.safeArea);
+                var safe = canvasRect;
+                if (pixels.width > 0 && pixels.height > 0)
+                    safe = Rect.MinMaxRect(
+                        canvasRect.xMin + (safePixels.xMin - pixels.xMin) / pixels.width * canvasRect.width,
+                        canvasRect.yMin + (safePixels.yMin - pixels.yMin) / pixels.height * canvasRect.height,
+                        canvasRect.xMin + (safePixels.xMax - pixels.xMin) / pixels.width * canvasRect.width,
+                        canvasRect.yMin + (safePixels.yMax - pixels.yMin) / pixels.height * canvasRect.height);
+                var physicalPadding = new Vector4((safe.xMin - canvasRect.xMin) / Mathf.Max(.001f, canvasRect.width),
+                    (safe.yMin - canvasRect.yMin) / Mathf.Max(.001f, canvasRect.height),
+                    (canvasRect.yMax - safe.yMax) / Mathf.Max(.001f, canvasRect.height),
+                    (canvasRect.xMax - safe.xMax) / Mathf.Max(.001f, canvasRect.width));
+                finalPadding = CalculatePadding(selectedOrientation, physicalPadding, canvasRect) * Mathf.Clamp01(_influence);
+                if (_flipPadding) finalPadding = new Vector4(finalPadding.w, finalPadding.z, finalPadding.y, finalPadding.x);
+                var applied = Rect.MinMaxRect(canvasRect.xMin + finalPadding.x, canvasRect.yMin + finalPadding.y,
+                    canvasRect.xMax - finalPadding.w, canvasRect.yMax - finalPadding.z);
+                _geometry = new EUIViewportGeometry(canvasRect, safe, applied, _runtimeAspect ?? _designAspect);
+                var content = _geometry.Content;
+                finalPadding = new Vector4(content.xMin - canvasRect.xMin, content.yMin - canvasRect.yMin,
+                    canvasRect.yMax - content.yMax, canvasRect.xMax - content.xMax);
+            }
             ApplyPadding(canvasRect, finalPadding);
 
             var rect = RectTransform.rect;
@@ -238,6 +315,9 @@ namespace Ember.UIExtension
             _hasSafeArea = finalPadding.sqrMagnitude > 0.001f;
             _lastPadding = finalPadding;
             if (changed) SafeAreaChanged?.Invoke();
+            if (oldGeometry.Full != _geometry.Full || oldGeometry.Safe != _geometry.Safe ||
+                oldGeometry.Applied != _geometry.Applied || oldGeometry.Design != _geometry.Design)
+                ViewportGeometryChanged?.Invoke();
         }
 
         private static DrivenTransformProperties GetDrivenProperties(PerEdgeEvaluationModes mode)

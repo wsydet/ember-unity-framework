@@ -310,6 +310,14 @@ PrefabInstance:
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: 21300000, guid: b2f0da5072522c043b66992e08e0d5c9, type: 3}
+    - target: {fileID: 5694846742448460745, guid: 43432c95c3466274fb862b8eac2959c9, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 3e7eb9902db92ae4daba9116603f2871, type: 2}
+    - target: {fileID: 5694846742448460745, guid: 43432c95c3466274fb862b8eac2959c9, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: -3081315422541949686, guid: 3e7eb9902db92ae4daba9116603f2871, type: 2}
     - target: {fileID: 7746744144346205304, guid: 43432c95c3466274fb862b8eac2959c9, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -395,9 +403,17 @@ PrefabInstance:
       value: 26
       objectReference: {fileID: 0}
     - target: {fileID: 8426989445628740881, guid: 43432c95c3466274fb862b8eac2959c9, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 3e7eb9902db92ae4daba9116603f2871, type: 2}
+    - target: {fileID: 8426989445628740881, guid: 43432c95c3466274fb862b8eac2959c9, type: 3}
       propertyPath: m_fontSizeBase
       value: 26
       objectReference: {fileID: 0}
+    - target: {fileID: 8426989445628740881, guid: 43432c95c3466274fb862b8eac2959c9, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: -3081315422541949686, guid: 3e7eb9902db92ae4daba9116603f2871, type: 2}
     - target: {fileID: 8713926596607726906, guid: 43432c95c3466274fb862b8eac2959c9, type: 3}
       propertyPath: m_Name
       value: EUIDynamicOptionRowItem
@@ -556,6 +572,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6622582114888386490, guid: ff43a77da35808b4184215cda9b54f56, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 3e7eb9902db92ae4daba9116603f2871, type: 2}
+    - target: {fileID: 6622582114888386490, guid: ff43a77da35808b4184215cda9b54f56, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: -3081315422541949686, guid: 3e7eb9902db92ae4daba9116603f2871, type: 2}
     - target: {fileID: 7357671014704301627, guid: ff43a77da35808b4184215cda9b54f56, type: 3}
       propertyPath: m_AnchorMax.x
       value: 0

@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.28.0] - 2026-11-22
+
+- 新增可选FeatureGate与通用RedDot，提供配置条件、业务变化观察、EUI展示/点击绑定、真实计数与可注入呈现，保留base旧接口/GUID。
+- 统一安全区/设计宽高比内容区、完整外围填充、不透明保证及Page/Popup上下文；提供页面骨架/精确库槽位，修复外围圆角接缝并保留普通圆角。
+- 七模板继承76×76正圆GM；默认SoftGlass右键/长按切换同收藏HUD，短按保持控制中心。新增可选Alibaba PuHuiTi3 Regular/RegularL3/SemiBold源TTF、完整许可及真实TMP/项目可写副本，保留原默认与固定/手动字体。
+- Windows正式Save/Apply/Load增加写前共同目录保留与差异事务、技能严格restage和Recovery保留；不扩展默认Deploy/Patch/独立Skill策略。
+- 正式公共技能bundle改从提交的Git blob原字节生成/核验，13技能/35文件；功能开放技能最低0.28.0且核真实ui-feature-bind-v1，旧0.27不具备该能力。
+- 正式封存base0.13.0、lane0.2.0、platformer0.14.0、source3d0.7.0、topdown0.2.0、ui-game0.3.0、visual-novel0.23.0，六子父快照统一base0.13.0并兼容0.28.0；七候选A2独立通过。
+- 明确保留FONT02原生字体导入warning、UIV-A03旧非UI Volume两失效引用及旧默认patch限制；未声称所有历史引用/用例全绿或完整Player构建。实际分组验证、原始失败与发布身份见docs/dev/release-0.28.0.md。第三方依赖不变，BOOM音频和外部消费升级不在本版范围。
+
 ## [0.27.0] - 2026-11-20
 
 - 整理 base GM 控制中心，新增消费项目操作 Provider、最多五项收藏快捷 HUD、紧凑布局及专用拖动手势；入口保留原吸边与位置偏好。

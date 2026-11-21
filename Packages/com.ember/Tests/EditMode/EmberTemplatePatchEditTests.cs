@@ -24,7 +24,7 @@ namespace Ember.UI.Tests
         [SetUp]
         public void SetUp()
         {
-            _root = Path.Combine(Path.GetTempPath(), "EmberPatchTests-" + Guid.NewGuid().ToString("N"));
+            _root = Path.Combine(Path.GetFullPath("Library"), "EmberPatchTests-" + Guid.NewGuid().ToString("N"));
             _project = Path.Combine(_root, "Project");
             _source = Path.Combine(_root, "Source");
             Directory.CreateDirectory(_project);
@@ -36,6 +36,11 @@ namespace Ember.UI.Tests
         [TearDown]
         public void TearDown()
         {
+            if (TestContext.CurrentContext.Result.Outcome.Status == NUnit.Framework.Interfaces.TestStatus.Failed)
+            {
+                TestContext.Out.WriteLine("Retained failed patch fixture: " + _root);
+                return;
+            }
             if (Directory.Exists(_root)) Directory.Delete(_root, true);
         }
 
@@ -154,8 +159,9 @@ namespace Ember.UI.Tests
             var next = Info("1.2.1");
             var plan = Plan(next);
             string before = Fingerprint();
-            Assert.Throws<IOException>(() => EmberProjectSetup.CommitTemplatePatch(plan, next, null,
+            var failure = Assert.Throws<IOException>(() => EmberProjectSetup.CommitTemplatePatch(plan, next, null,
                 faultInjector: step => { if (step == index) throw new IOException("injected"); }));
+            TestContext.Out.WriteLine(failure.ToString());
             Assert.AreEqual(before, Fingerprint());
         }
 

@@ -23,6 +23,7 @@ namespace Game.State
     {
         private PlayerPauseRequest _overlayPause;
         private GameSceneSession _sceneSession;
+        private IDisposable _viewportContext;
         private string _requestedScene;
         public override bool AllowReEnter => _requestedScene != null;
 #if UNITY_EDITOR
@@ -128,9 +129,10 @@ namespace Game.State
             try
             {
                 _sceneSession.Start();
+                _viewportContext = EUIAppearanceBootstrap.EnterSceneViewport();
                 EUIManager.Instance.ShowMainPage(GamePages.EUIGamePlayPage);
             }
-            catch { _sceneSession.Dispose(); _sceneSession = null; throw; }
+            catch { _viewportContext?.Dispose(); _viewportContext = null; _sceneSession.Dispose(); _sceneSession = null; throw; }
         }
 
         // [EmberManaged:begin OnGameplayExit]
@@ -141,6 +143,7 @@ namespace Game.State
             finally
             {
                 _sceneSession = null;
+                _viewportContext?.Dispose(); _viewportContext = null;
                 _overlayPause?.Dispose(); _overlayPause = null;
                 EUIManager.Instance.CloseAllPopups();
                 EUIManager.Instance.ClosePageByDef(GamePages.EUIGamePlayPage);

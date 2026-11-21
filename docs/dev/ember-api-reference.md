@@ -2082,6 +2082,12 @@ Editor 公共入口 `Ember.Table.Editor.EmberTableSourceFiles` 读取共享
 
 ## UI 运行时 companion（工作区新增）
 
+### 视口背景（工作区新增，待独立验收/效果确认与发布）
+
+`EUIManager.SetViewportProjectDefault(profile/settings)` 显式启用项目默认；`SetViewportContext(profile/settings)` 返回 latest-wins 句柄，旧释放不撤销新模式。`ShowWithViewport(def, settings, args, onComplete, isCurrent, parentPage)` 保持旧 object args 语义并携带本次字段快照。`EUIViewportSettings.Scene/Opaque/Resolve` 区分 Inherit 与显式 Transparent，按本次→页面→当前上下文→项目默认逐字段解析；RequireOpaque 单独保证 alpha1 完整底板。Controller 为 Manager 持有的普通实例，不是新 Manager。
+
+`EUIViewportSurface` 是正式组件槽位，页面 `Ownership=TakeOver` 才接管完整输出；普通Popup/GM默认继承。`IEmberViewportGeometryProvider` / `EUIViewportGeometry` 保留 F/S/A/D/C，EUISafeArea opt-in 实现并继续承担唯一布局驱动；模拟注入 `SetViewportSafeAreaOverride(Rect?)` 只影响实例，null 恢复物理 Screen.safeArea。`EUIViewportEditorUtility.Apply/Migrate` 在显式 Assets 路径通过 Prefab Contents 迁移，保存后中心重新生成；CreationRequest.Viewport 与 Snapshot.Viewport 未提供时保留既有配置。完整用法、库槽位、借入资源、异步释放、玻璃回退及模板边界见 [视口背景](../../Packages/com.ember/Documentation~/ui/viewport-background.md)。
+
 `EUIBufferedProgressBar` 提供 SetNormalized、SetValue(current, maximum)、ConfigureTargets、SyncImmediate、Clear、RefreshText；独立 SlowBufferEnabled 与 WhiteMode（Disabled/Shrink/Fade），真实值及 Percent/CurrentOverMax/Custom 文字。显式 Extension、AutoDetect=false，旧 ProgressBar→Slider 保持。方向、损失矩形、连续输入及池化合同见 [缓冲进度条](../../Packages/com.ember/Documentation~/ui/buffered-progress-bar.md)。
 
 `Ember.UIExtension` 的 `EUIScrollController` 提供 ScrollToBegin/End/Normalized、ScrollByPixels、ScrollTo/ScrollToItem、IsVisible、Stop、SetSnapTargets/Container 与 SnapToNearest，结果携带 OperationId/Status。`TMPMarquee` 提供 SetMarqueeEnabled、Speed、StartDelay/EndDelay、ResetPosition、Refresh，只修改公开 TMP 网格。

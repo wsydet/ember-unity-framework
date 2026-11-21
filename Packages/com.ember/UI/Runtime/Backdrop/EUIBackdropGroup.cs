@@ -16,6 +16,7 @@ namespace Ember.UI
         private IEUIBackdropLease _lease;
         private bool _owned;
         private bool _external;
+        private bool _viewportPreparing;
         private int _generation;
         private int _width, _height;
         private Canvas _canvas;
@@ -29,8 +30,9 @@ namespace Ember.UI
         {
             // A borrower never owns disposal. Recover even if an external owner was destroyed.
             if (_lease != null && _lease.IsDisposed) Release();
-            if ((_canvas && (!_canvas.enabled || (_canvas.worldCamera && _canvas.planeDistance >= _canvas.worldCamera.farClipPlane))) ||
+            if (!_viewportPreparing && ((_canvas && (!_canvas.enabled || (_canvas.worldCamera && _canvas.planeDistance >= _canvas.worldCamera.farClipPlane))) ||
                 (_visibility && _visibility.alpha<=0))
+                )
             { if(_owned)Release();return; }
             if (_graphics.Count == 0) RefreshSurfaces();
             bool visibleSurface = false;
@@ -55,6 +57,30 @@ namespace Ember.UI
         #endregion
 
         #region 外部方法
+        internal void PrepareViewportLease(EUIBackdropSettings settings)
+        {
+            _viewportPreparing = true;
+            _settings = settings;
+            RefreshSurfaces();
+            if (_lease != null || _external || EUIBackdrop.Provider == null) return;
+            var canvas = GetComponent<Canvas>();
+            if (!canvas || canvas.renderMode == RenderMode.ScreenSpaceOverlay) return;
+            var selected = _settings ? _settings : EUIBackdrop.DefaultSettings;
+            if (selected && selected.UpdateMode == EUIBackdropUpdateMode.Off) return;
+            _lease = EUIBackdrop.Provider.Acquire(new EUIBackdropRequest(canvas, selected, ++_generation));
+            _owned = _lease != null;
+            RefreshSurfaces();
+        }
+        internal void CompleteViewportPreparation() => _viewportPreparing = false;
+
+        internal void ReleaseIfNoVisibleConsumers()
+        {
+            RefreshSurfaces();
+            foreach (var graphic in _graphics)
+                if (graphic && graphic.isActiveAndEnabled && (!(graphic is EUIViewportFillGraphic) || graphic.Lease != null)) return;
+            if (_owned) Release();
+        }
+
         public void SetExternalLease(IEUIBackdropLease lease)
         {
             Release(); _external = true; _lease = lease; _owned = false; RefreshSurfaces();
@@ -74,6 +100,7 @@ namespace Ember.UI
             for (int i = _graphics.Count - 1; i >= 0; i--)
             {
                 var graphic = _graphics[i];
+                if (graphic is EUIViewportFillGraphic viewport && !viewport.UsesBackdrop) { graphic.SetLease(null); _graphics.RemoveAt(i); continue; }
                 if (graphic.GetComponentInParent<EUIBackdropGroup>(true) != this) { _graphics.RemoveAt(i); continue; }
                 graphic.SetLease(_lease);
             }
@@ -84,6 +111,7 @@ namespace Ember.UI
             foreach (var graphic in _graphics) if (graphic) graphic.SetLease(null);
             if (_owned) _lease?.Dispose();
             _lease = null; _owned = false; _external = false; _generation++;
+            _viewportPreparing = false;
         }
         #endregion
     }

@@ -72,7 +72,14 @@ namespace Game.UI
         /// <summary>用户显示钩子：框架 OnShow 结束时调用。</summary>
         private void OnShowUser()
         {
-            // 页面变为可见
+            // 已显式接入视口宿主后，保留旧节点与引用，仅停止重复绘制。
+            if (Ember.UI.EUIManager.Instance.Viewport != null)
+            {
+                var legacy = Page.Transform.Find("Animator/FormalBackground");
+                if (legacy) legacy.gameObject.SetActive(false);
+                var solid = Page.Transform.Find("Animator/Background");
+                if (solid) solid.gameObject.SetActive(false);
+            }
         }
 
         /// <summary>用户隐藏钩子：框架 OnHide 结束时调用。</summary>

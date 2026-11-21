@@ -51,6 +51,8 @@ namespace Ember.UIExtension.Editor
         public GameObject SourceSkeleton;
         public string ContentSlotPath;
         public bool InheritBinding;
+        public EUIViewportSettings? Viewport;
+        public bool UseSkeletonDecoration = true;
         public Vector2 ReferenceResolution = new Vector2(2560, 1440);
         public float MatchWidthOrHeight = 0.5f;
 
@@ -444,6 +446,19 @@ namespace Ember.UIExtension.Editor
                     serialized.ApplyModifiedPropertiesWithoutUndo();
                 }
                 PrefabUtility.RecordPrefabInstancePropertyModifications(targetBinding);
+                if (!request.UseSkeletonDecoration)
+                {
+                    var library = EUILibraryService.LoadDefault();
+                    var entry = library ? library.Entries.FirstOrDefault(e => e.Prefab == request.SourceSkeleton) : null;
+                    if (entry != null)
+                        foreach (var slot in entry.Slots.Where(s => s.Id == "title" || s.Id == "surface-image"))
+                        {
+                            if (!slot.Target) continue;
+                            var path = AnimationUtility.CalculateTransformPath(slot.Target.transform, request.SourceSkeleton.transform);
+                            var target = instance.transform.Find(path);
+                            if (target) target.gameObject.SetActive(false);
+                        }
+                }
                 return instance;
             }
             if (!request.IsPage)
@@ -521,6 +536,7 @@ namespace Ember.UIExtension.Editor
             }
 
             SetLayerRecursively(root, LayerMask.NameToLayer("UI"));
+            if (request.Viewport.HasValue) EUIViewportEditorUtility.Apply(root, request.Viewport.Value);
             return root;
         }
 

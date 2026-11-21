@@ -70,6 +70,8 @@ MonoBehaviour:
     right: 0
   _influence: 1
   _flipPadding: 0
+  _viewportSchema: 1
+  _designAspect: 0
 --- !u!1 &2234730867750780784
 GameObject:
   m_ObjectHideFlags: 0

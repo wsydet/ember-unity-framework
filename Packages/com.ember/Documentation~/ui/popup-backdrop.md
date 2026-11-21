@@ -1,5 +1,7 @@
 # Popup 背景效果
 
+全屏兜底、安全区外填充和 PopupMask 是独立职责；视口系统的 `Transparent` 不关闭模态输入，普通 Popup 默认继承当前上下文。FullScreenPopup 的 capture/freeze/cull 不代表接管视口背景。新增视口区域复用同一 BackdropGroup，见 [视口背景与内容区域](viewport-background.md)。
+
 Popup 效果与控件皮肤独立。`EUIManager.PopupMaskEffect` 默认 `Blur`，无新增字段的旧 Popup 也继承此默认值；旧控件、旧 GM 和旧资源地址继续有效。要恢复纯色遮罩，明确设置 `Solid`；`UseMask=false` 完全不创建该 Popup 的遮罩。
 
 ```csharp

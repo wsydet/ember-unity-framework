@@ -411,7 +411,7 @@ namespace Ember.UIExtension.Editor
                         default: result.unresolved.Add("未展开序列化类型: " + component.GetType().FullName + "/" + p.propertyPath + "/" + p.propertyType); continue;
                     }
                 }
-                if (component is EUIBinding) category = "binding-config";
+                if (component is EUIBinding || component is Ember.UI.EUIViewportSurface || component is EUISafeArea) category = "binding-config";
                 else if (p.propertyPath.Contains("m_Interactable") || p.propertyPath.Contains("m_IsOn") || p.propertyPath.Contains("enableState") || p.propertyPath.Contains("m_OnClick") || p.propertyPath.Contains("m_OnValueChanged") || p.propertyPath == "m_Enabled") category = "state";
                 result.properties.Add(new EUIContractProperty { objectId = Identity(component), componentType = component.GetType().FullName,
                     name = p.propertyPath, category = category, value = value });
