@@ -79,7 +79,7 @@
       "id": "ember-ui-feature-bind",
       "displayName": "Ember UI 功能开放接入",
       "description": "为指定 EUI 完成条件配表、业务数据观察、可选启用及展示和点击绑定，支持重复更新。",
-      "minimumFrameworkVersion": "0.27.0",
+      "minimumFrameworkVersion": "0.28.0",
       "requiredCapability": "ui-feature-bind-v1"
     }
   ]

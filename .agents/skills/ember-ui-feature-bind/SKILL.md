@@ -11,6 +11,8 @@ description: 为指定 Ember EUI 接入配置驱动的功能开放，完成条�
 
 读取项目规则并通过 UPM 实际解析位置找到 com.ember；完整阅读实际包内 Documentation~/manual/ui-feature-gate.md 及项目测试规范。消费项目无需框架开发仓库的 docs/dev。核对 Ember.UPMManager.Editor.EmberAISkillCapabilities.Check("ui-feature-bind-v1") 与 Ember.FeatureGate.Editor.EmberFeatureGateSetup.InspectProject()，再读当前公开签名；报告通过不替代源码和业务核对。
 
+本技能最低框架版本为0.28.0，并要求真实 ui-feature-bind-v1 能力。已发布0.27.0不包含这次能力；开发工作区曾使用相同版本号不作为消费安装依据。
+
 缺能力时说明缺少的 API、当前包来源/版本和恢复路径：UPM Manager 正式升级、完成编译、更新技能并重载会话；不写 PackageCache，不自行改 manifest/lock 或静默升级。相同版本号不保证能力相同。
 
 定位目标 Prefab GUID、父 Logic 类型、稳定 slotId 与 featureId，检查已有配置、源、条件、Module/纯实例服务和点击 handler。以这四项作为重复调用身份。已有装配者优先复用，不能因为没有 IntegrationAttribute 就新建第二个 Module。同 ID 定义不兼容时保留现有业务并报告冲突。
