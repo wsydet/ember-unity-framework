@@ -281,14 +281,27 @@ namespace Ember.Core.Editor
                         faultInjector?.Invoke(logical);
                     }
                     plan?.VerifyAll(false);
+                    try { options?.FinalValidation?.Invoke(); }
+                    catch (Exception error)
+                    {
+                        EmberTemplateCommitPlanner.Annotate(error, TemplateCommitPhase.Validate, -1, -1, options.StageRoot);
+                        throw;
+                    }
+                    if (options != null) { options.FilesCommitted = true; options.CleanupStatus = "pending"; }
                 }
                 catch (Exception commitError)
                 {
                     primary = commitError;
-                    try { Rollback(states, plan); }
+                    if (options != null) options.RollbackAttempted = true;
+                    try
+                    {
+                        Rollback(states, plan);
+                        if (options != null) { options.RollbackCompleted = true; options.CleanupStatus = "pending"; }
+                    }
                     catch (Exception rollbackError)
                     {
                         primary = new IOException("模板提交与回滚均失败；请保留备份与暂存恢复资料。", new AggregateException(commitError, rollbackError));
+                        if (options != null) options.CleanupStatus = "recovery_required";
                         plan?.Retain(primary);
                         throw primary;
                     }
@@ -307,6 +320,7 @@ namespace Ember.Core.Editor
                     }
                     catch (Exception error)
                     {
+                        if (options != null) options.CleanupStatus = "pending";
                         if (plan != null) EmberTemplateCommitPlanner.Annotate(error, TemplateCommitPhase.Cleanup, state.LogicalIndex, state.PhysicalIndex, state.BackupPath);
                         plan?.Retain(error);
                         EmberDebug.LogWarning(LogTags.CoreEditor, $"模板已提交；事务备份清理失败，保留残留 [{state.BackupPath}]：{error}");
@@ -326,6 +340,8 @@ namespace Ember.Core.Editor
                         if (primary != null) primary.Data["EmberStageCleanupException"] = cleanup;
                         EmberDebug.LogWarning(LogTags.CoreEditor, $"{(primary == null ? "模板已提交；" : "") }Recovery 清理待办，保留 [{options.StageRoot}]：{cleanup}");
                     }
+                    if (!options.RetainStage) options.CleanupStatus = "completed";
+                    if (primary != null) options.AttachResult(primary);
                 }
             }
         }
@@ -793,6 +809,7 @@ namespace Ember.Core.Editor
                     {
                         state.Node?.NewTree.Verify(state.Target.DestinationPath);
                         if (PathExists(state.Target.DestinationPath)) CleanPath(state.Target.DestinationPath);
+                        if (state.Node != null) state.Node.NewContentRemoved = true;
                     }
                     if (state.BackupCreated)
                     {
@@ -800,6 +817,7 @@ namespace Ember.Core.Editor
                             throw new IOException("恢复目标含未知内容，保留：" + state.Target.DestinationPath);
                         state.Node?.OldTree.Verify(state.BackupPath);
                         if (PathExists(state.BackupPath)) MovePath(state.BackupPath, state.Target.DestinationPath);
+                        if (state.Node != null) state.Node.BackupRestored = true;
                     }
                 }
                 catch (Exception ex)

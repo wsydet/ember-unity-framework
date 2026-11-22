@@ -124,7 +124,8 @@ namespace Ember.UI.Tests
             // Only this exact GUID-owned fixture; the tests assert recovery before disposing their fixture.
             if (!Path.GetFileName(_root).StartsWith("EmberDirectoryCommitTests-", StringComparison.Ordinal)) throw new IOException("Fixture boundary");
             EmberTemplateTransaction.ValidateDirectorySafety(_root);
-            if (_options.RetainStage || TestContext.CurrentContext.Result.Outcome.Status == NUnit.Framework.Interfaces.TestStatus.Failed)
+            if (_options.RetainStage || TestContext.CurrentContext.Test.MethodName == nameof(PreparationFailure_ReportsActualBoundary)
+                || TestContext.CurrentContext.Result.Outcome.Status == NUnit.Framework.Interfaces.TestStatus.Failed)
             {
                 // The recovery contract retains this exact tree; moving it would introduce another avoidable directory lock.
                 TestContext.Out.WriteLine("Retained fixture evidence: " + _root);
@@ -367,6 +368,45 @@ namespace Ember.UI.Tests
                     if (F.Exists(item.Item2)) PowerShell("$p=" + Quote(item.Item1) + ";$a=Get-Acl -LiteralPath $p;"
                         + "$a.SetSecurityDescriptorSddlForm((Get-Content -Raw -LiteralPath " + Quote(item.Item2) + ").Trim());Set-Acl -LiteralPath $p -AclObject $a");
             }
+        }
+
+        [TestCase("recoveryCreate")] [TestCase("recoveryLease")] [TestCase("parentCreate")]
+        public void PreparationFailure_ReportsActualBoundary(string kind)
+        {
+            string blocked = kind == "recoveryCreate" ? Path.Combine(_stage, "Recovery~")
+                : kind == "recoveryLease" ? Path.Combine(_stage, "Recovery~/.ember-owner") : Path.Combine(_root, "blocked-parent");
+            if (kind == "parentCreate")
+            {
+                _targets[3] = new TemplateTransactionTarget(_targets[3].StagedPath, Path.Combine(blocked, "editing.json"));
+                Freeze();
+            }
+            int hits = 0, moves = 0, logicalIndex = -1, physicalIndex = -1;
+            _options.Hook = (phase, logical, physical, path) =>
+            {
+                if (phase == TemplateCommitPhase.BeforeBackup) moves++;
+                if ((kind == "parentCreate" ? phase == TemplateCommitPhase.BeforeCreateParent : phase == TemplateCommitPhase.PrepareRecovery)
+                    && Path.GetFullPath(path) == Path.GetFullPath(blocked))
+                {
+                    hits++; logicalIndex = logical; physicalIndex = physical;
+                    // Return normally: the actual next CreateDirectory/CreateNewLease call must fail at the OS boundary.
+                    Put(blocked, "foreign-blocker-do-not-remove");
+                }
+            };
+            var error = Assert.Catch<Exception>(() => Commit());
+            Assert.AreEqual(1, hits); Assert.AreEqual(false, error.Data["EmberFilesCommitted"]);
+            Assert.AreEqual(true, error.Data["EmberRollbackCompleted"]);
+            Assert.AreEqual(kind == "parentCreate" ? "CreateParent" : "PrepareRecovery", error.Data["EmberCommitPhase"]);
+            Assert.AreEqual(Path.GetFullPath(blocked), Path.GetFullPath((string)error.Data["EmberCommitPath"]));
+            Assert.AreEqual(logicalIndex, error.Data["EmberLogicalIndex"]); Assert.AreEqual(physicalIndex, error.Data["EmberPhysicalIndex"]);
+            AssertRestored(); Assert.AreEqual("foreign-blocker-do-not-remove", F.ReadAllText(blocked));
+            if (kind == "parentCreate") { Assert.AreEqual(3, logicalIndex); Assert.GreaterOrEqual(physicalIndex, 0); }
+            else { Assert.AreEqual(0, moves); Assert.AreEqual(-1, logicalIndex); Assert.IsTrue(_options.RetainStage); }
+            if (Application.platform == RuntimePlatform.WindowsEditor) Assert.AreEqual(0x80070000u, (uint)error.HResult & 0xffff0000u, "Original system HRESULT retained");
+            var data = new Dictionary<string, object>(); foreach (object key in error.Data.Keys) data[key.ToString()] = error.Data[key]?.ToString();
+            string evidence = Newtonsoft.Json.JsonConvert.SerializeObject(new { kind, blocked, hits, moves, logicalIndex, physicalIndex,
+                type = error.GetType().FullName, error.Message, error.HResult, data, error = error.ToString(),
+                receipt = _options.RecoveryReceiptPath }, Newtonsoft.Json.Formatting.Indented);
+            Put(Path.Combine(_root, "evidence/preparation-failure.json"), evidence); TestContext.Out.WriteLine(evidence);
         }
 
         [Test] public void GroupedTargets_ValidateAndCallbackAsOneCommit()

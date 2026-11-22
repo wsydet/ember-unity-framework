@@ -1,0 +1,62 @@
+[
+  {
+    "path": "Packages/com.ember/Core/Editor/EmberProjectSetup.AISkills.cs",
+    "length": 24887,
+    "sha256": "1d54e2f45281daaf35c59ca8074516b4dd66232d5b88df577a793c536790456c"
+  },
+  {
+    "path": "Packages/com.ember/Core/Editor/EmberProjectSetup.LoadCommit.cs",
+    "length": 7491,
+    "sha256": "1b083ad6c35da58b45d3ab4087505dfddca409b146d168b87247e5c9390cbdb1"
+  },
+  {
+    "path": "Packages/com.ember/Core/Editor/EmberTemplateCommitPlanner.cs",
+    "length": 29014,
+    "sha256": "fd583bc5a5db7b2d6ab7d753e38cfe748b7186aa94fb21dbeec5929b3cd87e1c"
+  },
+  {
+    "path": "Packages/com.ember/Core/Editor/EmberTemplateTransaction.cs",
+    "length": 46780,
+    "sha256": "3b1141389efffaa59f9902f1b895098254f2f3bfbd6b1018ad5db6f87d926f33"
+  },
+  {
+    "path": "Packages/com.ember/Core/Editor/EmberProjectSetup.cs",
+    "length": 89762,
+    "sha256": "85adce51079f45096bc1e4d0d1ee20dc81e0ff418dc5b2cbfc5e1bf924ef2955"
+  },
+  {
+    "path": "Packages/com.ember/Core/Editor/EmberProjectSetupPanel.cs",
+    "length": 29319,
+    "sha256": "2401b04ee56f6239a77fb662bda703977522e0f2f3b99c6ddc5c6c839020c0b4"
+  },
+  {
+    "path": "Packages/com.ember/Tests/EditMode/EmberTemplateReplacementCommitEditTests.cs",
+    "length": 38258,
+    "sha256": "ca76c3178c13c545c5c32fbe59abdace56b7c0cf0c0581abc6f7f6bd86cf9620"
+  },
+  {
+    "path": "Packages/com.ember/Tests/EditMode/EmberTemplateReplacementCommitEditTests.cs.meta",
+    "length": 59,
+    "sha256": "e9bfbc54df31804da31b42e07db1a7b3dae985d8172fb2d610c9553548ac466c"
+  },
+  {
+    "path": "Packages/com.ember/Tests/EditMode/EmberTemplateDeploymentEditTests.cs",
+    "length": 19703,
+    "sha256": "a8465adc993fa682db4b1ac339d33526cfe06e22a9c075243c159b84d9c2a716"
+  },
+  {
+    "path": "Packages/com.ember/Documentation~/maintenance/repository-architecture.md",
+    "length": 15638,
+    "sha256": "249150c877e34c261ba354a135824169b06ccd299ab8f21f4ca5b32eab08d0ab"
+  },
+  {
+    "path": "docs/dev/template-upgrade-system.md",
+    "length": 20789,
+    "sha256": "0ac911859dd4aaedcef85c9bafc2cfd6f5d3a804eb0b4323b35949f8dfaebb1a"
+  },
+  {
+    "path": "Packages/com.ember/Tests/EditMode/EmberTemplateDirectoryCommitEditTests.cs",
+    "length": 28383,
+    "sha256": "d8e54b4201e138410bada5a528d72a2bc0ee5b6beece57b563938e631b228292"
+  }
+]

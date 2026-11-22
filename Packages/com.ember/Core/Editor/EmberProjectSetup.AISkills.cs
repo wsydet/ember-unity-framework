@@ -75,7 +75,7 @@ namespace Ember.Core.Editor
             {
                 var target = prepared[i];
                 string staged = ownedStageRoot == null ? target.StagedPath
-                    : RestageLoadSkillTarget(target, ownedStageRoot, i);
+                    : RestageTemplateSkillTarget(target, ownedStageRoot, i);
                 targets.Add(new TemplateTransactionTarget(staged, target.DestinationPath, target.Remove));
             }
             if (backup != null) EmberDebug.LogInit(TAG, "模板技能已暂存；旧副本备份：" + backup);
@@ -208,13 +208,54 @@ namespace Ember.Core.Editor
                 throw new InvalidOperationException("保留目录策略仅接受显式完整编辑 Load 的生命周期计划。");
             if (!preserveDirectoriesForLoad && configureLoadCommit != null)
                 throw new ArgumentException("Load 提交配置必须显式 opt-in。", nameof(configureLoadCommit));
+            return CommitTemplateDeploymentCore(projectRoot, sourceAssets, template, replace, skills,
+                faultInjector, editing, preserveDirectoriesForLoad ? TemplateDeploymentIntent.EditingLoad : TemplateDeploymentIntent.Default,
+                configureLoadCommit);
+        }
+
+        /// <summary>正式消费完整替换；消费身份与编辑 Load 的入口和生命周期互斥。</summary>
+        internal static int CommitConsumerTemplateReplacement(string projectRoot, string sourceAssets, TemplateInfo template,
+            EmberAISkillInstaller.TemplatePreview skills, Action<int> faultInjector = null,
+            Action<EmberTemplateCommitOptions> configureCommit = null)
+        {
+            try
+            {
+                if (skills == null || skills.IsEditing || skills.IsIndependentUpdate)
+                    throw new InvalidOperationException("消费完整替换只接受消费部署生命周期计划。");
+                return CommitTemplateDeploymentCore(projectRoot, sourceAssets, template, true, skills, faultInjector,
+                    false, TemplateDeploymentIntent.ConsumerReplacement, configureCommit);
+            }
+            catch (Exception error)
+            {
+                if (!error.Data.Contains("EmberFilesCommitted"))
+                {
+                    error.Data["EmberFilesCommitted"] = false;
+                    error.Data["EmberRollbackAttempted"] = false;
+                    error.Data["EmberRollbackCompleted"] = false;
+                }
+                throw;
+            }
+        }
+
+        private enum TemplateDeploymentIntent { Default, EditingLoad, ConsumerReplacement }
+
+        private static int CommitTemplateDeploymentCore(string projectRoot, string sourceAssets, TemplateInfo template,
+            bool replace, EmberAISkillInstaller.TemplatePreview skills, Action<int> faultInjector, bool editing,
+            TemplateDeploymentIntent intent, Action<EmberTemplateCommitOptions> configureCommit)
+        {
             EmberAISkillInstaller.ValidateTemplateBinding(skills, projectRoot, sourceAssets,
                 template.id, template.version, template.contentHash);
             if (skills.IsIndependentUpdate || skills.IsEditing != editing) throw new InvalidOperationException("模板编辑/部署计划模式不一致。");
             EmberTemplateTransaction.ValidateDirectorySafety(sourceAssets);
             foreach (string relative in TemplateDirNames)
+            {
                 EmberTemplateTransaction.ValidateDirectorySafety(Path.Combine(projectRoot, "Assets", relative));
+                if (intent == TemplateDeploymentIntent.ConsumerReplacement
+                    && (File.Exists(Path.Combine(sourceAssets, relative)) || File.Exists(Path.Combine(projectRoot, "Assets", relative))))
+                    throw new IOException("模板业务根必须为目录或缺失：" + relative);
+            }
             EnsureNoTemplateGuidCollisions(projectRoot, sourceAssets, replace);
+            var sourceRaw = intent == TemplateDeploymentIntent.ConsumerReplacement ? EmberTemplateRawTree.Capture(sourceAssets) : null;
             string recordPath = Path.Combine(projectRoot, DeployedRecordsPath);
             var previousData = File.Exists(recordPath)
                 ? JsonUtility.FromJson<DeployedTemplatesData>(File.ReadAllText(recordPath)) : new DeployedTemplatesData();
@@ -227,9 +268,11 @@ namespace Ember.Core.Editor
             string stageRoot = Path.Combine(projectRoot, "Temp", "EmberTemplateDeploy-" + Guid.NewGuid().ToString("N") + "~");
             var targets = new List<TemplateTransactionTarget>();
             int count = 0;
-            var commitOptions = preserveDirectoriesForLoad
-                ? EmberTemplateCommitOptions.ForWindows(stageRoot, TemplateDirNames.Length) : null;
+            var commitOptions = intent == TemplateDeploymentIntent.ConsumerReplacement
+                ? EmberTemplateCommitOptions.ForConsumerReplacement(stageRoot, TemplateDirNames.Length)
+                : intent == TemplateDeploymentIntent.EditingLoad ? EmberTemplateCommitOptions.ForWindows(stageRoot, TemplateDirNames.Length) : null;
             bool ownsStage = false;
+            Exception operationError = null;
             // 默认 caller 保持原宽 scope；Windows Load 只在同步 commit 周围禁刷。
             if (commitOptions == null) AssetDatabase.DisallowAutoRefresh();
             try
@@ -238,7 +281,7 @@ namespace Ember.Core.Editor
                 {
                     EmberTemplateTransaction.ValidatePathLinks(stageRoot);
                     if (File.Exists(stageRoot) || Directory.Exists(stageRoot))
-                        throw new IOException("Load 暂存根已被占用，不能认领：" + stageRoot);
+                        throw new IOException("模板暂存根已被占用，不能认领：" + stageRoot);
                     Directory.CreateDirectory(stageRoot); ownsStage = true;
                     // 容器存在即可；五个缺失业务根仍保持真正缺失。
                     Directory.CreateDirectory(Path.Combine(stageRoot, "Assets"));
@@ -291,18 +334,35 @@ namespace Ember.Core.Editor
                 if (commitOptions == null) EmberTemplateTransaction.CommitPreparedTargets(targets, faultInjector);
                 else
                 {
-                    ConfigureLoadProjection(commitOptions, targets, projectRoot, sourceAssets, template, skills);
-                    configureLoadCommit?.Invoke(commitOptions);
+                    ConfigureTemplateProjection(commitOptions, targets, projectRoot, sourceAssets, template, skills, sourceRaw);
+                    configureCommit?.Invoke(commitOptions);
                     AssetDatabase.DisallowAutoRefresh();
                     try { EmberTemplateTransaction.CommitPreparedTargets(targets, faultInjector, commitOptions); }
                     finally { AssetDatabase.AllowAutoRefresh(); }
                 }
                 return count;
             }
+            catch (Exception error)
+            {
+                operationError = error;
+                commitOptions?.AttachResult(error);
+                throw;
+            }
             finally
             {
-                if (commitOptions == null || (ownsStage && !commitOptions.RetainStage))
-                    TryCleanTransactionPath(stageRoot);
+                if (commitOptions == null) TryCleanTransactionPath(stageRoot);
+                else if (ownsStage && !commitOptions.RetainStage)
+                {
+                    try { EmberTemplateTransaction.CleanPath(stageRoot); }
+                    catch (Exception cleanup)
+                    {
+                        commitOptions.RetainStage = true;
+                        commitOptions.CleanupStatus = "pending";
+                        commitOptions.CleanupError = cleanup;
+                        if (operationError != null) commitOptions.AttachResult(operationError);
+                        EmberDebug.LogWarning(TAG, "模板暂存清理待办，保留实际残留：" + stageRoot + "；" + cleanup);
+                    }
+                }
                 if (commitOptions == null) AssetDatabase.AllowAutoRefresh();
             }
         }

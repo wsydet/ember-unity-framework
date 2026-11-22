@@ -1,0 +1,230 @@
+{
+  "schemaVersion": 1,
+  "frameworkVersion": "0.28.2",
+  "frameworkTag": "v0.28.2",
+  "status": "Verified Windows Editor release content for annotated v0.28.2: I2/A2 targeted acceptance, R1 static candidate review and P2 explicit compilation/live template validation complete. Publication identity is equality of origin/main and annotated v0.28.2 peeled commit; actual network and final remote verification are recorded separately. No external consumer or Player validation claim.",
+  "unityBaseline": "6000.5.4f1",
+  "manifest": "manifest-0.28.2.json",
+  "coverage": "Windows消费项目完整模板重新部署：独立消费身份入口，Windows共同目录/原字节相同文件保留，非Windows显式ReplaceRoots；五根完整投影及删除语义、资源/meta/顶层GUID、部署记录/原稿基线/技能源及owner/state同事务；创建/lease/父目录错误阶段与系统信息、精确Recovery当前状态、回滚不完整stage保留及已提交后处理分类。七模板内容/版本/兼容0.28.1及父快照不变，不Load/Save/Bump；共享字体正式字节、14技能/38文件bundle及第三方依赖不变。",
+  "automaticDependencySync": false,
+  "thirdPartyRepository": "https://github.com/wsydet/ember-thirdparty-upm.git",
+  "thirdPartyTag": "ember-v0.11.1",
+  "privateRepositoryAccessRequired": true,
+  "thirdPartyPackages": [
+    {
+      "name": "com.borodar.rainbow-folders",
+      "version": "2.4.5",
+      "path": "com.borodar.rainbow-folders",
+      "tag": "ember-v0.11.1"
+    },
+    {
+      "name": "com.borodar.rainbow-hierarchy",
+      "version": "2.6.5",
+      "path": "com.borodar.rainbow-hierarchy",
+      "tag": "ember-v0.11.1"
+    },
+    {
+      "name": "com.demigiant.dotween",
+      "version": "1.2.815",
+      "path": "com.demigiant.dotween",
+      "tag": "ember-v0.11.1"
+    },
+    {
+      "name": "com.flyingworm.consolepro",
+      "version": "3.9.81",
+      "path": "com.flyingworm.consolepro",
+      "tag": "ember-v0.11.1"
+    },
+    {
+      "name": "com.moremountains.feel",
+      "version": "5.4.1",
+      "path": "com.moremountains.feel",
+      "tag": "feel-v5.4.1"
+    },
+    {
+      "name": "com.ryanindiedev.inputdevicedetector",
+      "version": "1.0.0",
+      "path": "com.ryanindiedev.inputdevicedetector",
+      "tag": "ember-v0.11.1"
+    },
+    {
+      "name": "com.sirenix.odin-inspector",
+      "version": "4.0.3",
+      "path": "com.sirenix.odin-inspector",
+      "tag": "odin-v4.0.3"
+    },
+    {
+      "name": "com.neuecc.unirx",
+      "path": "com.neuecc.unirx",
+      "version": "7.1.1",
+      "tag": "unirx-v7.1.1"
+    }
+  ],
+  "optionalDevelopmentPackages": [
+    "com.coplaydev.unity-mcp",
+    "com.github-glitchenzo.nugetforunity",
+    "com.unity.ide.rider",
+    "com.unity.ide.visualstudio",
+    "com.unity.multiplayer.center",
+    "com.unity.test-framework",
+    "com.borodar.rainbow-folders",
+    "com.borodar.rainbow-hierarchy",
+    "com.flyingworm.consolepro"
+  ],
+  "templates": [
+    {
+      "id": "base",
+      "version": "0.13.1",
+      "frameworkVersion": "0.28.1",
+      "channel": "stable",
+      "parentId": "",
+      "parentVersion": "",
+      "parentContentHash": "",
+      "contentHash": "fff38d81226dc2f71272b6f96503463c",
+      "versionedContentHash": "fff38d81226dc2f71272b6f96503463c"
+    },
+    {
+      "id": "lane-defense-2d",
+      "version": "0.2.1",
+      "frameworkVersion": "0.28.1",
+      "channel": "preview",
+      "parentId": "base",
+      "parentVersion": "0.13.1",
+      "parentContentHash": "fff38d81226dc2f71272b6f96503463c",
+      "contentHash": "ff212226a16d8df7e574d5b22911bbe4",
+      "versionedContentHash": "ff212226a16d8df7e574d5b22911bbe4"
+    },
+    {
+      "id": "platformer-2d",
+      "version": "0.14.1",
+      "frameworkVersion": "0.28.1",
+      "channel": "preview",
+      "parentId": "base",
+      "parentVersion": "0.13.1",
+      "parentContentHash": "fff38d81226dc2f71272b6f96503463c",
+      "contentHash": "c2db6d0f51b94bbb078821186232b5f1",
+      "versionedContentHash": "c2db6d0f51b94bbb078821186232b5f1"
+    },
+    {
+      "id": "source3d-2p5d",
+      "version": "0.7.1",
+      "frameworkVersion": "0.28.1",
+      "channel": "preview",
+      "parentId": "base",
+      "parentVersion": "0.13.1",
+      "parentContentHash": "fff38d81226dc2f71272b6f96503463c",
+      "contentHash": "4c0aae98247c2b0cf203c1c82a85a10b",
+      "versionedContentHash": "4c0aae98247c2b0cf203c1c82a85a10b"
+    },
+    {
+      "id": "topdown-2d",
+      "version": "0.2.1",
+      "frameworkVersion": "0.28.1",
+      "channel": "preview",
+      "parentId": "base",
+      "parentVersion": "0.13.1",
+      "parentContentHash": "fff38d81226dc2f71272b6f96503463c",
+      "contentHash": "29ffd5d4c34aa3024f52d30352d23211",
+      "versionedContentHash": "29ffd5d4c34aa3024f52d30352d23211"
+    },
+    {
+      "id": "ui-game",
+      "version": "0.3.1",
+      "frameworkVersion": "0.28.1",
+      "channel": "preview",
+      "parentId": "base",
+      "parentVersion": "0.13.1",
+      "parentContentHash": "fff38d81226dc2f71272b6f96503463c",
+      "contentHash": "0edfaca067eb1ec566ba30a6e4d70758",
+      "versionedContentHash": "0edfaca067eb1ec566ba30a6e4d70758"
+    },
+    {
+      "id": "visual-novel",
+      "version": "0.23.1",
+      "frameworkVersion": "0.28.1",
+      "channel": "preview",
+      "parentId": "base",
+      "parentVersion": "0.13.1",
+      "parentContentHash": "fff38d81226dc2f71272b6f96503463c",
+      "contentHash": "9196c5dfffee821df9f815c03dee9279",
+      "versionedContentHash": "9196c5dfffee821df9f815c03dee9279"
+    }
+  ],
+  "validation": "Windows Unity6000.5.4f1, embedded com.ember0.28.2 at the correct framework root. P2 requested scripts/request once; original readiness return timed out after60s, then one same-instance query after>=30s recovered without resubmission. Request-correlated compile start22:01:13.246Z/finish22:01:16.438Z/domain22:01:25.205Z on2026-11-22; Editor idle/no tests. Loaded Core MVID d1178ef4-da8e-4e33-9c06-cbfc71569d5c, tests ad2ee039-38c9-4614-83dc-15ab4ddafbe7; both unchanged across this explicit request, completion proven by new events. Console error/warning full page:0errors/2MCP WebSocket warnings retained. Public GetTemplates/ComputeTemplateContentHash/ValidateTemplateGraph/GetEditingTemplate:7actual=content=sealed,6parent actual/hash and base0.13.1 pointers agree withv0.28.1; graph issues empty, editing unchanged. NoLoad/Save/Bump/Resolve/SaveAssets/ForceUpdate call. Historical A2 raw aggregate453bef25d0041fd69d9c90bd71b4a2ef955ca94972b9c5a913feccf0fd557954 retained; authorized test225 trailing12-space delta gives current12-file raw aggregate4e08b79a84f99366e17f5df146f76e0e84001c87f746fe415d42dcdb4dbca060. I1 original68=63pass/5fail,932.38s over300s limit retained; I2 necessary11pass/74.08s and A2 independent9pass/142.56s reused without adding into one green68run. P1/R1 static index/candidate shared binaries and both line-ending checkouts, font policy,bundle14skills/38files and diff-check passed; binary temp cleanup WinError145 originals retained, full unchanged script passed with only that invocation TemporaryDirectory(delete=False).12original drafts/cache/editing and all original fixture/Recovery retained; templates, dependencies,skill source/bundle unchanged. Engine import count unknown; no new font diagnosis. No new behavior tests, real GUI/public package consumer flow,nonWindowsUnity,Player or external consumer acceptance.",
+  "optionalPackageInstallTargets": {
+    "com.borodar.rainbow-folders": "https://github.com/wsydet/ember-thirdparty-upm.git?path=/com.borodar.rainbow-folders#rainbow-folders-v2.4.5",
+    "com.borodar.rainbow-hierarchy": "https://github.com/wsydet/ember-thirdparty-upm.git?path=/com.borodar.rainbow-hierarchy#rainbow-hierarchy-v2.6.5",
+    "com.flyingworm.consolepro": "https://github.com/wsydet/ember-thirdparty-upm.git?path=/com.flyingworm.consolepro#consolepro-v3.9.81",
+    "com.ryanindiedev.inputdevicedetector": "https://github.com/wsydet/ember-thirdparty-upm.git?path=/com.ryanindiedev.inputdevicedetector#inputdevicedetector-v1.0.0",
+    "com.moremountains.feel": "https://github.com/wsydet/ember-thirdparty-upm.git?path=/com.moremountains.feel#feel-v5.4.1",
+    "com.coplaydev.unity-mcp": "https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#v10.3.0"
+  },
+  "aiSkills": {
+    "repository": "https://github.com/wsydet/ember-unity-framework.git",
+    "catalog": ".agents/skills/catalog.json",
+    "revision": "v0.28.2",
+    "skills": [
+      "ember-template-version",
+      "ember-add-font",
+      "ember-template-conflict-recovery",
+      "ember-eui-build",
+      "ember-commit-review",
+      "ember-region-organizer",
+      "ember-solution-design",
+      "ember-package-scan",
+      "ember-generate-doc",
+      "ember-odin-inspector",
+      "ember-doc-maintenance",
+      "ember-odin-capture-style",
+      "ember-ui-normalize",
+      "ember-ui-feature-bind"
+    ],
+    "automaticInstall": true,
+    "minimumUpdaterVersion": "0.14.0",
+    "capabilitiesBySkill": {
+      "ember-template-version": "template-maintenance-v1",
+      "ember-eui-build": "eui-regenerate-v1",
+      "ember-ui-normalize": "eui-regenerate-v1",
+      "ember-ui-feature-bind": "ui-feature-bind-v1"
+    },
+    "templateSkills": [
+      "ember-level-add-background",
+      "ember-level-add-decoration",
+      "ember-level-add-mechanism",
+      "ember-level-add-terrain",
+      "ember-platformer-add-attack",
+      "ember-platformer-add-state",
+      "ember-platformer-replace-animation",
+      "ember-platformer-tune-feel",
+      "ember-vn-custom-node",
+      "ember-vn-edit-skin",
+      "ember-vn-export-story",
+      "ember-vn-generate-save",
+      "ember-vn-import-images",
+      "ember-vn-import-story",
+      "ember-vn-polish-presentation",
+      "ember-vn-replace-images",
+      "ember-vn-sync-images"
+    ],
+    "bundleSourceCommit": "3e20e2e9890d7d1e8728f111aa82a65f3cf814cc",
+    "templateSkillUpdaterVersion": "0.14.4",
+    "templateSkillStateSchemaVersion": 3,
+    "minimumFrameworkVersionsBySkill": {
+      "ember-template-version": "0.28.1",
+      "ember-add-font": "0.17.0",
+      "ember-template-conflict-recovery": "0.14.5",
+      "ember-eui-build": "0.13.0",
+      "ember-commit-review": "0.13.0",
+      "ember-region-organizer": "0.13.0",
+      "ember-solution-design": "0.25.1",
+      "ember-package-scan": "0.13.0",
+      "ember-generate-doc": "0.13.0",
+      "ember-odin-inspector": "0.13.0",
+      "ember-doc-maintenance": "0.13.0",
+      "ember-odin-capture-style": "0.13.0",
+      "ember-ui-normalize": "0.25.2",
+      "ember-ui-feature-bind": "0.28.0"
+    }
+  },
+  "thirdPartyTagNote": "Default baseline for unchanged packages; per-package tag takes precedence."
+}

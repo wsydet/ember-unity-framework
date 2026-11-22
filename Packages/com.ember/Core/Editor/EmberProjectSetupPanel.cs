@@ -482,12 +482,16 @@ namespace Ember.Core.Editor
 
             RunOperation(() =>
             {
-                int deployed = EmberProjectSetup.DeployReplacingActiveTemplate(template.id);
-                _lastResult = $"✅ [{template.displayName}] 部署完成：写入 {deployed} 个模板文件。";
+                int deployed = EmberProjectSetup.DeployReplacingActiveTemplate(template.id, out var result);
+                _lastResult = $"✅ [{template.displayName}] 部署完成：写入 {deployed} 个模板文件。"
+                    + (result.RetainStage ? "\n文件已提交，清理待办；保留现场：" + result.StageRoot + "；清单："
+                        + (result.RecoveryReceiptPath ?? "未生成")
+                        + (result.RecoveryReceiptError == null ? "" : "；清单写入失败：" + result.RecoveryReceiptError) : "");
 
                 var scenePath = ToFullPath("Assets/Game/Scenes/FrameworkScene.unity");
                 if (File.Exists(scenePath))
-                    UnityEditor.SceneManagement.EditorSceneManager.OpenScene(scenePath);
+                    EmberProjectSetup.RunReplacementPostprocess(
+                        () => UnityEditor.SceneManagement.EditorSceneManager.OpenScene(scenePath), "openScene", template, result, scenePath);
             }, "部署失败");
         }
 
@@ -504,7 +508,17 @@ namespace Ember.Core.Editor
             }
             catch (System.Exception ex)
             {
-                _lastResult = $"❌ {failureLabel}：{ex.Message}";
+                string label = ex.Data["EmberFilesCommitted"] is true ? "文件已提交，后处理失败"
+                    : ex.Data["EmberRetainStage"] != null && ex.Data["EmberRollbackCompleted"] is not true ? "提交失败，需要人工恢复"
+                    : ex.Data["EmberRollbackAttempted"] is true
+                        ? ex.Data["EmberRollbackCompleted"] is true ? "提交失败，已回滚" : "提交失败，需要人工恢复"
+                        : failureLabel;
+                _lastResult = $"❌ {label}：{ex.Message}"
+                    + (ex.Data["EmberCommitPhase"] is string phase ? "\n事务阶段：" + phase + "；HResult：" + ex.HResult : "")
+                    + (ex.Data["EmberMoveSource"] is string source ? "\n移动源：" + source + "\n移动目标：" + ex.Data["EmberMoveDestination"] : "")
+                    + (ex.Data["EmberRetainStage"] is string stage ? "\n保留现场：" + stage : "")
+                    + (ex.Data["EmberRecoveryReceipt"] is string receipt ? "\n恢复清单：" + receipt : "")
+                    + (ex.Data["EmberRecoveryReceiptError"] != null ? "\n恢复清单写入失败：" + ex.Data["EmberRecoveryReceiptError"] : "");
                 EmberDebug.LogError(TAG, failureLabel + "：" + ex);
             }
             finally

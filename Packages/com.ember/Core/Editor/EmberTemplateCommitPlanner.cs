@@ -11,7 +11,8 @@ using D = Ember.UPMManager.Editor.EmberTemplateFileSystem.Directory;
 
 namespace Ember.Core.Editor
 {
-    internal enum TemplateCommitPhase { Plan, CreateParent, BeforeBackup, AfterBackup, BeforePlace, AfterPlace, Validate, Rollback, Cleanup }
+    internal enum TemplateCommitPhase { Plan, CreateParent, BeforeBackup, AfterBackup, BeforePlace, AfterPlace, Validate, Rollback, Cleanup, PrepareRecovery, BeforeCreateParent }
+    internal enum TemplateCommitStrategy { PreserveCommonDirectories, ReplaceRoots }
 
     /// <summary>仅本次调用的策略与恢复结果；不改变默认事务策略。</summary>
     internal sealed class EmberTemplateCommitOptions
@@ -25,6 +26,13 @@ namespace Ember.Core.Editor
         internal bool RetainStage;
         internal bool Used;
         internal string Summary;
+        internal TemplateCommitStrategy Strategy;
+        internal Action FinalValidation;
+        internal bool FilesCommitted, RollbackAttempted, RollbackCompleted;
+        internal string CleanupStatus = "not_started";
+        internal string RecoveryReceiptPath;
+        internal Exception CleanupError;
+        internal Exception RecoveryReceiptError;
         #endregion
 
         #region 外部方法
@@ -33,6 +41,25 @@ namespace Ember.Core.Editor
 
         internal static EmberTemplateCommitOptions ForWindows(string stageRoot, int dataTargetCount)
             => Application.platform == RuntimePlatform.WindowsEditor ? new EmberTemplateCommitOptions(stageRoot, dataTargetCount) : null;
+
+        internal static TemplateCommitStrategy ConsumerStrategy(RuntimePlatform platform)
+            => platform == RuntimePlatform.WindowsEditor ? TemplateCommitStrategy.PreserveCommonDirectories : TemplateCommitStrategy.ReplaceRoots;
+
+        internal static EmberTemplateCommitOptions ForConsumerReplacement(string stageRoot, int dataTargetCount)
+            => new EmberTemplateCommitOptions(stageRoot, dataTargetCount) { Strategy = ConsumerStrategy(Application.platform) };
+
+        internal void AttachResult(Exception error)
+        {
+            error.Data["EmberFilesCommitted"] = FilesCommitted;
+            error.Data["EmberRollbackAttempted"] = RollbackAttempted;
+            error.Data["EmberRollbackCompleted"] = RollbackCompleted;
+            error.Data["EmberCleanupStatus"] = CleanupStatus;
+            error.Data["EmberCommitStrategy"] = Strategy.ToString();
+            if (RetainStage) error.Data["EmberRetainStage"] = StageRoot;
+            if (RecoveryReceiptPath != null) error.Data["EmberRecoveryReceipt"] = RecoveryReceiptPath;
+            if (CleanupError != null) error.Data["EmberStageCleanupException"] = CleanupError;
+            if (RecoveryReceiptError != null) error.Data["EmberRecoveryReceiptError"] = RecoveryReceiptError;
+        }
         #endregion
     }
 
@@ -97,7 +124,7 @@ namespace Ember.Core.Editor
         internal string BackupPath;
         internal int LogicalIndex, PhysicalIndex;
         internal EmberTemplateRawTree OldTree, NewTree;
-        internal bool BackupCreated, NewContentPlaced;
+        internal bool BackupCreated, NewContentPlaced, NewContentRemoved, BackupRestored;
         #endregion
     }
 
@@ -238,29 +265,43 @@ namespace Ember.Core.Editor
 
         [Serializable] private sealed class Receipt
         {
-            public string strategy = "PreserveCommonDirectories", stage, recovery, error, summary;
+            public string strategy, stage, recovery, error, summary, cleanupStatus;
+            public bool filesCommitted, rollbackAttempted, rollbackCompleted;
             public List<ReceiptNode> nodes = new List<ReceiptNode>();
             public List<ReceiptError> errors = new List<ReceiptError>();
             public List<string> createdParents;
         }
         [Serializable] private sealed class ReceiptError
         {
-            public string type, message, phase, path;
-            public int hresult;
+            public string type, message, stack, phase, path, moveSource, moveDestination;
+            public int hresult, nativeCode, logical = -1, physical = -1, index, parentIndex;
         }
-        private static void AddErrors(Exception error, List<ReceiptError> errors)
+        private static void AddErrors(Exception error, List<ReceiptError> errors, int parent = -1)
         {
-            errors.Add(new ReceiptError { type = error.GetType().FullName, message = error.Message, hresult = error.HResult,
-                phase = error.Data["EmberCommitPhase"] as string, path = error.Data["EmberCommitPath"] as string });
-            if (error is AggregateException aggregate) foreach (var inner in aggregate.InnerExceptions) AddErrors(inner, errors);
-            else if (error.InnerException != null) AddErrors(error.InnerException, errors);
+            int index = errors.Count;
+            errors.Add(new ReceiptError { index = index, parentIndex = parent, type = error.GetType().FullName, message = error.Message,
+                stack = error.StackTrace, hresult = error.HResult,
+                nativeCode = ((uint)error.HResult & 0xffff0000u) == 0x80070000u ? error.HResult & 0xffff : -1,
+                logical = error.Data["EmberLogicalIndex"] is int logical ? logical : -1,
+                physical = error.Data["EmberPhysicalIndex"] is int physical ? physical : -1,
+                phase = error.Data["EmberCommitPhase"] as string, path = error.Data["EmberCommitPath"] as string,
+                moveSource = error.Data["EmberMoveSource"] as string, moveDestination = error.Data["EmberMoveDestination"] as string });
+            if (error is AggregateException aggregate) foreach (var inner in aggregate.InnerExceptions) AddErrors(inner, errors, index);
+            else if (error.InnerException != null) AddErrors(error.InnerException, errors, index);
         }
         [Serializable] private sealed class ReceiptNode
         {
             public int logical, physical;
             public string destination, staged, backup;
-            public bool backupExists, backupCreated, newContentPlaced;
-            public string[] oldRaw, expectedRaw;
+            public bool backupExists, stagedExists, destinationExists, backupCreated, newContentPlaced, newContentRemoved, backupRestored;
+            public string[] oldRaw, expectedRaw, currentStagedRaw, currentDestinationRaw, currentBackupRaw;
+            public string stagedReadError, destinationReadError, backupReadError;
+        }
+
+        private static string[] ObserveRaw(string path, out string error)
+        {
+            try { error = null; return EmberTemplateRawTree.Capture(path).Nodes.Select(p => p.Key + "\t" + p.Value).ToArray(); }
+            catch (Exception ex) { error = ex.ToString(); return null; }
         }
         #endregion
 
@@ -283,7 +324,7 @@ namespace Ember.Core.Editor
                     plan._caseOnly.Add(i + ":CaseOnlyRequiresLegacyRootSwap:" + string.Join(",", changedCase));
                     plan.Add(i, "");
                 }
-                else if (i < options.DataTargetCount) plan.Expand(i, "");
+                else if (i < options.DataTargetCount && options.Strategy == TemplateCommitStrategy.PreserveCommonDirectories) plan.Expand(i, "");
                 else plan.Add(i, "");
             }
             plan.ValidateFootprints();
@@ -307,21 +348,30 @@ namespace Ember.Core.Editor
                 foreach (var next in node.NewTree.Nodes.Where(p => p.Value != "D"))
                     if (!node.OldTree.Nodes.TryGetValue(next.Key, out string old) || old == "D") added++;
             }
-            options.Summary = $"PreserveCommonDirectories logical={targets.Count}, physical={plan.Nodes.Count}, commonDirectories={plan._commonDirectories}, skippedRawFiles={plan._skippedFiles}, dataFilesChanged={changed}, added={added}, deleted={deleted}, directoryNodes={directoryNodes}; " + string.Join("; ", plan._caseOnly);
+            options.Summary = $"{options.Strategy} logical={targets.Count}, physical={plan.Nodes.Count}, commonDirectories={plan._commonDirectories}, skippedRawFiles={plan._skippedFiles}, dataFilesChanged={changed}, added={added}, deleted={deleted}, directoryNodes={directoryNodes}; " + string.Join("; ", plan._caseOnly);
             return plan;
         }
 
         internal void PrepareRecovery()
         {
-            ValidateFootprints();
+            string path = RecoveryRoot;
             try
             {
+                ValidateFootprints();
+                Hit(TemplateCommitPhase.PrepareRecovery, -1, -1, path);
                 D.CreateDirectory(RecoveryRoot);
-                _lease = F.CreateNewLease(Path.Combine(RecoveryRoot, ".ember-owner"));
+                path = Path.Combine(RecoveryRoot, ".ember-owner");
+                Hit(TemplateCommitPhase.PrepareRecovery, -1, -1, path);
+                _lease = F.CreateNewLease(path);
                 byte[] bytes = Encoding.UTF8.GetBytes(_token);
                 _lease.Write(bytes, 0, bytes.Length); _lease.Flush(true); _owned = true;
             }
-            catch { _options.RetainStage = true; throw; }
+            catch (Exception error)
+            {
+                _options.RetainStage = true;
+                Annotate(error, TemplateCommitPhase.PrepareRecovery, -1, -1, path);
+                throw;
+            }
         }
 
         internal void Hit(TemplateCommitPhase phase, int logical, int physical, string path)
@@ -341,13 +391,22 @@ namespace Ember.Core.Editor
         {
             string parent = Path.GetDirectoryName(path);
             if (string.IsNullOrEmpty(parent) || D.Exists(parent)) return;
-            EnsureParent(parent, logical, physical);
-            EmberTemplateTransaction.ValidatePathLinks(parent);
-            if (F.Exists(parent)) throw new IOException("父路径被文件占用：" + parent);
-            // 仅清理由本次操作确实创建的父级；CreateParent hook 在记账之后。
-            if (D.Exists(parent)) return;
-            D.CreateDirectory(parent); _createdParents.Add(parent);
-            Hit(TemplateCommitPhase.CreateParent, logical, physical, parent);
+            try
+            {
+                EnsureParent(parent, logical, physical);
+                EmberTemplateTransaction.ValidatePathLinks(parent);
+                if (F.Exists(parent)) throw new IOException("父路径被文件占用：" + parent);
+                // 仅清理由本次操作确实创建的父级；CreateParent hook 仍在记账之后。
+                if (D.Exists(parent)) return;
+                Hit(TemplateCommitPhase.BeforeCreateParent, logical, physical, parent);
+                D.CreateDirectory(parent); _createdParents.Add(parent);
+                Hit(TemplateCommitPhase.CreateParent, logical, physical, parent);
+            }
+            catch (Exception error)
+            {
+                Annotate(error, TemplateCommitPhase.CreateParent, logical, physical, parent);
+                throw;
+            }
         }
 
         internal void VerifyGroup(int index)
@@ -392,25 +451,40 @@ namespace Ember.Core.Editor
             _options.RetainStage = true;
             error.Data["EmberRetainStage"] = _options.StageRoot;
             error.Data["EmberRecoveryRoot"] = RecoveryRoot;
+            _options.AttachResult(error);
             if (_receiptPath != null) { error.Data["EmberRecoveryReceipt"] = _receiptPath; return; }
             try
             {
-                var receipt = new Receipt { stage = _options.StageRoot, recovery = RecoveryRoot, error = error.ToString(), summary = _options.Summary, createdParents = _createdParents };
+                var receipt = new Receipt { strategy = _options.Strategy.ToString(), stage = _options.StageRoot, recovery = RecoveryRoot,
+                    error = error.ToString(), summary = _options.Summary, createdParents = _createdParents,
+                    filesCommitted = _options.FilesCommitted, rollbackAttempted = _options.RollbackAttempted,
+                    rollbackCompleted = _options.RollbackCompleted, cleanupStatus = _options.CleanupStatus };
                 AddErrors(error, receipt.errors);
                 foreach (var node in Nodes) receipt.nodes.Add(new ReceiptNode
                 {
                     logical = node.LogicalIndex, physical = node.PhysicalIndex, destination = node.Target.DestinationPath,
                     staged = node.Target.StagedPath, backup = node.BackupPath, backupExists = F.Exists(node.BackupPath) || D.Exists(node.BackupPath), backupCreated = node.BackupCreated, newContentPlaced = node.NewContentPlaced,
+                    stagedExists = F.Exists(node.Target.StagedPath) || D.Exists(node.Target.StagedPath),
+                    destinationExists = F.Exists(node.Target.DestinationPath) || D.Exists(node.Target.DestinationPath),
+                    newContentRemoved = node.NewContentRemoved, backupRestored = node.BackupRestored,
                     oldRaw = node.OldTree.Nodes.Select(p => p.Key + "\t" + p.Value).ToArray(), expectedRaw = node.NewTree.Nodes.Select(p => p.Key + "\t" + p.Value).ToArray()
                 });
+                foreach (var node in receipt.nodes)
+                {
+                    node.currentStagedRaw = ObserveRaw(node.staged, out node.stagedReadError);
+                    node.currentDestinationRaw = ObserveRaw(node.destination, out node.destinationReadError);
+                    node.currentBackupRaw = ObserveRaw(node.backup, out node.backupReadError);
+                }
                 string path = Path.Combine(_options.StageRoot, "commit-recovery-" + _token + ".json");
                 using var output = F.CreateNewLease(path);
                 byte[] bytes = Encoding.UTF8.GetBytes(JsonUtility.ToJson(receipt, true));
                 output.Write(bytes, 0, bytes.Length); output.Flush(true);
                 _receiptPath = path;
+                _options.RecoveryReceiptPath = path;
                 error.Data["EmberRecoveryReceipt"] = path;
             }
-            catch (Exception receiptError) { error.Data["EmberRecoveryReceiptError"] = receiptError; }
+            catch (Exception receiptError)
+            { _options.RecoveryReceiptError = receiptError; error.Data["EmberRecoveryReceiptError"] = receiptError; }
         }
 
         public void Dispose()

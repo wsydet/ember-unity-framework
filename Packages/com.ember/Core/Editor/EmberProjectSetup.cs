@@ -89,7 +89,11 @@ namespace Ember.Core.Editor
         /// 可用于切换模板，也可在用户确认后完整重新部署当前模板。
         /// </summary>
         public static int DeployReplacingActiveTemplate(string templateId)
+            => DeployReplacingActiveTemplate(templateId, out _);
+
+        internal static int DeployReplacingActiveTemplate(string templateId, out EmberTemplateCommitOptions result)
         {
+            result = null;
             EmberEditorMetadataCache.ValidateNow();
             var packagePath = GetResolvedPath(PACKAGE)
                 ?? throw new InvalidOperationException($"包 [{PACKAGE}] 未安装。");
@@ -112,10 +116,10 @@ namespace Ember.Core.Editor
             int deployed = ReplaceManagedDirectoriesFromTemplate(
                 projectRoot,
                 sourceAssets,
-                template);
-            RegisterBuildSettings(true);
-            EmberSceneMappingCreator.EnsureAndRescan();
-            AssetDatabase.Refresh();
+                template, out result);
+            RunReplacementPostprocess(() => RegisterBuildSettings(true), "buildSettings", template, result);
+            RunReplacementPostprocess(EmberSceneMappingCreator.EnsureAndRescan, "sceneMapping", template, result);
+            RunReplacementPostprocess(() => AssetDatabase.Refresh(), "refresh", template, result);
             string deploymentDescription = string.Equals(
                 templateId,
                 active.templateId,
@@ -1545,11 +1549,41 @@ namespace Ember.Core.Editor
             string projectRoot,
             string sourceAssets,
             TemplateInfo template)
+            => ReplaceManagedDirectoriesFromTemplate(projectRoot, sourceAssets, template, out _);
+
+        private static int ReplaceManagedDirectoriesFromTemplate(string projectRoot, string sourceAssets,
+            TemplateInfo template, out EmberTemplateCommitOptions result)
         {
+            result = null;
             var preview = ConfirmLifecycleSkills(projectRoot, sourceAssets, template, false);
             if (preview.Differences.Count > 0 && template.contentHash != template.versionedContentHash)
                 throw new InvalidOperationException("模板技能必须随已封存模板部署，请先由作者 Bump。");
-            return CommitTemplateDeployment(projectRoot, sourceAssets, template, true, preview);
+            EmberTemplateCommitOptions options = null;
+            int count = CommitConsumerTemplateReplacement(projectRoot, sourceAssets, template, preview,
+                configureCommit: value => options = value);
+            result = options;
+            if (options.RetainStage)
+                EmberDebug.LogWarning(TAG, "模板文件已提交，清理待办；保留现场：" + options.StageRoot
+                    + "；清单：" + (options.RecoveryReceiptPath ?? "未生成")
+                    + (options.RecoveryReceiptError == null ? "" : "；清单写入失败：" + options.RecoveryReceiptError));
+            return count;
+        }
+
+        internal static void RunReplacementPostprocess(Action action, string step, TemplateInfo template,
+            EmberTemplateCommitOptions result, string scenePath = null)
+        {
+            try { action(); }
+            catch (Exception original)
+            {
+                var error = new IOException("模板文件已提交，后处理失败：" + step
+                    + (scenePath == null ? "" : " [" + scenePath + "]") + "。请只处理未完成步骤。", original);
+                result?.AttachResult(error);
+                error.Data["EmberFilesCommitted"] = true;
+                error.Data["EmberPostprocessStep"] = step;
+                error.Data["EmberTemplateIdentity"] = JsonUtility.ToJson(template);
+                if (scenePath != null) error.Data["EmberScenePath"] = scenePath;
+                throw error;
+            }
         }
         private static void RegisterBuildSettings(bool pruneMissingScenes = false)
         {
