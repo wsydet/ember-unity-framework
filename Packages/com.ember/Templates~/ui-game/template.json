@@ -3,13 +3,13 @@
     "id": "ui-game",
     "displayName": "UI 游戏",
     "description": "基于 base 的通用 UI 游戏模板：中性步骤示例、主页、局内、暂停设置、结果与重开；产品规则由消费项目实现。",
-    "version": "0.3.0",
-    "frameworkVersion": "0.28.0",
+    "version": "0.3.1",
+    "frameworkVersion": "0.28.1",
     "channel": "preview",
     "order": 99,
     "parentId": "base",
-    "parentVersion": "0.13.0",
-    "parentContentHash": "6a2c3543fc345659529e4d905bd86b92",
-    "contentHash": "849960b557b2f95977f7346b50baff2f",
-    "versionedContentHash": "849960b557b2f95977f7346b50baff2f"
+    "parentVersion": "0.13.1",
+    "parentContentHash": "fff38d81226dc2f71272b6f96503463c",
+    "contentHash": "0edfaca067eb1ec566ba30a6e4d70758",
+    "versionedContentHash": "0edfaca067eb1ec566ba30a6e4d70758"
 }

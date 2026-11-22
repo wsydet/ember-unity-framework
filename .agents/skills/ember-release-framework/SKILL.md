@@ -16,6 +16,8 @@ description: 准备、检查并发布 Ember 框架的新版本，协调包版本
 
 ## 准备版本和模板
 
+按包内 [发布耗时与候选复用](../../../Packages/com.ember/Documentation~/maintenance/release-efficiency.md)建立影响矩阵、时间账本和证据复用键；不默认七模板重封或重复复制历史大包。框架模板维护可调用公共 `ember-template-version`；无模态服务的已提交结果先查询，不重放 Bump/父同步。
+
 1. 先确认本次代码/资源已完成，查阅 [发布操作细节](references/release-workflow.md)。复用仍对应当前改动的验证证据，禁止复制旧发布的测试结论充当本次结果。
 2. 用 `scripts/upm-bump-version.ps1 -Version <版本> -Check` 预览，再按该脚本正式更新包版本。不要采用它可能输出的批量 `--tags` 推送建议。
 3. 模板内容走“加载 → 修改项目 Assets → SaveTemplate → 显式 Bump”。已完成保存与封存的模板不重复 Bump；不得重新加载以覆盖尚未保存的 Assets。禁止直接改模板快照、ParentSnapshot 或 hash。

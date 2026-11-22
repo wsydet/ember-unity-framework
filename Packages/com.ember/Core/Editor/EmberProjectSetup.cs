@@ -149,6 +149,9 @@ namespace Ember.Core.Editor
 
             foreach (var dir in Directory.GetDirectories(root))
             {
+                // 事务候选和保留的 Recovery 不是正式模板，不能进入谱系/能力发现。
+                string directoryName = Path.GetFileName(dir);
+                if (directoryName.StartsWith(".", StringComparison.Ordinal) || directoryName.EndsWith("~", StringComparison.Ordinal)) continue;
                 EmberEditorMetadataCache.Track(dir, true);
                 var jsonPath = Path.Combine(dir, "template.json");
                 EmberEditorMetadataCache.Track(jsonPath);
@@ -1646,6 +1649,7 @@ namespace Ember.Core.Editor
 
         private static void EnsureTemplateDevelopmentAllowed()
         {
+            Ember.UPMManager.Editor.EmberProjectOperationGate.EnsureAvailable();
             EmberEditorMetadataCache.ValidateNow();
             if (IsEmbeddedPackage()) return;
             throw new InvalidOperationException(

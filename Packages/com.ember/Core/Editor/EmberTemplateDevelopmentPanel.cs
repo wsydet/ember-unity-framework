@@ -1265,6 +1265,7 @@ namespace Ember.Core.Editor
             _context.Repaint();
             try
             {
+                Ember.UPMManager.Editor.EmberProjectOperationGate.EnsureAvailable();
                 action();
             }
             catch (Exception ex)

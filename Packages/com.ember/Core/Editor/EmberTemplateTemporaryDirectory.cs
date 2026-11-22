@@ -21,7 +21,7 @@ namespace Ember.Core.Editor
         }
 
         internal static T Run<T>(string projectRoot, string operation, Func<string, T> action,
-            bool committedOnSuccess = false, TestHooks hooks = null)
+            bool committedOnSuccess = false, TestHooks hooks = null, Func<bool> retainStage = null)
         {
             if (operation != "EmberPatchPreview" && operation != "EmberPatchApply")
                 throw new ArgumentException("未知模板暂存操作。", nameof(operation));
@@ -64,6 +64,7 @@ namespace Ember.Core.Editor
                 {
                     if (!attempted) { /* 未创建，不认领同名占用。 */ }
                     else if (!owned) throw new IOException("未建立完整归属，保留可能残留：" + root);
+                    else if (retainStage?.Invoke() == true) { /* 恢复资料仍有归属；只释放 lease，不清理。 */ }
                     else
                     {
                     hooks?.BeforeCleanup?.Invoke(root);

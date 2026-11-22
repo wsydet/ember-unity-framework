@@ -15,6 +15,12 @@
 
 ## Unity 模板事务
 
+优先按实际包内 [项目中心无模态协议](../../../../Packages/com.ember/Documentation~/maintenance/project-operations.md)使用Preview/Apply/GetOperation。具名授权正常动作不再依赖人工点窗；真实冲突、dirty及owner问题结构化返回。模板Skill与通用Skill两类均有独立入口。恢复先查原operationId，不重复版本动作；仍使用旧GUI时按原弹窗规则处理。
+
+候选/证据复用和时间分类见 [发布提效](../../../../Packages/com.ember/Documentation~/maintenance/release-efficiency.md)。网络账本分别记录push完成和远端核验完成；工具不可得的纯上传字节/时间写unknown。历史23.605463秒仅是旧push+核验包络。
+
+纯编译用MCP `scope=scripts, compile=request`，资源或源码恢复先普通`AssetDatabase.Refresh()`（不传ForceUpdate），再显式编译；同一MCP execute_code内普通刷新后调用`CompilationPipeline.RequestScriptCompilation()`也可。先核实际MCP实现，不默认用all/assets强刷，也不把if_dirty名称视为温和刷新。导入账本区分实际刷新参数、零显式字体Import调用、零新增诊断图和未测量的引擎导入次数；后者写unknown，不重启字体诊断补数字。完整规则见[Unity验证](../../../../Packages/com.ember/Documentation~/maintenance/unity-validation.md)。
+
 先从 MCP instances 和 project info 核对 projectRoot，必要时切 active instance。编辑模板前先查询当前编辑记录，保护项目 Assets。
 
 `Ember.Core.Editor.EmberProjectSetup` 提供：

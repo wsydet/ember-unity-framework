@@ -1,5 +1,11 @@
 # AI Skill 独立安装与更新
 
+## 模板版本维护能力
+
+公共catalog新增`ember-template-version`，最低框架0.28.1，并要求真实`template-maintenance-v1` API。它只在框架源码工程执行正式Save/Bump/父同步，消费项目和PackageCache拒绝维护端动作；安装技能不代表具有源码工程身份。版本足够但缺公开方法或协议v1仍拒绝。维护源仍为`.agents/skills/ember-template-version`；bundle须在技能源真实提交后生成，不把开发期源码或未构建的catalog当作已发布产物。
+
+模板版本、模板Skill同步和通用Skill独立更新的自动化入口见[项目中心协议](project-operations.md)。通用更新仍逐具名技能使用原单技能事务和固定commit缓存，维护源/foreign owner/未知schema拒绝；正常具名owned修改可按既有授权先备份。客户端需重载会话。候选与发布证据按[提效规范](release-efficiency.md)处理。
+
 ## UI 功能开放接入（0.28.0）
 
 公共 schema v1 catalog 新增第13项 `ember-ui-feature-bind`，最低框架0.28.0并要求复合能力 `ui-feature-bind-v1`。已发布0.27.0不包含这次接入能力，不能仅因开发工作区曾使用该版本号就允许安装。它为指定 EUI 完成条件配表、数据读取/变化适配、可选 Module 启用、展示与点击接线，并按稳定身份更新已有接入。正式用法见 [UI 功能开放](../manual/ui-feature-gate.md)。

@@ -1,5 +1,7 @@
 # UPM 包交付与维护
 
+发布候选和证据复用按[发布耗时与影响矩阵](../../Packages/com.ember/Documentation~/maintenance/release-efficiency.md)执行。模板维护优先[项目中心无模态协议](../../Packages/com.ember/Documentation~/maintenance/project-operations.md)与公共`ember-template-version`，不固定七模板重封；先查已成功操作，分清文件提交、导入、编译和清理。此维护约定不改变下方各历史版本事实。
+
 当前源码版本为 Ember **0.27.0**，交付 GM 控制中心、收藏 HUD、共享帧率策略及 base0.12.0/六派生正式同步。第三方依赖不变，远端发布以 v0.27.0 tag 核对为准。 [0.27.0 发布说明](release-0.27.0.md)
 
 > 2026-10-15：框架 **0.19.2** 文档补丁：模板保存与 Bump 必须通过项目中心，禁止直接修改快照及 metadata 代替正式操作。模板、运行时代码、公共技能及依赖不变。见[0.19.2 发布说明](release-0.19.2.md)。

@@ -1,5 +1,9 @@
 # Ember API 速查手册
 
+## 项目中心模板与 Skill 自动化
+
+Editor-only `Ember.Core.Editor.EmberProjectOperationService` 提供协议v1的`GetCapabilities/Preview/Apply/GetOperation` public JSON入口；保留原`EmberProjectSetup`正式事务和GUI签名。覆盖Save/Load/Bump/父同步/模板Skill及通用Skill，具名授权正常动作无模态，dirty/冲突/owner问题结构化返回。完整字段、幂等和重载/Recovery语义见[无模态协议](../../Packages/com.ember/Documentation~/maintenance/project-operations.md)。公共`ember-template-version`最低0.28.1且要求真实`template-maintenance-v1`，只维护源码工程，不用于消费端升级。
+
 ## 条件编辑器菜单
 
 FSM 蓝图通过项目中心正式扩展 `ember.fsm.blueprint` 启用；旧 `EmberFsmBlueprintAccess.Register` 保留调用兼容但不再授予开关。参数与观察源 Register 继续声明 `ownerTemplateId/enabled`。入口统一为 `Ember/FSM/蓝图观察器`，base 默认组合隐藏。新增接线必须显式声明所有者与模块条件，完整契约见 [蓝图模板隔离](../../Packages/com.ember/Documentation~/manual/fsm-blueprint-access.md)。

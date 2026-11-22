@@ -162,6 +162,7 @@ namespace Ember.Core.Editor
         /// <summary>显式刷新当前模板的发现副本；重新核对正式身份，保留本地修改备份。</summary>
         public static void SyncCurrentTemplateSkills(EmberAISkillInstaller.TemplatePreview preview, bool allowBackup)
         {
+            EmberProjectOperationGate.EnsureAvailable();
             if (preview == null) throw new ArgumentNullException(nameof(preview));
             var current = PreviewCurrentTemplateSkills();
             EmberAISkillInstaller.ValidateTemplatePreview(current);

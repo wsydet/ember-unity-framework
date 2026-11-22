@@ -25,6 +25,23 @@ namespace Ember.UPMManager.Editor
         {
             var missing = new List<string>();
             void Require(bool condition, string api) { if (!condition) missing.Add(api); }
+            if (capability == "template-maintenance-v1")
+            {
+                var service = resolve("Ember.Core.Editor.EmberProjectOperationService");
+                Require(service?.GetProperty("ProtocolVersion", BindingFlags.Public | BindingFlags.Static)?.GetValue(null) is int protocol && protocol == 1, "OperationService.ProtocolVersion=1");
+                Require(Method(service, "GetCapabilities", "System.String"), "OperationService.GetCapabilities");
+                foreach (string method in new[] { "Preview", "Apply", "GetOperation" })
+                    Require(Method(service, method, "System.String", "System.String"), "OperationService." + method);
+                var setup = resolve("Ember.Core.Editor.EmberProjectSetup");
+                Require(Method(setup, "SaveTemplate", "System.Int32", "System.String", "System.String", "System.String"), "Setup.SaveTemplate");
+                Require(Method(setup, "BumpTemplateVersion", "System.Void", "System.String", "System.Int32"), "Setup.BumpTemplateVersion");
+                Require(Method(setup, "ComputeParentSyncPreviewPlan", "Ember.Core.Editor.TemplateSyncPlan", "System.String"), "Setup.ComputeParentSyncPreviewPlan");
+                Require(Method(setup, "ApplyParentSync", "Ember.Core.Editor.TemplateInfo", "Ember.Core.Editor.TemplateSyncPlan",
+                    "System.Collections.Generic.IReadOnlyDictionary`2[System.String,Ember.Core.Editor.TemplateConflictChoice]", "System.Nullable`1[System.Int32]"), "Setup.ApplyParentSync");
+                Require(Method(setup, "PreviewCurrentTemplateSkills", "Ember.UPMManager.Editor.EmberAISkillInstaller+TemplatePreview"), "Setup.PreviewCurrentTemplateSkills");
+                Require(Method(setup, "SyncCurrentTemplateSkills", "System.Void", "Ember.UPMManager.Editor.EmberAISkillInstaller+TemplatePreview", "System.Boolean"), "Setup.SyncCurrentTemplateSkills");
+                return missing.AsReadOnly();
+            }
             bool eui = Method(resolve("Ember.UIExtension.Editor.EUIBindingCodeGenUtility"), "TryRegenerateCode", "System.Boolean", "Ember.UIExtension.EUIBinding", "System.String&");
             if (capability == "eui-regenerate-v1") { Require(eui, "EUIBindingCodeGenUtility.TryRegenerateCode"); return missing.AsReadOnly(); }
             if (capability != "ui-feature-bind-v1") { missing.Add("Unknown capability: " + capability); return missing.AsReadOnly(); }

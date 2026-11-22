@@ -184,6 +184,8 @@ namespace Ember.Core.Editor
             Action<int> faultInjector = null,
             EmberTemplateCommitOptions options = null)
         {
+            Ember.UPMManager.Editor.EmberProjectOperationGate.EnsureAvailable();
+            Ember.UPMManager.Editor.EmberProjectOperationGate.ValidateWriteInputs();
             if (System.Threading.Interlocked.CompareExchange(ref _commitActive, 1, 0) != 0)
                 throw new InvalidOperationException("模板事务正在提交，拒绝并发或嵌套提交。");
             try { CommitPreparedTargetsCore(targets, faultInjector, options); }

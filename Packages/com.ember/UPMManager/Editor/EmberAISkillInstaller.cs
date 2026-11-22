@@ -337,7 +337,8 @@ namespace Ember.UPMManager.Editor
 
         internal static string Incompatibility(Definition definition, string frameworkVersion, bool hasEuiApi)
             => Incompatibility(definition, frameworkVersion, capability => capability == "eui-regenerate-v1"
-                ? hasEuiApi : capability == "ui-feature-bind-v1" && hasEuiApi && EmberAISkillCapabilities.Supports(capability));
+                ? hasEuiApi : capability == "template-maintenance-v1" ? EmberAISkillCapabilities.Supports(capability)
+                : capability == "ui-feature-bind-v1" && hasEuiApi && EmberAISkillCapabilities.Supports(capability));
 
         internal static string Incompatibility(Definition definition, string frameworkVersion, Func<string, bool> supports)
         {
@@ -349,8 +350,10 @@ namespace Ember.UPMManager.Editor
                 return "当前框架尚未提供 EUI 自动生成公共 API，请先升级框架并完成编译。";
             if (definition.requiredCapability == "ui-feature-bind-v1" && !supports("ui-feature-bind-v1"))
                 return "当前框架缺少功能开放、条件源、Table 或 EUI 绑定公共 API；请通过 UPM Manager 升级框架、完成编译后更新技能并重载会话。";
+            if (definition.requiredCapability == "template-maintenance-v1" && !supports("template-maintenance-v1"))
+                return "当前框架缺少模板维护无模态协议 v1 或实际维护 API，请先升级框架并完成编译。";
             if (!string.IsNullOrEmpty(definition.requiredCapability) && definition.requiredCapability != "eui-regenerate-v1"
-                && definition.requiredCapability != "ui-feature-bind-v1")
+                && definition.requiredCapability != "ui-feature-bind-v1" && definition.requiredCapability != "template-maintenance-v1")
                 return "此技能需要新版 AI Skill 管理器，请先升级框架。";
             return null;
         }
@@ -383,6 +386,7 @@ namespace Ember.UPMManager.Editor
         internal static string Install(string projectRoot, Preview preview, string repository, string revision,
             string commit, bool allowOverwrite)
         {
+            EmberProjectOperationGate.EnsureAvailable();
             if (IsSourceProject(projectRoot)) throw new InvalidOperationException("框架开发仓库直接维护技能源文件，不通过更新器覆盖。");
             if (!string.IsNullOrEmpty(preview.Package.Definition.templateId)
                 || ReadState(projectRoot).skills.Any(s => s.id == preview.Package.Definition.id && !string.IsNullOrEmpty(s.ownerKind)))
@@ -423,6 +427,7 @@ namespace Ember.UPMManager.Editor
             if (!Same(fresh.LocalFiles, preview.LocalFiles) || fresh.StateHash != preview.StateHash || fresh.Status != preview.Status)
                 throw new IOException("暂存过程中技能发生变化，未替换，请重新检查。");
             bool movedOld = false, movedNew = false;
+            EmberProjectOperationGate.ValidateWriteInputs();
             try
             {
                 Within(projectRoot, ".agents/skills/" + id);

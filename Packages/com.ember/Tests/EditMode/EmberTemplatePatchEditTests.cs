@@ -13,7 +13,7 @@ using UnityEngine;
 namespace Ember.UI.Tests
 {
     /// <summary>仅操作临时项目，验证消费端增量更新与本地文件保护。</summary>
-    public sealed class EmberTemplatePatchEditTests
+    public sealed partial class EmberTemplatePatchEditTests
     {
         #region 内部参数
         private string _root, _project, _source;

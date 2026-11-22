@@ -76,6 +76,8 @@
 
 ### 模板开发落盘规范
 
+自动化维护可使用[项目中心无模态协议](project-operations.md)及公共`ember-template-version`；GUI与服务共享正式事务。按[发布影响矩阵](release-efficiency.md)仅保存/封存和同步实际受影响模板，不固定七模板Load/Save；Save、封存、发现技能同步、reload仍是可独立核对的步骤。
+
 - `Packages/com.ember/Templates~/*/Assets` 与派生模板的 `ParentSnapshot~` 是模板系统管理的快照，
   不是日常业务开发目录。业务内容必须先在项目 `Assets` 中修改，再通过项目中心的模板保存操作落盘。
 - **模板保存与 Bump 必须通过项目中心完成。** 正常流程固定为“通过项目中心加载模板 → 修改项目
@@ -95,7 +97,8 @@
 Windows 编辑器的正式保存、父同步及显式完整 Load 在提交前选择保留共同目录的策略：同拼写的共同物理目录及原始
 字节完全相同的文件保持原位，变化文件及最大增删/类型变化子树仍通过 rename 备份与落位。所有数据、
 父快照及 metadata/editing 目标共用一笔失败回滚事务；数据树通过原字节、路径、物理目录及原有
-GUID/hash 校验后才落位记录。Load 保持五业务根完整替换的删除语义，根外 sidecar meta 和非受管内容保留；Skill 候选仅在本次 stage 内按原始字节及物理拓扑重暂存，editing/Skill state 共用同一事务。新 Load 仅在同步提交周围短暂禁用 AutoRefresh，Recovery 待保护时 caller 保留整个 stage。patch、默认消费部署、独立技能更新及其他平台保留原提交策略。仅大小写变化会在写前为该
+GUID/hash 校验后才落位记录。Windows Patch caller 也在写前对数据及部署基线组显式选择保留共同目录的策略，辅助部署身份记录与 Skill 目标共用同一事务。
+Load 保持五业务根完整替换的删除语义，根外 sidecar meta 和非受管内容保留；Skill 候选仅在本次 stage 内按原始字节及物理拓扑重暂存，editing/Skill state 共用同一事务。新 Load 仅在同步提交周围短暂禁用 AutoRefresh，Recovery 待保护时 caller 保留整个 stage。全局默认 committer、默认消费部署、独立技能更新及非 Windows 平台保留原提交策略。仅大小写变化会在写前为该
 逻辑根选择原整根替换兼容路径，因此该根仍受目录占用限制；被改变文件或待删除子树的真实锁/权限
 拒绝也会正常失败，不自动切换策略或重试。这不是多个文件在一个 OS 瞬间切换或崩溃恢复保证。
 

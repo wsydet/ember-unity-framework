@@ -3,13 +3,13 @@
     "id": "lane-defense-2d",
     "displayName": "2D 横向分路塔防",
     "description": "直接继承 base 的通用横向分路塔防基础：棋盘、卡牌放置、基础战斗、波次和会话扩展接口。preview；功能与验证边界见随模板文档。",
-    "version": "0.2.0",
-    "frameworkVersion": "0.28.0",
+    "version": "0.2.1",
+    "frameworkVersion": "0.28.1",
     "channel": "preview",
     "order": 99,
     "parentId": "base",
-    "parentVersion": "0.13.0",
-    "parentContentHash": "6a2c3543fc345659529e4d905bd86b92",
-    "contentHash": "354109259f1fee3f7227f1d824e7cfad",
-    "versionedContentHash": "354109259f1fee3f7227f1d824e7cfad"
+    "parentVersion": "0.13.1",
+    "parentContentHash": "fff38d81226dc2f71272b6f96503463c",
+    "contentHash": "ff212226a16d8df7e574d5b22911bbe4",
+    "versionedContentHash": "ff212226a16d8df7e574d5b22911bbe4"
 }

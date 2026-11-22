@@ -51,6 +51,7 @@ namespace Ember.Core.Editor
                     {
                         try
                         {
+                            Ember.UPMManager.Editor.EmberProjectOperationGate.EnsureAvailable();
                             if (_preview.NeedsBackupConfirmation && !EditorUtility.DisplayDialog("保留本地技能修改",
                                     "将旧技能源、目录 .meta、发现副本和技能记录备份到 .utmp/ember-ai-skills，再更新技能。业务部署记录及业务内容保持不变。", "备份并同步", "取消")) return;
                             EmberProjectSetup.SyncCurrentTemplateSkills(_preview, _preview.NeedsBackupConfirmation);

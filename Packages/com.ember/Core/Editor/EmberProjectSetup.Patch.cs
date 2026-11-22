@@ -22,6 +22,10 @@ namespace Ember.Core.Editor
         public IReadOnlyList<TemplateChange> Changes { get; internal set; }
         internal string SourceHash, ProjectHash, BaselineHash, RecordJson, TemplateJson;
         internal string ProjectRoot, SourceAssets;
+        internal EmberTemplateRawTree SourceRaw, BaselineRaw, RecordRaw;
+        internal EmberTemplateRawTree[] ProjectRaw;
+        internal string[] SidecarPaths;
+        internal EmberTemplateRawTree[] SidecarRaw;
         #endregion
     }
 
@@ -116,6 +120,14 @@ namespace Ember.Core.Editor
 
         private static void ValidatePatchPlan(TemplatePatchPlan plan, TemplateInfo template)
         {
+            plan.SourceRaw?.Verify(plan.SourceAssets);
+            plan.BaselineRaw?.Verify(Path.Combine(plan.ProjectRoot, DeploymentBaselinePath));
+            plan.RecordRaw?.Verify(Path.Combine(plan.ProjectRoot, DeployedRecordsPath));
+            if (plan.ProjectRaw != null)
+                for (int i = 0; i < TemplateDirNames.Length; i++)
+                    plan.ProjectRaw[i].Verify(Path.Combine(plan.ProjectRoot, "Assets", TemplateDirNames[i]));
+            if (plan.SidecarRaw != null)
+                for (int i = 0; i < plan.SidecarRaw.Length; i++) plan.SidecarRaw[i].Verify(plan.SidecarPaths[i]);
             var data = ReadPatchDeploymentData(plan.ProjectRoot);
             var active = ResolveActiveDeployment(data);
             ValidatePatchVersion(active, template);
@@ -224,8 +236,14 @@ namespace Ember.Core.Editor
                 TemplateId = template.id, FromVersion = active.version, ToVersion = template.version,
                 ProjectRoot = projectRoot, SourceAssets = sourceAssets, SourceHash = template.contentHash,
                 BaselineHash = ComputeTemplateContentHash(baseline), ProjectHash = PatchProjectHash(projectRoot),
-                RecordJson = JsonUtility.ToJson(data), TemplateJson = JsonUtility.ToJson(template)
+                RecordJson = JsonUtility.ToJson(data), TemplateJson = JsonUtility.ToJson(template),
+                SourceRaw = EmberTemplateRawTree.Capture(sourceAssets),
+                BaselineRaw = EmberTemplateRawTree.Capture(Path.Combine(projectRoot, DeploymentBaselinePath)),
+                RecordRaw = EmberTemplateRawTree.Capture(Path.Combine(projectRoot, DeployedRecordsPath)),
+                ProjectRaw = TemplateDirNames.Select(p => EmberTemplateRawTree.Capture(Path.Combine(projectRoot, "Assets", p))).ToArray()
             };
+            plan.SidecarPaths = PatchOutsidePaths(projectRoot);
+            plan.SidecarRaw = plan.SidecarPaths.Select(EmberTemplateRawTree.Capture).ToArray();
             return EmberTemplateTemporaryDirectory.Run(projectRoot, "EmberPatchPreview", stage =>
             {
                 string old = Path.Combine(stage, "Old"), incoming = Path.Combine(stage, "Incoming"), local = Path.Combine(stage, "Local");
@@ -264,9 +282,11 @@ namespace Ember.Core.Editor
 
         internal static int CommitTemplatePatch(TemplatePatchPlan plan, TemplateInfo template,
             IDictionary<string, TemplateConflictChoice> resolutions, bool confirmSkills = false, Action<int> faultInjector = null,
-            EmberTemplateTemporaryDirectory.TestHooks scopeHooksForTest = null)
+            EmberTemplateTemporaryDirectory.TestHooks scopeHooksForTest = null,
+            Action<EmberTemplateCommitOptions> configureCommitForTest = null, bool defaultCommitForTest = false)
         {
             ValidatePatchPlan(plan, template);
+            EmberTemplateCommitOptions commitOptions = null;
             AssetDatabase.DisallowAutoRefresh();
             try
             {
@@ -326,14 +346,21 @@ namespace Ember.Core.Editor
                         }
                     }
                     AddDeploymentBaseline(targets, stage, plan.ProjectRoot, plan.SourceAssets, template);
+                    int dataTargetCount = targets.Count;
+                    commitOptions = defaultCommitForTest ? null : EmberTemplateCommitOptions.ForWindows(stage, dataTargetCount);
                     AddDeploymentRecord(targets, stage, plan.ProjectRoot, template);
-                    AddPreparedSkills(targets, skills, true);
+                    AddPreparedSkills(targets, skills, true, commitOptions?.StageRoot);
                     ValidatePatchPlan(plan, template);
                     EmberAISkillInstaller.ValidateTemplatePreview(skills);
                     EnsureNoTemplateGuidCollisions(plan.ProjectRoot, assets, true);
-                    EmberTemplateTransaction.CommitPreparedTargets(targets, faultInjector);
+                    if (commitOptions != null)
+                    {
+                        ConfigurePatchProjection(commitOptions, targets, plan, template, skills);
+                        configureCommitForTest?.Invoke(commitOptions);
+                    }
+                    EmberTemplateTransaction.CommitPreparedTargets(targets, faultInjector, commitOptions);
                     return count;
-                }, committedOnSuccess: true, hooks: scopeHooksForTest);
+                }, committedOnSuccess: true, hooks: scopeHooksForTest, retainStage: () => commitOptions?.RetainStage == true);
             }
             finally
             {

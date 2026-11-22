@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using UnityEngine;
 
 namespace Ember.UPMManager.Editor
@@ -89,6 +90,19 @@ namespace Ember.UPMManager.Editor
             public bool IsEditing => Context.Editing;
             public bool IsIndependentUpdate => Context.UpdateSource;
             public string BusinessTemplateVersion => Context.BusinessVersion;
+            public string[] BackupSkillIds => Entries.Where(e => e.Existed).Select(e => e.Id).Distinct().OrderBy(x => x, StringComparer.Ordinal).ToArray();
+            public string LastBackupPath { get; internal set; }
+            public bool ChangesUnityCode
+            {
+                get
+                {
+                    if (!IsIndependentUpdate) return false;
+                    var before = (LocalSourceFiles ?? Array.Empty<Fingerprint>()).ToDictionary(f => f.path, f => f.sha256, StringComparer.Ordinal);
+                    var after = SnapshotTemplateSource(SourceRoot).ToDictionary(f => f.path, f => f.sha256, StringComparer.Ordinal);
+                    return before.Keys.Union(after.Keys).Any(path => Regex.IsMatch(path, @"\.(cs|asmdef|asmref|rsp|dll)(\.meta)?$", RegexOptions.IgnoreCase)
+                        && (!before.TryGetValue(path, out string oldHash) || !after.TryGetValue(path, out string newHash) || oldHash != newHash));
+                }
+            }
         }
 
         internal sealed class TemplateEntry
@@ -588,6 +602,7 @@ namespace Ember.UPMManager.Editor
             if (!preview.HasChanges) return targets.AsReadOnly();
             string transaction = Within(preview.ProjectRoot, ".utmp/ember-ai-skills/" + Guid.NewGuid().ToString("N"));
             backupRoot = Path.Combine(transaction, "backup");
+            preview.LastBackupPath = backupRoot;
             var state = ReadState(preview.ProjectRoot);
             string statePath = Within(preview.ProjectRoot, StateFile);
             EmberTemplateFileSystem.Directory.CreateDirectory(backupRoot);

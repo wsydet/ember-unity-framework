@@ -40,7 +40,7 @@ namespace Ember.UPMManager.Editor.Tests
             Directory.CreateDirectory(root);
             TestContext.WriteLine("独立源码安装夹具：" + root);
             var packages = EmberAISkillInstaller.ReadCatalog(Path.GetFullPath(".agents/skills"));
-            Assert.AreEqual(13, packages.Count);
+            Assert.AreEqual(14, packages.Count);
             var package = packages.Single(p => p.Definition.id == "ember-ui-feature-bind");
             Assert.AreEqual("0.28.0", package.Definition.minimumFrameworkVersion);
             Assert.AreEqual("ui-feature-bind-v1", package.Definition.requiredCapability);

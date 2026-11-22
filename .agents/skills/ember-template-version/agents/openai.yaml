@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ember 模板版本维护"
+  short_description: "通过正式 API 保存、封存和同步框架源码项目模板"
+  default_prompt: "使用 $ember-template-version 检查有改动的模板并按授权更新模板版本。"
