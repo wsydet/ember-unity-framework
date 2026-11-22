@@ -2,6 +2,13 @@
   "schemaVersion": 1,
   "skills": [
     {
+      "id": "ember-template-version",
+      "displayName": "Ember 模板版本维护",
+      "description": "通过正式项目中心 API 保存、封存和同步框架源码项目模板。",
+      "minimumFrameworkVersion": "0.28.1",
+      "requiredCapability": "template-maintenance-v1"
+    },
+    {
       "id": "ember-add-font",
       "displayName": "Ember 添加字体",
       "description": "导入字体并批量补齐字体皮肤、Prefab、场景和运行时 UI 的使用映射，适用于所有模板。",

@@ -1,6 +1,6 @@
 # Ember Framework 当前状态与后续工作
 
-当前源码版本为 Ember **0.28.0**，交付配置驱动功能开放、通用红点、视口/外围背景与页面骨架、圆形GM右键/长按HUD、Alibaba PuHuiTi3及Windows正式模板目录事务。七模板已封存并独立验收，第三方依赖保持不变；远端身份以annotated v0.28.0 peeled与main核对为准。 [0.28.0 发布说明](release-0.28.0.md)
+当前源码版本为 Ember **0.28.1**，交付 Windows Patch 恢复、项目中心无模态操作与场景恢复、公共模板版本维护技能及旧 VolumeProfile 清理。七模板已封存并独立验收，第三方依赖不变；FONT02 及历史 ForceUpdate 偏差按本版限制保留，远端身份以 annotated v0.28.1 peeled 与 main 核对为准。 [0.28.1 发布说明](release-0.28.1.md)
 
 > 2026-10-15：框架 **0.19.2** 文档补丁：模板保存与 Bump 必须通过项目中心，禁止直接修改快照及 metadata 代替正式操作。模板、运行时代码、公共技能及依赖不变。见[0.19.2 发布说明](release-0.19.2.md)。
 

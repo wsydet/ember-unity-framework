@@ -1,0 +1,152 @@
+{
+  "taskId": "20261122-release-efficiency-mcp",
+  "baseline": "02c7647e327228d61725c1b0fb9edcbef2cf4e77",
+  "releaseVersion": "0.28.1",
+  "skillSourceCommit": "3e20e2e9890d7d1e8728f111aa82a65f3cf814cc",
+  "independentAcceptance": "A1-R2 passed; A1-DOC-001 closed",
+  "localArchive": ".utmp/ember-task-archives/20261122-release-efficiency-mcp/",
+  "entries": [
+    {
+      "name": "r2-final-source-state.json",
+      "sha256": "335d48c878bbbbe8fc81ad408a4e3e683b125512b66127456a5e045b9e7d7b24",
+      "length": 20972
+    },
+    {
+      "name": "r3-doc-receipt.json",
+      "sha256": "cfc3e54045aa8188ac3d5c9295f5a58d4bb9fe34d00fd179bcac5f108a033639",
+      "length": 5606
+    },
+    {
+      "name": "a1-r2-receipt.json",
+      "sha256": "da59f48673e6696c7d8aab458318c1e4fff79c7e70baf3a7a143103b53a337c0",
+      "length": 1519
+    },
+    {
+      "name": "a1-receipt.json",
+      "sha256": "58a5084ade43c32f6182d5d0cea0634b4767e12929c1799248903e78e5e2d868",
+      "length": 1281
+    },
+    {
+      "name": "r2-tests-reconciled-final.json",
+      "sha256": "c50d88eeccdb80393c0df1c9771d37ae1578acbdb105a1ce5aea104f6afa8bcd",
+      "length": 41445
+    },
+    {
+      "name": "a1-test-final.json",
+      "sha256": "114883742d37efe0d7f60fca6a25bd89bb61e92256346896f8ada3fc8f60878d",
+      "length": 45634
+    },
+    {
+      "name": "r2-native-template-validation.json",
+      "sha256": "8c019f970ba7c2706b1d00bb3fa8b016250d9c65bee172a76ba7516ac3133a62",
+      "length": 2597
+    },
+    {
+      "name": "r2-operation-ledger.json",
+      "sha256": "79af7f1cb66789ff59466db8f7a7f24c42b842b48c90af9bd2a9caad898d1f86",
+      "length": 16544
+    },
+    {
+      "name": "r2-load-roundtrip-native-comparison.json",
+      "sha256": "246ce742c6293a61949ffe964b36eae4fc2cdddf4d16eef1a32b97d2227b2ae7",
+      "length": 422
+    },
+    {
+      "name": "r2-refresh-request-audit.json",
+      "sha256": "3b14d405db3325efb9f5434c7914677e9f9c7ec987e0a17ed8434b8b18293da0",
+      "length": 26354
+    },
+    {
+      "name": "r2-font-refresh-semantics-correction.json",
+      "sha256": "c13fcba835e654bc2da558b207f668688405fc23117384891b7284cf1466e729",
+      "length": 929
+    },
+    {
+      "name": "a1-static-audit.json",
+      "sha256": "366d0076713a6350fa06450635fa7ceaf2248c2907f7ea9c7a3cf8176bbb1ffc",
+      "length": 8727
+    },
+    {
+      "name": "a1-chain-audit.json",
+      "sha256": "6f136a671b597556446fdb073d86ec5f519c59f14abe1645d7e5bbb844dc7182",
+      "length": 9149
+    },
+    {
+      "name": "p2-preflight.json",
+      "sha256": "c332234ed43d84f3d0a31c35ed2bb11df3cfdb55958a7741651fb8519d36655d",
+      "length": 1815
+    },
+    {
+      "name": "p2-source-commit.json",
+      "sha256": "519f12c9d67f304f58c15deb9b048920361379364efe0ed9daa5147991613be4",
+      "length": 178
+    },
+    {
+      "name": "p2-source-index-byte-review.json",
+      "sha256": "66b2540447e5fb61f1533488e23cd7666b1fe2a719028f01337cfd9a7d463963",
+      "length": 24860
+    },
+    {
+      "name": "p2-binaries-index-attempt1-cleanup-failed.json",
+      "sha256": "a544ec36be870b581936ece65e6fd7c70b1c52565b55e32ff34cb7e45b9aa83d",
+      "length": 3514
+    },
+    {
+      "name": "p2-binaries-index.json",
+      "sha256": "8d21e9bf747c7434a2a2e51282befb0083dff93884336fcfac75829e76c2b1ec",
+      "length": 1841
+    },
+    {
+      "name": "p2-font-index.json",
+      "sha256": "c8b0ab3a6be4fb394795ffc4a03c6a85a8562a7ebc7898040f7a5bd9438b3fce",
+      "length": 1270
+    },
+    {
+      "name": "p2-bundle-pwsh.json",
+      "sha256": "0927d6c7da72683d45da3614fc818842453116a57ca98d23d7d6db6e83885d78",
+      "length": 328
+    },
+    {
+      "name": "p2-bundle-powershell-attempt1-policy-failed.json",
+      "sha256": "e5226103260c32b0ccfc10bebe27d74c218614ef8ed7ad6d9bce76ef044aded4",
+      "length": 460
+    },
+    {
+      "name": "p2-bundle-powershell.json",
+      "sha256": "57e156d733353b3784d98fef67362165c29d3e1f5f0e33dfb6ed70aaf77fa356",
+      "length": 374
+    },
+    {
+      "name": "p2-metadata-generator-preview.json",
+      "sha256": "911e7dc8ee45117721c42288c26529ccb4bf60d1d9ee5f469da8f54f5a91c9e8",
+      "length": 1027
+    },
+    {
+      "name": "p2-bundle-metadata-static.json",
+      "sha256": "b1eb3ff3696629a34d31c0ed4d567e9bc96bd0c449c81db19352ee589b5f809e",
+      "length": 7308
+    },
+    {
+      "name": "p2-archive-receipt.json",
+      "sha256": "86dd841dd8bd2e40dee3c0d45cc417e496cb529c228125bd3dc5eade4ababdff",
+      "length": 879
+    }
+  ],
+  "publicationIdentity": "origin/main == annotated v0.28.1 peeled commit; actual post-push receipt remains local to avoid circular self-commit IDs",
+  "privacy": "User Store/font draft CAS remain ignored local only; this file includes hashes and summary, no user payload",
+  "archive": {
+    "taskId": "20261122-release-efficiency-mcp",
+    "atUTC": "2026-11-22T12:20:23.325968+00:00",
+    "archive": "evidence.zip",
+    "sha256": "db43374487d430f1aa8ff9b1def3575c5ddd29f3189f5f0acfbae33e83265242",
+    "length": 2164165,
+    "entries": 434,
+    "logicalBytes": 16093995,
+    "originalBlobs": 189,
+    "allEntriesReadAndShaVerified": true,
+    "ignoreRule": ".gitignore:13:.utmp/",
+    "policy": "Only this task raw requests/results, current task records, and original-five/profile/fixture/Store/changed-guidance/owner-state recovery blobs; unrelated unchanged skill CAS omitted, original SHA/topology manifest retained. No previous release archive copied or rehashed. Publication network/tail remains separate append-only records.",
+    "manifest": "archive-manifest.json",
+    "tailPolicy": "Post-publication exact proof appended to local tail; original workflow retained pending Root final audit"
+  }
+}

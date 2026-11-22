@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.28.1] - 2026-11-22
+
+- Windows Patch caller 对数据和部署基线显式启用写前共同目录保留，辅助身份/Skill 同事务；保留 raw guard、锁拒绝与 Recovery，不改变全局默认策略。
+- 增加项目中心 public JSON Preview/Apply/GetOperation v1、latest journal、幂等和结构化冲突；覆盖 Save/Load/Bump/父同步及两类 Skill，显式场景停车/恢复保护草稿。
+- 新公共 ember-template-version 最低0.28.1并核真实 template-maintenance-v1，仅用于框架源码维护；14技能/38文件从真实提交源构建，PS7/PS5.1检查通过。
+- 正式清理旧 VolumeProfile 两失效活跃引用，保留有效组件/参数/GUID/孤立对象；七模板 patch 封存并同步 base0.13.1父基线。
+- 发布影响矩阵与证据复用、准确刷新/耗时账本落盘；I1当前91唯一case及A1独立38case分别通过，不相加。FONT02未定位、历史ForceUpdate偏差与引擎导入次数unknown保留，详见本版说明。
+
 ## [0.28.0] - 2026-11-22
 
 - 新增可选FeatureGate与通用RedDot，提供配置条件、业务变化观察、EUI展示/点击绑定、真实计数与可注入呈现，保留base旧接口/GUID。
