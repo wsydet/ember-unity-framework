@@ -315,6 +315,8 @@ namespace Ember.Core.Editor
                     targets.Add(new TemplateTransactionTarget(staged, destination, true));
                 }
                 EnsureStoredContentMatchesMetadata(template, sourceAssets, "部署");
+                Action verifyRenderingLayers = editing ? () => { }
+                    : PrepareRenderingLayers(targets, stageRoot, projectRoot, Path.Combine(stageRoot, "Assets"));
                 if (editing)
                 {
                     string stagedRecord = Path.Combine(stageRoot, "editing.json");
@@ -331,11 +333,16 @@ namespace Ember.Core.Editor
                     AddPreparedSkills(targets, skills, true, commitOptions?.StageRoot);
                     EmberAISkillInstaller.ValidateTemplatePreview(skills);
                 }
-                if (commitOptions == null) EmberTemplateTransaction.CommitPreparedTargets(targets, faultInjector);
+                if (commitOptions == null)
+                {
+                    verifyRenderingLayers();
+                    EmberTemplateTransaction.CommitPreparedTargets(targets, faultInjector);
+                }
                 else
                 {
                     ConfigureTemplateProjection(commitOptions, targets, projectRoot, sourceAssets, template, skills, sourceRaw);
                     configureCommit?.Invoke(commitOptions);
+                    verifyRenderingLayers();
                     AssetDatabase.DisallowAutoRefresh();
                     try { EmberTemplateTransaction.CommitPreparedTargets(targets, faultInjector, commitOptions); }
                     finally { AssetDatabase.AllowAutoRefresh(); }

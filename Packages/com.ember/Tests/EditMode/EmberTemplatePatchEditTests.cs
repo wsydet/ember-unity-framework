@@ -306,9 +306,35 @@ namespace Ember.UI.Tests
                 Assert.AreEqual("new asset", System.IO.File.ReadAllText(live));
                 Assert.AreEqual(next.contentHash, Record().contentHash);
             }
+
             Assert.AreEqual(meta, System.IO.File.ReadAllText(live + ".meta"));
             Assert.AreEqual(sourceBefore, RawTree(_source));
             Assert.IsEmpty(Directory.GetDirectories(Path.Combine(_project, "Temp"), "EmberPatch*"));
+        }
+
+        [Test]
+        public void Patch_BackdropInstallationAddsProjectLayersWithoutReplacingBusinessLayers()
+        {
+            Asset(_source, "GameResource/Resources/Config/UIFoundation/EUIBackdropInstallation.asset",
+                "MonoBehaviour:\n  _reservedLayers:\n  - EUIBackdrop0\n  - EUIBackdrop1\n  - EUIBackdrop2\n  - EUIBackdrop3\n  _originalUiRendererIndex: -1\n");
+            var layers = new string[32];
+            layers[0] = "Default"; layers[5] = "UI"; layers[8] = "Farm";
+            string settings = "TagManager:\n  layers:\n" + string.Concat(layers.Select(n => "  - " + n + "\n"))
+                + "  m_RenderingLayers:\n  - Default\n";
+            System.IO.Directory.CreateDirectory(Path.Combine(_project, "ProjectSettings"));
+            string path = Path.Combine(_project, "ProjectSettings/TagManager.asset");
+            System.IO.File.WriteAllText(path, settings);
+            var next = Info("1.2.1");
+            var plan = Plan(next);
+            Assert.Throws<IOException>(() => EmberProjectSetup.CommitTemplatePatch(plan, next, null,
+                faultInjector: index => { if (System.IO.File.Exists(path) && System.IO.File.ReadAllText(path).Contains("EUIBackdrop3"))
+                    throw new IOException("injected after layer settings"); }));
+            Assert.AreEqual(settings, System.IO.File.ReadAllText(path));
+            EmberProjectSetup.CommitTemplatePatch(plan, next, null);
+            string result = System.IO.File.ReadAllText(path);
+            StringAssert.Contains("  - Farm\n", result);
+            StringAssert.Contains("  - EUIBackdrop0\n  - EUIBackdrop1\n  - EUIBackdrop2\n  - EUIBackdrop3\n", result);
+            StringAssert.EndsWith("  m_RenderingLayers:\n  - Default\n", result);
         }
 
         [Test]

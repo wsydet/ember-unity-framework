@@ -25,6 +25,16 @@ Manager 创建的模态遮罩同时持有键盘焦点作用域：低于最高可
 
 URP17 后端位于独立 `Ember.UIRendering.URP` 程序集。它需要专用 UniversalRendererData、EUIBackdropRendererFeature、正式保留的空闲层及 Base+Overlay 栈。运行时通过 `EUIBackdropInstallation.Install` 显式装配，不从 UI core 反向引用 URP。捕获发生在每个下层段透明绘制之后，下一段之前；导入持久 RT 并声明跨相机依赖，最终 resolve 留在最后段。不能以 OpaqueTexture 或所有 UI 之后抓屏替代。
 
+### 模板部署时的项目图层配置
+
+项目中心部署带 `Resources/Config/UIFoundation/EUIBackdropInstallation.asset` 的模板时，读取安装配置中的 `_reservedLayers`，自动补齐 `ProjectSettings/TagManager.asset` 的 GameObject Layer（不是 URP Rendering Layer）。默认模板使用 `EUIBackdrop0`—`EUIBackdrop3`。首次部署、相同版本/hash 的“补齐缺失”、显式完整重新部署和模板补丁更新共用此配置步骤；开发端编辑 Load 不修改项目图层。
+
+已有同名用户层保持原索引，只向空闲用户槽位写入缺失名称，优先使用高位槽位，避开最终 `FrameworkScene` 相机剔除掩码包含的层。已有业务层、相机掩码、标签、Sorting Layer、URP Rendering Layer 和 UI 资源不因此改写。图层设置与业务文件、部署身份共用事务，提交失败时一同回滚。
+
+空闲槽位不足、同名层重复、同名层落在内建槽位或被相机渲染时，部署在写入前停止并说明原因。不可识别的安装配置/TagManager 序列化格式也会停止，避免猜测修改项目设置。当前自动识别普通文本 YAML 图层名（字母、数字、下划线及名称内空格）；其他名称格式需先调整配置。没有安装配置或配置的层池为空时不配置图层。
+
+仅升级框架包不会自动修改已经部署项目的图层。升级到包含此修复的框架后，已有项目可在项目中心对匹配的模板版本/hash执行“补齐缺失”，保留本地业务文件并补齐图层；版本/hash不匹配时先按正式模板升级流程处理，不用完整重新部署覆盖本地改动。自定义运行时相机的掩码仍须满足上述后端约束，部署检查不替代实际页面的模糊与资源释放验证。
+
 独立边界的前景必须是 **root Canvas**。Unity 的嵌套 Canvas 沿用根相机，单设 overrideSorting 不能形成另一个捕获相机段；后端拒绝该请求并返回诊断。普通嵌套 Item 和 Graphic 使用祖先组。需要采同页低层内容时，把低层内容制作成独立根 Canvas，明确生命周期、排序和输入所有权；不要把两个边界放在同一个根里。四个保留层最多同时承载四个独立边界，mask 与同页玻璃共享一个。
 
 FullScreenPopup 先等待首次背景捕获，再提交隐藏下层并冻结输出。准备最多两个呈现帧；不可用时保留可读纯色过渡/回退。普通 Popup 默认持续更新，下层 HUD、场景透明物及低层 Popup 均属于输入，本层文字和更高层不属于输入。后端不支持或资源耗尽时实际回退为 Solid；不能把此状态记为模糊验证通过。

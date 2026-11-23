@@ -350,6 +350,7 @@ namespace Ember.Core.Editor
                     commitOptions = defaultCommitForTest ? null : EmberTemplateCommitOptions.ForWindows(stage, dataTargetCount);
                     AddDeploymentRecord(targets, stage, plan.ProjectRoot, template);
                     AddPreparedSkills(targets, skills, true, commitOptions?.StageRoot);
+                    Action verifyRenderingLayers = PrepareRenderingLayers(targets, stage, plan.ProjectRoot, assets);
                     ValidatePatchPlan(plan, template);
                     EmberAISkillInstaller.ValidateTemplatePreview(skills);
                     EnsureNoTemplateGuidCollisions(plan.ProjectRoot, assets, true);
@@ -358,6 +359,7 @@ namespace Ember.Core.Editor
                         ConfigurePatchProjection(commitOptions, targets, plan, template, skills);
                         configureCommitForTest?.Invoke(commitOptions);
                     }
+                    verifyRenderingLayers();
                     EmberTemplateTransaction.CommitPreparedTargets(targets, faultInjector, commitOptions);
                     return count;
                 }, committedOnSuccess: true, hooks: scopeHooksForTest, retainStage: () => commitOptions?.RetainStage == true);
