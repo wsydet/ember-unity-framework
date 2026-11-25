@@ -16,10 +16,15 @@ namespace Game.UI
         #endregion
         #region 内部参数
         private float _nextRefresh;
+        private bool _subscribed;
+        private bool Allowed => Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled ||
+            (!GetComponentInParent<GMControlLayout>(true) && !GetComponentInParent<GMHudController>(true));
         #endregion
         #region 生命周期
         private void OnEnable()
         {
+            if (!Allowed) return;
+            _subscribed = true;
             _economy.onClick.AddListener(Economy); _balanced.onClick.AddListener(Balanced); _responsive.onClick.AddListener(Responsive);
             if (_automatic) _automatic.onValueChanged.AddListener(Automatic);
             if (_custom) _custom.onEndEdit.AddListener(Custom);
@@ -27,6 +32,8 @@ namespace Game.UI
         }
         private void OnDisable()
         {
+            if (!_subscribed) return;
+            _subscribed = false;
             _economy.onClick.RemoveListener(Economy); _balanced.onClick.RemoveListener(Balanced); _responsive.onClick.RemoveListener(Responsive);
             if (_automatic) _automatic.onValueChanged.RemoveListener(Automatic);
             if (_custom) _custom.onEndEdit.RemoveListener(Custom);
@@ -34,22 +41,25 @@ namespace Game.UI
         }
         private void Update()
         {
+            if (!Allowed) return;
             if (Time.unscaledTime < _nextRefresh) return;
             _nextRefresh = Time.unscaledTime + .5f; Refresh();
         }
         #endregion
         #region 内部方法
-        private void Economy() => UIFrameRatePolicy.SetMode(UIFrameRateMode.Economy);
-        private void Balanced() => UIFrameRatePolicy.SetMode(UIFrameRateMode.Balanced);
-        private void Responsive() => UIFrameRatePolicy.SetMode(UIFrameRateMode.Responsive);
-        private void Automatic(bool value) => UIFrameRatePolicy.SetAutomatic(value);
+        private void Economy() { if (Allowed) UIFrameRatePolicy.SetMode(UIFrameRateMode.Economy); }
+        private void Balanced() { if (Allowed) UIFrameRatePolicy.SetMode(UIFrameRateMode.Balanced); }
+        private void Responsive() { if (Allowed) UIFrameRatePolicy.SetMode(UIFrameRateMode.Responsive); }
+        private void Automatic(bool value) { if (Allowed) UIFrameRatePolicy.SetAutomatic(value); }
         private void Custom(string text)
         {
+            if (!Allowed) return;
             if (!UIFrameRatePolicy.SetCustom(text)) { if (_error) _error.text = "请输入正整数"; }
             else if (_error) _error.text = "";
         }
         private void Refresh()
         {
+            if (!Allowed) return;
             bool desktop = UIFrameRatePolicy.IsDesktop, responsive = UIFrameRatePolicy.Mode == UIFrameRateMode.Responsive;
             _economy.interactable = _balanced.interactable = _responsive.interactable = desktop;
             var buttons = new[] { _economy, _balanced, _responsive };

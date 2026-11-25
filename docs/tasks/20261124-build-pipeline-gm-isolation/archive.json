@@ -1,0 +1,17 @@
+{
+  "taskId": "20261124-build-pipeline-gm-isolation",
+  "status": "verified",
+  "manifest": "../../../.utmp/ember-task-archives/20261124-build-pipeline-gm-isolation/archive-manifest.json",
+  "manifestSha256": "4fc2dccaab75836ba26489ddfb0a2bd3b848a6902f36f57ae98d9cf4d4160ee1",
+  "fileCount": 3940,
+  "logicalBytes": 2430098708.0,
+  "originals": "../../../.utmp/ember-task-archives/20261124-build-pipeline-gm-isolation/originals",
+  "playerMirrors": "../../../.utmp/ember-task-archives/20261124-build-pipeline-gm-isolation/player-mirrors",
+  "acceptance": "acceptance-v3.md",
+  "acceptanceThread": "01a20bd0-8e2e-7fa1-9dc1-9de288c37e7f",
+  "cleanup": "completed",
+  "taskStatus": "complete",
+  "cleanupRecord": "cleanup.json",
+  "temporaryDirectoryRemoved": true,
+  "completedAtUtc": "2026-11-24T13:02:48.623361+00:00"
+}

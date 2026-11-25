@@ -1,12 +1,12 @@
 # Ember 消费端依赖声明
 
-当前源码版本为 Ember **0.28.3**，修复模板部署遗漏背景模糊专用图层的问题；四条消费部署路径自动补齐空闲层并保留业务图层和相机设置，失败同事务回滚。七模板内容/版本/父快照、技能bundle和第三方依赖不变。35个不同定向用例最终通过；消费端升级后效果待验收，发布身份以origin/main与annotated v0.28.3 peeled核验为准。 [0.28.3 发布说明](../../../docs/dev/release-0.28.3.md)
+当前源码版本为 Ember **0.29.0**，交付基础构建管线、环境与构建类型分离、版本及结果事务、模板 GM 隔离和可选单块旋转缩放转场。第三方依赖和技能 bundle 不变；模板版本、验证范围和未实测平台见 [0.29.0 发布说明](../../../docs/dev/release-0.29.0.md)。发布身份以 origin/main 与 annotated v0.29.0 peeled commit 一致为准。
 
 ## 清单范围
 
-0.28.3 完整 manifest（除框架自身 tag 外依赖与0.28.2相同）（第三方依赖沿用 0.25.5）包含 57 项直接依赖，按需选用，不代表每个消费项目都需要全部开发工具。Odin、Feel、UniRx 分别使用 `odin-v4.0.3`、`feel-v5.4.1`、`unirx-v7.1.1`；其他三方包保留原标签，可选 Unity MCP 固定到官方 v10.3.0 标签。Collections 6.5.0及其余Unity/OpenUPM和内置模块版本不变，间接依赖由 UPM 解析；本清单不是跨 Unity 版本的 lock。
+0.29.0 完整 manifest（除框架自身 tag 外依赖与 0.28.3 相同）包含 57 项直接依赖，按需选用，不代表每个消费项目都需要全部开发工具。Odin、Feel、UniRx 分别使用 `odin-v4.0.3`、`feel-v5.4.1`、`unirx-v7.1.1`；其他三方包保留原标签，可选 Unity MCP 固定到官方 v10.3.0 标签。Collections 6.5.0及其余Unity/OpenUPM和内置模块版本不变，间接依赖由 UPM 解析；本清单不是跨 Unity 版本的 lock。
 
-本版清单：[release-0.28.3.json](release-0.28.3.json)、[manifest-0.28.3.json](manifest-0.28.3.json)。接入与验收边界见[发布说明](../../../docs/dev/release-0.28.3.md)。以下带旧版本号的流程记录保留其历史含义。
+本版清单：[release-0.29.0.json](release-0.29.0.json)、[manifest-0.29.0.json](manifest-0.29.0.json)。接入与验收边界见[发布说明](../../../docs/dev/release-0.29.0.md)。以下带旧版本号的流程记录保留其历史含义。
 
 ## 已有消费项目升级
 
@@ -16,7 +16,7 @@
 
 ## 首次安装与依赖配置
 
-1. 先确认第三方仓库清单所列各包标签 和框架仓库 `v0.28.3` 已真正发布，且消费机器有私有仓库访问权限及适用的插件授权。
+1. 先确认第三方仓库清单所列各包标签 和框架仓库 `v0.29.0` 已真正发布，且消费机器有私有仓库访问权限及适用的插件授权。
 2. 备份消费项目的 `Packages/manifest.json`、`packages-lock.json` 和现有插件/设置。
 3. 将本清单的 `dependencies` 按包名合并到消费项目 manifest，将 `scopedRegistries` 按 registry URL 合并 scope。保留该项目其他依赖、registry、testables 及其他配置，不直接覆盖整份 manifest。
 4. 已有同名 embedded 包或 Assets 插件时，先核对本地修改并制定迁移；特别是 Feel/MMTools/MMFeedbacks/NiceVibrations，不能让原 Assets 插件和新 UPM 包同时被导入。本文不授权自动删除旧内容。
@@ -34,4 +34,4 @@
 
 ## 发布顺序
 
-本版按 package.json、CHANGELOG、release/manifest、提交与 annotated tag 对齐 v0.28.3。七模板版本/hash/父基线及兼容框架0.28.1原样保留；14公共技能/38文件沿用已提交源3e20e2e9890d7d1e8728f111aa82a65f3cf814cc的既有bundle，模板版本维护最低0.28.1且要求真实template-maintenance-v1 API，第三方标签保持上一版。发布准备不代表远端已发布。
+本版按 package.json、CHANGELOG、release/manifest、提交与 annotated tag 对齐 v0.29.0。模板内容版本、hash、父基线与兼容声明以当版 release JSON 为准；14公共技能/38文件沿用真实已提交源 `3e20e2e9890d7d1e8728f111aa82a65f3cf814cc` 的既有 bundle，模板版本维护最低0.28.1且要求真实 template-maintenance-v1 API，第三方标签保持上一版。发布准备不代表远端已发布。

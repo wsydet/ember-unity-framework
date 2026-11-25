@@ -18,13 +18,13 @@ namespace Game.UI
         public override bool NeedUpdate=>true;
         public override void OnUpdate()
         {
-            base.OnUpdate();_backgroundAttachment?.SyncVisibility();SoftGlassDemoActions.AnimateBackground(_backgrounds);
+            base.OnUpdate();_backgroundAttachment?.SyncVisibility();SoftGlassDemoBackground.AnimateBackground(_backgrounds);
             _contrast?.Refresh();
         }
         public override void OnInit()
         {
             base.OnInit();_backgroundAttachment=new SoftGlassBackdropAttachment(Page,Backdrop);_contrast=new SoftGlassDemoContrast(Page.Transform);_backgrounds=Backdrop.GetComponentsInChildren<UnityEngine.UI.Image>(true);ShowPopup.onClick.AddListener(Confirm);StaticExample.Clicked+=Confirm;BackgroundMode.onClick.AddListener(ChangeBackground);
-            var style=Resources.Load<EUIGlassStyle>("Config/UIFoundation/SoftGlassAccent");if(style)StaticExample.SetStyle(style);SoftGlassDemoActions.AnimateBackground(_backgrounds);
+            var style=Resources.Load<EUIGlassStyle>("Config/UIFoundation/SoftGlassAccent");if(style)StaticExample.SetStyle(style);SoftGlassDemoBackground.AnimateBackground(_backgrounds);
         }
         public override void OnOpen(object param)
         {
@@ -50,6 +50,6 @@ namespace Game.UI
         private void Confirm()=>EUICommonDialogs.ShowConfirm(new EUIDialogRequest{Title="Your extension",Message="The static Item belongs to the parent Binding. The dynamic Item belongs to EUIItemFactory and this page. Both use the same public library.",AcceptText="Understood"});
         public override void OnShow(){base.OnShow();_backgroundAttachment?.SetVisible(true);}
         public override void OnHide(){_backgroundAttachment?.SetVisible(false);base.OnHide();}
-        private void ChangeBackground(){SoftGlassDemoActions.CycleBackground();SoftGlassDemoActions.AnimateBackground(_backgrounds);Title.color=SoftGlassDemoActions.BackgroundMode==1?new Color(.04f,.06f,.1f):new Color(.94f,.96f,1);}
+        private void ChangeBackground(){SoftGlassDemoBackground.CycleBackground();SoftGlassDemoBackground.AnimateBackground(_backgrounds);Title.color=SoftGlassDemoBackground.BackgroundMode==1?new Color(.04f,.06f,.1f):new Color(.94f,.96f,1);}
     }
 }

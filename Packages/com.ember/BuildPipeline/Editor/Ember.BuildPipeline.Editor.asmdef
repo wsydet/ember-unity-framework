@@ -1,0 +1,7 @@
+{
+  "name": "Ember.BuildPipeline.Editor",
+  "rootNamespace": "Ember.BuildPipeline.Editor",
+  "references": ["Ember.BuildPipeline.Runtime", "Ember.Core.Editor", "Ember.Basic.Runtime", "Ember.Basic.Editor"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": true
+}

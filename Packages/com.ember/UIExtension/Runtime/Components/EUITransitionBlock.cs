@@ -38,6 +38,32 @@ namespace Ember.UIExtension
         [SerializeField] private EUIBlockPreset _preset = EUIBlockPreset.SideWipe;
 #endif
 
+        [BoxGroup("$GROUP/单块旋转缩放", ShowLabel = false)]
+        [Title("单块旋转缩放", "一整块矩形由中心旋转放大；用时使用下方进入/退出时长，调用方 duration 覆盖对应阶段。")]
+        [LabelText("启用单块旋转缩放")]
+        [SerializeField] private bool _singleBlockRotation;
+
+        [BoxGroup("$GROUP/单块旋转缩放"), ShowIf("_singleBlockRotation")]
+        [LabelText("进入旋转角度（°）"), MinValue(0f)]
+        [SerializeField] private float _singleEnterAngle = 90f;
+
+        [BoxGroup("$GROUP/单块旋转缩放"), ShowIf("_singleBlockRotation")]
+        [LabelText("进入顺时针")]
+        [SerializeField] private bool _singleEnterClockwise = true;
+
+        [BoxGroup("$GROUP/单块旋转缩放"), ShowIf("_singleBlockRotation")]
+        [LabelText("退出旋转角度（°）"), MinValue(0f)]
+        [SerializeField] private float _singleExitAngle = 90f;
+
+        [BoxGroup("$GROUP/单块旋转缩放"), ShowIf("_singleBlockRotation")]
+        [LabelText("退出顺时针")]
+        [SerializeField] private bool _singleExitClockwise = false;
+
+        [BoxGroup("$GROUP/单块旋转缩放"), ShowIf("_singleBlockRotation")]
+        [ShowInInspector, ReadOnly, LabelText("平均角速度")]
+        private string SingleAngularSpeedDisplay =>
+            $"进入 {AngularSpeedText(_singleEnterAngle, ResolveDuration(true, -1f))}；退出 {AngularSpeedText(_singleExitAngle, ResolveDuration(false, -1f))}（调用方覆盖时按实际用时计算）";
+
         [BoxGroup("$GROUP/方块外观", ShowLabel = false)]
         [Title("方块外观")]
         [Tooltip("方块颜色（未使用贴图时生效）")]
@@ -45,12 +71,12 @@ namespace Ember.UIExtension
         [SerializeField] private Color _blockColor = Color.black;
 
         [BoxGroup("$GROUP/方块外观")]
-        [Tooltip("勾选后把方块切成图片切片做转场，否则用纯色块。")]
-        [InfoBox("图片宽高比需与「网格」分组里的「当前网格」一致，否则会被拉伸变形。", InfoMessageType.Warning, "_useBlockTexture")]
+        [Tooltip("使用贴图；网格模式按格切片，单块模式使用整张贴图。")]
+        [InfoBox("图片宽高比宜与网格或单块视口比例一致，否则会拉伸；保证遮幕的贴图需完全不透明。", InfoMessageType.Warning, "_useBlockTexture")]
         [SerializeField] private bool _useBlockTexture = false;
 
         [BoxGroup("$GROUP/方块外观")]
-        [Tooltip("方块贴图，会按当前网格切成小方块。")]
+        [Tooltip("方块贴图；单块模式保持视口矩形比例，整张贴图随矩形等比放大。")]
         [ShowIf("_useBlockTexture")]
         [SerializeField] private Texture2D _blockTexture;
 
@@ -65,25 +91,29 @@ namespace Ember.UIExtension
         [BoxGroup("$GROUP/方块外观")]
         [InlineProperty]
         [HideLabel]
-        [Tooltip("6 条动画曲线：缩放 x/y、位移 x/y、旋转、透明度。横轴=进度 0→1，纵轴=属性目标值。")]
+        [Tooltip("6 条动画曲线。单块模式 Rotation 使用 0→1 的归一化旋转进度，由角度/方向决定实际旋转；端点固定为隐藏/覆盖。")]
         [SerializeField] private EUIBlockCurves _curveAnimation = new();
 
         [BoxGroup("$GROUP/网格", ShowLabel = false)]
+        [HideIf("_singleBlockRotation")]
         [Title("网格")]
         [Tooltip("自动根据 Canvas 尺寸计算网格行列数")]
         [SerializeField] private bool _autoGridSize = true;
 
         [BoxGroup("$GROUP/网格")]
+        [HideIf("_singleBlockRotation")]
         [Tooltip("固定列数（autoGridSize=false 时生效）")]
         [HideIf("_autoGridSize")]
         [SerializeField] private int _fixedColumns = 8;
 
         [BoxGroup("$GROUP/网格")]
+        [HideIf("_singleBlockRotation")]
         [Tooltip("自动计算时每个方块的目标像素大小")]
         [ShowIf("_autoGridSize")]
         [SerializeField] private EUIBlockSize _targetBlockSize = EUIBlockSize.Size128;
 
         [BoxGroup("$GROUP/网格")]
+        [HideIf("_singleBlockRotation")]
         [ShowInInspector]
         [ReadOnly]
         [LabelText("当前网格")]
@@ -102,6 +132,7 @@ namespace Ember.UIExtension
         [BoxGroup("$GROUP/进入动画", ShowLabel = false)]
         [Title("进入动画")]
         [Tooltip("进入排布模式")]
+        [HideIf("_singleBlockRotation")]
         [DisableIf("IsPresetLocked")]
         [SerializeField] private EUIBlockOrderPattern _enterPattern = EUIBlockOrderPattern.SideWipe;
 
@@ -138,6 +169,7 @@ namespace Ember.UIExtension
         [BoxGroup("$GROUP/退出动画", ShowLabel = false)]
         [Title("退出动画")]
         [Tooltip("退出排布模式")]
+        [HideIf("_singleBlockRotation")]
         [DisableIf("IsPresetLocked")]
         [SerializeField] private EUIBlockOrderPattern _exitPattern = EUIBlockOrderPattern.SideWipe;
 
@@ -148,16 +180,19 @@ namespace Ember.UIExtension
 
         [BoxGroup("$GROUP/动画参数", ShowLabel = false)]
         [Title("动画参数")]
-        [Tooltip("过渡总时长（秒）")]
-        [Range(0.3f, 3f)]
+        [LabelText("进入时长 / 旋转用时（秒）")]
+        [Tooltip("单次进入动画的总时长，同时是单块旋转与缩放用时，不含会话保持。非负 duration 参数覆盖此值。")]
+        [MinValue(0f)]
         [SerializeField] private float _transitionDuration = 0.8f;
 
         [BoxGroup("$GROUP/动画参数")]
+        [LabelText("退出时长 / 旋转用时（秒）")]
         [Tooltip("退出时长；负值沿用原过渡时长，兼容已有 Prefab。")]
         [SerializeField] private float _exitDuration = -1f;
 
         [BoxGroup("$GROUP/动画参数")]
         [Tooltip("方块组间错开间隔（秒）")]
+        [HideIf("_singleBlockRotation")]
         [Range(0f, 0.1f)]
         [SerializeField] private float _staggerInterval = 0.03f;
 
@@ -168,6 +203,7 @@ namespace Ember.UIExtension
         #region 内部参数
 
         private readonly List<BlockEntry> _pool = new();
+        private readonly List<List<Vector2Int>> _singleBlockOrder = new() { new() { Vector2Int.zero } };
         private int _activeCount;
         private int _animationVersion;
 
@@ -216,6 +252,23 @@ namespace Ember.UIExtension
         }
 
         private void OnDisable() => HideAllImmediate();
+
+        private void OnRectTransformDimensionsChange()
+        {
+            _gridDirty = true;
+            RefreshSingleBlockGeometry();
+        }
+
+        private void LateUpdate() => RefreshSingleBlockGeometry();
+
+        private void RefreshSingleBlockGeometry()
+        {
+            if (_singleBlockRotation && _activeCount > 0 && _pool[0].Rect != null)
+            {
+                EnsureGrid();
+                _pool[0].Rect.sizeDelta = GetSingleBlockCoverSize();
+            }
+        }
 
         #endregion
 
@@ -281,14 +334,14 @@ namespace Ember.UIExtension
                 var cg = page.GetComponent<CanvasGroup>();
                 if (cg != null) cg.alpha = 1f;
             }
-            await PlayEnterAsync(); // 用方块自身 _transitionDuration，忽略传入的 duration
+            await PlayEnterAsync(_singleBlockRotation ? duration : -1f);
         }
 
         /// <summary>作为预设过渡的关闭动画：方块扫出揭示新场景。</summary>
         [HasGC]
         public async UniTask PlayHideAsync(GameObject page, float duration)
         {
-            await PlayExitAsync();
+            await PlayExitAsync(_singleBlockRotation ? duration : -1f);
         }
 
         #endregion
@@ -346,9 +399,9 @@ namespace Ember.UIExtension
             if (playback == null) throw new ArgumentNullException(nameof(playback));
             playback.Cancellation.ThrowIfCancellationRequested();
             EnsureGrid();
-            KillAllTweens();
+            HideAllImmediate();
             int version = _animationVersion;
-            float dur = duration >= 0f ? duration : !isEnter && _exitDuration >= 0f ? _exitDuration : _transitionDuration;
+            float dur = ResolveDuration(isEnter, duration);
             int totalNeeded = 0;
             foreach (var group in groups) totalNeeded += group.Count;
             EnsurePoolSize(totalNeeded);
@@ -370,14 +423,15 @@ namespace Ember.UIExtension
                         var entry = _pool[index++];
                         entry.Raw.gameObject.SetActive(true);
                         ApplyBlockVisual(entry, gridPos.x, gridPos.y);
-                        entry.Rect.sizeDelta = new Vector2(_blockSize, _blockSize);
+                        entry.Rect.sizeDelta = _singleBlockRotation ? GetSingleBlockCoverSize() : new Vector2(_blockSize, _blockSize);
                         float t = perBlock <= 0f ? 1f : Mathf.Clamp01((elapsed - gi * stagger) / perBlock);
-                        ApplyCurves(entry.Rect, entry.Raw, GetBlockAnchoredPosition(gridPos.x, gridPos.y), isEnter ? t : 1f - t);
+                        ApplyCurves(entry.Rect, entry.Raw, GetBlockAnchoredPosition(gridPos.x, gridPos.y), isEnter ? t : 1f - t, isEnter);
                     }
                     if (elapsed >= dur) break;
                     await UniTask.Yield(PlayerLoopTiming.Update);
                     elapsed = Mathf.Min(dur, elapsed + playback.DeltaTime);
                 }
+                if (_singleBlockRotation && !isEnter) HideAllImmediate();
             }
             catch
             {
@@ -404,24 +458,30 @@ namespace Ember.UIExtension
 
             // 进度 0=隐藏初始态，1=完全显现；进入 0→1、退出 1→0。缓动由曲线本身编码，故 tween 用 Linear。
             float progress = isEnter ? 0f : 1f;
-            ApplyCurves(rect, raw, position, progress);
+            ApplyCurves(rect, raw, position, progress, isEnter);
 
             DOTween.To(
                 () => progress,
                 x =>
                 {
                     progress = x;
-                    ApplyCurves(rect, raw, position, progress);
+                    ApplyCurves(rect, raw, position, progress, isEnter);
                 },
                 isEnter ? 1f : 0f,
                 duration
-            ).SetTarget(rect).SetEase(Ease.Linear).SetDelay(delay).SetUpdate(update, isIndependentUpdate: true);
+            ).SetTarget(rect).SetEase(Ease.Linear).SetDelay(delay).SetUpdate(update, isIndependentUpdate: true)
+                .OnComplete(() => { if (_singleBlockRotation && !isEnter) HideAllImmediate(); });
         }
 
         /// <summary>按进度求值 6 条曲线并应用到方块（每帧调用，无 GC）。</summary>
         [NoGC]
-        private void ApplyCurves(RectTransform rect, RawImage raw, Vector2 position, float progress)
+        private void ApplyCurves(RectTransform rect, RawImage raw, Vector2 position, float progress, bool isEnter = true)
         {
+            if (_singleBlockRotation)
+            {
+                ApplySingleBlockCurves(rect, raw, progress, isEnter);
+                return;
+            }
             var c = _curveAnimation;
             if (c == null) return;
 
@@ -430,6 +490,48 @@ namespace Ember.UIExtension
             rect.localEulerAngles = new Vector3(0f, 0f, c.Rotation.Evaluate(progress) * 360f);
             var color = raw.color;
             color.a = Mathf.Clamp01(c.Alpha.Evaluate(progress));
+            raw.color = color;
+        }
+
+        private float ResolveDuration(bool isEnter, float duration)
+        {
+            float value = duration >= 0f ? duration : !isEnter && _exitDuration >= 0f ? _exitDuration : _transitionDuration;
+            if (float.IsNaN(duration) || float.IsInfinity(duration) || float.IsNaN(value) || float.IsInfinity(value))
+                throw new ArgumentOutOfRangeException(nameof(duration), "Transition duration must be finite.");
+            return Mathf.Max(0f, value);
+        }
+
+        private static string AngularSpeedText(float angle, float duration)
+            => duration <= 0f ? "瞬时" : $"{Mathf.Abs(angle) / duration:0.##}°/秒";
+
+        private float SingleCoveredAngle => Mathf.Abs(_singleEnterAngle) * (_singleEnterClockwise ? -1f : 1f);
+
+        // 逆旋转后的四角投影：等比扩展与视口同宽高比的矩形，确保任意覆盖角度四角都在矩形内。
+        private Vector2 GetSingleBlockCoverSize()
+        {
+            float w = _gridContainerSize.x, h = _gridContainerSize.y;
+            float radians = SingleCoveredAngle * Mathf.Deg2Rad;
+            float c = Mathf.Abs(Mathf.Cos(radians)), s = Mathf.Abs(Mathf.Sin(radians));
+            float scale = Mathf.Max((c * w + s * h) / w, (s * w + c * h) / h);
+            return new Vector2(w, h) * (scale * 1.002f);
+        }
+
+        private void ApplySingleBlockCurves(RectTransform rect, RawImage raw, float progress, bool isEnter)
+        {
+            EnsureGrid();
+            var curves = _curveAnimation;
+            bool covered = progress >= 1f, hidden = progress <= 0f;
+            float rotation = covered ? 1f : hidden ? 0f : curves?.Rotation?.Evaluate(progress) ?? progress;
+            float angle = isEnter ? SingleCoveredAngle * rotation : SingleCoveredAngle
+                + Mathf.Abs(_singleExitAngle) * (_singleExitClockwise ? -1f : 1f) * (1f - rotation);
+            rect.sizeDelta = GetSingleBlockCoverSize();
+            rect.localEulerAngles = new Vector3(0f, 0f, angle);
+            rect.localScale = hidden ? Vector3.zero : covered ? Vector3.one : new Vector3(
+                curves?.XScale?.Evaluate(progress) ?? progress, curves?.YScale?.Evaluate(progress) ?? progress, 1f);
+            rect.anchoredPosition = covered || hidden ? Vector2.zero : Vector2.Scale(_gridContainerSize,
+                new Vector2(curves?.XPosition?.Evaluate(progress) ?? 0f, curves?.YPosition?.Evaluate(progress) ?? 0f));
+            var color = raw.color;
+            color.a = hidden ? 0f : covered ? 1f : Mathf.Clamp01(curves?.Alpha?.Evaluate(progress) ?? 1f);
             raw.color = color;
         }
 
@@ -485,6 +587,7 @@ namespace Ember.UIExtension
         [NoGC]
         private Vector2Int ComputeGridSize(float cw, float ch)
         {
+            if (_singleBlockRotation) return Vector2Int.one;
             int cols, rows;
             if (_autoGridSize)
             {
@@ -543,6 +646,7 @@ namespace Ember.UIExtension
         private List<List<Vector2Int>> GetOrder(bool isEnter)
         {
             EnsureGrid();
+            if (_singleBlockRotation) return _singleBlockOrder;
             var cache = isEnter ? _enterCache : _exitCache;
             var pattern = isEnter ? _enterPattern : _exitPattern;
 
@@ -748,28 +852,29 @@ namespace Ember.UIExtension
             { "★ 随机飞入", EUIBlockPreset.Random },
             { "≡ 逐行扫描", EUIBlockPreset.Lines },
             { "⫶ 锯齿交错", EUIBlockPreset.Teeth },
+            { "◈ 单块旋转缩放", EUIBlockPreset.SingleBlockRotation },
         };
 
         /// <summary>非「自定义」预设时锁定排布模式字段；方向/基准角、子参数与动画曲线仍可手动调整。</summary>
         private bool IsPresetLocked() => _preset != EUIBlockPreset.Custom;
 
         /// <summary>进入方向/基准角是否展示：侧扫、螺旋、对角擦除、逐行需要方向/基准角。</summary>
-        private bool ShowDirection() => _enterPattern is EUIBlockOrderPattern.SideWipe
+        private bool ShowDirection() => !_singleBlockRotation && (_enterPattern is EUIBlockOrderPattern.SideWipe
             or EUIBlockOrderPattern.Spiral
             or EUIBlockOrderPattern.CornerWipe
-            or EUIBlockOrderPattern.Lines;
+            or EUIBlockOrderPattern.Lines);
 
         /// <summary>菱形子参数是否展示。</summary>
-        private bool ShowDiamondParams() => _enterPattern == EUIBlockOrderPattern.Diamond;
+        private bool ShowDiamondParams() => !_singleBlockRotation && _enterPattern == EUIBlockOrderPattern.Diamond;
 
         /// <summary>螺旋子参数是否展示。</summary>
-        private bool ShowSpiralParams() => _enterPattern == EUIBlockOrderPattern.Spiral;
+        private bool ShowSpiralParams() => !_singleBlockRotation && _enterPattern == EUIBlockOrderPattern.Spiral;
 
         /// <summary>逐行扫描子参数是否展示。</summary>
-        private bool ShowLinesParams() => _enterPattern == EUIBlockOrderPattern.Lines;
+        private bool ShowLinesParams() => !_singleBlockRotation && _enterPattern == EUIBlockOrderPattern.Lines;
 
         /// <summary>锯齿交错子参数是否展示。</summary>
-        private bool ShowTeethParams() => _enterPattern == EUIBlockOrderPattern.Teeth;
+        private bool ShowTeethParams() => !_singleBlockRotation && _enterPattern == EUIBlockOrderPattern.Teeth;
 
         /// <summary>
         /// 「退出顺放」开关的显隐条件：进入方向为 Random（无确定反向），
@@ -777,6 +882,7 @@ namespace Ember.UIExtension
         /// </summary>
         private bool ShouldHideExitForward()
         {
+            if (_singleBlockRotation) return true;
             if (_enterDirection == EUIBlockDirection.Random) return true;
             return _exitPattern == EUIBlockOrderPattern.Checkerboard
                 || _exitPattern == EUIBlockOrderPattern.AllAtOnce
@@ -800,16 +906,29 @@ namespace Ember.UIExtension
         /// </summary>
         private void ApplyDefaultAnimationParameters()
         {
-            _transitionDuration = 0.8f;
+            _transitionDuration = _singleBlockRotation ? 0.5f : 0.8f;
+            if (_singleBlockRotation) _exitDuration = 0.4f;
             _staggerInterval = EUIBlockPresetDefaults.GetStagger(_preset);
         }
 
         private void ApplyPreset()
         {
             if (_preset == EUIBlockPreset.Custom) return;
+            HideAllImmediate();
+            _singleBlockRotation = _preset == EUIBlockPreset.SingleBlockRotation;
+            _gridDirty = true;
+            _enterCache.Clear();
+            _exitCache.Clear();
 
             switch (_preset)
             {
+                case EUIBlockPreset.SingleBlockRotation:
+                    _singleEnterAngle = _singleExitAngle = 90f;
+                    _singleEnterClockwise = true;
+                    _singleExitClockwise = false;
+                    _curvePreset = EUIBlockCurvePreset.Custom;
+                    _curveAnimation = new EUIBlockCurves { Rotation = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f) };
+                    break;
                 case EUIBlockPreset.SideWipe:
                     _enterPattern = EUIBlockOrderPattern.SideWipe; _enterDirection = EUIBlockDirection.Top;
                     _exitPattern = EUIBlockOrderPattern.SideWipe;
@@ -874,15 +993,17 @@ namespace Ember.UIExtension
             EnsurePoolSize(totalNeeded);
 
             int groupCount = groups.Count;
-            float perBlockDuration = Mathf.Max(0.05f, (isEnter || _exitDuration < 0f ? _transitionDuration : _exitDuration) - _staggerInterval * (groupCount - 1));
+            float duration = ResolveDuration(isEnter, -1f);
+            float stagger = groupCount > 1 ? Mathf.Min(_staggerInterval, duration / groupCount) : 0f;
+            float perBlockDuration = Mathf.Max(0f, duration - stagger * (groupCount - 1));
 
-            KillAllTweens();
+            HideAllImmediate();
             _activeCount = 0;
 
             for (int gi = 0; gi < groupCount; gi++)
             {
                 var group = groups[gi];
-                float groupDelay = gi * _staggerInterval;
+                float groupDelay = gi * stagger;
                 for (int bi = 0; bi < group.Count; bi++)
                 {
                     var gridPos = group[bi];
@@ -891,7 +1012,7 @@ namespace Ember.UIExtension
                     ApplyBlockVisual(entry, gridPos.x, gridPos.y);
                     Vector2 targetPos = GetBlockAnchoredPosition(gridPos.x, gridPos.y);
                     entry.Rect.anchoredPosition = targetPos;
-                    entry.Rect.sizeDelta = new Vector2(_blockSize, _blockSize);
+                    entry.Rect.sizeDelta = _singleBlockRotation ? GetSingleBlockCoverSize() : new Vector2(_blockSize, _blockSize);
 
                     if (isEnter)
                         AnimateBlockEnter(entry, targetPos, groupDelay, perBlockDuration, manualUpdate: true);

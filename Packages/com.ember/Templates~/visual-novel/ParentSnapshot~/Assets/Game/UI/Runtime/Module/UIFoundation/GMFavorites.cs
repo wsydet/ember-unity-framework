@@ -1,4 +1,5 @@
-﻿using System;
+﻿#if UNITY_EDITOR || DEVELOPMENT_BUILD
+using System;
 using System.Collections.Generic;
 using Ember.Basic;
 using UnityEngine;
@@ -20,7 +21,7 @@ namespace Game.UI
         #endregion
         #region 内部方法
         private static void Load()
-        {
+        { if (!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled) { return; }
             if (_loaded) return;
             _loaded = true; Keys.Clear(); Notice = null;
             string text = PlayerPrefs.GetString(StorageKey, ""); if (text.Length == 0) return;
@@ -35,21 +36,21 @@ namespace Game.UI
         }
         private static bool Valid(string key) => !string.IsNullOrWhiteSpace(key) && key.Length <= 256 && key.IndexOfAny(new[] { '\n', '\r', '\0' }) < 0;
         private static void Save()
-        {
+        { if (!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled) { return; }
             try { PlayerPrefs.SetString(StorageKey, JsonUtility.ToJson(new Data { keys = new List<string>(Keys) })); PlayerPrefs.Save(); }
             catch (Exception) { Notice = "收藏暂仅在本次运行保留"; }
         }
         #endregion
         #region 外部方法
         [HasGC]
-        public static void SetUserNamespace(string user) { _user = string.IsNullOrWhiteSpace(user) ? "local" : user; _loaded = false; Load(); Version++; Changed?.Invoke(); }
+        public static void SetUserNamespace(string user) { if (!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled) { return; }  _user = string.IsNullOrWhiteSpace(user) ? "local" : user; _loaded = false; Load(); Version++; Changed?.Invoke(); }
         [HasGC]
         public static string[] Snapshot() { Load(); return Keys.ToArray(); }
         [HasGC]
-        public static bool Contains(string key) { Load(); return Keys.Contains(key); }
+        public static bool Contains(string key) { if (!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled) { return false; }  Load(); return Keys.Contains(key); }
         [HasGC]
         public static bool Toggle(string key)
-        {
+        { if (!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled) { return false; }
             Load(); if (!Valid(key)) return false;
             if (Keys.Remove(key)) Notice = "已取消收藏";
             else
@@ -62,3 +63,14 @@ namespace Game.UI
         #endregion
     }
 }
+
+#else
+namespace Game.UI { public static class GMFavorites {
+public static int Version => 0; public static string Notice => null;
+public static event System.Action Changed { add {} remove {} }
+[Ember.Basic.NoGC] public static void SetUserNamespace(string user) {}
+[Ember.Basic.NoGC] public static string[] Snapshot() => System.Array.Empty<string>();
+[Ember.Basic.NoGC] public static bool Contains(string key) => false;
+[Ember.Basic.NoGC] public static bool Toggle(string key) => false;
+} }
+#endif

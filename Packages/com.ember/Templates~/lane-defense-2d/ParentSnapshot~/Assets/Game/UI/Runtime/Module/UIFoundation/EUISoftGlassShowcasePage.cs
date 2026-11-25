@@ -18,7 +18,7 @@ namespace Game.UI
         #region 生命周期
         public override void OnInit()
         {
-            base.OnInit();ShowPopup.onClick.AddListener(OpenDialog);BackgroundMode.onClick.AddListener(SoftGlassDemoActions.CycleBackground);StaticExample.Clicked+=OpenDialog;
+            base.OnInit();ShowPopup.onClick.AddListener(OpenDialog);BackgroundMode.onClick.AddListener(SoftGlassDemoBackground.CycleBackground);StaticExample.Clicked+=OpenDialog;
             _backgroundAttachment=new SoftGlassBackdropAttachment(Page,Backdrop);
             _contrast=new SoftGlassDemoContrast(Page.Transform);
             _backgrounds=Backdrop.GetComponentsInChildren<Image>(true);
@@ -39,13 +39,13 @@ namespace Game.UI
         }
         public override void OnUpdate()
         {
-            base.OnUpdate();_backgroundAttachment?.SyncVisibility();SoftGlassDemoActions.AnimateBackground(_backgrounds);
+            base.OnUpdate();_backgroundAttachment?.SyncVisibility();SoftGlassDemoBackground.AnimateBackground(_backgrounds);
             _contrast?.Refresh();
         }
         public override void OnDispose()
         {
             _backgroundAttachment?.Dispose();_backgroundAttachment=null;
-            ShowPopup.onClick.RemoveListener(OpenDialog);BackgroundMode.onClick.RemoveListener(SoftGlassDemoActions.CycleBackground);StaticExample.Clicked-=OpenDialog;
+            ShowPopup.onClick.RemoveListener(OpenDialog);BackgroundMode.onClick.RemoveListener(SoftGlassDemoBackground.CycleBackground);StaticExample.Clicked-=OpenDialog;
             foreach(var item in _items)item.Dispose();_items.Clear();_backgrounds=null;_contrast=null;base.OnDispose();
         }
         public override void OnShow() { base.OnShow();_backgroundAttachment?.SetVisible(true); }

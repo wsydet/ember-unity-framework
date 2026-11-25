@@ -1,0 +1,13 @@
+{
+  "taskId": "20261124-build-pipeline-gm-isolation",
+  "taskStatus": "complete",
+  "formalMarkdownFiles": 11,
+  "brokenLinks": [],
+  "manifestSha256": "4fc2dccaab75836ba26489ddfb0a2bd3b848a6902f36f57ae98d9cf4d4160ee1",
+  "candidateCount": 84,
+  "candidateDrift": [],
+  "protectedCount": 12,
+  "protectedDrift": [],
+  "temporaryDirectoryRemoved": true,
+  "archivePreserved": true
+}

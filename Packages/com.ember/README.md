@@ -7,11 +7,11 @@ Ember 是以单个 UPM 包交付的 Unity 游戏框架，包含事件、资源�
 
 ## 安装
 
-当前源码版本为 Ember **0.28.3**，修复模板部署遗漏背景模糊专用图层的问题；四条消费部署路径自动补齐空闲层并保留业务图层和相机设置，失败同事务回滚。七模板内容/版本/父快照、技能bundle和第三方依赖不变。35个不同定向用例最终通过；消费端升级后效果待验收，发布身份以origin/main与annotated v0.28.3 peeled核验为准。 [0.28.3 发布说明](../../docs/dev/release-0.28.3.md)
+当前源码版本为 Ember **0.29.0**，新增基础构建管线、可扩展环境与独立 Dev/Release 构建类型、版本及构建结果事务，并交付模板 GM 隔离和可选单块旋转缩放转场。GM 在 Editor/Development Player 保留调试体验，非 Development Player 的入口与执行能力自动受限，相关资源为兼容保留。第三方依赖和技能 bundle 不变。实际验证范围、模板交付及 Android/IL2CPP 等限制见 [0.29.0 发布说明](../../docs/dev/release-0.29.0.md)；发布身份以 origin/main 与 annotated v0.29.0 peeled commit 一致为准。
 
 ```json
 {
-  "com.ember": "https://github.com/wsydet/ember-unity-framework.git?path=/Packages/com.ember#v0.28.3"
+  "com.ember": "https://github.com/wsydet/ember-unity-framework.git?path=/Packages/com.ember#v0.29.0"
 }
 ```
 
@@ -24,7 +24,7 @@ UniRx 从 OpenUPM 解析，消费项目需配置 `com.neuecc` scope。Unity Regi
 
 Rainbow 两包、Console Pro、InputDeviceDetector、Feel 也已确定纳入团队第三方交付，统一存放于私有 `ember-thirdparty-upm`，不内嵌到本包。可选包可通过 UPM Manager 按需安装；升级本包不会自动同步所有第三方依赖，详见开发仓库的包清单与交付维护文档。
 
-完整工程的依赖见随包 [消费端依赖声明](Dependencies~/README.md) 与 [0.28.3 manifest](Dependencies~/manifest-0.28.3.json)。本版第三方依赖保持不变；已有项目通过 UPM Manager 升级。B02修复与验证边界见 [瓦片缓存恢复](Documentation~/maintenance/terrain-cache-b02.md)。
+完整工程的依赖见随包 [消费端依赖声明](Dependencies~/README.md) 与 [0.29.0 manifest](Dependencies~/manifest-0.29.0.json)。本版第三方依赖保持不变；已有项目通过 UPM Manager 升级。B02修复与验证边界见 [瓦片缓存恢复](Documentation~/maintenance/terrain-cache-b02.md)。
 
 0.21.5 正式发布后，已有 platformer-2d 0.11.1 项目需先通过 UPM Manager 更新框架，再对0.11.2进行模板三方补丁预览，保护定制。包升级不会自动修复已部署的 Player/Entity 源码，详见[本版准备说明](../../docs/dev/release-0.21.5.md)。
 
@@ -63,6 +63,7 @@ Rainbow 两包、Console Pro、InputDeviceDetector、Feel 也已确定纳入团�
 | Resource / Scene | [资源](Documentation~/resource/README.md)、[场景](Documentation~/scene/README.md) |
 | Audio / Camera / Input | [音频](Documentation~/audio/README.md)、[相机](Documentation~/camera/README.md)、[输入](Documentation~/input/README.md) |
 | 多语言中心 | [编辑、注册与辅助翻译](Documentation~/manual/localization-center.md) |
+| 构建管线 | [环境、版本、Profile、成功编号与中断恢复](Documentation~/manual/build-pipeline.md) |
 | 可选 UI 功能开放 | [条件、四表、业务观察、EUI 绑定与消费技能](Documentation~/manual/ui-feature-gate.md) |
 | 可选通用红点 | [业务来源、传播森林、EUI呈现、扩展和旧模板迁移](Documentation~/manual/ui-red-dot.md) |
 | UI / UIExtension | [UI](Documentation~/ui/README.md) |

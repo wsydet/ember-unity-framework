@@ -1,0 +1,38 @@
+﻿using System;
+using System.IO;
+using NUnit.Framework;
+using UnityEditor;
+
+namespace Ember.BuildPipeline.Editor.Tests
+{
+    public sealed class EmberBuildPreflightTests
+    {
+        [Test]
+        public void ReleaseRejectsContradictoryAndActualDevelopmentOptions()
+        {
+            Assert.Throws<FormatException>(() => EmberBuildPlatform.Options(new EmberBuildSelection { buildType = EmberBuildType.Release, scriptDebugging = true }));
+            var request = new EmberBuildRequest { target = BuildTarget.StandaloneWindows64, scenes = new[] { "a" }, playerPath = "player", options = BuildOptions.CompressWithLz4HC };
+            var actual = new BuildPlayerOptions { target = request.target, scenes = request.scenes, locationPathName = request.playerPath, options = request.options | BuildOptions.Development };
+            Assert.Throws<UnityEditor.Build.BuildFailedException>(() => EmberBuildPlatform.ValidateActual(request, actual));
+            actual.options = request.options; EmberBuildPlatform.ValidateActual(request, actual);
+            actual.scenes = new[] { "other" }; Assert.Throws<UnityEditor.Build.BuildFailedException>(() => EmberBuildPlatform.ValidateActual(request, actual));
+        }
+
+        [TestCase("UNITY_EDITOR")] [TestCase("DEVELOPMENT_BUILD")] [TestCase("UNITY_STANDALONE_WIN")]
+        public void BuiltinSymbolInjectionIsRejected(string symbol) => Assert.Throws<FormatException>(() => EmberBuildPlatform.RejectReservedDefines("GAME_DEBUG;" + symbol));
+
+        [Test]
+        public void CustomDebugSymbolDoesNotDetermineType()
+        { EmberBuildPlatform.RejectReservedDefines("GAME_DEBUG;ODIN_INSPECTOR"); Assert.That(EmberBuildPlatform.Options(new EmberBuildSelection { buildType = EmberBuildType.Release }) & EmberBuildPlatform.DEBUG_FLAGS, Is.EqualTo(BuildOptions.None)); }
+
+        [Test]
+        public void OutputAndAndroidBoundsAreChecked()
+        {
+            foreach (string path in new[] { ".", "..", "Assets/Builds", "Library/Builds", "ProjectSettings/out", "Packages/out", "Temp/out", ".git/out" })
+                Assert.Throws<IOException>(() => EmberBuildPlatform.OutputRoot(path), path);
+            Assert.DoesNotThrow(() => EmberBuildPlatform.OutputRoot("Builds/Ember"));
+            EmberBuildPlatform.ValidateAndroid(99999, true); EmberBuildPlatform.ValidateAndroid(2100000000, false);
+            Assert.Throws<FormatException>(() => EmberBuildPlatform.ValidateAndroid(100000, true));
+        }
+    }
+}

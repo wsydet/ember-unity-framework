@@ -1,4 +1,5 @@
-﻿using System;
+﻿#if UNITY_EDITOR || DEVELOPMENT_BUILD
+using System;
 using Cysharp.Threading.Tasks;
 using Ember.Basic;
 using Ember.Core;
@@ -17,9 +18,9 @@ namespace Game.UI
         private static bool _opening;
         #endregion
         #region 内部方法
-        private static void ReleaseSamples() { _samples?.Dispose(); _samples=null; _abort=null; _gm=null; _opening=false; _gmVersion++; }
+        private static void ReleaseSamples() { if (!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled) { return; }  _samples?.Dispose(); _samples=null; _abort=null; _gm=null; _opening=false; _gmVersion++; }
         private static async UniTask SwitchAsync(EUIGmPresentation presentation)
-        {
+        { if (!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled) { return; }
             int version=++_gmVersion;_opening=false;
             float scale=Time.timeScale;
             var old=_gm;_gm=null;
@@ -27,19 +28,19 @@ namespace Game.UI
             {
                 EUIManager.Instance.ClosePage(old);
                 while(old.GameObject&&old.State!=PageState.Closed&&old.State!=PageState.Unloaded)
-                { if(version!=_gmVersion)return;await UniTask.NextFrame(); }
+                { if(!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled||version!=_gmVersion)return;await UniTask.NextFrame(); }
             }
-            if(version!=_gmVersion)return;
+            if(!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled||version!=_gmVersion)return;
             OpenGM(presentation,scale,version);
         }
         private static void OpenGM(EUIGmPresentation presentation,float scale,int version)
-        {
+        { if (!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled) { return; }
             _opening=true;
             var definition=presentation==EUIGmPresentation.SoftGlass?GamePages.EUISoftGlassGMPage:GamePages.GMPage;
             EUIManager.Instance.ShowFreePage(definition,null,page=>
             {
                 _opening=false;
-                if(version!=_gmVersion){EUIManager.Instance.ClosePage(page);return;}
+                if(!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled||version!=_gmVersion){EUIManager.Instance.ClosePage(page);return;}
                 _gm=page;Time.timeScale=scale;EmberTimeManager.Instance.TimeScale=scale;
             });
         }
@@ -47,7 +48,7 @@ namespace Game.UI
         #region 外部方法
         [HasGC]
         public static void ShowGM()
-        {
+        { if (!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled) { return; }
             var launcher=GameLauncher.Instance;
             if(_abort==null)_abort=GameLauncher.CurrentLifetime?.RegisterAbort(ReleaseSamples);
             if(_opening||(_gm!=null&&_gm.GameObject&&_gm.IsOpened))return;
@@ -59,3 +60,7 @@ namespace Game.UI
         #endregion
     }
 }
+
+#else
+namespace Game.UI { public static partial class EUIAppearanceBootstrap { [Ember.Basic.NoGC] public static void ShowGM() {} [Ember.Basic.NoGC] public static void SwitchGM(EUIGmPresentation presentation) {} } }
+#endif

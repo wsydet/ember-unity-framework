@@ -1,0 +1,62 @@
+[
+  {
+    "path": "Assets/GameResource/Resources/UI/Common/Fonts/DefaultLight/DefaultLightSans.asset",
+    "sha256": "E57C83EEC5F3BB3AB7BFBF17160AF645181499AD2A8751F3C3FF4FD63F3DB633",
+    "bytes": 51884
+  },
+  {
+    "path": "Assets/GameResource/Resources/UI/Common/Fonts/EmberGenerated/410e2504c5fcf9f43a3d390f5cacdbd9/NovelSerif SDF.asset",
+    "sha256": "0EB79AEDEC3D1D7D5BB5E89FCBA11F5FB948AC8B71D0CB3DDCDDE27DE5E77135",
+    "bytes": 249135
+  },
+  {
+    "path": "Assets/GameResource/Resources/UI/Common/Fonts/EmberGenerated/521ea8845c18e994e9e41b28572d18c5/AlibabaPuHuiTi3-Regular SDF.asset",
+    "sha256": "B1CC11E6B3CD9AF5E3166AB2B0DC409E9EC7F76C60C41F20C082CD9ADD7751E7",
+    "bytes": 6568
+  },
+  {
+    "path": "Assets/GameResource/Resources/UI/Common/Fonts/EmberGenerated/72f943e104914db4ca84c69b531b8f91/AlibabaPuHuiTi3-SemiBold SDF.asset",
+    "sha256": "02C2B18F304CE63EADC0BAD317CBFFA3843E3C481626F223CBDAD49A40B0F004",
+    "bytes": 6572
+  },
+  {
+    "path": "Assets/GameResource/Resources/UI/Common/Fonts/EmberGenerated/77c89972350737f44a59171e94bffe21/AlimamaDongFangDaKai SDF.asset",
+    "sha256": "FA3FDB19FD64A78DDA6DB5A20BB1298442DAC7E554245942713B9B7EC2D36360",
+    "bytes": 12449
+  },
+  {
+    "path": "Assets/GameResource/Resources/UI/Common/Fonts/EmberGenerated/a32ba8ab7d4aa814e8b5f0a267b29b42/DingTalk-JinBuTi SDF.asset",
+    "sha256": "21B739114895C3981189997F73EC18E85552A2CD0AD41D2C28F342C4CE22DDDE",
+    "bytes": 46508
+  },
+  {
+    "path": "Assets/GameResource/Resources/UI/Common/Fonts/EmberGenerated/c2f8d501f39a00440b53d72a9183ef8c/DefaultLightSans.asset",
+    "sha256": "5322F6225DB6196275EBEB21D3ECA07ADD00631C1664D9DF5C160335C6DAFADF",
+    "bytes": 51066
+  },
+  {
+    "path": "Assets/GameResource/Resources/UI/Common/Fonts/EmberGenerated/f828d1b289c05cc4aadb18e9306cb791/AlibabaPuHuiTi3-RegularL3 Supplement SDF.asset",
+    "sha256": "B4D2379E990B41754413D0E1A9F494B259E307512C6FD769D111C6CAEAC23BFB",
+    "bytes": 6605
+  },
+  {
+    "path": "ember-unity-framework.slnx",
+    "sha256": "0B34447DA3E87F07B79450C0749FAA827ED51C39B73A0A9ACC69E0BFCFDBB2BB",
+    "bytes": 4924
+  },
+  {
+    "path": "Packages/com.ember/SharedAssets/Fonts/钉钉进步体/DingTalk-JinBuTi SDF.asset",
+    "sha256": "19C5E3374E0B338CED5BCED370471E86592FB761858EF4727EEE414980209546",
+    "bytes": 4286793
+  },
+  {
+    "path": "ProjectSettings/EditorBuildSettings.asset",
+    "sha256": "8798E27E23D09F66D28C98C96866B7F4C5C3817FA9638AD0F889AB059BC32A6B",
+    "bytes": 802
+  },
+  {
+    "path": "ProjectSettings/QualitySettings.asset",
+    "sha256": "90A6246B84DF30886FB817936DB3934EDD391241D003785606137C0E27014856",
+    "bytes": 3723
+  }
+]

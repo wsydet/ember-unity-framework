@@ -60,6 +60,7 @@ namespace Ember.UI
         Random = 11,
         Lines = 12,
         Teeth = 13,
+        SingleBlockRotation = 14,
     }
 
     /// <summary>
@@ -73,6 +74,7 @@ namespace Ember.UI
         {
             return preset switch
             {
+                EUIBlockPreset.SingleBlockRotation => 0f,
                 EUIBlockPreset.Spiral => 0.008f,
                 EUIBlockPreset.Random => 0.012f,
                 EUIBlockPreset.CornerWipe => 0.02f,

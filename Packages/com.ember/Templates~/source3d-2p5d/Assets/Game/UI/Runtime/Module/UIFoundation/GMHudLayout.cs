@@ -1,4 +1,5 @@
-﻿using System;
+﻿#if UNITY_EDITOR || DEVELOPMENT_BUILD
+using System;
 using System.Collections.Generic;
 using Ember.Basic;
 using UnityEngine;
@@ -14,12 +15,12 @@ namespace Game.UI
         private sealed class Avoidance : IDisposable
         {
             internal RectTransform Rect;
-            public void Dispose() { Avoid.Remove(this); }
+            public void Dispose() { if (!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled) { return; }  Avoid.Remove(this); }
         }
         #endregion
         #region 内部方法
         private static bool Clear(Vector2[] points, float hit, Vector2 entry, float entrySize, Rect safe, IReadOnlyList<Rect> avoid, float guard)
-        {
+        { if (!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled) { return false; }
             float radius = hit * .5f + guard;
             for (int i = 0; i < points.Length; i++)
             {
@@ -39,10 +40,10 @@ namespace Game.UI
         #region 外部方法
         [HasGC]
         public static IDisposable RegisterAvoidRect(RectTransform rect)
-        { if (!rect) throw new ArgumentNullException(nameof(rect)); var lease = new Avoidance { Rect = rect }; Avoid.Add(lease); return lease; }
+        { if (!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled) { return default; }  if (!rect) throw new ArgumentNullException(nameof(rect)); var lease = new Avoidance { Rect = rect }; Avoid.Add(lease); return lease; }
         [HasGC]
         public static List<Rect> GetAvoidRects(RectTransform parent)
-        {
+        { if (!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled) { return default; }
             var result = new List<Rect>(); var corners = new Vector3[4];
             foreach (var item in Avoid)
             {
@@ -86,3 +87,12 @@ namespace Game.UI
         #endregion
     }
 }
+
+#else
+using System; using System.Collections.Generic; using UnityEngine;
+namespace Game.UI { public static class GMHudLayout {
+[Ember.Basic.NoGC] public static IDisposable RegisterAvoidRect(RectTransform rect) => GMNoopLease.Instance;
+[Ember.Basic.HasGC] public static List<Rect> GetAvoidRects(RectTransform parent) => new List<Rect>();
+[Ember.Basic.NoGC] public static bool TryFit(int count, Vector2 entry, float entrySize, Rect safe, IReadOnlyList<Rect> avoid, int tier, float guard, out Vector2[] points, out float visible, out float hit) { points=Array.Empty<Vector2>();visible=hit=0;return false; }
+} }
+#endif

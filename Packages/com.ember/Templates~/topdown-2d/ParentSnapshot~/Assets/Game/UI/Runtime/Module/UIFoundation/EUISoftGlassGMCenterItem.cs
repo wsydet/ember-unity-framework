@@ -1,4 +1,5 @@
-﻿using System;
+﻿#if UNITY_EDITOR || DEVELOPMENT_BUILD
+using System;
 using System.Collections.Generic;
 using Ember.Basic;
 using Ember.Core;
@@ -21,18 +22,18 @@ namespace Game.UI
         public bool IsPanelOpen=>_panelOpen;
         #endregion
         #region 生命周期
-        public override void OnInit() { base.OnInit(); Close.onClick.AddListener(RequestClose); }
-        public override void OnDispose() { Close.onClick.RemoveListener(RequestClose); ClosePanel(); CloseRequested=null; base.OnDispose(); }
+        public override void OnInit() { if (!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled) { return; }  base.OnInit(); Close.onClick.AddListener(RequestClose); }
+        public override void OnDispose() { if (!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled) { return; }  Close.onClick.RemoveListener(RequestClose); ClosePanel(); CloseRequested=null; base.OnDispose(); }
         #endregion
         #region 内部方法
         private void RequestClose()=>CloseRequested?.Invoke();
         private void ClearItems()
-        {
+        { if (!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled) { return; }
             foreach(var item in _actions) {var go=item.GameObject;item.Dispose();if(go)UnityEngine.Object.Destroy(go);}
             _actions.Clear();
         }
         private void BuildActions(GameObject prefab)
-        {
+        { if (!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled) { return; }
             if(!_panelOpen||!prefab)return;ClearItems();
             foreach(var action in GMActionRegistry.Snapshot())
             {
@@ -48,7 +49,7 @@ namespace Game.UI
         #endregion
         #region 外部方法
         public void OpenPanel()
-        {
+        { if (!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled) { return; }
             if(_panelOpen)return;_panelOpen=true;
             int generation=++_generation;
             _prefab=EmberResourceManager.Instance.LoadAssetHandle<GameObject>("UI/Module/UIFoundation/Prefabs/EUISoftGlassGMActionItem");
@@ -56,13 +57,13 @@ namespace Game.UI
             _prefab.Completed+=_loaded;RefreshInfo();Scroll.verticalNormalizedPosition=1;
         }
         public void ClosePanel()
-        {
+        { if (!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled) { return; }
             if(!_panelOpen&&_prefab==null)return;_panelOpen=false;_generation++;
             if(_prefab!=null){_prefab.Completed-=_loaded;_prefab.Dispose();_prefab=null;}_loaded=null;
             ClearItems();
         }
         public void RefreshInfo()
-        {
+        { if (!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled) { return; }
             if(!_panelOpen)return;State.Refresh();Time.RefreshValue();
             if(_registryVersion!=GMActionRegistry.Version&&_prefab?.Asset)BuildActions(_prefab.Asset);
             foreach(var action in _actions)((EUISoftGlassGMActionItem)action.Logic).Refresh();
@@ -72,3 +73,13 @@ namespace Game.UI
         #endregion
     }
 }
+
+#else
+namespace Game.UI { public partial class EUISoftGlassGMCenterItem {
+public override bool NeedUpdate => false;
+public override void OnInit() { GMReleaseView.Suppress(this, false); }
+public override void OnOpen(object param) { GMReleaseView.Suppress(this, false); }
+public override void OnShow() { GMReleaseView.Suppress(this, false); }
+public event System.Action CloseRequested { add {} remove {} } public bool IsPanelOpen => false; public void OpenPanel() {} public void ClosePanel() {} public void RefreshInfo() {}
+} }
+#endif

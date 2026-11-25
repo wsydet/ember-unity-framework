@@ -29,7 +29,9 @@ namespace Game.State
 
             // 框架就绪后立即创建 GM 调试页（FreePage 常驻，不随 MainPage 切换关闭）
             EUIAppearanceBootstrap.InitializeUI();
-            EUIAppearanceBootstrap.ShowGM();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled) EUIAppearanceBootstrap.ShowGM();
+#endif
         }
     }
 }

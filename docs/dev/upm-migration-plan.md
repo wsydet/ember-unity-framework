@@ -2,7 +2,7 @@
 
 发布候选和证据复用按[发布耗时与影响矩阵](../../Packages/com.ember/Documentation~/maintenance/release-efficiency.md)执行。模板维护优先[项目中心无模态协议](../../Packages/com.ember/Documentation~/maintenance/project-operations.md)与公共`ember-template-version`，不固定七模板重封；先查已成功操作，分清文件提交、导入、编译和清理。此维护约定不改变下方各历史版本事实。
 
-当前源码版本为 Ember **0.28.3**，修复模板部署遗漏背景模糊专用图层的问题；四条消费部署路径自动补齐空闲层并保留业务图层和相机设置，失败同事务回滚。七模板内容/版本/父快照、技能bundle和第三方依赖不变。35个不同定向用例最终通过；消费端升级后效果待验收，发布身份以origin/main与annotated v0.28.3 peeled核验为准。 [0.28.3 发布说明](release-0.28.3.md)
+当前源码版本为 Ember **0.29.0**，新增基础构建管线、可扩展环境与独立 Dev/Release 构建类型、版本及构建结果事务，并交付模板 GM 隔离和可选单块旋转缩放转场。第三方依赖与技能 bundle 不变；模板交付、验证及 Android/IL2CPP 等限制见 [0.29.0 发布说明](release-0.29.0.md)。发布身份以 origin/main 与 annotated v0.29.0 peeled commit 一致为准。
 
 > 2026-10-15：框架 **0.19.2** 文档补丁：模板保存与 Bump 必须通过项目中心，禁止直接修改快照及 metadata 代替正式操作。模板、运行时代码、公共技能及依赖不变。见[0.19.2 发布说明](release-0.19.2.md)。
 
@@ -53,7 +53,7 @@
 > 2026-09-23：已发布流程推进至 **0.14.3 / visual-novel 0.7.2**，修复消费项目布局菜单身份判断；验证及定制工程迁移步骤见 [0.14.3 发布说明](release-0.14.3.md)。以下旧版本段落保留历史语境。
 
 > 更新：2026-09-17。早期转包迁移已完成；本文维护当前交付流程。
-> 当前源码版本为 **0.28.3**；远端发布以tag核对为准，历史版本验收不替代当前消费项目验证。
+> 当前源码版本为 **0.29.0**；远端发布以tag核对为准，历史版本验收不替代当前消费项目验证。
 
 ## 目录与依赖
 
@@ -82,7 +82,7 @@ Rainbow Folders、Rainbow Hierarchy、Console Pro、InputDeviceDetector、Feel �
 
 1. 取得 Odin Inspector、DOTween 以及对应仓库访问权限；当前 Runtime/Editor 仍引用这些程序集。
 2. 在项目 manifest 配置 OpenUPM 的 `com.neuecc` scope，供 UniRx 解析。
-3. 新工程添加框架 Git URL：`https://github.com/wsydet/ember-unity-framework.git?path=/Packages/com.ember#v0.28.3`；需要完整开发环境时同时按包名合并随包 `Dependencies~/manifest-0.28.3.json`，不覆盖消费项目其他依赖。已有消费项目通过 `Ember/UPM Manager` 升级，不手改 manifest 或 lock。
+3. 新工程添加框架 Git URL：`https://github.com/wsydet/ember-unity-framework.git?path=/Packages/com.ember#v0.29.0`；需要完整开发环境时同时按包名合并随包 `Dependencies~/manifest-0.29.0.json`，不覆盖消费项目其他依赖。已有消费项目通过 `Ember/UPM Manager` 升级，不手改 manifest 或 lock。
 4. 让 Unity Package Manager 完成解析与编译。不要再单独导入内置 UniTask。
 5. 使用安装版本提供的项目初始化入口。当前开发版为 `Ember/项目中心 → 项目初始化`。
 6. 首次部署选择兼容模板，核对 Build Settings、场景映射、UI 资源和输入配置，再执行 Play 验收。

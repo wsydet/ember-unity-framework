@@ -1,0 +1,11 @@
+{
+  "taskId": "20261125-release-0.29.0",
+  "coreEvidence": ".utmp/ember-task-archives/20261125-release-0.29.0/evidence.zip",
+  "sha256": "32bb921cddda97d94e771acc7c5db198420fe8b8ad258964fe8881e69d867c5d",
+  "bytes": 1781407,
+  "fileCount": 461,
+  "crc": "passed",
+  "createdUtc": "2026-11-25T02:39:21.925435+00:00",
+  "appendix": "Final index/HEAD/publication/cleanup receipts are appended to the same archive directory; this core ZIP remains immutable.",
+  "oldEvidence": "Prior GM/build and transition archives remain at their task IDs and are not copied."
+}

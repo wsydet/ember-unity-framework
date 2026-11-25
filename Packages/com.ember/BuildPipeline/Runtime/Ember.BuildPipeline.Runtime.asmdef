@@ -1,0 +1,6 @@
+{
+  "name": "Ember.BuildPipeline.Runtime",
+  "rootNamespace": "Ember.BuildPipeline",
+  "references": ["Ember.Basic.Runtime", "UniTask"],
+  "autoReferenced": true
+}

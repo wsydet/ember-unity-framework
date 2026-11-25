@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿#if UNITY_EDITOR || DEVELOPMENT_BUILD
+using UnityEngine;
 using UnityEngine.UI;
 
 namespace Game.UI
@@ -15,16 +16,16 @@ namespace Game.UI
         private bool _placed;
         #endregion
         #region 生命周期
-        private void OnEnable() { _rect = (RectTransform)transform; _parent = _rect.parent as RectTransform; Refresh(); }
-        private void LateUpdate() { if (_parent && _parent.rect.size != _parentSize) Refresh(); }
+        private void OnEnable() { if (!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled) { return; }  _rect = (RectTransform)transform; _parent = _rect.parent as RectTransform; Refresh(); }
+        private void LateUpdate() { if (!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled) { return; }  if (_parent && _parent.rect.size != _parentSize) Refresh(); }
         #endregion
         #region 内部方法
         private static void Box(RectTransform r, float x, float y, float w, float h)
-        { r.anchorMin = r.anchorMax = r.pivot = new Vector2(0, 1); r.anchoredPosition = new Vector2(x, -y); r.sizeDelta = new Vector2(w, h); }
+        { if (!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled) { return; }  r.anchorMin = r.anchorMax = r.pivot = new Vector2(0, 1); r.anchoredPosition = new Vector2(x, -y); r.sizeDelta = new Vector2(w, h); }
         #endregion
         #region 外部方法
         public void Refresh()
-        {
+        { if (!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled) { return; }
             if (!_parent) return;
             _parentSize = _parent.rect.size; bool portrait = _parentSize.y > _parentSize.x;
             float width = Mathf.Min(_parentSize.x - 32, portrait ? _parentSize.x * .88f : Mathf.Max(420, _parentSize.x * .36f));
@@ -43,7 +44,7 @@ namespace Game.UI
             Box(_notice, 20, height - 34, inner, 26); RefreshActions();
         }
         public void RefreshActions()
-        {
+        { if (!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled) { return; }
             if (!_actions) return;
             float width = _viewport.rect.width; var grid = _actions.GetComponent<GridLayoutGroup>();
             grid.cellSize = new Vector2(Mathf.Max(100, (width - 12) * .5f), 82); _actions.sizeDelta = new Vector2(0, Mathf.Ceil(_actions.childCount / 2f) * 94);
@@ -51,3 +52,12 @@ namespace Game.UI
         #endregion
     }
 }
+
+#else
+using UnityEngine; using UnityEngine.UI; using UnityEngine.EventSystems; using Ember.UIExtension; using TMPro; namespace Game.UI { public sealed class GMControlLayout : MonoBehaviour {
+[SerializeField] private RectTransform _title, _drag, _close, _state, _time, _frame, _viewport, _actions, _notice;
+private void Awake() { GMReleaseView.Suppress(gameObject); enabled=false; }
+private void OnEnable() { GMReleaseView.Suppress(gameObject); enabled=false; }
+public void Refresh() {} public void RefreshActions() {}
+} }
+#endif

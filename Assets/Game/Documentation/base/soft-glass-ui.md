@@ -30,6 +30,16 @@ Showcase 是可操作的控件页，包含禁用按钮、开关、输入清除�
 
 ## GM 与业务扩展
 
+### 构建资格（2026-11-24，当前 Assets 候选）
+
+GM 执行体只在 `UNITY_EDITOR || DEVELOPMENT_BUILD` 编译；运行时还使用 `EmberDevelopmentPolicy.IsEnabled` 检查真实开发资格。Editor 始终保留调试体验；任意 Environment 的 Dev Player 可用，Release Player 禁止。`GAME_DEBUG`、环境名、构建信息和偏好都不能开启 Release GM。原生非 Development 的构建绕开 Ember 设置页时同样使用 Release 分支。
+
+隔离覆盖启动 Show/Switch、旧 GMPage 与柔光 GM 页/Item、时间/退出/确认回调、provider 枚举、注册与最终执行、收藏读写、Submit/指针/长按/右键、HUD 和拖动。Release 保留类型、Binding、脚本 GUID 及 MonoBehaviour 序列化字段；注册不访问 provider，事件不持有委托，回调和公开写接口无操作。直接加载残留 GM 视图会抑制自己的可见/命中区域；固定子 Logic 只处理自己的控件，不借 Page 属性关闭普通父页。
+
+普通背景归 `SoftGlassDemoBackground`，Showcase、ExtensionExample 和 contrast 使用它；旧 `SoftGlassDemoActions` 的 Cycle/Set 写接口仅在开发构建生效，BackgroundMode/AnimateBackground 保留普通视觉兼容转发。`InitializeUI` 与普通设置页 `UIFrameRatePolicy` 保持运行；共享 `UIFrameRateControls` 在 `GMControlLayout` / `GMHudController` 宿主中才按 GM 资格限制，普通设置页不受此限制。
+
+GM Prefab、字体、图片和配置首版仍可能进入 Player，不宣称资源已全面裁剪或包体缩小。旧 GMPage 受管代码原字节保留，仅外围编译包装，Release 同名 partial 在独立文件。当前候选未保存/Bump 模板，真实 Player 隔离和原生 `GAME_DEBUG` 场景仍须本轮构建运行签收，历史 GM 验收不能代替。
+
 控制中心采用四列紧凑布局：标题占左两格，右侧为专用拖动和关闭圆钮；顶层 FSM 方卡、时间开关/恢复和单根倍率条固定在顶部，下方为帧率模式快切和独立滚动的消费项目操作。只有拖动圆钮移动主面板，按住呈黄色。关闭时间调节只禁用滑杆并保留倍率，独立恢复按钮始终将 Unity/Ember 时间同步至 1×。原增强、UI 库及背景演示不再自动注册到正式 GM；独立 Showcase 与 Legacy 仍保留。
 
 入口与面板显示独立的 `FPSDisplay` 实测帧率。组件跳过启用后的第一个不完整帧区间，窗口未填满时用实际采样数作分子；目标帧率不是 FPS 读数。入口保留 8×Canvas.scaleFactor 的屏幕拖动阈值、左右吸边、安全区、0.18秒非缩放缓出及旧 Right/Y 位置键。短按开主面板，约550ms长按或完整右键点击切换同一收藏 HUD；右键只在未拖动且释放点仍命中入口圆形时切换一次，不启动左拖拽/长按，不触发短按。左键首次越过拖动阈值收起 HUD，松开不重开，下次长按或右键使用新位置。旧 Legacy GM 没有收藏 HUD 长按入口，保留原普通按钮行为。

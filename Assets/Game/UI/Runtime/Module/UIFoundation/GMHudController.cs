@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿#if UNITY_EDITOR || DEVELOPMENT_BUILD
+using System.Collections.Generic;
 using Ember.UI;
 using Ember.UIExtension;
 using TMPro;
@@ -30,21 +31,21 @@ namespace Game.UI
         #endregion
         #region 生命周期
         private void OnEnable()
-        {
+        { if (!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled) { return; }
             _entry.LongPressEnabled = true; _entry.LongPressed += Toggle; _entry.DragStarted += Close;
             _entry.SecondaryActivationEnabled = true; _entry.SecondaryActivated += Toggle;
             _entry.DockConstraint = ConstrainDock; _outside.onClick.AddListener(Close); GMFavorites.Changed += FavoritesChanged;
             Close();
         }
         private void OnDisable()
-        {
+        { if (!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled) { return; }
             _entry.LongPressed -= Toggle; _entry.DragStarted -= Close; _entry.LongPressEnabled = false; _entry.DockConstraint = null;
             _entry.SecondaryActivated -= Toggle; _entry.SecondaryActivationEnabled = false;
             _outside.onClick.RemoveListener(Close); GMFavorites.Changed -= FavoritesChanged; Close();
         }
-        private void OnApplicationFocus(bool focused) { if (!focused) Close(); }
+        private void OnApplicationFocus(bool focused) { if (!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled) { return; }  if (!focused) Close(); }
         private void LateUpdate()
-        {
+        { if (!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled) { return; }
             if (!_open) return;
             if (GMActionRegistry.ConfirmationActive) return;
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) { Close(); return; }
@@ -56,14 +57,14 @@ namespace Game.UI
         }
         #endregion
         #region 内部方法
-        private void FavoritesChanged() { if (_open) Build(); }
+        private void FavoritesChanged() { if (!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled) { return; }  if (_open) Build(); }
         private void Clear()
-        {
+        { if (!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled) { return; }
             foreach (var item in _items) { var go = item.GameObject; item.Dispose(); if (go) Destroy(go); }
             _items.Clear();
         }
         private void Build()
-        {
+        { if (!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled) { return; }
             Clear();
             foreach (string key in GMFavorites.Snapshot())
             {
@@ -103,7 +104,7 @@ namespace Game.UI
             return new Vector2(position.x, best);
         }
         private void Position(bool force)
-        {
+        { if (!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled) { return; }
             if (!_open) return;
             var parent = (RectTransform)_container.parent; var entryRect = (RectTransform)_entry.transform;
             Vector2 entry = parent.InverseTransformPoint(entryRect.position); float size = entryRect.rect.width;
@@ -151,12 +152,12 @@ namespace Game.UI
         #endregion
         #region 外部方法
         public void Toggle()
-        {
+        { if (!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled) { return; }
             if (_open) { Close(); return; }
             _open = true; _container.gameObject.SetActive(true); _outside.gameObject.SetActive(true); Build();
         }
         public void Close()
-        {
+        { if (!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled) { return; }
             _open = false; _pendingTier = -1; Clear();
             _container.gameObject.SetActive(false); _outside.gameObject.SetActive(false);
             GetComponent<EUIBackdropGroup>()?.RefreshSurfaces();
@@ -164,3 +165,16 @@ namespace Game.UI
         #endregion
     }
 }
+
+#else
+using UnityEngine; using UnityEngine.UI; using UnityEngine.EventSystems; using Ember.UIExtension; using TMPro; namespace Game.UI { public sealed class GMHudController : MonoBehaviour {
+[SerializeField] private EUIFloatingEntry _entry;
+[SerializeField] private RectTransform _container;
+[SerializeField] private Button _outside;
+[SerializeField] private TMP_Text _empty;
+[SerializeField] private GameObject _actionPrefab;
+private void Awake() { GMReleaseView.Suppress(gameObject); enabled=false; }
+private void OnEnable() { GMReleaseView.Suppress(gameObject); enabled=false; }
+public bool IsOpen => false; public int SizeTier => 0; public void Toggle() {} public void Close() {}
+} }
+#endif

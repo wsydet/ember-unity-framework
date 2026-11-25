@@ -1,0 +1,506 @@
+[
+  {
+    "path": "Assets/Game/Documentation/base/soft-glass-ui.md",
+    "bytes": 13033,
+    "sha256": "a1bf7ef0591d2181e69e64c1b6a49aa652df780ddb0da65ee531faa4f55fdf22",
+    "original_sha256": "ce44f9394e15300ebbbd051c6c4fd1407df30bd79521200e89cc5079c2445c99"
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline/Runtime/Ember.BuildPipeline.Runtime.asmdef",
+    "bytes": 164,
+    "sha256": "d79ebb892e98b3ff8e61a3ab8e514fd5f6c9a80162c765bde0ddd8848a048fa8",
+    "original_sha256": null
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline/Runtime.meta",
+    "bytes": 172,
+    "sha256": "b046a8d0f1a78f5c3579aeaf73c488d05123edd86b64d846db2c223560debcd7",
+    "original_sha256": null
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline/Editor/EmberBuildTransaction.cs.meta",
+    "bytes": 59,
+    "sha256": "b2f768bef1ce61a5323956512fecba152bfe35956f8acd2def6e9eb61f18388b",
+    "original_sha256": null
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline/Editor/EmberBuildTransaction.cs",
+    "bytes": 11881,
+    "sha256": "7db748046437193f26b15fd928abeca811f281e3685bc8f28d2743d2eb3434c2",
+    "original_sha256": null
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline/Editor/EmberBuildStateStore.cs.meta",
+    "bytes": 59,
+    "sha256": "26f8aff2467a4d0e5dbd8f14b693b072f96a0c5e8836d00ce55c64ddc986a3d2",
+    "original_sha256": null
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline/Editor/EmberBuildStateStore.cs",
+    "bytes": 8298,
+    "sha256": "d95fa728bef9f52048508e7c6ec16414f6196b1244470b8f87cadb29f4be08d4",
+    "original_sha256": null
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline/Editor/EmberBuildSettingsProvider.cs.meta",
+    "bytes": 59,
+    "sha256": "b9b875ccb918784018cbebdebdccd0862aa5ad7c86ebd876aa7b5104a6524c12",
+    "original_sha256": null
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline/Editor/EmberBuildSettingsProvider.cs",
+    "bytes": 16465,
+    "sha256": "448a0c23a857e02c89e1dbd6a97e3d6e5b4a1b7e3031f336b483f7e155b3e98e",
+    "original_sha256": null
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline/Editor/EmberBuildSettings.cs.meta",
+    "bytes": 59,
+    "sha256": "d91cc8bf2866af4638845dce1528d12fdf282d513b11e23b8e1a21faf050533d",
+    "original_sha256": null
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline/Editor/EmberBuildSettings.cs",
+    "bytes": 3603,
+    "sha256": "721d679a2de6e6117ab29a3c27b35f33c26cc950de417f0b8806bd6d2e5c735e",
+    "original_sha256": null
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline/Editor/EmberBuildRunner.cs.meta",
+    "bytes": 59,
+    "sha256": "6dcfea91743f63481c6ed9728d57df67da1f785b253af445124236a4f1b88d2b",
+    "original_sha256": null
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline/Editor/EmberBuildRunner.cs",
+    "bytes": 10684,
+    "sha256": "1b0eedd6d19d55dd611f601adf8d75d2c1707a5b055b2f05e0c51845c8ca179d",
+    "original_sha256": null
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline/Editor/EmberBuildRequest.cs.meta",
+    "bytes": 59,
+    "sha256": "2fcb330f037df78e2df4d31c785dc46fd9b6c2e7b6c1d873290bba43daf3922e",
+    "original_sha256": null
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline/Editor/EmberBuildRequest.cs",
+    "bytes": 5538,
+    "sha256": "091880083ba81e56fa2ddfa379900d296dfda58afdcaa6353a193fd761f69654",
+    "original_sha256": null
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline/Editor/EmberBuildProfileInspector.cs.meta",
+    "bytes": 59,
+    "sha256": "78ba207c71522b5deb56a7d41366d4a4974b2217bee3473d44e5a5de4076bfd0",
+    "original_sha256": null
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline/Editor/EmberBuildProfileInspector.cs",
+    "bytes": 3473,
+    "sha256": "9c49bfd475a4c03c89194e38760af1af591fdcdfcc6c15fa8c554c1621e85ce0",
+    "original_sha256": null
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline/Editor/EmberBuildPreflight.cs.meta",
+    "bytes": 59,
+    "sha256": "4ff29be109aedef645b90be579b241d22a92723400cc7a99dd81043574f1c5b3",
+    "original_sha256": null
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline/Runtime/Ember.BuildPipeline.Runtime.asmdef.meta",
+    "bytes": 166,
+    "sha256": "673daf925ef024faa280b906e60411e24a071180f3b1ac8f69653b706e371a89",
+    "original_sha256": null
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline/Editor/EmberBuildPreflight.cs",
+    "bytes": 5226,
+    "sha256": "48bc7c97a5be81e9ed0de28b70aebacd83cce90e9f53806a0cb5a8bcb00027ed",
+    "original_sha256": null
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline/Runtime/EmberBuildInfo.cs",
+    "bytes": 2712,
+    "sha256": "54bd5b570ec0ec1c22b531811455b2ac1808b76d328a187c9d0c024e8871178b",
+    "original_sha256": null
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline/Runtime/EmberDevelopmentPolicy.cs",
+    "bytes": 491,
+    "sha256": "c3034de93defbcb21354763d1acd2cd84e17057cb7f8421c4a04b888fa53d518",
+    "original_sha256": null
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline/Editor/EmberBuildProfilePersistence.cs.meta",
+    "bytes": 59,
+    "sha256": "777df787201f14d981df181724554653000ef9a673650280f70ad45dcc16af42",
+    "original_sha256": null
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline/Editor/EmberBuildProfilePersistence.cs",
+    "bytes": 14812,
+    "sha256": "27ef9e62745ee3def528d1e655323a8c3867301d2450759944711f4a8b459bfc",
+    "original_sha256": null
+  },
+  {
+    "path": "Packages/com.ember/README.md",
+    "bytes": 11201,
+    "sha256": "c2af787f4a02c1a7417553567f8866bc777f69794f9865951e9862e5c184bcf3",
+    "original_sha256": "09a1b9005495613f939a2248870881eeaf8665f2466b2794da5f5d2334abc663"
+  },
+  {
+    "path": "Packages/com.ember/Documentation~/manual/build-pipeline.md",
+    "bytes": 10262,
+    "sha256": "a6c2e8af601a55243b8b0514431ef082d2a66e5cd5b5f9eed3aa4b04c40137b3",
+    "original_sha256": null
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline/Tests/Editor/EmberBuildTransactionTests.cs.meta",
+    "bytes": 59,
+    "sha256": "486a5ff35386004d36097cd3cf57a6a362f95b71f3081c455b6693d6408f6cee",
+    "original_sha256": null
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline/Tests/Editor/EmberBuildTransactionTests.cs",
+    "bytes": 7013,
+    "sha256": "62922e7aaff42af629aea2b707b00ed22ac91dfdd9334049529f754ef19fe277",
+    "original_sha256": null
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline/Tests/Editor/EmberBuildProfileIntegrationTests.cs.meta",
+    "bytes": 59,
+    "sha256": "f38dcd7a301b3197742d108b47a4f6832ba7325ea3415052f15d6a75462db416",
+    "original_sha256": null
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline/Tests/Editor/EmberBuildProfileIntegrationTests.cs",
+    "bytes": 7784,
+    "sha256": "05862e0d926eae9f7d43fded111b74f6ad5198f9b35a611b5c3e1319075930f4",
+    "original_sha256": null
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline/Tests/Editor/EmberBuildPreflightTests.cs.meta",
+    "bytes": 59,
+    "sha256": "18aedf654ea36253389e47bc544b50e1eee4c9c645116d968f7060d0bf0d61f8",
+    "original_sha256": null
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline/Tests/Editor/EmberBuildPreflightTests.cs",
+    "bytes": 2471,
+    "sha256": "c53d0f2b2a912354f3daa17d9101705b659f511abeaeeb50879b6eb5839255cc",
+    "original_sha256": null
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline/Tests/Editor/EmberBuildConfigurationTests.cs.meta",
+    "bytes": 59,
+    "sha256": "e7340adc8db14f1d2f8a67275a4dd641a467fdde1d1604579c81c111b84e9076",
+    "original_sha256": null
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline/Tests/Editor/EmberBuildConfigurationTests.cs",
+    "bytes": 6865,
+    "sha256": "776ed0e7f4c328635b52f27797f8138368449fd0e9dce9d5a73a0dd79c114f50",
+    "original_sha256": null
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline/Tests/Editor/Ember.BuildPipeline.Editor.Tests.asmdef.meta",
+    "bytes": 166,
+    "sha256": "206fe632bfd90346350d28638cdd749f2f001301a76c21784e191f15ae94dcf7",
+    "original_sha256": null
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline/Tests/Editor/Ember.BuildPipeline.Editor.Tests.asmdef",
+    "bytes": 330,
+    "sha256": "4c2e99c63229b633fdb35e2a18087fb6b6b8ea83705347aa075048b7248f57ed",
+    "original_sha256": null
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline/Tests/Editor.meta",
+    "bytes": 172,
+    "sha256": "f5360a4d7aec815a193848f7357207076ef6411f3fbb57c90825c26bf6cb73de",
+    "original_sha256": null
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline/Tests.meta",
+    "bytes": 172,
+    "sha256": "7d657797a85b3682046998db09794910d08b9f3f0d449571c07738ab12b25f37",
+    "original_sha256": null
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline/Runtime/EmberDevelopmentPolicy.cs.meta",
+    "bytes": 59,
+    "sha256": "8d1045cea905bdbbec791e2d900b2397fb79ee873c3c0006092308e16b4df6ad",
+    "original_sha256": null
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline/Runtime/EmberBuildInfo.cs.meta",
+    "bytes": 59,
+    "sha256": "b3ea67cde19b07c5bbf9644612986302c2ecfadf60e843a09e58b00d0e2c6869",
+    "original_sha256": null
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline/Editor/EmberBuildPlayerProcessor.cs.meta",
+    "bytes": 59,
+    "sha256": "ae61af7a7e26f8ca6bfe1a4052b0208a5f82e971a181e8156d8a887441910a21",
+    "original_sha256": null
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline/Editor/EmberBuildPlayerProcessor.cs",
+    "bytes": 1059,
+    "sha256": "061fb444f95718e82122ea89fc37961f50d86573bf8d47296efaa7ce9735ec68",
+    "original_sha256": null
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline/Editor/EmberBuildPlatform.cs.meta",
+    "bytes": 59,
+    "sha256": "2733fdaf75660bcc880213395e02e881fda66efe61d383b9b59eb1bf9269b441",
+    "original_sha256": null
+  },
+  {
+    "path": "Assets/Game/UI/Runtime/Module/UIFoundation/EUISoftGlassShowcasePage.cs",
+    "bytes": 3128,
+    "sha256": "0f4d33d61e85fbc9ced58b3f628be7c80abf26bba98e7d227d5a6c0de6a8333c",
+    "original_sha256": "58ec9d1ccfbf22523e402ee2535118139790f601ed33a527a286795113bb54ab"
+  },
+  {
+    "path": "Assets/Game/UI/Runtime/Module/UIFoundation/EUISoftGlassGMTimeItem.cs",
+    "bytes": 2697,
+    "sha256": "0575561c4058e67744aa9c828516a01b27341856211a5a54cf317f100ccca154",
+    "original_sha256": "b4c7e0d8589232c1637ec51822b02f4d5d5a2d13dd8f8b63e65a0db00c60ee87"
+  },
+  {
+    "path": "Assets/Game/UI/Runtime/Module/UIFoundation/EUISoftGlassGMTestItem.cs",
+    "bytes": 1197,
+    "sha256": "70290166c845dc901c981593303b13d971582be97c9ec470bb7776bf9bae467d",
+    "original_sha256": "ea4fd2908a3bb8941c7af24b367f9870f12be9f97c05deb5b1db3557721bc507"
+  },
+  {
+    "path": "Assets/Game/UI/Runtime/Module/UIFoundation/EUISoftGlassGMStateItem.cs",
+    "bytes": 1351,
+    "sha256": "dc6c6a130248e49e2279605748321744fe2e81f2be13d65a5d1af20ff6794bb3",
+    "original_sha256": "6d2248c5576fd4b232cae59a65ddb38cbbcbe2e58c48cc6ca63127ee6a1d878a"
+  },
+  {
+    "path": "Assets/Game/UI/Runtime/Module/UIFoundation/EUISoftGlassGMPage.cs",
+    "bytes": 3475,
+    "sha256": "51fdb1aa1b288d589a0cf0e936818451a3ee124584b8ab9f4618b42d4bedeeba",
+    "original_sha256": "925596beaa20f428a21033a7fa8caf34f0b3fa92419be8e46d63e03cd9eccbab"
+  },
+  {
+    "path": "Assets/Game/UI/Runtime/Module/UIFoundation/EUISoftGlassGMEntryItem.cs",
+    "bytes": 1125,
+    "sha256": "4d152c038756117922d651d48e1e13a4a288e5a7aa540ff923855ceb3519911a",
+    "original_sha256": "97e0134223beef76ea9c076e16048ac52f1a97749dbf69e6565909814ec25887"
+  },
+  {
+    "path": "Assets/Game/UI/Runtime/Module/UIFoundation/EUISoftGlassGMCenterItem.cs",
+    "bytes": 4486,
+    "sha256": "1cb37440d20d181ee885b28ae892e446d17cfe51799599a6406114e9aea97d4e",
+    "original_sha256": "83cf7c8d5d0ec45e60e2c1b70ef0ee241079d434078e46cc6819e98571458cf4"
+  },
+  {
+    "path": "Assets/Game/UI/Runtime/Module/UIFoundation/EUISoftGlassGMActionItem.cs",
+    "bytes": 4064,
+    "sha256": "a62bd4634700bcc2ce3c4ede2880d66189e69e839910273fe68e605d566d954b",
+    "original_sha256": "142c07b7fa0ee4a29afcdf91a09f3c81d3e0cc1fabf2549d4e8516fc5ba1424f"
+  },
+  {
+    "path": "Assets/Game/UI/Runtime/Module/UIFoundation/EUISoftGlassExtensionExamplePage.cs",
+    "bytes": 3686,
+    "sha256": "5239ae3333c85a09a6d3458e0974acf556d5c24535280635b4e9ba22ee8d15d6",
+    "original_sha256": "1df78c1662f8fdb102112d40234b1c356d652f320ebbee36e1ef79701d4875db"
+  },
+  {
+    "path": "Assets/Game/UI/Runtime/Module/UIFoundation/EUIGMTimeScaleItem.cs",
+    "bytes": 1822,
+    "sha256": "c057d7f2a5536392948242a85513f1ceeb04cbb39e158796c2de524e7e48bfc9",
+    "original_sha256": "cc4e934215a78f4ecbfc1c6b4721edb931bebc2609db82c151d08c29b0cd733c"
+  },
+  {
+    "path": "Assets/Game/UI/Runtime/Module/UIFoundation/EUIGMStateItem.cs",
+    "bytes": 846,
+    "sha256": "225648a0d2382caea0d4c8fc3a819e14b69c79a5dcd21060fdac52067993dc45",
+    "original_sha256": "97dc984667c99b924c92b7170aa87934b6549eded6e4d9fa15f13a8223b9b055"
+  },
+  {
+    "path": "Assets/Game/UI/Runtime/Module/UIFoundation/EUIGMEnhancedToggleItem.cs",
+    "bytes": 1351,
+    "sha256": "67a7d71f562822a947d84f6b393164a099803cae4ca748c587990d6a46b33301",
+    "original_sha256": "43e63847f35f22b520ec71bd5e28eef7c7bf67a3247d8099b66b517ea0caa9b4"
+  },
+  {
+    "path": "Assets/Game/UI/Runtime/Module/UIFoundation/EUIAppearanceBootstrap.GM.cs",
+    "bytes": 3128,
+    "sha256": "94d0d7da2beb9bf4aaa1df9381e5dbf961d273b4e111e97342c111f955a1420e",
+    "original_sha256": "fd0fedc539f4c882a35df95f0c42039c4b7341eae8265d23671c4dc8940950ed"
+  },
+  {
+    "path": "Assets/Game/UI/Runtime/Framework/GMPage.cs",
+    "bytes": 7596,
+    "sha256": "99d854b8f0d03be1d7c3edf4e73cfa9a00d10ff6388d3d8357483311970bd432",
+    "original_sha256": "dd26b1fab4185ac4b08cceb7fdadeb15bac38ef8ba2a9b9c5bcf4d6d33eff3f0"
+  },
+  {
+    "path": "Assets/Game/UI/Runtime/Framework/GMPage.Release.cs.meta",
+    "bytes": 59,
+    "sha256": "c597430d5465869a0d8bfc0d4a73ec95bca48d5465383c5b408cd5bf38d56d0f",
+    "original_sha256": null
+  },
+  {
+    "path": "Assets/Game/UI/Runtime/Framework/GMPage.Release.cs",
+    "bytes": 369,
+    "sha256": "a7c102b10d2781770927650b0b5cfb07c4b6ad357862d8201bb24cfab10e9994",
+    "original_sha256": null
+  },
+  {
+    "path": "Assets/Game/State/GameInitState.cs",
+    "bytes": 1538,
+    "sha256": "c92a3776d8d90aa7847f575cc7d7cff655ee89aae7191ab085cb37609aed01dc",
+    "original_sha256": "d06c556973161b8760ec3e3ab0cef8d7d49762725794782aa8119cb7f133ebfc"
+  },
+  {
+    "path": "Assets/Game/UI/Runtime/Module/UIFoundation/GMActionGesture.cs",
+    "bytes": 4775,
+    "sha256": "bacc8c375b68e263dea5b2f73d6bbecd193f086a9830a3e453df819f80c6caff",
+    "original_sha256": "1a1c97da7e8b7706a2375388858910dea2bf8da39e244b4b0d44cf8cc554faef"
+  },
+  {
+    "path": "Assets/Game/UI/Runtime/Module/UIFoundation/GMActionRegistry.cs",
+    "bytes": 5919,
+    "sha256": "33651e5ebabce6e1fcc8db2b7ede61d6dcd5d76e1740b18ba2258ae9d02503fd",
+    "original_sha256": "4c58ce0e96d4d2280cf15bf90ea87c77686c697d9e906fad56497303c83d8160"
+  },
+  {
+    "path": "Assets/Game/UI/Runtime/Module/UIFoundation/GMCircleHit.cs",
+    "bytes": 3841,
+    "sha256": "4b96e49c5b56f627884602a79a7cc09825fef304d0731edd89f73d76faff483a",
+    "original_sha256": "6cf5ccc68d1aacdb5bfd991a3e41d075f046d6b522d67c3ea6c167a92d665b45"
+  },
+  {
+    "path": "Assets/Game/UI/Runtime/Module/UIFoundation/GMControlLayout.cs",
+    "bytes": 4716,
+    "sha256": "6a06a96198281307dd4d0b168de55b7133a8c0b72d03cd49b2eb1eeb77be7b09",
+    "original_sha256": "b998dd5df30a358da345420734f881c7712e4d70db9bbc74104e0fc74e21e166"
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline/Editor/EmberBuildPlatform.cs",
+    "bytes": 4281,
+    "sha256": "01c790b99cc21d36900bd004eef8726d3cffb1088c32c37d5518571260e64453",
+    "original_sha256": null
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline/Editor/Ember.BuildPipeline.Editor.asmdef.meta",
+    "bytes": 166,
+    "sha256": "1e23174d6a30e6be9a2e2ff92d6e3df2beb34748c668e3443dacc6eee25387e1",
+    "original_sha256": null
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline/Editor/Ember.BuildPipeline.Editor.asmdef",
+    "bytes": 267,
+    "sha256": "80641475f6b8ed65a3b3a97d5b9aaecaa22813a6b60cc9fcafe4c2f1f686e84d",
+    "original_sha256": null
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline/Editor/AssemblyInfo.cs.meta",
+    "bytes": 59,
+    "sha256": "ca6c25b1a2a203164b47183d4ddb89b1ae320bceeaeef2f5e4ab035cacd03a65",
+    "original_sha256": null
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline/Editor/AssemblyInfo.cs",
+    "bytes": 109,
+    "sha256": "66d847f4a0b72adb924155b28a071792fe7148ecf20dfb11937d9e8bfb097ba7",
+    "original_sha256": null
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline/Editor.meta",
+    "bytes": 172,
+    "sha256": "c7eb3b1b317ea871faf50546c0497f94f61e59bbaed4f1c6dc75481cf27ccffc",
+    "original_sha256": null
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline.meta",
+    "bytes": 172,
+    "sha256": "b76af78aca7835fcff93a391d9722858ac19403de3fd8e27e2463dc9fa4b631d",
+    "original_sha256": null
+  },
+  {
+    "path": "Assets/Game/UI/Runtime/Module/UIFoundation/UIFrameRateControls.cs",
+    "bytes": 4167,
+    "sha256": "7e6b440255813be386fb32cc492e0d5f9d5b91fc988370ac56c9f365a70eecc3",
+    "original_sha256": "d88a2fbb7e9da392da81cc68d7d64d1a373950c748094df88c7f1e97312982fe"
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline/Tests/Editor/EmberBuildProfilePersistenceTests.cs",
+    "bytes": 11524,
+    "sha256": "4e5c5af94d998c9cc98e0fa24b766a086c8a7721b316f3385b4cd36b9a8ba08c",
+    "original_sha256": null
+  },
+  {
+    "path": "Assets/Game/UI/Runtime/Module/UIFoundation/SoftGlassDemoContrast.cs",
+    "bytes": 958,
+    "sha256": "755abf7303216f495a62ed0ba0f67bb4733e73b27cb5b8261eb17b1d662ee1c2",
+    "original_sha256": "cc7709b90a8ac555fdd98e512986d51badb0ca08d2052d498e197d2b6fb818ef"
+  },
+  {
+    "path": "Assets/Game/UI/Runtime/Module/UIFoundation/SoftGlassDemoBackground.cs",
+    "bytes": 1761,
+    "sha256": "65f7bfa0ddc03d254706e0f0f8c948e51113ea22f0bc26f128f0979fc8a256c7",
+    "original_sha256": null
+  },
+  {
+    "path": "Assets/Game/UI/Runtime/Module/UIFoundation/SoftGlassDemoActions.cs",
+    "bytes": 2268,
+    "sha256": "b5ef888a81955119a82985df98ddcd21ca75c6052848a702652e8e6e2aa49c23",
+    "original_sha256": "de065ea03dffd07a1c51a88be7192e419bb18c7ddb7a3c619fe5a5f621a81bf5"
+  },
+  {
+    "path": "Assets/Game/UI/Runtime/Module/UIFoundation/GMReleaseView.cs.meta",
+    "bytes": 59,
+    "sha256": "bd03ef796d83e4296663ba9b8dbaa2f8b8a5f57366e0846f4c297d6a9c6d656d",
+    "original_sha256": null
+  },
+  {
+    "path": "Assets/Game/UI/Runtime/Module/UIFoundation/GMReleaseView.cs",
+    "bytes": 1912,
+    "sha256": "b5f86493cfaf7c33459f43833f31f84c8450ee00cfc4fd0c37538fc9f0afeffa",
+    "original_sha256": null
+  },
+  {
+    "path": "Assets/Game/UI/Runtime/Module/UIFoundation/GMPanelDragHandle.cs",
+    "bytes": 3302,
+    "sha256": "e8f1e03a37bf623c8db293c4e7fec459d748332403c2278cb634ef124c148e7b",
+    "original_sha256": "bb572dcd81a9d0a52d150076c142f1a3eaa0e6c93c2a19b66686a41040965988"
+  },
+  {
+    "path": "Assets/Game/UI/Runtime/Module/UIFoundation/GMHudLayout.cs",
+    "bytes": 6095,
+    "sha256": "b9a73fe521a476e6af8d18170e183e6e806d4b4ad6ae14f0bbfa8e3e8ff881bc",
+    "original_sha256": "0dfcabbaf98e95b177f42467d068f8df17804fee65abe43a3ac2be773b99cbb2"
+  },
+  {
+    "path": "Assets/Game/UI/Runtime/Module/UIFoundation/GMHudController.cs",
+    "bytes": 10751,
+    "sha256": "de19ed0a36dc263ce25ac4e65a68af12837d130ed9fbfe2f80c9f578c37c863d",
+    "original_sha256": "b2a1528378dcbf064bc0a724a882601141c2ae4435b837deee1bf59e7d874cd5"
+  },
+  {
+    "path": "Assets/Game/UI/Runtime/Module/UIFoundation/GMFavorites.cs",
+    "bytes": 3983,
+    "sha256": "565892b32559015e916aaa24fd1239bc9c735fa3db8ad4b3d70883fb8f8ff468",
+    "original_sha256": "9d0ea9d1bf45939dbfd8a012d13f7d3795c86c887eabb7320c4fb54af8f516ca"
+  },
+  {
+    "path": "Assets/Game/UI/Runtime/Module/UIFoundation/SoftGlassDemoBackground.cs.meta",
+    "bytes": 59,
+    "sha256": "27a91346da785e158a535e845b72279103ab4103afa9c626cf4491b8f9d967bf",
+    "original_sha256": null
+  },
+  {
+    "path": "Packages/com.ember/BuildPipeline/Tests/Editor/EmberBuildProfilePersistenceTests.cs.meta",
+    "bytes": 59,
+    "sha256": "52056f6ed6922bc604dcfeb07e4f596dbd80d390346211d268e21c3891d8550d",
+    "original_sha256": null
+  }
+]

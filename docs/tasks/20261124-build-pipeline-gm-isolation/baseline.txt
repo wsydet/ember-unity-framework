@@ -1,0 +1,20 @@
+Captured: 2026-11-24 Asia/Shanghai
+Branch:
+codex/release-0.26.0
+HEAD:
+541efdd26ecf19e1cada1f64c11563ce554de2fd
+Working tree:
+ M Assets/GameResource/Resources/UI/Common/Fonts/DefaultLight/DefaultLightSans.asset
+ M "Assets/GameResource/Resources/UI/Common/Fonts/EmberGenerated/410e2504c5fcf9f43a3d390f5cacdbd9/NovelSerif SDF.asset"
+ M "Assets/GameResource/Resources/UI/Common/Fonts/EmberGenerated/521ea8845c18e994e9e41b28572d18c5/AlibabaPuHuiTi3-Regular SDF.asset"
+ M "Assets/GameResource/Resources/UI/Common/Fonts/EmberGenerated/72f943e104914db4ca84c69b531b8f91/AlibabaPuHuiTi3-SemiBold SDF.asset"
+ M "Assets/GameResource/Resources/UI/Common/Fonts/EmberGenerated/77c89972350737f44a59171e94bffe21/AlimamaDongFangDaKai SDF.asset"
+ M "Assets/GameResource/Resources/UI/Common/Fonts/EmberGenerated/a32ba8ab7d4aa814e8b5f0a267b29b42/DingTalk-JinBuTi SDF.asset"
+ M Assets/GameResource/Resources/UI/Common/Fonts/EmberGenerated/c2f8d501f39a00440b53d72a9183ef8c/DefaultLightSans.asset
+ M "Assets/GameResource/Resources/UI/Common/Fonts/EmberGenerated/f828d1b289c05cc4aadb18e9306cb791/AlibabaPuHuiTi3-RegularL3 Supplement SDF.asset"
+ M "Packages/com.ember/SharedAssets/Fonts/钉钉进步体/DingTalk-JinBuTi SDF.asset"
+ M ProjectSettings/EditorBuildSettings.asset
+ M ProjectSettings/QualitySettings.asset
+ M ember-unity-framework.slnx
+?? scripts/__pycache__/
+Staged:

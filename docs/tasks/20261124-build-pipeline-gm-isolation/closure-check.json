@@ -1,0 +1,12 @@
+{
+  "taskId": "20261124-build-pipeline-gm-isolation",
+  "utc": "2026-11-24T13:00:56.7923973Z",
+  "source": "C:\\Users\\wuyu\\My\\ember-unity-framework\\.utmp\\ember-workflow\\20261124-build-pipeline-gm-isolation",
+  "sourceFiles": 2198,
+  "archiveManifestSha256": "4fc2dccaab75836ba26489ddfb0a2bd3b848a6902f36f57ae98d9cf4d4160ee1",
+  "candidateMatches": 84,
+  "protectedMatches": 12,
+  "formalBrokenLinks": 0,
+  "reparsePoints": 0,
+  "status": "ready-for-temporary-cleanup"
+}

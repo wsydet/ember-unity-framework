@@ -14,7 +14,7 @@ namespace Game.UI
         public void Invalidate(){_mode=-1;}
         public void Refresh()
         {
-            int mode=SoftGlassDemoActions.BackgroundMode;if(mode==_mode||!_root)return;_mode=mode;
+            int mode=SoftGlassDemoBackground.BackgroundMode;if(mode==_mode||!_root)return;_mode=mode;
             foreach(var text in _root.GetComponentsInChildren<TMP_Text>(true))
             {
                 if(!_original.TryGetValue(text,out var color)){color=text.color;_original[text]=color;}
