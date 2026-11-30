@@ -1,0 +1,74 @@
+{
+  "id": "teal-key",
+  "title": "青钥匙",
+  "width": 94,
+  "height": 160,
+  "operations": [
+    [
+      "rect",
+      [
+        4.399999999999999,
+        4.399999999999999,
+        79.45,
+        118.94999999999999
+      ],
+      "#55beb8"
+    ],
+    [
+      "ellipse",
+      [
+        57.599999999999994,
+        17.45,
+        69.0,
+        34.85
+      ],
+      [
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    [
+      "rect",
+      [
+        37.65,
+        89.95,
+        61.39999999999999,
+        155.2
+      ],
+      "#55beb8"
+    ],
+    [
+      "rect",
+      [
+        53.8,
+        121.85,
+        88.94999999999999,
+        149.4
+      ],
+      "#55beb8"
+    ]
+  ],
+  "sampling": "4x supersample Lanczos",
+  "owner": "hidden-object neutral sample",
+  "r2Transform": {
+    "sx": 0.95,
+    "sy": 1.45,
+    "basis": "I1 own neutral primitive source",
+    "purpose": "wide/slender silhouettes; no user-reference pixels"
+  },
+  "r2Crop": {
+    "box": [
+      7,
+      13,
+      101,
+      173
+    ],
+    "originalCanvas": [
+      122,
+      186
+    ],
+    "purpose": "remove transparent canvas only; preserve every nonzero alpha texel plus2px"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Game.HiddenObject.ConsumerWindows",
+  "rootNamespace": "Game.HiddenObject.Samples",
+  "references": ["Game.HiddenObject.Runtime", "Game.HiddenObject.Scene", "Unity.ugui"],
+  "autoReferenced": true
+}

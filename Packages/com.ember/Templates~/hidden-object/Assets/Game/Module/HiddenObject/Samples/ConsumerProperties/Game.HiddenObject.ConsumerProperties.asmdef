@@ -1,0 +1,6 @@
+{
+  "name": "Game.HiddenObject.ConsumerProperties",
+  "rootNamespace": "Game.HiddenObject.Samples",
+  "references": ["Game.HiddenObject.Runtime", "Ember.Core.Runtime", "Ember.Basic.Runtime"],
+  "autoReferenced": true
+}

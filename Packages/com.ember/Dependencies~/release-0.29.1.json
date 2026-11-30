@@ -1,0 +1,241 @@
+{
+  "schemaVersion": 1,
+  "frameworkVersion": "0.29.1",
+  "frameworkTag": "v0.29.1",
+  "status": "Editor-scoped template delivery with documented quality/performance limitations. Release identity is established only when origin/main and the peeled annotated v0.29.1 tag equal the reviewed release commit; candidate preparation does not assert publication. Consumer deployment and deferred validation remain pending.",
+  "unityBaseline": "6000.5.4f1",
+  "manifest": "manifest-0.29.1.json",
+  "coverage": "Framework patch 0.29.1 publishes the new preview hidden-object 0.1.1 template, officially sealed with unchanged content af8546053deae55359a463e0f159d4d1 and ui-game 0.3.2 parent e0cdcc1f8db23a24b444ed4a188660b2. Other seven templates retain versions, content, ancestry and compatible framework declaration 0.29.0. Framework public implementation/API, third-party dependency versions and the 14-skill/38-file bundle remain at the 0.29.0 baseline. Complete template Assets and required ParentSnapshot are delivered; loaded development Assets, fixture deletions, ProjectSettings and unrelated dirty font changes are excluded. Existing editor-only V01–V08 implementation and independent A1 evidence is reused against 614 exact source/resource hashes. No new gameplay, consumer deployment, Windows/mobile build, performance or full-matrix certification.",
+  "automaticDependencySync": false,
+  "thirdPartyRepository": "https://github.com/wsydet/ember-thirdparty-upm.git",
+  "thirdPartyTag": "ember-v0.11.1",
+  "privateRepositoryAccessRequired": true,
+  "thirdPartyPackages": [
+    {
+      "name": "com.borodar.rainbow-folders",
+      "version": "2.4.5",
+      "path": "com.borodar.rainbow-folders",
+      "tag": "ember-v0.11.1"
+    },
+    {
+      "name": "com.borodar.rainbow-hierarchy",
+      "version": "2.6.5",
+      "path": "com.borodar.rainbow-hierarchy",
+      "tag": "ember-v0.11.1"
+    },
+    {
+      "name": "com.demigiant.dotween",
+      "version": "1.2.815",
+      "path": "com.demigiant.dotween",
+      "tag": "ember-v0.11.1"
+    },
+    {
+      "name": "com.flyingworm.consolepro",
+      "version": "3.9.81",
+      "path": "com.flyingworm.consolepro",
+      "tag": "ember-v0.11.1"
+    },
+    {
+      "name": "com.moremountains.feel",
+      "version": "5.4.1",
+      "path": "com.moremountains.feel",
+      "tag": "feel-v5.4.1"
+    },
+    {
+      "name": "com.ryanindiedev.inputdevicedetector",
+      "version": "1.0.0",
+      "path": "com.ryanindiedev.inputdevicedetector",
+      "tag": "ember-v0.11.1"
+    },
+    {
+      "name": "com.sirenix.odin-inspector",
+      "version": "4.0.3",
+      "path": "com.sirenix.odin-inspector",
+      "tag": "odin-v4.0.3"
+    },
+    {
+      "name": "com.neuecc.unirx",
+      "path": "com.neuecc.unirx",
+      "version": "7.1.1",
+      "tag": "unirx-v7.1.1"
+    }
+  ],
+  "optionalDevelopmentPackages": [
+    "com.coplaydev.unity-mcp",
+    "com.github-glitchenzo.nugetforunity",
+    "com.unity.ide.rider",
+    "com.unity.ide.visualstudio",
+    "com.unity.multiplayer.center",
+    "com.unity.test-framework",
+    "com.borodar.rainbow-folders",
+    "com.borodar.rainbow-hierarchy",
+    "com.flyingworm.consolepro"
+  ],
+  "templates": [
+    {
+      "id": "base",
+      "version": "0.13.2",
+      "frameworkVersion": "0.29.0",
+      "channel": "stable",
+      "parentId": "",
+      "parentVersion": "",
+      "parentContentHash": "",
+      "contentHash": "6a7942a9620e1f28d00bf193f339fced",
+      "versionedContentHash": "6a7942a9620e1f28d00bf193f339fced"
+    },
+    {
+      "id": "hidden-object",
+      "version": "0.1.1",
+      "frameworkVersion": "0.29.0",
+      "channel": "preview",
+      "parentId": "ui-game",
+      "parentVersion": "0.3.2",
+      "parentContentHash": "e0cdcc1f8db23a24b444ed4a188660b2",
+      "contentHash": "af8546053deae55359a463e0f159d4d1",
+      "versionedContentHash": "af8546053deae55359a463e0f159d4d1"
+    },
+    {
+      "id": "lane-defense-2d",
+      "version": "0.2.2",
+      "frameworkVersion": "0.29.0",
+      "channel": "preview",
+      "parentId": "base",
+      "parentVersion": "0.13.2",
+      "parentContentHash": "6a7942a9620e1f28d00bf193f339fced",
+      "contentHash": "6fe8030a79bda70cfe03f1dfc3202cb8",
+      "versionedContentHash": "6fe8030a79bda70cfe03f1dfc3202cb8"
+    },
+    {
+      "id": "platformer-2d",
+      "version": "0.14.2",
+      "frameworkVersion": "0.29.0",
+      "channel": "preview",
+      "parentId": "base",
+      "parentVersion": "0.13.2",
+      "parentContentHash": "6a7942a9620e1f28d00bf193f339fced",
+      "contentHash": "e473f19470b906ff6e652224eaa0a348",
+      "versionedContentHash": "e473f19470b906ff6e652224eaa0a348"
+    },
+    {
+      "id": "source3d-2p5d",
+      "version": "0.7.2",
+      "frameworkVersion": "0.29.0",
+      "channel": "preview",
+      "parentId": "base",
+      "parentVersion": "0.13.2",
+      "parentContentHash": "6a7942a9620e1f28d00bf193f339fced",
+      "contentHash": "90a4637496411172a16b0e695c3563f2",
+      "versionedContentHash": "90a4637496411172a16b0e695c3563f2"
+    },
+    {
+      "id": "topdown-2d",
+      "version": "0.2.2",
+      "frameworkVersion": "0.29.0",
+      "channel": "preview",
+      "parentId": "base",
+      "parentVersion": "0.13.2",
+      "parentContentHash": "6a7942a9620e1f28d00bf193f339fced",
+      "contentHash": "0738961d6df63a2bb9e564880c474cf8",
+      "versionedContentHash": "0738961d6df63a2bb9e564880c474cf8"
+    },
+    {
+      "id": "ui-game",
+      "version": "0.3.2",
+      "frameworkVersion": "0.29.0",
+      "channel": "preview",
+      "parentId": "base",
+      "parentVersion": "0.13.2",
+      "parentContentHash": "6a7942a9620e1f28d00bf193f339fced",
+      "contentHash": "e0cdcc1f8db23a24b444ed4a188660b2",
+      "versionedContentHash": "e0cdcc1f8db23a24b444ed4a188660b2"
+    },
+    {
+      "id": "visual-novel",
+      "version": "0.23.2",
+      "frameworkVersion": "0.29.0",
+      "channel": "preview",
+      "parentId": "base",
+      "parentVersion": "0.13.2",
+      "parentContentHash": "6a7942a9620e1f28d00bf193f339fced",
+      "contentHash": "0338bfad75cc134cf726f67982a97d37",
+      "versionedContentHash": "0338bfad75cc134cf726f67982a97d37"
+    }
+  ],
+  "validation": "Unity MCP on Unity 6000.5.4f1 explicitly requested compilation after ordinary AssetDatabase.Refresh (no ForceUpdate): this request's compilation finished and domain reload completed, Console errors 0; actual embedded PackageInfo is com.ember 0.29.1. Formal template asset/meta/GUID validation returned actual child af8546053deae55359a463e0f159d4d1 and ParentSnapshot e0cdcc1f8db23a24b444ed4a188660b2; graph issues 0, parent status Synced, no conflicts or content change, template-skills Preview no_change. Source378/resource236 hashes remain bound to accepted editor V01–V08/A1; no replay of three levels. Candidate-specific check-shared-binaries --revision : --checkout passed original bytes, Git blobs and autocrlf false/true clean checkouts; first run's Windows temporary-directory cleanup failure is retained, bounded task-temp retry passed. check-shared-font-config --revision : passed static workspace and candidate policy, not a new PlayMode/rendering test. build-ai-skill-bundle -Check verified 14 skills/38 files and the original committed source identity. Checks used an isolated index/objects; their binary/font/bundle input fingerprints are retained when adding only the final release/manifest JSON. Native scene, 761 components, 24 fonts, Input and devices are unchanged. Known seed -1413436804 remains AdaptiveQualityUnmet at 64M; random success rate unknown. Original 9.5708ms and later 8.8907ms exceed the 8ms target; full matrix, natural empty-region fill and rollback/GUI/device/effects combinations remain deferred, not all 33 AC accepted. No font diagnostic/forced import/global SaveAssets or dirty clearing; engine automatic import count unknown.",
+  "optionalPackageInstallTargets": {
+    "com.borodar.rainbow-folders": "https://github.com/wsydet/ember-thirdparty-upm.git?path=/com.borodar.rainbow-folders#rainbow-folders-v2.4.5",
+    "com.borodar.rainbow-hierarchy": "https://github.com/wsydet/ember-thirdparty-upm.git?path=/com.borodar.rainbow-hierarchy#rainbow-hierarchy-v2.6.5",
+    "com.flyingworm.consolepro": "https://github.com/wsydet/ember-thirdparty-upm.git?path=/com.flyingworm.consolepro#consolepro-v3.9.81",
+    "com.ryanindiedev.inputdevicedetector": "https://github.com/wsydet/ember-thirdparty-upm.git?path=/com.ryanindiedev.inputdevicedetector#inputdevicedetector-v1.0.0",
+    "com.moremountains.feel": "https://github.com/wsydet/ember-thirdparty-upm.git?path=/com.moremountains.feel#feel-v5.4.1",
+    "com.coplaydev.unity-mcp": "https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#v10.3.0"
+  },
+  "aiSkills": {
+    "repository": "https://github.com/wsydet/ember-unity-framework.git",
+    "catalog": ".agents/skills/catalog.json",
+    "revision": "v0.29.1",
+    "skills": [
+      "ember-template-version",
+      "ember-add-font",
+      "ember-template-conflict-recovery",
+      "ember-eui-build",
+      "ember-commit-review",
+      "ember-region-organizer",
+      "ember-solution-design",
+      "ember-package-scan",
+      "ember-generate-doc",
+      "ember-odin-inspector",
+      "ember-doc-maintenance",
+      "ember-odin-capture-style",
+      "ember-ui-normalize",
+      "ember-ui-feature-bind"
+    ],
+    "automaticInstall": true,
+    "minimumUpdaterVersion": "0.14.0",
+    "capabilitiesBySkill": {
+      "ember-template-version": "template-maintenance-v1",
+      "ember-eui-build": "eui-regenerate-v1",
+      "ember-ui-normalize": "eui-regenerate-v1",
+      "ember-ui-feature-bind": "ui-feature-bind-v1"
+    },
+    "templateSkills": [
+      "ember-level-add-background",
+      "ember-level-add-decoration",
+      "ember-level-add-mechanism",
+      "ember-level-add-terrain",
+      "ember-platformer-add-attack",
+      "ember-platformer-add-state",
+      "ember-platformer-replace-animation",
+      "ember-platformer-tune-feel",
+      "ember-vn-custom-node",
+      "ember-vn-edit-skin",
+      "ember-vn-export-story",
+      "ember-vn-generate-save",
+      "ember-vn-import-images",
+      "ember-vn-import-story",
+      "ember-vn-polish-presentation",
+      "ember-vn-replace-images",
+      "ember-vn-sync-images"
+    ],
+    "bundleSourceCommit": "3e20e2e9890d7d1e8728f111aa82a65f3cf814cc",
+    "templateSkillUpdaterVersion": "0.14.4",
+    "templateSkillStateSchemaVersion": 3,
+    "minimumFrameworkVersionsBySkill": {
+      "ember-template-version": "0.28.1",
+      "ember-add-font": "0.17.0",
+      "ember-template-conflict-recovery": "0.14.5",
+      "ember-eui-build": "0.13.0",
+      "ember-commit-review": "0.13.0",
+      "ember-region-organizer": "0.13.0",
+      "ember-solution-design": "0.25.1",
+      "ember-package-scan": "0.13.0",
+      "ember-generate-doc": "0.13.0",
+      "ember-odin-inspector": "0.13.0",
+      "ember-doc-maintenance": "0.13.0",
+      "ember-odin-capture-style": "0.13.0",
+      "ember-ui-normalize": "0.25.2",
+      "ember-ui-feature-bind": "0.28.0"
+    }
+  },
+  "thirdPartyTagNote": "Default baseline for unchanged packages; per-package tag takes precedence."
+}

@@ -1,0 +1,84 @@
+{
+  "id": "violet-vessel",
+  "title": "紫容器",
+  "width": 169,
+  "height": 89,
+  "operations": [
+    [
+      "rect",
+      [
+        4.600000000000001,
+        4.299999999999999,
+        119.80000000000001,
+        84.2
+      ],
+      "#a78bd4"
+    ],
+    [
+      "ellipse",
+      [
+        81.4,
+        14.5,
+        164.60000000000002,
+        64.64999999999999
+      ],
+      "#a78bd4"
+    ],
+    [
+      "ellipse",
+      [
+        111.80000000000001,
+        26.4,
+        142.20000000000002,
+        51.9
+      ],
+      [
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    [
+      "rect",
+      [
+        4.600000000000001,
+        4.299999999999999,
+        119.80000000000001,
+        84.2
+      ],
+      "#a78bd4"
+    ],
+    [
+      "rect",
+      [
+        20.6,
+        11.099999999999998,
+        100.60000000000001,
+        15.349999999999998
+      ],
+      "#f0e2bc"
+    ]
+  ],
+  "sampling": "4x supersample Lanczos",
+  "owner": "hidden-object neutral sample",
+  "r2Transform": {
+    "sx": 1.6,
+    "sy": 0.85,
+    "basis": "I1 own neutral primitive source",
+    "purpose": "wide/slender silhouettes; no user-reference pixels"
+  },
+  "r2Crop": {
+    "box": [
+      21,
+      11,
+      190,
+      100
+    ],
+    "originalCanvas": [
+      205,
+      109
+    ],
+    "purpose": "remove transparent canvas only; preserve every nonzero alpha texel plus2px"
+  }
+}

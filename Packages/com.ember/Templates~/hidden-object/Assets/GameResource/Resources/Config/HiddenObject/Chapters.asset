@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c616459501434d746aba182c5eaf1ecf, type: 3}
+  m_Name: Chapters
+  m_EditorClassIdentifier: Game.HiddenObject.Runtime::Game.HiddenObject.HiddenObjectChapters
+  _chapters:
+  - _id: chapter-01
+    _title: "\u7B2C\u4E00\u7AE0 \xB7 \u89C2\u5BDF"
+    _levels:
+    - {fileID: 11400000, guid: 53a61a2bc8d8420429c183b751227b99, type: 2}
+    - {fileID: 11400000, guid: f186218c0c3bccc47ab547157d003ac3, type: 2}
+  - _id: chapter-02
+    _title: "\u7B2C\u4E8C\u7AE0 \xB7 \u7EC4\u5408"
+    _levels:
+    - {fileID: 11400000, guid: 0696ba542cd8ab342a3eb91121aeeacf, type: 2}

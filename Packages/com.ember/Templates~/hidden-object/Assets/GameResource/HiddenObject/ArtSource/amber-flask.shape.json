@@ -1,0 +1,69 @@
+{
+  "id": "amber-flask",
+  "title": "琥珀瓶",
+  "width": 102,
+  "height": 201,
+  "operations": [
+    [
+      "rect",
+      [
+        33,
+        4.200000000000003,
+        69,
+        52.3
+      ],
+      "#e5a347"
+    ],
+    [
+      "ellipse",
+      [
+        5,
+        35.650000000000006,
+        97,
+        196.60000000000002
+      ],
+      "#e5a347"
+    ],
+    [
+      "rect",
+      [
+        7,
+        100.4,
+        95,
+        189.20000000000002
+      ],
+      "#e5a347"
+    ],
+    [
+      "rect",
+      [
+        36,
+        4.200000000000003,
+        66,
+        15.300000000000004
+      ],
+      "#d5e6e4"
+    ]
+  ],
+  "sampling": "4x supersample Lanczos",
+  "owner": "hidden-object neutral sample",
+  "r2Transform": {
+    "sx": 1,
+    "sy": 1.85,
+    "basis": "I1 own neutral primitive source",
+    "purpose": "wide/slender silhouettes; no user-reference pixels"
+  },
+  "r2Crop": {
+    "box": [
+      13,
+      18,
+      115,
+      219
+    ],
+    "originalCanvas": [
+      128,
+      237
+    ],
+    "purpose": "remove transparent canvas only; preserve every nonzero alpha texel plus2px"
+  }
+}

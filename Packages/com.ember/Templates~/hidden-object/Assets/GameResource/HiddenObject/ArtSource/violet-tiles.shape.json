@@ -1,0 +1,57 @@
+{
+  "id": "violet-tiles",
+  "title": "双片饰物",
+  "width": 197,
+  "height": 95,
+  "operations": [
+    [
+      "rect",
+      [
+        5.0,
+        4.6,
+        129.1,
+        90.10000000000001
+      ],
+      "#ba9fdb"
+    ],
+    [
+      "polygon",
+      [
+        [
+          164.79999999999998,
+          35.2
+        ],
+        [
+          192.0,
+          46.9
+        ],
+        [
+          164.79999999999998,
+          62.2
+        ]
+      ],
+      "#ba9fdb"
+    ]
+  ],
+  "sampling": "4x supersample Lanczos",
+  "owner": "hidden-object neutral sample",
+  "r2Transform": {
+    "sx": 1.7,
+    "sy": 0.9,
+    "basis": "I1 own neutral primitive source",
+    "purpose": "wide/slender silhouettes; no user-reference pixels"
+  },
+  "r2Crop": {
+    "box": [
+      12,
+      8,
+      209,
+      103
+    ],
+    "originalCanvas": [
+      218,
+      115
+    ],
+    "purpose": "remove transparent canvas only; preserve every nonzero alpha texel plus2px"
+  }
+}

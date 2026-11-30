@@ -1,0 +1,12 @@
+{
+  "name": "Game.HiddenObject.Runtime",
+  "rootNamespace": "Game.HiddenObject",
+  "references": [
+    "Ember.Basic.Runtime",
+    "Ember.Core.Runtime",
+    "Game.PlayerData.Runtime",
+    "Game.PlayerData.Storage",
+    "UniTask"
+  ],
+  "autoReferenced": true
+}

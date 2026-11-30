@@ -1,0 +1,67 @@
+{
+  "id": "amber-notch",
+  "title": "橙凹槽",
+  "width": 181,
+  "height": 100,
+  "operations": [
+    [
+      "polygon",
+      [
+        [
+          4.799999999999997,
+          4.720000000000001
+        ],
+        [
+          55.95,
+          4.720000000000001
+        ],
+        [
+          55.95,
+          38.760000000000005
+        ],
+        [
+          126.9,
+          38.760000000000005
+        ],
+        [
+          126.9,
+          4.720000000000001
+        ],
+        [
+          176.39999999999998,
+          4.720000000000001
+        ],
+        [
+          176.39999999999998,
+          94.88000000000001
+        ],
+        [
+          4.799999999999997,
+          94.88000000000001
+        ]
+      ],
+      "#eab473"
+    ]
+  ],
+  "sampling": "4x supersample Lanczos",
+  "owner": "hidden-object neutral sample",
+  "r2Transform": {
+    "sx": 1.65,
+    "sy": 0.92,
+    "basis": "I1 own neutral primitive source",
+    "purpose": "wide/slender silhouettes; no user-reference pixels"
+  },
+  "r2Crop": {
+    "box": [
+      15,
+      10,
+      196,
+      110
+    ],
+    "originalCanvas": [
+      211,
+      118
+    ],
+    "purpose": "remove transparent canvas only; preserve every nonzero alpha texel plus2px"
+  }
+}

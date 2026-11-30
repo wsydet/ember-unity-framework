@@ -1,0 +1,20 @@
+{
+  "name": "Game.HiddenObject.Scene",
+  "rootNamespace": "Game.HiddenObject",
+  "references": [
+    "Game.HiddenObject.Runtime",
+    "Game.SceneFlow.Runtime",
+    "Game.Input.Runtime",
+    "Ember.Basic.Runtime",
+    "Ember.Core.Runtime",
+    "Ember.Camera.Runtime",
+    "Ember.UIRendering.URP",
+    "Unity.Cinemachine",
+    "Unity.InputSystem",
+    "Unity.ugui",
+    "Unity.RenderPipelines.Core.Runtime",
+    "Unity.RenderPipelines.Universal.Runtime",
+    "UniTask"
+  ],
+  "autoReferenced": true
+}

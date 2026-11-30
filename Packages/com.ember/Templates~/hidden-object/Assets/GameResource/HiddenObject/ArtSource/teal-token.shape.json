@@ -1,0 +1,30 @@
+{
+  "id": "teal-token",
+  "title": "青色圆饰",
+  "width": 128,
+  "height": 128,
+  "operations": [
+    [
+      "ellipse",
+      [
+        12,
+        12,
+        116,
+        116
+      ],
+      "#6dbdb4"
+    ],
+    [
+      "ellipse",
+      [
+        30,
+        28,
+        61,
+        57
+      ],
+      "#e4ded0"
+    ]
+  ],
+  "sampling": "4x supersample Lanczos",
+  "owner": "hidden-object neutral sample"
+}

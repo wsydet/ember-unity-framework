@@ -1,0 +1,59 @@
+{
+  "id": "amber-hammer",
+  "title": "木槌",
+  "width": 167,
+  "height": 90,
+  "operations": [
+    [
+      "rect",
+      [
+        5.0,
+        5.0,
+        126.5,
+        85.39999999999999
+      ],
+      "#d9a36a"
+    ],
+    [
+      "rect",
+      [
+        101.0,
+        31.4,
+        162.5,
+        55.4
+      ],
+      "#d9a36a"
+    ],
+    [
+      "rect",
+      [
+        17.0,
+        11.0,
+        26.0,
+        75.8
+      ],
+      "#eddbb9"
+    ]
+  ],
+  "sampling": "4x supersample Lanczos",
+  "owner": "hidden-object neutral sample",
+  "r2Transform": {
+    "sx": 1.5,
+    "sy": 1.2,
+    "basis": "I1 own neutral primitive source",
+    "purpose": "wide/slender silhouettes; no user-reference pixels"
+  },
+  "r2Crop": {
+    "box": [
+      13,
+      7,
+      180,
+      97
+    ],
+    "originalCanvas": [
+      192,
+      115
+    ],
+    "purpose": "remove transparent canvas only; preserve every nonzero alpha texel plus2px"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "id": "silver-dial",
+  "title": "银色环盘",
+  "width": 128,
+  "height": 128,
+  "operations": [
+    [
+      "ellipse",
+      [
+        10,
+        10,
+        118,
+        118
+      ],
+      "#a8bfcc"
+    ],
+    [
+      "ellipse",
+      [
+        70,
+        23,
+        94,
+        47
+      ],
+      [
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    [
+      "ellipse",
+      [
+        26,
+        69,
+        45,
+        88
+      ],
+      "#f1dfbb"
+    ]
+  ],
+  "sampling": "4x supersample Lanczos",
+  "owner": "hidden-object neutral sample"
+}
