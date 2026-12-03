@@ -1,0 +1,26 @@
+{
+  "name": "Game.HiddenObject.Tests",
+  "references": [
+    "Game.HiddenObject.Runtime",
+    "Game.HiddenObject.Scene",
+    "Game.HiddenObject.Editor",
+    "Game.PlayerData.Storage",
+    "Ember.Core.Runtime",
+    "Ember.Basic.Runtime",
+    "Game.HiddenObject.ConsumerEffects",
+    "Game.HiddenObject.ConsumerWindows",
+    "Game.HiddenObject.ConsumerProperties",
+    "Unity.RenderPipelines.Core.Runtime",
+    "Unity.RenderPipelines.Universal.Runtime",
+    "UniTask"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "overrideReferences": true,
+  "precompiledReferences": ["nunit.framework.dll", "Newtonsoft.Json.dll"],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "autoReferenced": false
+}

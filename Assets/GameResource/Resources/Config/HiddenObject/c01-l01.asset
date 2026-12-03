@@ -1,0 +1,219 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2134ac4baf3538349884fd8184a3ea0e, type: 3}
+  m_Name: c01-l01
+  m_EditorClassIdentifier: Game.HiddenObject.Runtime::Game.HiddenObject.HiddenObjectLevel
+  _schema: 5
+  _layoutMode: 1
+  _adaptive:
+    _initialMinimumScreens: 2
+    _initialMaximumScreens: 3
+    _maximumScreens: 5
+    _maximumGrowths: 12
+  _difficulty: 0
+  _rotationDifficultyPolicy: 0
+  _viewport:
+    _referenceAspect: 2.2340426
+    _logicalPlayableSize: {x: 525, y: 235}
+    _visibleHeightFraction: 1
+    _source: author.reference.1050x470.R3
+    _fixedWorldHeight: 6.875
+  _scrollMode: 0
+  _playableWindow:
+    _source: 1
+    _left: 0
+    _right: 0
+    _bottom: 0.15
+    _top: 0.15
+  _overrides:
+    _enabled: 000000000000000000000000000000000000000000000000000000000000000000
+    _values:
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+  _effectOverrides:
+    _enabled: 00000000000000000000000000000000000000
+    _values:
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    _overrideDefinition: 0
+    _definition: {fileID: 0}
+  _id: c01-l01
+  _title: "\u521D\u6B21\u5BFB\u627E"
+  _catalog: {fileID: 11400000, guid: 5656f022e7cd3cc4198394b808a28a9e, type: 2}
+  _pool:
+  - red-disc
+  - blue-disc
+  - yellow-star
+  - coral-star
+  - mint-leaf
+  - violet-leaf
+  - gold-key
+  - blue-mug
+  - coral-book
+  - blue-book
+  - green-button
+  - purple-gem
+  - teal-flask
+  - amber-flask
+  - silver-key
+  - teal-key
+  - amber-vessel
+  - violet-vessel
+  - teal-notch
+  - amber-notch
+  - silver-dial
+  - teal-dial
+  - amber-hammer
+  - violet-tiles
+  - teal-token
+  - amber-token
+  - pearl-token
+  - violet-token
+  - amber-charm
+  - pearl-cross
+  - teal-spool
+  - violet-badge
+  _tasks:
+  - _id: first-key
+    _title: "\u89C2\u5BDF\u7EA2\u8272"
+    _count: 1
+    _reward: 4
+    _group: 0
+    _intentionalOverlap: 0
+    _condition:
+      _root: root
+      _nodes:
+      - _id: root
+        _kind: tag
+        _parameters:
+        - _name: id
+          _type: 2
+          _number: 0
+          _boolean: 0
+          _text: red
+          _choice: 0
+        _children: []
+    _icon: {fileID: 0}
+    _showSpecifiedItemIcon: 0
+  - _id: first-blue
+    _title: "\u89C2\u5BDF\u84DD\u8272"
+    _count: 2
+    _reward: 4
+    _group: 0
+    _intentionalOverlap: 0
+    _condition:
+      _root: root
+      _nodes:
+      - _id: root
+        _kind: tag
+        _parameters:
+        - _name: id
+          _type: 2
+          _number: 0
+          _boolean: 0
+          _text: blue
+          _choice: 0
+        _children: []
+    _icon: {fileID: 0}
+    _showSpecifiedItemIcon: 0
+  - _id: first-leaf
+    _title: "\u89C2\u5BDF\u7EFF\u8272"
+    _count: 2
+    _reward: 4
+    _group: 0
+    _intentionalOverlap: 0
+    _condition:
+      _root: root
+      _nodes:
+      - _id: root
+        _kind: tag
+        _parameters:
+        - _name: id
+          _type: 2
+          _number: 0
+          _boolean: 0
+          _text: green
+          _choice: 0
+        _children: []
+    _icon: {fileID: 0}
+    _showSpecifiedItemIcon: 0
+  _mode: 0
+  _slots: 1
+  _initialSeconds: 75
+  _misclickPenalty: 5
+  _redundancy: 0.2
+  _totalInstances: 60
+  _region:
+    serializedVersion: 2
+    x: -30
+    y: -2.75
+    width: 60
+    height: 5.5
+  _density: {x: 0.15, y: 0.4}
+  _spacing: 0.15
+  _seed: 1101
+  _hints: 2
+  _timeProps: 1
+  _clears: 1
+  _extraSeconds: 20
+  _clearCount: 12
+  _sensitivity: 1
+  _damping: 5
+  _tutorial: 1

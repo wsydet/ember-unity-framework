@@ -1,0 +1,1 @@
+﻿namespace Game.UI{public partial class EUIHiddenObjectChapterItem{public void Bind(string title)=>Title.SetSource(title);}}

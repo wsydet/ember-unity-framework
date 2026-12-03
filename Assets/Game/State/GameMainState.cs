@@ -20,11 +20,13 @@ namespace Game.State
     public class GameMainState : MainState
     {
         private System.IDisposable _viewportContext;
+        private object _mainArgs;
         // [EmberManaged:begin OnMainEnter]
         protected override void OnMainEnter(object args)
         // [EmberManaged:end]
         {
             base.OnMainEnter(args);
+            _mainArgs = args;
             _viewportContext?.Dispose();
             _viewportContext = EUIAppearanceBootstrap.EnterUIViewport();
             // 全局注册 Loading 页面：之后所有跨场景 TransitionTo 自动使用
@@ -44,7 +46,9 @@ namespace Game.State
         protected override void OnMainExit()
         // [EmberManaged:end]
         {
-            EUIManager.Instance.ClosePageByDef(GamePages.EUIMainPage);
+            EUIManager.Instance.ClosePageByDef(GamePages.EUIHiddenObjectBriefingPage);
+            EUIManager.Instance.ClosePageByDef(GamePages.EUIHiddenObjectChapterPage);
+            EUIManager.Instance.ClosePageByDef(GamePages.EUIHiddenObjectHomePage);
             _viewportContext?.Dispose(); _viewportContext = null;
         }
 
@@ -52,7 +56,8 @@ namespace Game.State
         protected override void OnOpeningAnimationEnd()
         // [EmberManaged:end]
         {
-            EUIManager.Instance.ShowMainPage(GamePages.EUIMainPage);
+            EUIManager.Instance.ShowMainPage(_mainArgs is HiddenObjectMainRequest ? GamePages.EUIHiddenObjectChapterPage : GamePages.EUIHiddenObjectHomePage,
+                isCurrent: () => GameLauncher.Instance.Fsm.Is<MainState>());
         }
     }
 }

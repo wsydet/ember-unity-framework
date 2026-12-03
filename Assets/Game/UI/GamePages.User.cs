@@ -46,6 +46,15 @@ namespace Game.UI
         /// <summary>EUIBuiCandidateMainPage 页面</summary>
         public static readonly EUIPageDef EUIBuiCandidateMainPage = new("Assets/GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUIBuiCandidateMainPage.prefab", UILayer.Normal, PageType.MainPage);
 
+        /// <summary>EUIUiGameHomePage 页面</summary>
+        public static readonly EUIPageDef EUIUiGameHomePage = new("Assets/GameResource/Resources/UI/Module/UiGame/Prefabs/EUIUiGameHomePage.prefab", UILayer.Normal, PageType.MainPage);
+
+        /// <summary>EUIUiGamePlayPage 页面</summary>
+        public static readonly EUIPageDef EUIUiGamePlayPage = new("Assets/GameResource/Resources/UI/Module/UiGame/Prefabs/EUIUiGamePlayPage.prefab", UILayer.Normal, PageType.MainPage);
+
+        /// <summary>EUIUiGameResultPage 页面</summary>
+        public static readonly EUIPageDef EUIUiGameResultPage = new("Assets/GameResource/Resources/UI/Module/UiGame/Prefabs/EUIUiGameResultPage.prefab", UILayer.Normal, PageType.MainPage);
+
         /// <summary>EUISoftGlassAlertPage 页面</summary>
         public static readonly EUIPageDef EUISoftGlassAlertPage = new("Assets/GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUISoftGlassAlertPage.prefab", UILayer.Popup, PageType.Popup);
 
@@ -61,17 +70,26 @@ namespace Game.UI
         /// <summary>EUISoftGlassGMPage 页面</summary>
         public static readonly EUIPageDef EUISoftGlassGMPage = new("Assets/GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUISoftGlassGMPage.prefab", UILayer.TopMost, PageType.FreePage, freePageSortingOrder: 30000);
 
-        /// <summary>FeatureGateFixturePage 页面</summary>
-        public static readonly EUIPageDef FeatureGateFixturePage = new("Assets/GameResource/Resources/UI/Module/FeatureGateSkillFixture/Prefabs/FeatureGateFixturePage.prefab", UILayer.Normal, PageType.MainPage);
+        /// <summary>EUIHiddenObjectHomePage 页面</summary>
+        public static readonly EUIPageDef EUIHiddenObjectHomePage = new("Assets/GameResource/Resources/UI/Module/HiddenObject/Prefabs/EUIHiddenObjectHomePage.prefab", UILayer.Normal, PageType.MainPage);
 
-        /// <summary>RedDotFixturePage 页面</summary>
-        public static readonly EUIPageDef RedDotFixturePage = new("Assets/GameResource/Resources/UI/Module/RedDotFixture/Prefabs/RedDotFixturePage.prefab", UILayer.Normal, PageType.MainPage);
+        /// <summary>EUIHiddenObjectChapterPage 页面</summary>
+        public static readonly EUIPageDef EUIHiddenObjectChapterPage = new("Assets/GameResource/Resources/UI/Module/HiddenObject/Prefabs/EUIHiddenObjectChapterPage.prefab", UILayer.Normal, PageType.MainPage);
 
-        /// <summary>EUIViewportFixturePage 页面</summary>
-        public static readonly EUIPageDef EUIViewportFixturePage = new("Assets/GameResource/Resources/UI/Module/UIViewportFixture/Prefabs/EUIViewportFixturePage.prefab", UILayer.Normal, PageType.MainPage);
+        /// <summary>EUIHiddenObjectPlayPage 页面</summary>
+        public static readonly EUIPageDef EUIHiddenObjectPlayPage = new("Assets/GameResource/Resources/UI/Module/HiddenObject/Prefabs/EUIHiddenObjectPlayPage.prefab", UILayer.Normal, PageType.MainPage);
 
-        /// <summary>EUIViewportFixturePopupPage 页面</summary>
-        public static readonly EUIPageDef EUIViewportFixturePopupPage = new("Assets/GameResource/Resources/UI/Module/UIViewportFixture/Prefabs/EUIViewportFixturePopupPage.prefab", UILayer.Popup, PageType.Popup);
+        /// <summary>EUIHiddenObjectResultPage 页面</summary>
+        public static readonly EUIPageDef EUIHiddenObjectResultPage = new("Assets/GameResource/Resources/UI/Module/HiddenObject/Prefabs/EUIHiddenObjectResultPage.prefab", UILayer.Normal, PageType.MainPage);
+
+        /// <summary>EUIHiddenObjectResumePage 页面</summary>
+        public static readonly EUIPageDef EUIHiddenObjectResumePage = new("Assets/GameResource/Resources/UI/Module/HiddenObject/Prefabs/EUIHiddenObjectResumePage.prefab", UILayer.TopMost, PageType.TopMost);
+
+        /// <summary>EUIHiddenObjectTutorialPage 页面</summary>
+        public static readonly EUIPageDef EUIHiddenObjectTutorialPage = new("Assets/GameResource/Resources/UI/Module/HiddenObject/Prefabs/EUIHiddenObjectTutorialPage.prefab", UILayer.TopMost, PageType.TopMost);
+
+        /// <summary>EUIHiddenObjectBriefingPage 页面</summary>
+        public static readonly EUIPageDef EUIHiddenObjectBriefingPage = new("Assets/GameResource/Resources/UI/Module/HiddenObject/Prefabs/EUIHiddenObjectBriefingPage.prefab", UILayer.Normal, PageType.MainPage);
 
     }
 }

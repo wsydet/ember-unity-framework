@@ -1,0 +1,1 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><polygon points="35.000,12.000 94.000,12.000 118.000,42.000 96.000,95.000 64.000,117.000 32.000,95.000 10.000,42.000" fill="#b897ed" stroke="#f0f2ed" stroke-width="3"/></svg>

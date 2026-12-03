@@ -1,0 +1,28 @@
+{
+  "source_sha256": "d88deed41d3493426d81fe4306d4ace43e41b17e32d00a07c33a19b18fc74666",
+  "source_copy_sha256": "d88deed41d3493426d81fe4306d4ace43e41b17e32d00a07c33a19b18fc74666",
+  "source_lines": 514,
+  "documents": [
+    {
+      "stem": "01_游戏机制讨论整理",
+      "title": "永夜题材游戏机制讨论整理",
+      "characters": 4655,
+      "sections": 16,
+      "tables": 4
+    },
+    {
+      "stem": "02_世界观设定整理",
+      "title": "永夜世界观设定整理",
+      "characters": 8423,
+      "sections": 29,
+      "tables": 10
+    },
+    {
+      "stem": "03_历史与人物整理",
+      "title": "永夜历史与人物整理",
+      "characters": 8846,
+      "sections": 28,
+      "tables": 6
+    }
+  ]
+}

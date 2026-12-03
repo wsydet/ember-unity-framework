@@ -1,0 +1,210 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 36c7447268914884bb4a7db71e50600e, type: 3}
+  m_Name: TutorialSteps
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Module.Guide.GuideDefine
+  baseSkipAll:
+    rid: -2
+  guideSteps:
+  - name: HiddenObject lesson 0
+    needUpdate: 0
+    startEvents: []
+    startConditionsToSkipAll:
+      rid: -2
+    startConditionsToSkip:
+      rid: -2
+    startConditionsToSuccess:
+      rid: -2
+    startExecutors:
+    - rid: 4836534503746306172
+    endEvents:
+    - rid: 4836534503746306173
+    endConditionsToFinishAll:
+      rid: -2
+    endConditionsToCancelAll:
+      rid: -2
+    endConditionsToCancel:
+      rid: -2
+    endConditionsToSuccess:
+      rid: 4836534503746306174
+    endExecutors: []
+  - name: HiddenObject lesson 1
+    needUpdate: 0
+    startEvents: []
+    startConditionsToSkipAll:
+      rid: -2
+    startConditionsToSkip:
+      rid: -2
+    startConditionsToSuccess:
+      rid: -2
+    startExecutors: []
+    endEvents:
+    - rid: 4836534503746306175
+    endConditionsToFinishAll:
+      rid: -2
+    endConditionsToCancelAll:
+      rid: -2
+    endConditionsToCancel:
+      rid: -2
+    endConditionsToSuccess:
+      rid: 4836534503746306176
+    endExecutors: []
+  - name: HiddenObject lesson 2
+    needUpdate: 0
+    startEvents: []
+    startConditionsToSkipAll:
+      rid: -2
+    startConditionsToSkip:
+      rid: -2
+    startConditionsToSuccess:
+      rid: -2
+    startExecutors: []
+    endEvents:
+    - rid: 4836534503746306177
+    endConditionsToFinishAll:
+      rid: -2
+    endConditionsToCancelAll:
+      rid: -2
+    endConditionsToCancel:
+      rid: -2
+    endConditionsToSuccess:
+      rid: 4836534503746306178
+    endExecutors: []
+  - name: HiddenObject lesson 3
+    needUpdate: 0
+    startEvents: []
+    startConditionsToSkipAll:
+      rid: -2
+    startConditionsToSkip:
+      rid: -2
+    startConditionsToSuccess:
+      rid: -2
+    startExecutors: []
+    endEvents:
+    - rid: 4836534503746306179
+    endConditionsToFinishAll:
+      rid: -2
+    endConditionsToCancelAll:
+      rid: -2
+    endConditionsToCancel:
+      rid: -2
+    endConditionsToSuccess:
+      rid: 4836534503746306180
+    endExecutors:
+    - rid: 4836534503746306181
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
+    - rid: 4836534503746306172
+      type: {class: GuideExecutor, ns: Game.Module.Guide, asm: Assembly-CSharp}
+      data:
+        executeType: 5
+        executeParam:
+          rid: 4836534503746306182
+    - rid: 4836534503746306173
+      type: {class: GuideEvent, ns: Game.Module.Guide, asm: Assembly-CSharp}
+      data:
+        eventType: 6
+        eventParam:
+          rid: 4836534503746306183
+    - rid: 4836534503746306174
+      type: {class: GuideCondition, ns: Game.Module.Guide, asm: Assembly-CSharp}
+      data:
+        conditionType: 3
+        conditionParams:
+          rid: 4836534503746306184
+    - rid: 4836534503746306175
+      type: {class: GuideEvent, ns: Game.Module.Guide, asm: Assembly-CSharp}
+      data:
+        eventType: 6
+        eventParam:
+          rid: 4836534503746306185
+    - rid: 4836534503746306176
+      type: {class: GuideCondition, ns: Game.Module.Guide, asm: Assembly-CSharp}
+      data:
+        conditionType: 3
+        conditionParams:
+          rid: 4836534503746306186
+    - rid: 4836534503746306177
+      type: {class: GuideEvent, ns: Game.Module.Guide, asm: Assembly-CSharp}
+      data:
+        eventType: 6
+        eventParam:
+          rid: 4836534503746306187
+    - rid: 4836534503746306178
+      type: {class: GuideCondition, ns: Game.Module.Guide, asm: Assembly-CSharp}
+      data:
+        conditionType: 3
+        conditionParams:
+          rid: 4836534503746306188
+    - rid: 4836534503746306179
+      type: {class: GuideEvent, ns: Game.Module.Guide, asm: Assembly-CSharp}
+      data:
+        eventType: 6
+        eventParam:
+          rid: 4836534503746306189
+    - rid: 4836534503746306180
+      type: {class: GuideCondition, ns: Game.Module.Guide, asm: Assembly-CSharp}
+      data:
+        conditionType: 3
+        conditionParams:
+          rid: 4836534503746306190
+    - rid: 4836534503746306181
+      type: {class: GuideExecutor, ns: Game.Module.Guide, asm: Assembly-CSharp}
+      data:
+        executeType: 6
+        executeParam:
+          rid: 4836534503746306191
+    - rid: 4836534503746306182
+      type: {class: GuideExeParamOpenUI, ns: Game.Module.Guide, asm: Assembly-CSharp}
+      data:
+        prefabPath: Assets/GameResource/Resources/UI/Module/HiddenObject/Prefabs/EUIHiddenObjectTutorialPage.prefab
+        layer: 25000
+        pageType: 3
+    - rid: 4836534503746306183
+      type: {class: GuideEventParamCustom, ns: Game.Module.Guide, asm: Assembly-CSharp}
+      data:
+        key: 77010
+    - rid: 4836534503746306184
+      type: {class: GuideCondParamIsTriggerByEvent, ns: Game.Module.Guide, asm: Assembly-CSharp}
+      data:
+        eventType: 6
+    - rid: 4836534503746306185
+      type: {class: GuideEventParamCustom, ns: Game.Module.Guide, asm: Assembly-CSharp}
+      data:
+        key: 77011
+    - rid: 4836534503746306186
+      type: {class: GuideCondParamIsTriggerByEvent, ns: Game.Module.Guide, asm: Assembly-CSharp}
+      data:
+        eventType: 6
+    - rid: 4836534503746306187
+      type: {class: GuideEventParamCustom, ns: Game.Module.Guide, asm: Assembly-CSharp}
+      data:
+        key: 77012
+    - rid: 4836534503746306188
+      type: {class: GuideCondParamIsTriggerByEvent, ns: Game.Module.Guide, asm: Assembly-CSharp}
+      data:
+        eventType: 6
+    - rid: 4836534503746306189
+      type: {class: GuideEventParamCustom, ns: Game.Module.Guide, asm: Assembly-CSharp}
+      data:
+        key: 77013
+    - rid: 4836534503746306190
+      type: {class: GuideCondParamIsTriggerByEvent, ns: Game.Module.Guide, asm: Assembly-CSharp}
+      data:
+        eventType: 6
+    - rid: 4836534503746306191
+      type: {class: GuideExeParamCloseUI, ns: Game.Module.Guide, asm: Assembly-CSharp}
+      data:
+        prefabPath: Assets/GameResource/Resources/UI/Module/HiddenObject/Prefabs/EUIHiddenObjectTutorialPage.prefab

@@ -50,7 +50,9 @@ namespace Game.State
             {
                 _sceneSession.Start();
                 _viewportContext = EUIAppearanceBootstrap.EnterSceneViewport();
-                EUIManager.Instance.ShowMainPage(GamePages.EUIGamePlayPage);
+                var session = Game.HiddenObject.HiddenObjectModule.Instance.Session;
+                EUIManager.Instance.ShowMainPage(GamePages.EUIHiddenObjectPlayPage, session,
+                    isCurrent: () => Game.HiddenObject.HiddenObjectModule.Instance.IsCurrent(session));
             }
             catch { _viewportContext?.Dispose(); _viewportContext = null; _sceneSession.Dispose(); _sceneSession = null; throw; }
         }
@@ -65,9 +67,17 @@ namespace Game.State
                 _sceneSession = null;
                 _viewportContext?.Dispose(); _viewportContext = null;
                 EUIManager.Instance.CloseAllPopups();
-                EUIManager.Instance.ClosePageByDef(GamePages.EUIGamePlayPage);
+                Game.Module.Guide.GuideModule.Instance.StopCurrentGuide();
+                EUIManager.Instance.ClosePageByDef(GamePages.EUIHiddenObjectPlayPage);
+                EUIManager.Instance.ClosePageByDef(GamePages.EUIHiddenObjectResultPage);
+                EUIManager.Instance.ClosePageByDef(GamePages.EUIHiddenObjectResumePage);
+                EUIManager.Instance.ClosePageByDef(GamePages.EUIHiddenObjectTutorialPage);
                 base.OnGameplayExit();
             }
         }
+        protected override void OnGameplayPause()
+        { Game.HiddenObject.HiddenObjectWorld.Current?.SampleClock(); Game.HiddenObject.HiddenObjectModule.Instance.Session?.SetPause(Game.HiddenObject.HiddenObjectPause.Settings, true); }
+        protected override void OnGameplayResume()
+        { Game.HiddenObject.HiddenObjectWorld.Current?.SampleClock(); Game.HiddenObject.HiddenObjectModule.Instance.Session?.SetPause(Game.HiddenObject.HiddenObjectPause.Settings, false); }
     }
 }

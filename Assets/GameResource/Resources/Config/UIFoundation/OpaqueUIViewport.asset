@@ -47,3 +47,4 @@ MonoBehaviour:
       CustomId: 
     OverrideAspect: 0
     DesignAspect: 0
+    PreserveContentGeometry: 0

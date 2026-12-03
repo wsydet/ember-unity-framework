@@ -1,0 +1,50 @@
+{
+  "taskId": "20261125-hidden-object-template",
+  "files": [
+    {
+      "path": "acceptance-status.md",
+      "bytes": 15291,
+      "sha256": "f2915c145b45b196576d6c33eec3208523f6bfd35b06262a3bd5640d1aa0f74f"
+    },
+    {
+      "path": "acceptance.md",
+      "bytes": 9944,
+      "sha256": "a11202e9583db596556a77a06342d7d73833108304ed720b745cb26698246c5a"
+    },
+    {
+      "path": "design.md",
+      "bytes": 56515,
+      "sha256": "fe023b74c39daf07571a1df863903b9b379e3f6435b5c21a5c70ee9a829553ba"
+    },
+    {
+      "path": "evidence-index.json",
+      "bytes": 1809,
+      "sha256": "f3f7cf26b2bfa4c60b8697488cd3acf250efe4de253590c2391496e6a15437d2"
+    },
+    {
+      "path": "evidence-media/editor-gameplay-1280x720.png",
+      "bytes": 194619,
+      "sha256": "84551c584dd31e957b88ec40a093263dd8ffacbdcd950e565b6e3ccc6439bdab"
+    },
+    {
+      "path": "handoff.md",
+      "bytes": 2314,
+      "sha256": "8244ed0f5dc0ca42da427ab55b73fc2458f2b115567fd1666dc70a96c19cd581"
+    },
+    {
+      "path": "implementation.md",
+      "bytes": 3547,
+      "sha256": "4083a6d224175a4914cf4cc81629790504dfdf4dac905e643f2f298f3ee5ebeb"
+    },
+    {
+      "path": "README.md",
+      "bytes": 4880,
+      "sha256": "e9f07810ea16fc3aa01b3975ed955964be582fed9a3e0506c42ae7ccac9600af"
+    },
+    {
+      "path": "requirements.md",
+      "bytes": 12104,
+      "sha256": "201892ed92cdd692f7cfb4ebe568a84956a5b745753feabb5c07c413207c0722"
+    }
+  ]
+}

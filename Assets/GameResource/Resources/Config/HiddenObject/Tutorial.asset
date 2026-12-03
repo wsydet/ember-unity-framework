@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a008e9ad9ef602488f109c83a519d9a, type: 3}
+  m_Name: Tutorial
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Module.Guide.GuideConfig
+  entries:
+  - id: 77001
+    sequenceOrder: 1
+    define: {fileID: 11400000, guid: 514769aea892c7142b57d2c46bc60129, type: 2}
+    stringParams: []
+    intParams: 

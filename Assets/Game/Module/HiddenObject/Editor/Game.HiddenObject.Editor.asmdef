@@ -1,0 +1,6 @@
+{
+    "name": "Game.HiddenObject.Editor",
+    "references": ["Game.HiddenObject.Runtime", "Game.HiddenObject.Scene", "Ember.Core.Editor", "Ember.Core.Runtime", "Ember.Basic.Runtime", "Ember.UIExtension.Editor", "Ember.UIExtension.Runtime", "Ember.UI.Runtime", "Unity.TextMeshPro", "Unity.ugui", "Unity.Cinemachine", "Ember.Camera.Runtime", "Game.PlayerData.Runtime", "Game.Input.Runtime", "Game.SceneFlow.Runtime"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": true
+}

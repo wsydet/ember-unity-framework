@@ -24,11 +24,11 @@ namespace Game.Module.Guide
     /// GuideModule.Instance.NotifyButtonClick("MainMenu", "m_Btn_Start");
     /// </code>
     /// </summary>
-    [EmberModule(ModulePhase.Global, Enabled = false)]
+    [EmberModule(ModulePhase.Global, Enabled = true)]
     public class GuideModule : EmberSingleton<GuideModule>, IEmberModule, IEmberUpdate, IGuideGroupManager
     {
         private const string TAG = LogTags.Game + "." + nameof(GuideModule);
-        private const string PROGRESS_FILE = "guide_progress.json";
+        private const string PROGRESS_FILE = "hidden_object_guide_progress.json";
 
         #region 内部参数
 

@@ -2,7 +2,7 @@
  * author       : Bingo
  * prefab name  : EUISettingPage
  * page name    : EUISettingPage
- * update time  : 2026/11/20 19:05:48
+ * update time  : 2026/11/25 15:23:42
  * ============================================================
  * 本文件为自动生成，请勿修改
 */
@@ -24,6 +24,16 @@ namespace Game.UI
         /// </summary>
         private EUISettingsContextItem Txt_NowScene;
 
+        /// <summary>
+        /// Animator/EUISafeArea/Center/PanelBg/HiddenObjectVolume/Music
+        /// </summary>
+        private UnityEngine.UI.Slider Music;
+
+        /// <summary>
+        /// Animator/EUISafeArea/Center/PanelBg/HiddenObjectVolume/Sound
+        /// </summary>
+        private UnityEngine.UI.Slider Sound;
+
 
 
     public override void OnBind()
@@ -31,6 +41,8 @@ namespace Game.UI
         base.OnBind();
             Btn_Close = ControlMap["Btn_Close"] as Button;
             Txt_NowScene = GetChildLogic<EUISettingsContextItem>("Txt_NowScene");
+            Music = ControlMap["Music"] as UnityEngine.UI.Slider;
+            Sound = ControlMap["Sound"] as UnityEngine.UI.Slider;
 
     }
 }

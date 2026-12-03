@@ -1,0 +1,31 @@
+{
+  "taskId": "20261126-hidden-object-briefing",
+  "source": "C:\\Users\\wuyu\\My\\ember-unity-framework\\.utmp\\ember-workflow\\20261126-hidden-object-briefing",
+  "createdAtUtc": "2026-11-26T12:09:39.22889+08:00",
+  "archive": "evidence-20261126-040934-UTC.zip",
+  "archiveBytes": 53955718,
+  "archiveSHA256": "7c9aff0be1e48fae57c5690b95c01fd9ecbc91a3e630431d01c31cc7f1ce49c6",
+  "manifest": "source-manifest-20261126-040934-UTC.json",
+  "manifestSHA256": "6b7de5aa710c4e038b08ce16f3c409b512aeda1893ed954917c7254a8ee584bd",
+  "files": 442,
+  "uncompressedBytes": 116780923,
+  "allEntriesReadAndVerified": true,
+  "cleanupStatus": "completed",
+  "priorTaskArchive": "../20261125-hidden-object-template/",
+  "status": "completed",
+  "acceptance": {
+    "revision": "A5",
+    "passed": 6,
+    "failed": 0,
+    "pending": 0
+  },
+  "sourceBaseline": {
+    "version": "0.1.0",
+    "contentHash": "77caec385420434042cb2e92cbcefd8c",
+    "saveOperationId": "ace24f5b8bf1430d9135c3685c610d8b",
+    "files": 1234
+  },
+  "gitIgnore": ".gitignore:13:.utmp/",
+  "trackedArchiveFiles": [],
+  "cleanedAtUtc": "2026-11-26T04:12:19.7062340Z"
+}

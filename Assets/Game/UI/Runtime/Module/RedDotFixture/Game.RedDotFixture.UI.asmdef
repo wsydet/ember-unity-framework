@@ -1,6 +1,0 @@
-{
-  "name": "Game.RedDotFixture.UI",
-  "references": ["Game.RedDotFixture", "Ember.RedDot.Runtime", "Ember.RedDot.UI", "Ember.UI.Runtime", "Ember.UIExtension.Runtime", "Ember.Core.Runtime", "Ember.Basic.Runtime", "UniRx", "UnityEngine.UI", "Unity.TextMeshPro"],
-  "defineConstraints": ["UNITY_INCLUDE_TESTS"],
-  "autoReferenced": true
-}

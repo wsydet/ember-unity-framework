@@ -71,13 +71,15 @@ namespace Game.UI
         /// <summary>用户初始化钩子：框架 OnInit 结束时调用。</summary>
         private void OnInitUser()
         {
-            // 在此初始化业务数据和事件绑定
+            Music.onValueChanged.AddListener(SetMusic);
+            Sound.onValueChanged.AddListener(SetSound);
         }
 
         /// <summary>用户打开钩子：框架 OnOpen 结束时调用。</summary>
         private void OnOpenUser(object param)
         {
-            // 页面被打开，处理传入参数
+            Music.SetValueWithoutNotify(UnityEngine.PlayerPrefs.GetFloat("HiddenObject.Settings.Music", .8f));
+            Sound.SetValueWithoutNotify(UnityEngine.PlayerPrefs.GetFloat("HiddenObject.Settings.Sound", 1f));
         }
 
         /// <summary>用户显示钩子：框架 OnShow 结束时调用。</summary>
@@ -101,7 +103,22 @@ namespace Game.UI
         /// <summary>用户释放钩子：框架 OnDispose 结束时调用。</summary>
         private void OnDisposeUser()
         {
-            // 清理事件与引用
+            Music.onValueChanged.RemoveListener(SetMusic);
+            Sound.onValueChanged.RemoveListener(SetSound);
+        }
+
+        private void SetMusic(float value)
+        {
+            Ember.Audio.EmberAudioManager.Instance.SetBGMVolume(value);
+            UnityEngine.PlayerPrefs.SetFloat("HiddenObject.Settings.Music", value);
+            UnityEngine.PlayerPrefs.Save();
+        }
+
+        private void SetSound(float value)
+        {
+            Ember.Audio.EmberAudioManager.Instance.SetSFXVolume(value);
+            UnityEngine.PlayerPrefs.SetFloat("HiddenObject.Settings.Sound", value);
+            UnityEngine.PlayerPrefs.Save();
         }
     }
 }

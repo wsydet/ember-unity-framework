@@ -1,0 +1,173 @@
+{
+  "id": "teal-spool",
+  "title": "青色线轴",
+  "width": 128,
+  "height": 128,
+  "operations": [
+    [
+      "rect",
+      [
+        22,
+        22,
+        106,
+        106
+      ],
+      "#62beb8"
+    ],
+    [
+      "rect",
+      [
+        12,
+        12,
+        16,
+        116
+      ],
+      "#62beb8"
+    ],
+    [
+      "rect",
+      [
+        112,
+        12,
+        116,
+        116
+      ],
+      "#62beb8"
+    ],
+    [
+      "rect",
+      [
+        16,
+        58,
+        112,
+        70
+      ],
+      "#62beb8"
+    ],
+    [
+      "rect",
+      [
+        43,
+        39,
+        64,
+        44
+      ],
+      "#eef2de"
+    ]
+  ],
+  "owner": "hidden-object own R2 neutral primitive",
+  "purpose": "small non-similar accent capacity and visible area contrast",
+  "sampling": "4x supersample BOX: coverage antialias without Lanczos ringing",
+  "r2Refinement": {
+    "reason": "keep64x64 fully visible click body and original silhouette extents; reduce optional accent arms to support smaller visual area",
+    "oldOperations": [
+      [
+        "rect",
+        [
+          32,
+          32,
+          96,
+          96
+        ],
+        "#62beb8"
+      ],
+      [
+        "rect",
+        [
+          12,
+          12,
+          24,
+          116
+        ],
+        "#62beb8"
+      ],
+      [
+        "rect",
+        [
+          104,
+          12,
+          116,
+          116
+        ],
+        "#62beb8"
+      ],
+      [
+        "rect",
+        [
+          24,
+          52,
+          104,
+          76
+        ],
+        "#62beb8"
+      ],
+      [
+        "rect",
+        [
+          43,
+          39,
+          64,
+          44
+        ],
+        "#eef2de"
+      ]
+    ]
+  },
+  "r3Thickness": {
+    "reason": "preserve full-range click body while reducing uniformly enlarged appendage extent; actual Unity bake/preflight required",
+    "beforeOperations": [
+      [
+        "rect",
+        [
+          32,
+          32,
+          96,
+          96
+        ],
+        "#62beb8"
+      ],
+      [
+        "rect",
+        [
+          12,
+          12,
+          16,
+          116
+        ],
+        "#62beb8"
+      ],
+      [
+        "rect",
+        [
+          112,
+          12,
+          116,
+          116
+        ],
+        "#62beb8"
+      ],
+      [
+        "rect",
+        [
+          16,
+          58,
+          112,
+          70
+        ],
+        "#62beb8"
+      ],
+      [
+        "rect",
+        [
+          43,
+          39,
+          64,
+          44
+        ],
+        "#eef2de"
+      ]
+    ],
+    "beforeSize": 1.36343431,
+    "candidateSize": 1.05
+  }
+}

@@ -1,7 +1,7 @@
 {
     "schemaVersion": 2,
-    "ownerTemplateId": "base",
-    "ownerTemplateVersion": "0.10.0",
+    "ownerTemplateId": "ui-game",
+    "ownerTemplateVersion": "0.2.0",
     "enabled": [],
     "bindings": [
         {

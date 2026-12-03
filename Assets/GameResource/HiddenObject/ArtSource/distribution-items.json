@@ -1,0 +1,130 @@
+[
+  {
+    "id": "teal-flask",
+    "title": "青色瓶",
+    "shape": "flask",
+    "group": "cup",
+    "color": "teal",
+    "function": "ornament"
+  },
+  {
+    "id": "amber-flask",
+    "title": "琥珀瓶",
+    "shape": "flask",
+    "group": "cup",
+    "color": "amber",
+    "function": "ornament"
+  },
+  {
+    "id": "silver-key",
+    "title": "银钥匙",
+    "shape": "key",
+    "group": "key",
+    "color": "gray",
+    "function": "tool"
+  },
+  {
+    "id": "teal-key",
+    "title": "青钥匙",
+    "shape": "key",
+    "group": "key",
+    "color": "teal",
+    "function": "tool"
+  },
+  {
+    "id": "amber-vessel",
+    "title": "琥珀容器",
+    "shape": "cup",
+    "group": "cup",
+    "color": "amber",
+    "function": "ornament"
+  },
+  {
+    "id": "violet-vessel",
+    "title": "紫容器",
+    "shape": "cup",
+    "group": "cup",
+    "color": "purple",
+    "function": "ornament"
+  },
+  {
+    "id": "teal-notch",
+    "title": "青凹槽",
+    "shape": "notch",
+    "group": "leaf",
+    "color": "teal",
+    "function": "ornament"
+  },
+  {
+    "id": "amber-notch",
+    "title": "橙凹槽",
+    "shape": "notch",
+    "group": "leaf",
+    "color": "amber",
+    "function": "ornament"
+  },
+  {
+    "id": "silver-dial",
+    "title": "银色环盘",
+    "shape": "ring",
+    "group": "disc",
+    "color": "gray",
+    "function": "ornament"
+  },
+  {
+    "id": "teal-dial",
+    "title": "青色环盘",
+    "shape": "ring",
+    "group": "disc",
+    "color": "teal",
+    "function": "ornament"
+  },
+  {
+    "id": "amber-hammer",
+    "title": "木槌",
+    "shape": "hammer",
+    "group": "key",
+    "color": "amber",
+    "function": "tool"
+  },
+  {
+    "id": "violet-tiles",
+    "title": "双片饰物",
+    "shape": "islands",
+    "group": "gem",
+    "color": "purple",
+    "function": "ornament"
+  },
+  {
+    "id": "teal-token",
+    "title": "青色圆饰",
+    "shape": "token",
+    "group": "disc",
+    "color": "teal",
+    "function": "ornament"
+  },
+  {
+    "id": "amber-token",
+    "title": "橙色圆饰",
+    "shape": "token",
+    "group": "disc",
+    "color": "amber",
+    "function": "ornament"
+  },
+  {
+    "id": "pearl-token",
+    "title": "珍珠圆饰",
+    "shape": "token",
+    "group": "disc",
+    "color": "white",
+    "function": "ornament"
+  },
+  {
+    "id": "violet-token",
+    "title": "紫色圆饰",
+    "shape": "token",
+    "group": "disc",
+    "color": "purple",
+    "function": "ornament"
+  }
+]

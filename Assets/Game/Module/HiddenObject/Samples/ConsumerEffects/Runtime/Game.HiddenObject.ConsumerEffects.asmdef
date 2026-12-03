@@ -1,0 +1,9 @@
+{
+  "name": "Game.HiddenObject.ConsumerEffects",
+  "rootNamespace": "Game.HiddenObject.Samples",
+  "references": [
+    "Game.HiddenObject.Runtime",
+    "Ember.Basic.Runtime"
+  ],
+  "autoReferenced": true
+}

@@ -1,0 +1,45 @@
+{
+  "taskId": "20261126-hidden-object-briefing",
+  "files": [
+    {
+      "path": "acceptance.md",
+      "sha256": "eb513f6b21e22e78ff1c859be5f002e098d607105e13812c562c3b520e93aedc",
+      "bytes": 7898
+    },
+    {
+      "path": "design.md",
+      "sha256": "bb7c674e359f96ca05a17772d5d834046f714beea5d048724279f5372afa9189",
+      "bytes": 2533
+    },
+    {
+      "path": "evidence-index.json",
+      "sha256": "6f8c4361e5dc91b18b3b0d0ede444081da700b59a29f6e24eef2a7edf44f66b0",
+      "bytes": 1160
+    },
+    {
+      "path": "evidence-media/editor-briefing-1280x720.png",
+      "sha256": "b654a94d875d0acdc8976116ca6056b6e93efe76743bebdcc341ecb31549e24c",
+      "bytes": 102154
+    },
+    {
+      "path": "handoff.md",
+      "sha256": "92128ded405e49b4464859950ddc9273955febc8ed445b2cb1edc705d3379d6d",
+      "bytes": 1883
+    },
+    {
+      "path": "implementation.md",
+      "sha256": "0ba16c97a3f0f3ce83a578ad73e7c1d40608577714c9e618d8a613176f55fb7b",
+      "bytes": 2720
+    },
+    {
+      "path": "README.md",
+      "sha256": "0cb59c0fa467fd96c155454d75de66db7b7ad522bcc2b4060fdf058cb6bc81ae",
+      "bytes": 3668
+    },
+    {
+      "path": "requirements.md",
+      "sha256": "66cff99d0b46e6dce8cbca61ef9d2e18c443a3ec48deed9b909157035b6e5621",
+      "bytes": 3644
+    }
+  ]
+}

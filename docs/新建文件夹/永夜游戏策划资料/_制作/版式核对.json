@@ -1,0 +1,275 @@
+[
+  {
+    "file": "00_阅读导航.html",
+    "title": "永夜游戏策划资料阅读导航",
+    "sections": 5,
+    "bodyHeight": 1378,
+    "viewportWidth": 1440,
+    "documentWidth": 1440,
+    "tables": [],
+    "links": [
+      "01_游戏机制讨论整理.html",
+      "01_游戏机制讨论整理.html",
+      "正文/01_游戏机制讨论整理.txt",
+      "02_世界观设定整理.html",
+      "02_世界观设定整理.html",
+      "正文/02_世界观设定整理.txt",
+      "03_历史与人物整理.html",
+      "03_历史与人物整理.html",
+      "正文/03_历史与人物整理.txt",
+      "来源/全文_校对稿.txt"
+    ],
+    "missingAnchors": [],
+    "missingFiles": [],
+    "mobile": {
+      "documentWidth": 430,
+      "viewportWidth": 430,
+      "tableScrollers": 0
+    }
+  },
+  {
+    "file": "01_游戏机制讨论整理.html",
+    "title": "永夜题材游戏机制讨论整理",
+    "sections": 16,
+    "bodyHeight": 6404,
+    "viewportWidth": 1440,
+    "documentWidth": 1440,
+    "tables": [
+      {
+        "width": 810,
+        "available": 810,
+        "rows": 11
+      },
+      {
+        "width": 810,
+        "available": 810,
+        "rows": 5
+      },
+      {
+        "width": 810,
+        "available": 810,
+        "rows": 7
+      },
+      {
+        "width": 810,
+        "available": 810,
+        "rows": 7
+      }
+    ],
+    "links": [
+      "00_阅读导航.html",
+      "正文/01_游戏机制讨论整理.txt",
+      "来源/全文_校对稿.txt",
+      "#section-1",
+      "#section-2",
+      "#section-3",
+      "#section-4",
+      "#section-5",
+      "#section-6",
+      "#section-7",
+      "#section-8",
+      "#section-9",
+      "#section-10",
+      "#section-11",
+      "#section-12",
+      "#section-13",
+      "#section-14",
+      "#section-15",
+      "#section-16",
+      "02_世界观设定整理.html",
+      "03_历史与人物整理.html"
+    ],
+    "missingAnchors": [],
+    "missingFiles": [],
+    "mobile": {
+      "documentWidth": 430,
+      "viewportWidth": 430,
+      "tableScrollers": 0
+    }
+  },
+  {
+    "file": "02_世界观设定整理.html",
+    "title": "永夜世界观设定整理",
+    "sections": 29,
+    "bodyHeight": 10722,
+    "viewportWidth": 1440,
+    "documentWidth": 1440,
+    "tables": [
+      {
+        "width": 810,
+        "available": 810,
+        "rows": 11
+      },
+      {
+        "width": 810,
+        "available": 810,
+        "rows": 6
+      },
+      {
+        "width": 810,
+        "available": 810,
+        "rows": 5
+      },
+      {
+        "width": 810,
+        "available": 810,
+        "rows": 4
+      },
+      {
+        "width": 810,
+        "available": 810,
+        "rows": 4
+      },
+      {
+        "width": 810,
+        "available": 810,
+        "rows": 4
+      },
+      {
+        "width": 810,
+        "available": 810,
+        "rows": 5
+      },
+      {
+        "width": 810,
+        "available": 810,
+        "rows": 10
+      },
+      {
+        "width": 810,
+        "available": 810,
+        "rows": 5
+      },
+      {
+        "width": 810,
+        "available": 810,
+        "rows": 13
+      }
+    ],
+    "links": [
+      "00_阅读导航.html",
+      "正文/02_世界观设定整理.txt",
+      "来源/全文_校对稿.txt",
+      "#section-1",
+      "#section-2",
+      "#section-3",
+      "#section-4",
+      "#section-5",
+      "#section-6",
+      "#section-7",
+      "#section-8",
+      "#section-9",
+      "#section-10",
+      "#section-11",
+      "#section-12",
+      "#section-13",
+      "#section-14",
+      "#section-15",
+      "#section-16",
+      "#section-17",
+      "#section-18",
+      "#section-19",
+      "#section-20",
+      "#section-21",
+      "#section-22",
+      "#section-23",
+      "#section-24",
+      "#section-25",
+      "#section-26",
+      "#section-27",
+      "#section-28",
+      "#section-29",
+      "01_游戏机制讨论整理.html",
+      "03_历史与人物整理.html"
+    ],
+    "missingAnchors": [],
+    "missingFiles": [],
+    "mobile": {
+      "documentWidth": 430,
+      "viewportWidth": 430,
+      "tableScrollers": 0
+    }
+  },
+  {
+    "file": "03_历史与人物整理.html",
+    "title": "永夜历史与人物整理",
+    "sections": 28,
+    "bodyHeight": 10793,
+    "viewportWidth": 1440,
+    "documentWidth": 1440,
+    "tables": [
+      {
+        "width": 810,
+        "available": 810,
+        "rows": 12
+      },
+      {
+        "width": 810,
+        "available": 810,
+        "rows": 15
+      },
+      {
+        "width": 810,
+        "available": 810,
+        "rows": 7
+      },
+      {
+        "width": 810,
+        "available": 810,
+        "rows": 8
+      },
+      {
+        "width": 810,
+        "available": 810,
+        "rows": 8
+      },
+      {
+        "width": 810,
+        "available": 810,
+        "rows": 8
+      }
+    ],
+    "links": [
+      "00_阅读导航.html",
+      "正文/03_历史与人物整理.txt",
+      "来源/全文_校对稿.txt",
+      "#section-1",
+      "#section-2",
+      "#section-3",
+      "#section-4",
+      "#section-5",
+      "#section-6",
+      "#section-7",
+      "#section-8",
+      "#section-9",
+      "#section-10",
+      "#section-11",
+      "#section-12",
+      "#section-13",
+      "#section-14",
+      "#section-15",
+      "#section-16",
+      "#section-17",
+      "#section-18",
+      "#section-19",
+      "#section-20",
+      "#section-21",
+      "#section-22",
+      "#section-23",
+      "#section-24",
+      "#section-25",
+      "#section-26",
+      "#section-27",
+      "#section-28",
+      "01_游戏机制讨论整理.html",
+      "02_世界观设定整理.html"
+    ],
+    "missingAnchors": [],
+    "missingFiles": [],
+    "mobile": {
+      "documentWidth": 430,
+      "viewportWidth": 430,
+      "tableScrollers": 0
+    }
+  }
+]
