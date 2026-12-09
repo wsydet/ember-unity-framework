@@ -23,6 +23,8 @@
 | 提交 | `dab646623fe332c3109efd169ad356e1c2bef862`（79 文件） |
 | 标签 | annotated `v0.30.1`（tag 对象 `549c816e…`，peeled = `dab646623…`） |
 | 推送 | `git push --atomic origin HEAD:refs/heads/main refs/tags/v0.30.1` 成功；`ls-remote` 核对 main 与 peeled tag 均为 `dab646623…` |
+| 后续 1 | 投影同步提交 `f6fffacb397b07d07bc1dc5c8538ff3f5a6d1f37`（959 个 Assets 文件，模板内容未变，保存预览为 `no_change`），已推送；`v0.30.1` tag 仍指向发布提交 |
+| 后续 2 | 框架 **0.30.2**（`3dc11cbc488b78d6e79585e19de973522fc7f2ed`，annotated tag `v0.30.2` peeled 同值）：修复无人值守测试进入 Play Mode 被原生保存场景弹窗阻塞；模板内容/版本仍为 0.23.6；远端 main 与 peeled tag 已核对一致 |
 | 检查 | 字体配置检查在 working tree 与 HEAD 均 PASS；技能 bundle 检查因 `.agents/skills/ember-vn-generate-save/` 未跟踪目录（前序任务遗留，非本次改动）拒绝；`check-shared-binaries.py` 因沙箱禁止临时目录写入失败（未取得结果） |
 | 注意 | 本次提交包含两个 TMP 字体图集变化（DingTalk 2.1MB→19.1MB、NotoSansSymbols2 7.7KB→2.1MB），来自工作区既有预览渲染的图集膨胀；如不希望入库，可另做还原 + 重新封存 |
 
