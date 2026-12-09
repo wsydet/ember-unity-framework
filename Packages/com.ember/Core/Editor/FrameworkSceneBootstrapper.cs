@@ -1,5 +1,7 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Reflection;
 using Ember.Basic;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -57,6 +59,10 @@ namespace Ember.Core.Editor
             // 如果其他 Guard（如 PlayModePageDefGuard）已阻止进入 Play，跳过清理
             if (!EditorApplication.isPlayingOrWillChangePlaymode) return;
 
+            // 测试运行器自己管理场景；此时弹出“保存场景”确认会让无人值守的测试永久停住。
+            // 仅跳过测试运行期间的保存/清理，正常进入 Play 仍保留原生确认。
+            if (IsTestRunActive()) return;
+
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
 
             var frameworkPath = FindFrameworkScenePath();
@@ -95,6 +101,35 @@ namespace Ember.Core.Editor
                 }
                 EmberDebug.Log(TAG, $"退出 Play Mode：已恢复 {paths.Length} 个场景。");
             };
+        }
+
+        /// <summary>
+        /// Unity Test Framework 没有公开的运行中查询；TestRunnerApi.IsRunActive 的语义正是
+        /// “是否存在 isRunning 的测试作业”。通过反射读取，避免在测试程序集里维护易失的
+        /// SessionState，也避免让正常 Play 误判。类型不可用时按非测试处理，保留原确认流程。
+        /// </summary>
+        private static bool IsTestRunActive()
+        {
+#if UNITY_INCLUDE_TESTS
+            try
+            {
+                Type apiType = null;
+                foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
+                {
+                    apiType = assembly.GetType("UnityEditor.TestTools.TestRunner.Api.TestRunnerApi", false);
+                    if (apiType != null) break;
+                }
+                if (apiType == null) return false;
+
+                var isRunActive = apiType.GetMethod("IsRunActive", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+                return isRunActive != null && isRunActive.Invoke(null, null) is bool active && active;
+            }
+            catch
+            {
+                // 测试框架内部结构变化时不能阻断正常进入 Play；按非测试处理。
+            }
+#endif
+            return false;
         }
 
         private static string FindFrameworkScenePath()

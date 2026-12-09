@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.30.2] - 2026-12-10
+
+- 修复无人值守测试在进入 Play Mode 时被 Unity 原生“保存场景”确认永久阻塞：`FrameworkSceneBootstrapper.SaveAndCleanScenes` 识别到 Test Runner 正在运行（反射读取 `TestRunnerApi.IsRunActive`）时不再弹确认、不保存也不关闭场景；从编辑器正常进入 Play 仍保留原确认与 FrameworkScene 清理。
+- 新增 `FrameworkSceneBootstrapperEditTests` 回归：真实 Test Runner 运行中检测入口必须返回 true，防止弹窗回归。
+- 本轮只改框架编辑器代码与测试，模板内容、版本与内容哈希不变（visual-novel 0.23.6），第三方依赖与技能 bundle 不变。
+
 ## [0.30.1] - 2026-12-10
 
 - 视觉小说模板新增**步骤序列视图**：内嵌在小说流程窗口的“步骤”行（不新开窗口），台词行与操作轨道组成表格；白键=台词行、行距恒定，黑键=两句台词之间的立绘/移动/镜头/音乐/遮罩/逻辑操作，以节点小框错位画在两行之间，不额外占行距。
