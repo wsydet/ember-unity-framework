@@ -1,0 +1,241 @@
+{
+  "schemaVersion": 1,
+  "frameworkVersion": "0.30.0",
+  "frameworkTag": "v0.30.0",
+  "status": "Per-assembly EditMode verification on Unity 6000.5.4f1: 1585 tests, 0 failed, 1 skipped (Windows symlink permission, Win32 1314). A continuous single-run full suite is aborted by Unity's own domain-reload policy when build-profile fixtures change active scripting defines, so coverage is recorded per assembly plus ordering regression runs (232/232 and 65/65). Release identity is established only when origin/main and the peeled annotated v0.30.0 tag equal the reviewed release commit; candidate preparation does not assert publication. Consumer deployment, Player build and non-Windows verification remain pending.",
+  "unityBaseline": "6000.5.4f1",
+  "manifest": "manifest-0.30.0.json",
+  "coverage": "Framework minor release 0.30.0 unifies shared art-directory/UI-prefab delivery rules and SpriteAtlas maintenance (read-only check, preview, generate/update, current-platform repack, queryable receipts, GUID-preserving migration, consumer candidates, same-id reentry and the encoding-import boundary that only writes owned scripts or the local Embedded framework). Font output moves to a flat directory with Importer.userData identity, plus reuse/ambiguity handling, legacy reference migration and idempotent reruns. Windows template-patch commit projection verifies the five data-phase roots and the final auxiliary target after placement, with deployment-record .meta protection. The package EditMode failures are repaired (build directory dependency, FSM authorization/metadata cache, level/object/room-graph extension preconditions and idle waits, concurrent transaction SessionState gate, LoadScene OneTimeSetUp scene identity, skill rollback ordering). All eight templates are re-sealed through the project center with matching content/sealed hashes and parent pointers. Test infrastructure now treats a deferred script compilation as non-blocking for idle waits and test-only write paths, because build-profile fixtures legitimately request a recompilation that cannot finish during a test run. Loaded development Assets, test fixture leftovers and unrelated dirty files are excluded from the release commit.",
+  "automaticDependencySync": false,
+  "thirdPartyRepository": "https://github.com/wsydet/ember-thirdparty-upm.git",
+  "thirdPartyTag": "ember-v0.11.1",
+  "privateRepositoryAccessRequired": true,
+  "thirdPartyPackages": [
+    {
+      "name": "com.borodar.rainbow-folders",
+      "version": "2.4.5",
+      "path": "com.borodar.rainbow-folders",
+      "tag": "ember-v0.11.1"
+    },
+    {
+      "name": "com.borodar.rainbow-hierarchy",
+      "version": "2.6.5",
+      "path": "com.borodar.rainbow-hierarchy",
+      "tag": "ember-v0.11.1"
+    },
+    {
+      "name": "com.demigiant.dotween",
+      "version": "1.2.815",
+      "path": "com.demigiant.dotween",
+      "tag": "ember-v0.11.1"
+    },
+    {
+      "name": "com.flyingworm.consolepro",
+      "version": "3.9.81",
+      "path": "com.flyingworm.consolepro",
+      "tag": "ember-v0.11.1"
+    },
+    {
+      "name": "com.moremountains.feel",
+      "version": "5.4.1",
+      "path": "com.moremountains.feel",
+      "tag": "feel-v5.4.1"
+    },
+    {
+      "name": "com.ryanindiedev.inputdevicedetector",
+      "version": "1.0.0",
+      "path": "com.ryanindiedev.inputdevicedetector",
+      "tag": "ember-v0.11.1"
+    },
+    {
+      "name": "com.sirenix.odin-inspector",
+      "version": "4.0.3",
+      "path": "com.sirenix.odin-inspector",
+      "tag": "odin-v4.0.3"
+    },
+    {
+      "name": "com.neuecc.unirx",
+      "path": "com.neuecc.unirx",
+      "version": "7.1.1",
+      "tag": "unirx-v7.1.1"
+    }
+  ],
+  "optionalDevelopmentPackages": [
+    "com.coplaydev.unity-mcp",
+    "com.github-glitchenzo.nugetforunity",
+    "com.unity.ide.rider",
+    "com.unity.ide.visualstudio",
+    "com.unity.multiplayer.center",
+    "com.unity.test-framework",
+    "com.borodar.rainbow-folders",
+    "com.borodar.rainbow-hierarchy",
+    "com.flyingworm.consolepro"
+  ],
+  "templates": [
+    {
+      "id": "base",
+      "version": "0.13.6",
+      "frameworkVersion": "0.30.0",
+      "channel": "stable",
+      "parentId": "",
+      "parentVersion": "",
+      "parentContentHash": "",
+      "contentHash": "76054a1d41f84890a72fa222447b8b43",
+      "versionedContentHash": "76054a1d41f84890a72fa222447b8b43"
+    },
+    {
+      "id": "hidden-object",
+      "version": "0.1.5",
+      "frameworkVersion": "0.30.0",
+      "channel": "preview",
+      "parentId": "ui-game",
+      "parentVersion": "0.3.7",
+      "parentContentHash": "d43550f15f718fd8abc771bbe6daa8df",
+      "contentHash": "07850205e132abd99793105c17bbac19",
+      "versionedContentHash": "07850205e132abd99793105c17bbac19"
+    },
+    {
+      "id": "lane-defense-2d",
+      "version": "0.2.5",
+      "frameworkVersion": "0.30.0",
+      "channel": "preview",
+      "parentId": "base",
+      "parentVersion": "0.13.6",
+      "parentContentHash": "76054a1d41f84890a72fa222447b8b43",
+      "contentHash": "7a487bc0c733c3497d25289b96dc2349",
+      "versionedContentHash": "7a487bc0c733c3497d25289b96dc2349"
+    },
+    {
+      "id": "platformer-2d",
+      "version": "0.14.5",
+      "frameworkVersion": "0.30.0",
+      "channel": "preview",
+      "parentId": "base",
+      "parentVersion": "0.13.6",
+      "parentContentHash": "76054a1d41f84890a72fa222447b8b43",
+      "contentHash": "69603150f446ac5eb2cb9f9f507c8f40",
+      "versionedContentHash": "69603150f446ac5eb2cb9f9f507c8f40"
+    },
+    {
+      "id": "source3d-2p5d",
+      "version": "0.7.7",
+      "frameworkVersion": "0.30.0",
+      "channel": "preview",
+      "parentId": "base",
+      "parentVersion": "0.13.6",
+      "parentContentHash": "76054a1d41f84890a72fa222447b8b43",
+      "contentHash": "898ba553aa4aadc1117a241d5714c86c",
+      "versionedContentHash": "898ba553aa4aadc1117a241d5714c86c"
+    },
+    {
+      "id": "topdown-2d",
+      "version": "0.2.5",
+      "frameworkVersion": "0.30.0",
+      "channel": "preview",
+      "parentId": "base",
+      "parentVersion": "0.13.6",
+      "parentContentHash": "76054a1d41f84890a72fa222447b8b43",
+      "contentHash": "cb1f2ab8ed330714fd272315258acc8d",
+      "versionedContentHash": "cb1f2ab8ed330714fd272315258acc8d"
+    },
+    {
+      "id": "ui-game",
+      "version": "0.3.7",
+      "frameworkVersion": "0.30.0",
+      "channel": "preview",
+      "parentId": "base",
+      "parentVersion": "0.13.6",
+      "parentContentHash": "76054a1d41f84890a72fa222447b8b43",
+      "contentHash": "d43550f15f718fd8abc771bbe6daa8df",
+      "versionedContentHash": "d43550f15f718fd8abc771bbe6daa8df"
+    },
+    {
+      "id": "visual-novel",
+      "version": "0.23.5",
+      "frameworkVersion": "0.30.0",
+      "channel": "preview",
+      "parentId": "base",
+      "parentVersion": "0.13.6",
+      "parentContentHash": "76054a1d41f84890a72fa222447b8b43",
+      "contentHash": "9c71780e44e179d59d547c8c558e79f9",
+      "versionedContentHash": "9c71780e44e179d59d547c8c558e79f9"
+    }
+  ],
+  "validation": "Unity MCP on Unity 6000.5.4f1 with embedded com.ember 0.30.0. Script compilation was explicitly requested after each code batch and confirmed by rebuilt assemblies plus changed Ember.Core.Editor MVIDs (b69798a1a -> f928b196 -> 9feb9891 -> f9b7faa2 -> 6e775784 -> 4f532eaf); Console showed 0 non-MCP errors. Full EditMode coverage was executed per assembly, because EmberBuildProfilePersistenceTests changes the active build profile scripting defines and Unity's Test Framework aborts a continuous run at the resulting domain reload: Ember.UI.Tests 814 (813 passed, 1 skipped - file symlink permission Win32 1314), Ember.Core.Fsm.Tests 130 passed, Ember.LevelAuthoring.Tests 53 passed, Ember.BuildPipeline.Editor.Tests 49 passed, ten other package assemblies 424 passed, nine project test assemblies 115 passed. Total 1585 tests, 0 failed, 1 skipped. Ordering regression runs: BuildPipeline+FSM+LevelAuthoring 232 passed; BuildProfile fixture plus five LevelAuthoring fixtures 65 passed. A single continuous full run was attempted three times and each time ended as \"job orphaned after domain reload\" at 1239/1585, which is the documented framework behaviour rather than a test failure. Formal template metadata check on the working tree found all eight templates sealed with contentHash equal to versionedContentHash and parent pointers resolving to the sealed parent versions. No consumer deployment, Player build, non-Windows or modal-dialog verification was performed, and engine import counts are unknown.",
+  "optionalPackageInstallTargets": {
+    "com.borodar.rainbow-folders": "https://github.com/wsydet/ember-thirdparty-upm.git?path=/com.borodar.rainbow-folders#rainbow-folders-v2.4.5",
+    "com.borodar.rainbow-hierarchy": "https://github.com/wsydet/ember-thirdparty-upm.git?path=/com.borodar.rainbow-hierarchy#rainbow-hierarchy-v2.6.5",
+    "com.flyingworm.consolepro": "https://github.com/wsydet/ember-thirdparty-upm.git?path=/com.flyingworm.consolepro#consolepro-v3.9.81",
+    "com.ryanindiedev.inputdevicedetector": "https://github.com/wsydet/ember-thirdparty-upm.git?path=/com.ryanindiedev.inputdevicedetector#inputdevicedetector-v1.0.0",
+    "com.moremountains.feel": "https://github.com/wsydet/ember-thirdparty-upm.git?path=/com.moremountains.feel#feel-v5.4.1",
+    "com.coplaydev.unity-mcp": "https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#v10.3.0"
+  },
+  "aiSkills": {
+    "repository": "https://github.com/wsydet/ember-unity-framework.git",
+    "catalog": ".agents/skills/catalog.json",
+    "revision": "v0.30.0",
+    "skills": [
+      "ember-template-version",
+      "ember-add-font",
+      "ember-template-conflict-recovery",
+      "ember-eui-build",
+      "ember-commit-review",
+      "ember-region-organizer",
+      "ember-solution-design",
+      "ember-package-scan",
+      "ember-generate-doc",
+      "ember-odin-inspector",
+      "ember-doc-maintenance",
+      "ember-odin-capture-style",
+      "ember-ui-normalize",
+      "ember-ui-feature-bind"
+    ],
+    "automaticInstall": true,
+    "minimumUpdaterVersion": "0.14.0",
+    "capabilitiesBySkill": {
+      "ember-template-version": "template-maintenance-v1",
+      "ember-eui-build": "eui-regenerate-v1",
+      "ember-ui-normalize": "eui-regenerate-v1",
+      "ember-ui-feature-bind": "ui-feature-bind-v1"
+    },
+    "templateSkills": [
+      "ember-level-add-background",
+      "ember-level-add-decoration",
+      "ember-level-add-mechanism",
+      "ember-level-add-terrain",
+      "ember-platformer-add-attack",
+      "ember-platformer-add-state",
+      "ember-platformer-replace-animation",
+      "ember-platformer-tune-feel",
+      "ember-vn-custom-node",
+      "ember-vn-edit-skin",
+      "ember-vn-export-story",
+      "ember-vn-generate-save",
+      "ember-vn-import-images",
+      "ember-vn-import-story",
+      "ember-vn-polish-presentation",
+      "ember-vn-replace-images",
+      "ember-vn-sync-images"
+    ],
+    "bundleSourceCommit": "d3e0439b120f166d74e60bf6daf8949de2d55094",
+    "templateSkillUpdaterVersion": "0.14.4",
+    "templateSkillStateSchemaVersion": 3,
+    "minimumFrameworkVersionsBySkill": {
+      "ember-template-version": "0.28.1",
+      "ember-add-font": "0.17.0",
+      "ember-template-conflict-recovery": "0.14.5",
+      "ember-eui-build": "0.13.0",
+      "ember-commit-review": "0.13.0",
+      "ember-region-organizer": "0.13.0",
+      "ember-solution-design": "0.25.1",
+      "ember-package-scan": "0.13.0",
+      "ember-generate-doc": "0.13.0",
+      "ember-odin-inspector": "0.13.0",
+      "ember-doc-maintenance": "0.13.0",
+      "ember-odin-capture-style": "0.13.0",
+      "ember-ui-normalize": "0.25.2",
+      "ember-ui-feature-bind": "0.28.0"
+    }
+  },
+  "thirdPartyTagNote": "Default baseline for unchanged packages; per-package tag takes precedence."
+}

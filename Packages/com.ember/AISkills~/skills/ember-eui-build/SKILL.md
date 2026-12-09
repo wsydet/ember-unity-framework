@@ -16,6 +16,8 @@ description: 使用 Ember UI 开发中心制作正式 EUI Prefab、绑定与用�
 
 命名、目录与图片分类先读取目标工程实际安装包内的 Documentation~/ui/naming-and-paths.md；新分类约定不代表旧包已实现自动分流或迁移。
 
+实际包具有 `Ember.Resource.Editor.EmberArtRules` 时，读取 `Documentation~/resource/art-and-atlas.md`，从 `ReadSnapshot` 解析根/目录GUID/旧字段冲突。BUI、图片导入和脚本共用 `EmberArtImportService.Preview/Apply`；Atlas仅使用登记的owner/用途组和生命周期，经 `EmberAtlasService.Preview` 检查后生成更新或仅重打。预览不导入或保存，已有图保持GUID、切片和平台参数；StaticTexture与RawImage不强改成Atlas Sprite。旧包没有这些API时报告能力缺口，不复制新实现到PackageCache。
+
 ## 编辑器制作流程
 
 有 PSD、工作 PSD、BUI 或现有制作回执时，先读 [美术替换与断点续接](references/artwork-workflow.md)，从已验证的最近阶段进入。普通控件搭建仍走以下流程；不要为了换肤重建有效上游。
