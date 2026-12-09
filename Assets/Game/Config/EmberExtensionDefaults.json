@@ -1,7 +1,7 @@
 {
     "schemaVersion": 2,
-    "ownerTemplateId": "base",
-    "ownerTemplateVersion": "0.10.0",
+    "ownerTemplateId": "visual-novel",
+    "ownerTemplateVersion": "0.22.1",
     "enabled": [],
     "bindings": [
         {

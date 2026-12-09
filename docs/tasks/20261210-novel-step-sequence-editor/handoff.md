@@ -10,7 +10,23 @@
 - 完整证据包：未建立；编译/测试证据以时间戳、MVID 和测试 job id 记录在 `implementation.md` §6
 - 项目 / 当前阶段 / 下一阶段：`ember-unity-framework` / 实施完成（编译 + 定向测试通过，待人工界面签收） / 独立验收
 - 本轮目标与范围：把节点整段执行列表改为**内嵌在小说流程窗口**的**竖排节点卡片**序列，保留原有单步骤参数编辑，支持双击缩略图放大，从所选步骤唤起现有节点试播；不改变剧情 SO/存档/正式运行期默认行为
-- 当前状态：**已重写为 UIElements 竖排节点卡片（台词主线 + 支线缩进块）；缩略图 74/74 有图、无重建闪烁、Console 0 错 0 导入警告、21/21 用例通过；人工界面签收与独立验收未做**
+- 当前状态：**已发布 Ember 0.30.1 / visual-novel 0.23.6**（2026-12-10）。步骤序列视图为表格 + 白键/黑键布局，操作块为节点小框，持续操作同列色带；缩略图 74/74 有图、无重建闪烁、21/21 定向用例通过；模板经项目中心 save+bump 封存。人工界面签收与消费端验收仍未做。
+
+## 发布记录（2026-12-10）
+
+| 项目 | 结果 |
+| --- | --- |
+| 模板保存 | `b3374d87a9754f7bac1266ec34ebf64d`，`completed`，31 个差异落盘 |
+| 模板封存 | `09b447598ee144bd8c1102be4396db30`，visual-novel **0.23.5 → 0.23.6**（patch），contentHash = versionedContentHash = `3fa8ce37755a9faa6084c143d5a706ba` |
+| 框架版本 | `Packages/com.ember/package.json` **0.30.0 → 0.30.1**；release/manifest 声明 `release-0.30.1.json`、`manifest-0.30.1.json` 已生成 |
+| 发布文档 | `docs/dev/release-0.30.1.md`、CHANGELOG、包 README、Dependencies README、framework-progress、upm-migration-plan 指针 |
+| 提交 | `dab646623fe332c3109efd169ad356e1c2bef862`（79 文件） |
+| 标签 | annotated `v0.30.1`（tag 对象 `549c816e…`，peeled = `dab646623…`） |
+| 推送 | `git push --atomic origin HEAD:refs/heads/main refs/tags/v0.30.1` 成功；`ls-remote` 核对 main 与 peeled tag 均为 `dab646623…` |
+| 检查 | 字体配置检查在 working tree 与 HEAD 均 PASS；技能 bundle 检查因 `.agents/skills/ember-vn-generate-save/` 未跟踪目录（前序任务遗留，非本次改动）拒绝；`check-shared-binaries.py` 因沙箱禁止临时目录写入失败（未取得结果） |
+| 注意 | 本次提交包含两个 TMP 字体图集变化（DingTalk 2.1MB→19.1MB、NotoSansSymbols2 7.7KB→2.1MB），来自工作区既有预览渲染的图集膨胀；如不希望入库，可另做还原 + 重新封存 |
+
+任务记录与发布内容的差异：发布提交包含 `docs/tasks/20261210-novel-step-sequence-editor/` 与本记录；发布后再更新本节不会改动已推送的 tag。
 - 有效需求：[requirements.md](requirements.md) 修订 1，R01–R10、AC01–AC11
 - 有效方案：[design.md](design.md) 修订 1
 - 实施 / 验收 / 证据索引：[implementation.md](implementation.md)；验收待另一对话执行

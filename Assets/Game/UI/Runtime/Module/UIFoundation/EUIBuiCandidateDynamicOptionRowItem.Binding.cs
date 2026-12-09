@@ -2,7 +2,7 @@
  * author       : Bingo
  * prefab name  : EUIBuiCandidateDynamicOptionRowItem
  * page name    : 
- * update time  : 2026/10/27 9:12:40
+ * update time  : 2026/12/8 2:19:05
  * ============================================================
  * 本文件为自动生成，请勿修改
 */

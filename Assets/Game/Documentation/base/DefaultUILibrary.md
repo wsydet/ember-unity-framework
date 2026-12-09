@@ -6,7 +6,7 @@
 
 源资产位于 `Assets/GameResource/Resources/UI/Common/Prefabs/`：EUIStandardPage、EUIStandardPopupPage、EUIActionButtonItem、EUIChoiceToggleItem、EUIProgressItem、EUIContentHostItem。配置在 `Assets/Ember/Editor/UILibrary/DefaultLibrary.asset`，入口为 Ember/UI/UI 开发中心 → 公共库。
 
-`UI/Module/UIFoundation/Prefabs/` 下 EUIOptionRowItem 提供图标、标题、选择状态与 SetContent。EUIOptionRowVariantItem 同时演示资源继承和 Binding 继承；EUILibraryPreviewPage / EUILibraryPopupPage 分别为两个页面骨架的真实 Variant。base 的主菜单、设置、玩法、背景、加载、GM 及示例页面均由公共库组件组成；原页面 GUID、Framework 标记和导航保持；Loading 的条／数字绑定已收拢为专用进度条逻辑绑定。示例不接入默认导航。
+`UI/Module/UIFoundation/Prefabs/` 下 EUIOptionRowItem 提供图标、标题、选择状态与 SetContent。EUIOptionRowVariantItem 保持正式复用组件；EUILibraryPreviewPage / EUILibraryPopupPage 是两个页面骨架的真实 Variant，已归 `Assets/GameResource/Samples/UIFoundation/Library/Prefabs/`。base主菜单、设置、玩法、背景、加载、GM由公共运行组件组成；GUID、Framework标记和导航保持。示例由独立场景持有，不接入默认导航或正式Catalog。
 
 公共库目前登记 44 项。S8 补齐 EUITextItem、EUIImageItem、EUIRawImageItem、EUICircleProgressItem、EUIFreeScrollHostItem、EUITransitionSurfaceItem、EUIContinuousSliderItem。它们是 StructureOnly Item，不创建额外的用户逻辑或 Canvas；由宿主绑定具体控件。组件源内部仍使用 Unity UI/TMP 作为实现基础。
 
@@ -29,6 +29,6 @@ DefaultUILibraryBuilder 是本轮初始制作助手，拒绝覆盖已存在资�
 
 GM 的连续倍率与倍率文字由 EUIGMTimeScaleItem（EUIContinuousSliderItem Variant）维护，页面只应用全局时间；状态文字与增强开关分别由 EUIGMStateItem、EUIGMEnhancedToggleItem 维护。圆环 50% 和绿色图片默认效果保存在 EUIGMCircleItem、EUIGMImageItem，页面不再在初始化时覆盖美术参数。
 
-设置页通过 EUISettingsContextItem 展示 SettingsContext；库预览页通过 EUILibraryProgressItem 同步条和百分比；动态列表通过 EUIDynamicSummaryItem 展示数量/选中项，通过 EUIDynamicRowProgressItem 展示行进度。专用 Variant 位于 UI/Module/UIFoundation/Prefabs，逻辑位于 Game/UI/Runtime/Module/UIFoundation。父页面只传递业务数据，嵌套 UILogic 由父级唯一拥有。
+设置页通过正式EUISettingsContextItem展示SettingsContext；库预览页通过Sample的EUILibraryProgressItem同步条和百分比，动态列表通过Sample的EUIDynamicSummaryItem/EUIDynamicRowProgressItem展示数据。示例专属Variant位于Samples/UIFoundation对应用途组，逻辑仍位于Game/UI/Runtime/Module/UIFoundation。父页面只传递数据，嵌套UILogic由父级唯一拥有。
 
 确认/提示弹窗本身已是公共弹窗的专用 Variant，其请求、结果与一次性关闭回调由弹窗负责。主菜单/玩法导航、扩展库页的页面分区切换仍属于页面协调；静态装饰无需额外逻辑。Ownership 示例继续展示明确的两种 Item 所有权。BUI 候选继承正式源，继续制作前重新导出当前契约。

@@ -2,10 +2,8 @@
 using Ember.Core;
 using Ember.UI;
 using Game.UI;
-using System;
-using Cysharp.Threading.Tasks;
-using Game.SceneFlow;
-using UnityEngine.SceneManagement;
+using Game.Narrative;
+using Game.Module;
 
 namespace Game.State
 {
@@ -20,54 +18,55 @@ namespace Game.State
     /// </summary>
     public class GameGameplayState : GameplayState
     {
-        private GameSceneSession _sceneSession;
-        private IDisposable _viewportContext;
-
-        public override async UniTask PrepareEnterAsync(SceneTransitionContext request)
-        {
-            var scene = SceneManager.GetSceneByPath(request.ToScene);
-            if (!scene.IsValid()) scene = SceneManager.GetSceneByName(request.ToScene);
-            var candidate = await GameSceneScope.Require(scene).PrepareAsync(
-                request.Operation.RequestId, request.Args, request.Cancellation);
-            request.PreparedArgs = candidate;
-            candidate.ReleaseOnFailedTransitionAsync(request.Operation).Forget();
-        }
-
-        public override UniTask AbortPrepareAsync(SceneTransitionContext request)
-        {
-            (request.PreparedArgs as GameSceneSession)?.Dispose();
-            return UniTask.CompletedTask;
-        }
-
+        private NarrativeModule _narrative;
+        private System.IDisposable _viewportContext;
+        private long _entryVersion;
         // [EmberManaged:begin OnGameplayEnter]
         protected override void OnGameplayEnter(object args)
         // [EmberManaged:end]
         {
             base.OnGameplayEnter(args);
-            _sceneSession = args as GameSceneSession
-                ?? throw new InvalidOperationException("Gameplay 必须通过请求级场景准备进入。");
-            try
+            long entry = ++_entryVersion;
+            if (!EmberModuleCollector.Instance.TryGetModule(out _narrative))
+                throw new System.InvalidOperationException("NarrativeModule 未装配");
+            if (args is NovelPreparedGameRequest prepared) _narrative.BeginPrepared(prepared.Session);
+            else _narrative.Begin(args as NovelNewGameRequest ?? new NovelNewGameRequest(), NovelSaveUI.Catalog);
+            _narrative.PreparingEntryUnderCover = NovelSaveUI.IsStarting;
+            _viewportContext?.Dispose();
+            _viewportContext = EUIAppearanceBootstrap.EnterUIViewport();
+            _narrative.MenuRequested += ReturnToMenu;
+            _narrative.FatalRestoreError += ReportRestoreError;
+            var session = _narrative.Session;
+            NovelSaveUI.Module?.Track(session);
+            EUIManager.Instance.ShowMainPage(GamePages.EUINovelReaderPage, session, page =>
             {
-                _sceneSession.Start();
-                _viewportContext = EUIAppearanceBootstrap.EnterSceneViewport();
-                EUIManager.Instance.ShowMainPage(GamePages.EUIGamePlayPage);
-            }
-            catch { _viewportContext?.Dispose(); _viewportContext = null; _sceneSession.Dispose(); _sceneSession = null; throw; }
+                if (entry != _entryVersion || session.IsDisposed)
+                { if (page != null) EUIManager.Instance.ClosePage(page); return; }
+                if (page == null) { NovelSaveUI.Module?.ReportMessage("阅读页面加载失败，存档文件已保留"); ReturnToMenu(); return; }
+                if (args is NovelPreparedGameRequest)
+                {
+                    try { session.CommitRestore(session.View); NovelSaveUI.Module?.ReportMessage("读档成功"); }
+                    catch (System.Exception ex) { NovelSaveUI.Module?.ReportMessage("恢复提交失败：" + ex.Message); ReturnToMenu(); }
+                }
+            }, () => entry == _entryVersion && !session.IsDisposed);
         }
 
         // [EmberManaged:begin OnGameplayExit]
         protected override void OnGameplayExit()
         // [EmberManaged:end]
         {
-            try { _sceneSession?.Dispose(); }
-            finally
-            {
-                _sceneSession = null;
-                _viewportContext?.Dispose(); _viewportContext = null;
-                EUIManager.Instance.CloseAllPopups();
-                EUIManager.Instance.ClosePageByDef(GamePages.EUIGamePlayPage);
-                base.OnGameplayExit();
-            }
+            _viewportContext?.Dispose(); _viewportContext = null;
+            EUIManager.Instance.CloseAllPopups();
+            NovelSaveUI.Module?.CancelLoad(); NovelSaveUI.Module?.Track(null);
+            ++_entryVersion;
+            if (_narrative != null) { _narrative.MenuRequested -= ReturnToMenu; _narrative.FatalRestoreError -= ReportRestoreError; _narrative.EndSession(); }
+            EUIManager.Instance.ClosePageByDef(GamePages.EUINovelReaderPage);
+            _narrative = null;
+            base.OnGameplayExit();
         }
+        protected override void OnGameplayPause() { _narrative?.Session?.Pause("GameplayOverlay"); }
+        protected override void OnGameplayResume() { _narrative?.Session?.Resume("GameplayOverlay"); }
+        private void ReturnToMenu() => GameLauncher.Instance.Fsm.TransitionTo<MainState>();
+        private void ReportRestoreError(string message) => NovelSaveUI.Module?.ReportMessage("恢复后发生错误，已返回菜单，存档文件已保留：" + message);
     }
 }

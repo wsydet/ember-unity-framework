@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b5095f69f200de741b8c227a4421ffaf, type: 3}
   m_Name: EUIAppearance
   m_EditorClassIdentifier: Assembly-CSharp::Game.UI.EUIAppearanceConfig
-  _commonSkin: 1
+  _commonSkin: 0
   _gmPresentation: 1

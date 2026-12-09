@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe5a814844675894180b57c3ec41a9ec, type: 3}
   m_Name: EmberFontSkins
   m_EditorClassIdentifier: Ember.UIExtension.Runtime::Ember.UIExtension.EmberFontSkinCatalog
-  DefaultSkinId: 1
+  DefaultSkinId: 2
   NextSkinId: 6
   NextSlotId: 4
   Slots:

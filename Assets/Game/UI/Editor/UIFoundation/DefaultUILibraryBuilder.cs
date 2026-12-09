@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Ember.Core.Editor;
+using Ember.Resource;
+using Ember.Resource.Editor;
 using Ember.UI;
 using Ember.UIExtension;
 using Ember.UIExtension.Editor;
@@ -18,10 +20,10 @@ namespace Game.UI.Editor
     public static class DefaultUILibraryBuilder
     {
         #region 内部参数
-        private const string Common = "Assets/GameResource/Resources/UI/Common/Prefabs/";
-        private const string Module = "Assets/GameResource/Resources/UI/Module/UIFoundation/Prefabs/";
-        private const string Atlas = "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/";
-        private const string Background = "Assets/GameResource/Resources/UI/Common/StaticTexture/DefaultLight/Background.png";
+        private static string Common => EmberArtRules.ResolveUIRoot() + "/Common/Prefabs/";
+        private static string Module => EmberArtRules.ResolveUIRoot() + "/Module/UIFoundation/Prefabs/";
+        private static string Atlas => EmberArtRules.ResolveUIRoot() + "/Common/Atlas/DefaultLight/";
+        private static string Background => EmberArtRules.ResolveUIRoot() + "/Common/StaticTexture/DefaultLight/Background.png";
         private static TMP_FontAsset _font;
         private static Sprite _round;
         private static readonly Color Ink = new Color32(29,29,31,255);
@@ -38,9 +40,9 @@ namespace Game.UI.Editor
             foreach (var request in requests)
                 if (!EUICreationService.TryBuildPlan(request, out _, out var preflight)) throw new InvalidOperationException(preflight.Error);
             if (AssetDatabase.LoadAssetAtPath<EUILibrary>(EUILibraryService.DefaultPath)) throw new InvalidOperationException("默认库已存在；不重复制作。");
-            _font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/GameResource/Resources/UI/Common/Fonts/DefaultLight/DefaultLightSans.asset");
+            _font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(EmberArtRules.ResolveUIRoot() + "/Common/Fonts/DefaultLight/DefaultLightSans.asset");
             ImportImage(Background, false);
-            ImportImage("Assets/GameResource/Resources/UI/Common/StaticTexture/DefaultLight/EmptyState.png", true);
+            ImportImage(EmberArtRules.ResolveUIRoot() + "/Common/StaticTexture/DefaultLight/EmptyState.png", true);
             MakeRound();
             var paths = new List<string>();
             foreach (var request in requests.Take(7))
@@ -65,7 +67,7 @@ namespace Game.UI.Editor
                 Edit(created.PrefabPath, root => Preview(root, request.PrefabName.Contains("Popup")));
                 Regenerate(created.PrefabPath);
             }
-            AssetDatabase.SaveAssets();
+            AssetDatabase.SaveAssetIfDirty(library);
             var errors = EUILibraryService.Validate(library);
             if (errors.Count > 0) throw new InvalidOperationException(string.Join("\n", errors));
             EUILibraryService.GenerateCatalog(library);
@@ -114,6 +116,8 @@ namespace Game.UI.Editor
             var isPage = name.EndsWith("Page", StringComparison.Ordinal);
             var generated = name == "EUIOptionRowItem" || name.StartsWith("EUILibrary", StringComparison.Ordinal);
             return new EUICreationRequest { PrefabName = name, ClassName = name, PageName = name,
+                Delivery = name.StartsWith("EUILibrary", StringComparison.Ordinal) ? EmberArtDelivery.Sample : EmberArtDelivery.Runtime,
+                DeliveryOwner = "base", DeliveryGroup = name.StartsWith("EUILibrary", StringComparison.Ordinal) ? "Library" : "",
                 ClassPath = "Module/UIFoundation", Role = isPage ? EUIBindingRole.Page : EUIBindingRole.Item,
                 CodePathMode = generated ? EUIBinding.CodePathMode.Business : EUIBinding.CodePathMode.Framework,
                 StructureOnly = !generated, PageType = name.Contains("Popup") ? PageType.Popup : PageType.MainPage,
@@ -133,26 +137,27 @@ namespace Game.UI.Editor
         }
         private static void ImportImage(string path, bool alpha)
         {
-            AssetDatabase.ImportAsset(path);
-            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
-            importer.textureType = TextureImporterType.Sprite; importer.spriteImportMode = SpriteImportMode.Single;
-            importer.alphaIsTransparency = alpha; importer.mipmapEnabled = false; importer.maxTextureSize = 2048;
-            importer.textureCompression = TextureImporterCompression.Uncompressed; importer.filterMode = FilterMode.Bilinear;
-            importer.spritePixelsPerUnit = 100; importer.SaveAndReimport();
+            // Existing images retain their GUID and importer settings.
+            EmberArtImportService.Apply(EmberArtImportService.Preview(path, path, true, Vector4.zero));
         }
         private static void MakeRound()
         {
             // 确定性可伸缩几何，不替代背景/插画的 imagegen 素材。
             var path = Atlas + "RoundedSurface.png";
+            if (File.Exists(path)) { ImportImage(path, true); _round = AssetDatabase.LoadAssetAtPath<Sprite>(path); return; }
             var texture = new Texture2D(64,64,TextureFormat.RGBA32,false);
             for (var y=0;y<64;y++) for (var x=0;x<64;x++)
             {
                 var dx = Mathf.Max(Mathf.Abs(x-31.5f)-15.5f,0); var dy = Mathf.Max(Mathf.Abs(y-31.5f)-15.5f,0);
                 texture.SetPixel(x,y,new Color(1,1,1,Mathf.Clamp01(16-Mathf.Sqrt(dx*dx+dy*dy))));
             }
-            texture.Apply(); File.WriteAllBytes(path,texture.EncodeToPNG()); UnityEngine.Object.DestroyImmediate(texture);
-            ImportImage(path,true);
-            var importer=(TextureImporter)AssetImporter.GetAtPath(path); importer.spriteBorder=new Vector4(18,18,18,18); importer.SaveAndReimport();
+            var temporary = Path.GetTempFileName();
+            try
+            {
+                texture.Apply(); File.WriteAllBytes(temporary, texture.EncodeToPNG());
+                EmberArtImportService.Apply(EmberArtImportService.Preview(temporary, path, true, new Vector4(18,18,18,18)));
+            }
+            finally { File.Delete(temporary); UnityEngine.Object.DestroyImmediate(texture); }
             _round=AssetDatabase.LoadAssetAtPath<Sprite>(path);
         }
         private static RectTransform Rect(string name, Transform parent, float w, float h)
@@ -264,7 +269,7 @@ namespace Game.UI.Editor
             var disabled=Nest("EUIActionButtonItem",content,new Vector2(-370,44),new Vector2(280,48)); disabled.name="Disabled"; disabled.GetComponent<EUIButtonEx>().interactable=false; disabled.GetComponent<EUIButtonEx>().Label.text="Unavailable";
             var toggle=Nest("EUIChoiceToggleItem",content,new Vector2(-370,-28),new Vector2(280,56)); toggle.name="Choice"; toggle.GetComponent<Toggle>().isOn=true;
             var progress=Nest("EUIProgressItem",content,new Vector2(-350,-105),new Vector2(320,40));
-            var empty=Rect("EmptyState",content,210,150); empty.anchoredPosition=new Vector2(330,110); var image=empty.gameObject.AddComponent<Image>(); image.sprite=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/GameResource/Resources/UI/Common/StaticTexture/DefaultLight/EmptyState.png"); image.preserveAspect=true; image.raycastTarget=false;
+            var empty=Rect("EmptyState",content,210,150); empty.anchoredPosition=new Vector2(330,110); var image=empty.gameObject.AddComponent<Image>(); image.sprite=AssetDatabase.LoadAssetAtPath<Sprite>(EmberArtRules.ResolveUIRoot() + "/Common/StaticTexture/DefaultLight/EmptyState.png"); image.preserveAspect=true; image.raycastTarget=false;
             var host=Nest("EUIContentHostItem",content,new Vector2(100,-70),new Vector2(440,240));
             for(var i=0;i<6;i++) { var row=Nest("EUIOptionRowItem",host.transform.Find("Viewport/Content"),Vector2.zero,new Vector2(400,56)); row.name="Option"+i; row.GetComponent<EUIToggleEx>().Label.text="Option "+(i+1); var layout=row.AddComponent<LayoutElement>(); layout.preferredHeight=56; }
             foreach(var component in root.GetComponentsInChildren<Component>(true)) if(component && PrefabUtility.IsPartOfPrefabInstance(component)) PrefabUtility.RecordPrefabInstancePropertyModifications(component);

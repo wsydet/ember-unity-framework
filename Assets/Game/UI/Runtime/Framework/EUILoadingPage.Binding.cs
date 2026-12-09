@@ -2,7 +2,7 @@
  * author       : Bingo
  * prefab name  : EUILoadingPage
  * page name    : EUILoadingPage
- * update time  : 2026/11/20 19:05:46
+ * update time  : 2026/11/22 2:17:23
  * ============================================================
  * 本文件为自动生成，请勿修改
 */
@@ -20,7 +20,7 @@ namespace Game.UI
         private CanvasGroup Cg_Progress;
 
         /// <summary>
-        /// Animator/m_TransitionBlock/Effect
+        /// Animator/m_TransitionBlock
         /// </summary>
         private Component TransitionBlock;
 
