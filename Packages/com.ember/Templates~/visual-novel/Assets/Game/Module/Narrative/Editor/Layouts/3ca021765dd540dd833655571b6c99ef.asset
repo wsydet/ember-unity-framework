@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: 3ca021765dd540dd833655571b6c99ef
   m_EditorClassIdentifier: Game.Narrative.Editor::Game.Narrative.Editor.NarrativeGraphLayout
   _chapterGuid: 3ca021765dd540dd833655571b6c99ef
+  _collapsedFlows: []
   _positions:
   - _nodeId: last_light_ch01
-    _position: {x: -0, y: 0}
+    _position: {x: 0, y: 0}

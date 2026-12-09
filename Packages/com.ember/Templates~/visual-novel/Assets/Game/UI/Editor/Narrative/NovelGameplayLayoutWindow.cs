@@ -444,6 +444,8 @@ namespace Game.UI.Editor
         #region 外部方法
         public static void Open() { if (CanOpen()) GetWindow<NovelGameplayLayoutWindow>().Show(); }
         public static bool CanOpen() => CanEdit(out _);
+        /// <summary>静态缩略图渲染复用正式阅读页 Prefab；只读加载，不进入 Prefab Mode。</summary>
+        public static GameObject LoadReaderPreviewPrefab() => AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
         public override void SaveChanges()
         {
             if (!_contents || !CanEdit(out _message)) return;

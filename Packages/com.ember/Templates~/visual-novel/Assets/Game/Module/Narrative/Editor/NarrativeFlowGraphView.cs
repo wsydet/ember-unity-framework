@@ -16,6 +16,7 @@ namespace Game.Narrative.Editor
         private readonly Action<NarrativeNodeSO> _selected;
         private readonly Action<Action> _edit;
         private readonly Action<Vector2, Vector2> _search;
+        private readonly Action<NarrativeNodeSO> _openSequence;
         private NarrativeChapterSO _chapter;
         private bool _building;
         private bool _editable;
@@ -39,9 +40,16 @@ namespace Game.Narrative.Editor
                 EnableInClassList("narrative-related", related);
                 _relatedLabel.style.display = related ? DisplayStyle.Flex : DisplayStyle.None;
             }
-            internal FlowNode(NarrativeNodeSO model, NarrativeChapterSO chapter, NarrativeTableCatalog catalog, bool editable)
+            internal FlowNode(NarrativeNodeSO model, NarrativeChapterSO chapter, NarrativeTableCatalog catalog, bool editable, Action<NarrativeNodeSO> openSequence = null)
             {
                 Model = model; viewDataKey = model.NodeId;
+                // 双击节点进入独立的步骤序列子界面；单击仍然只选中，不破坏画布多选/框选。
+                if (openSequence != null)
+                    RegisterCallback<MouseDownEvent>(e =>
+                    {
+                        if (e.button != 0 || e.clickCount != 2) return;
+                        e.StopImmediatePropagation(); openSequence(model);
+                    });
                 title = (chapter.Entry == model ? "开始 · " : "") + (model is NarrativeJumpSO ? "跳转点" : model is NarrativeReceiverSO ? "接收点" : model is NarrativeFlowCallSO ? "流程调用" : model is NarrativeFlowStartSO ? "流程开始" : model is NarrativeFlowReturnSO ? "流程结束" : model is NarrativeChoiceSO ? "玩家选择" : model is NarrativeBranchSO ? "条件分支" : model is NarrativeEndingSO ? "结局" : model is NarrativeChapterExitSO ? "转到下一章" : "对话段") + " · " + model.name;
                 tooltip = model.NodeId;
                 style.width = 260;
@@ -161,9 +169,10 @@ namespace Game.Narrative.Editor
         #endregion
         // --------------------------------------------------------
         #region 外部方法
-        public NarrativeFlowGraphView(Action<NarrativeNodeSO> selected, Action<Action> edit, Action<Vector2, Vector2> search)
+        public NarrativeFlowGraphView(Action<NarrativeNodeSO> selected, Action<Action> edit, Action<Vector2, Vector2> search,
+            Action<NarrativeNodeSO> openSequence = null)
         {
-            _selected = selected; _edit = edit; _search = search;
+            _selected = selected; _edit = edit; _search = search; _openSequence = openSequence;
             style.flexGrow = 1; focusable = true;
             SetupZoom(.1f, 3f);
             var grid = new GridBackground(); grid.StretchToParentSize(); Insert(0, grid);
@@ -238,7 +247,7 @@ namespace Game.Narrative.Editor
                 foreach (var model in chapter.Nodes)
                 {
                     if (!model || _nodes.ContainsKey(model)) continue;
-                    var node = new FlowNode(model, chapter, catalog, _editable);
+                    var node = new FlowNode(model, chapter, catalog, _editable, _openSequence);
                     node.SetPosition(new Rect(layout ? layout.GetPosition(model.NodeId, index) : defaultPositions[model], new Vector2(260, 160)));
                     _nodes.Add(model, node); AddElement(node); index++;
                 }

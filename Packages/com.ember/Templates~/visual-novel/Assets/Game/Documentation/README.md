@@ -4,6 +4,7 @@
 
 - [基础模板文档](base/README.md)：基础业务骨架与可选模块。
 - [视觉小说模板文档](visual-novel/README.md)：功能范围、剧情与存档设计、分阶段实施和验收。
+- [视觉小说模板术语字典](visual-novel/Glossary.md)：作者侧术语（含步骤序列的白键 / 黑键）；框架通用术语仍查包内 `Documentation~/maintenance/glossary.md`。
 
 派生模板在本目录下使用自己的模板 ID 建立专属子目录，并在本入口追加链接。
 继承的 `base/` 文档保留；派生业务内容不反向写入基础模板。

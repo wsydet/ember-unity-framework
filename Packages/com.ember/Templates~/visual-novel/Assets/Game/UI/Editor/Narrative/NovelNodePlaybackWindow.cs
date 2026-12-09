@@ -20,6 +20,7 @@ namespace Game.UI.Editor
         [SerializeField] private NarrativeStorySO _story;
         [SerializeField] private bool _automatic = true, _muted, _useContext, _showSetup = true;
         [SerializeField] private string _backgroundKey;
+        [SerializeField] private string _startCommandId;
         [SerializeField] private int _multiplier = 1, _resolution;
         [SerializeField] private bool _showActors = true, _showVariables = true;
         [SerializeField] private List<NovelPlaybackActor> _actors = new()
@@ -361,8 +362,8 @@ namespace Game.UI.Editor
             {
                 ReleaseSession(); LoadTables(); BuildStage();
                 var initial = InitialCommands(); ShowInitialFrame();
-                _data = _continuous ? NovelPlaybackStory.ForFlow(_node, _chapter, _story, initial, _variables) :
-                    new NovelPlaybackStory((NarrativeDialogueSO)_node, _chapter, _story, initial, _variables);
+                _data = _continuous ? NovelPlaybackStory.ForFlow(_node, _chapter, _story, initial, _variables, _startCommandId) :
+                    new NovelPlaybackStory((NarrativeDialogueSO)_node, _chapter, _story, initial, _variables, _startCommandId);
                 _audio = new NovelPlaybackAudio(_host.transform); _audio.SetMuted(_muted);
                 // 同一个对象既是通用音频输出，也是分段 BGM 通道：试播因此与正式运行期走同一条分段链路。
                 _session = new NovelSession(new NovelNewGameRequest("editor-preview"), () => _catalog, _data, _audio, _audio);
@@ -370,6 +371,7 @@ namespace Game.UI.Editor
                 _session.SetReadingMultiplier(_multiplier);
                 _frame = 0; _paused = false; _changed = false; _sourceJson = SourceJson;
                 _lastTime = EditorApplication.timeSinceStartup; _message = null;
+                if (_data != null && !string.IsNullOrEmpty(_data.SeekNotice)) _message = _data.SeekNotice;
             }
             catch (Exception ex) { ReleaseSession(); ReleaseStage(); _message = "无法开始试播：" + ex.Message; }
             Repaint();
@@ -440,13 +442,14 @@ namespace Game.UI.Editor
         // --------------------------------------------------------
         #region 外部方法
         public static void Play(NarrativeNodeSO node, NarrativeChapterSO chapter, NarrativeStorySO story,
-            Action<NarrativeError> locate = null, bool continuous = false)
+            Action<NarrativeError> locate = null, bool continuous = false, string startCommandId = null)
         {
             if (!NovelGameplayLayoutWindow.CanOpen()) return;
             var window = GetWindow<NovelNodePlaybackWindow>();
             bool contextChanged = window._chapter != chapter || window._story != story || window._node != node;
             window._node = node; window._chapter = chapter; window._story = story; window._locate = locate;
             window._continuous = continuous || node is not NarrativeDialogueSO;
+            window._startCommandId = startCommandId;
             if (contextChanged) window.ResetVariables();
             window.Show(); window.StartPlayback();
         }

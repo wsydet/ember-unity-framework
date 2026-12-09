@@ -33,6 +33,8 @@ namespace Game.UI.Editor
         public NarrativeStorySO Story { get; private set; }
         public NarrativeDialogueSO Dialogue { get; private set; }
         public string DrainCommandId { get; private set; }
+        /// <summary>起点静默快进的说明文字；没有起点或无法快进时为 null。</summary>
+        public string SeekNotice { get; private set; }
         [Serializable] private sealed class Commands { public List<NovelCommand> _commands; }
         [Serializable] private sealed class Variables { public List<NovelVariable> _variables; }
         [Serializable] private sealed class Globals { public List<NovelVariable> _globals; }
@@ -81,9 +83,12 @@ namespace Game.UI.Editor
 
         /// <summary>Continuous audition through the real executor. Internal selections start at their flow entry.</summary>
         public static NovelPlaybackStory ForFlow(NarrativeNodeSO source, NarrativeChapterSO chapter, NarrativeStorySO story,
-            IEnumerable<NovelCommand> initialCommands = null, IEnumerable<NovelPlaybackVariable> variables = null)
+            IEnumerable<NovelCommand> initialCommands = null, IEnumerable<NovelPlaybackVariable> variables = null,
+            string startCommandId = null)
         {
             var preview = new NovelPlaybackStory();
+            if (!string.IsNullOrEmpty(startCommandId))
+                preview.SeekNotice = "流程 / 内部节点从所属流程入口开始播放，已忽略起点步骤。";
             try
             {
                 if (!source || !chapter || !chapter.Nodes.Contains(source) || (story && !story.Chapters.Contains(chapter)))
@@ -150,7 +155,8 @@ namespace Game.UI.Editor
         }
 
         public NovelPlaybackStory(NarrativeDialogueSO source, NarrativeChapterSO chapter, NarrativeStorySO story,
-            IEnumerable<NovelCommand> initialCommands = null, IEnumerable<NovelPlaybackVariable> variables = null)
+            IEnumerable<NovelCommand> initialCommands = null, IEnumerable<NovelPlaybackVariable> variables = null,
+            string startCommandId = null)
         {
             try
             {
@@ -165,6 +171,12 @@ namespace Game.UI.Editor
                 Set(ending, "_chapterId", chapter.ChapterId); Set(ending, "_nodeId", prefix + "-end"); Set(ending, "_endingId", prefix);
                 Ref(Dialogue, "_next", ending);
                 var commands = Dialogue.Commands.Select(c => c == null ? null : JsonUtility.FromJson<NovelCommand>(JsonUtility.ToJson(c))).ToList();
+                if (!string.IsNullOrEmpty(startCommandId))
+                {
+                    var seek = NovelPlaybackSeek.Trim(commands, startCommandId);
+                    commands = seek.Commands;
+                    SeekNotice = seek.Notice;
+                }
                 var actionIds = commands.Where(c => c != null && (NovelActorRules.IsAction(c.Kind) || NovelMediaRules.IsAudio(c.Kind)) && !string.IsNullOrWhiteSpace(NovelMediaRules.ActionId(c)))
                     .Select(c => NovelMediaRules.ActionId(c)).Distinct().ToArray();
                 DrainCommandId = prefix + "-drain";

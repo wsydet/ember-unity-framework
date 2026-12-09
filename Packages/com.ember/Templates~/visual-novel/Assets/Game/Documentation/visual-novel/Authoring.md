@@ -185,6 +185,15 @@ Schema 4 接受 Schema 1–3，补默认无遮罩；旧剧情指纹不变。E2 �
 
 试播音频使用独立 AudioSource / PlayableGraph，通过 INovelAudio 接入，不调用全局 AudioUtil 停止其他编辑器预览，也不调用 EmberAudioManager。播放、暂停和销毁基于 [Unity PlayableGraph API](https://docs.unity3d.com/cn/6000.0/ScriptReference/Playables.PlayableGraph.html)，音频输出接口见 [Unity AudioPlayableOutput](https://docs.unity3d.com/cn/6000.0/ScriptReference/Audio.AudioPlayableOutput.html)。本批测试修复后用户已确认“通过”，证据与边界见 [编辑工具收束记录](Implementation.md#编辑工具测试通过与文档收束)；实际听音不以状态测试替代。
 
+## 步骤序列视图（白键 / 黑键）
+
+选中对话段后，在「章节」下面那一行「步骤」里点「步骤序列」（或双击节点）进入；它占用章节画布区域，用「返回章节画布」退出。
+
+- 台词按行排列（白键），每行带该句完成后的静态缩略图；两句台词之间的立绘/移动/镜头/音乐/遮罩/逻辑操作以节点小框（黑键）错位放在两行之间，**不额外占行距**。
+- 同一轨道的相邻操作之间用色带连接，表示这段操作的持续范围；缩略图只画在白键行，双击可放大。
+- 单击白键或黑键都会在右栏显示该步原有参数；改完点「刷新预览」更新缩略图，「从这里试播」从选中步骤起播（前置步骤静默快进；前置含自定义节点时会提示并回退到节点开头）。
+- 白键、黑键、操作轨道、持续色带的定义见[术语字典](Glossary.md#步骤序列白键与黑键)。
+
 ## E3：粒子与声音编排
 
 1. 粒子键是 `Resources/Effects/Narrative/<键>.prefab` 中的文件名，不带路径或扩展名，不建立新配表。首批是根节点单个 Local ParticleSystem，使用归一化 XY 单位；支持简单有色矩形粒子。纹理图集、原生粒子材质、3D 网格、拖尾、子发射器、碰撞、脚本与自带音源不在本批契约内。正式阅读页将粒子数据绘制到既有 EUI 背景 Item 的运行副本，避免 ScreenSpaceOverlay 看不到原生 Renderer；不需要另建 Canvas/Camera/Manager。

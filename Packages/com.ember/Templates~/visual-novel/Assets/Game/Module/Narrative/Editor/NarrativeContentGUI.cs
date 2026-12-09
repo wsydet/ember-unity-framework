@@ -168,6 +168,35 @@ namespace Game.Narrative.Editor
                 EditorGUILayout.HelpBox("第 " + (j + 1) + " 项「" + wait + "」在本节点此前没有启动过：可能属于后续步骤、未走分支或已被改名；运行到这里会报「等待的动作尚未启动」。", MessageType.Warning);
             }
         }
+        // 动作接管提示：列表入口与序列详情共用同一份规则，避免两处漂移。
+        private static void TakeoverWarnings(SerializedProperty item, SerializedProperty list, int index)
+        {
+            if (item == null || list == null || index < 0 || index >= list.arraySize) return;
+            var currentKind = (NovelCommandKind)item.FindPropertyRelative("_kind").enumValueIndex;
+            if (!NovelActorRules.IsAction(currentKind)) return;
+            for (int j = index - 1; j >= 0; j--)
+            {
+                var earlier = list.GetArrayElementAtIndex(j);
+                var priorKind = (NovelCommandKind)earlier.FindPropertyRelative("_kind").enumValueIndex;
+                if (priorKind == NovelCommandKind.WaitActions) break;
+                bool maskPair = (priorKind == NovelCommandKind.Cover || priorKind == NovelCommandKind.Flash) &&
+                    (currentKind == NovelCommandKind.Cover || currentKind == NovelCommandKind.Flash);
+                if ((!maskPair && priorKind != currentKind) || !earlier.FindPropertyRelative("_parallel").boolValue) continue;
+                if (NovelScreenRules.IsAction(currentKind))
+                {
+                    if (maskPair || earlier.FindPropertyRelative("_targetKind").enumValueIndex == item.FindPropertyRelative("_targetKind").enumValueIndex &&
+                        (item.FindPropertyRelative("_targetKind").enumValueIndex != (int)NovelTargetKind.Character ||
+                        earlier.FindPropertyRelative("_instanceId").stringValue == item.FindPropertyRelative("_instanceId").stringValue))
+                    { EditorGUILayout.HelpBox("可能接管第 " + (j + 1) + " 步的同属性画面动作。", MessageType.Warning); break; }
+                    continue;
+                }
+                if ((priorKind != NovelCommandKind.Opacity && earlier.FindPropertyRelative("_instanceId").stringValue == item.FindPropertyRelative("_instanceId").stringValue) ||
+                    priorKind == NovelCommandKind.Opacity && earlier.FindPropertyRelative("_targetKind").enumValueIndex == item.FindPropertyRelative("_targetKind").enumValueIndex &&
+                    (item.FindPropertyRelative("_targetKind").enumValueIndex != (int)NovelTargetKind.Character ||
+                    earlier.FindPropertyRelative("_instanceId").stringValue == item.FindPropertyRelative("_instanceId").stringValue))
+                { EditorGUILayout.HelpBox("可能接管第 " + (j + 1) + " 步仍在运行的同属性动作；请确认这是预期行为。", MessageType.Warning); break; }
+            }
+        }
         private static void Command(SerializedProperty item, NarrativeTableCatalog catalog, SerializedProperty commands = null, int stepIndex = -1)
         {
             var previousKind = (NovelCommandKind)item.FindPropertyRelative("_kind").enumValueIndex;
@@ -559,6 +588,40 @@ namespace Game.Narrative.Editor
         #endregion
         // --------------------------------------------------------
         #region 外部方法
+        /// <summary>枚举显示名；越界值不抛异常，未知类型如实显示原始数值。</summary>
+        internal static string KindLabel(NovelCommandKind kind)
+            => (int)kind >= 0 && (int)kind < CommandNames.Length ? CommandNames[(int)kind] : "未知类型（" + (int)kind + "）";
+
+        /// <summary>单条步骤摘要：列表入口与序列轨道共用同一份规则，不复制第二套字段语义。</summary>
+        internal static string Describe(SerializedProperty item, NarrativeTableCatalog catalog)
+        {
+            if (item == null) return string.Empty;
+            var kind = (NovelCommandKind)item.FindPropertyRelative("_kind").enumValueIndex;
+            if (!NarrativeStepTracks.IsKnown(kind)) return "未知类型（" + (int)kind + "）";
+            string summary = Summary(item, true, catalog);
+            return KindLabel(kind) + " · " + summary;
+        }
+
+        /// <summary>可嵌入的单步骤编辑器：序列视图右侧详情复用现有字段、提示与接管校验。</summary>
+        internal static void DrawStepDetail(SerializedObject data, NarrativeDialogueSO node, NarrativeTableCatalog catalog, int index)
+        {
+            if (data == null) return;
+            var list = data.FindProperty("_commands");
+            if (list == null || index < 0 || index >= list.arraySize)
+            {
+                EditorGUILayout.HelpBox("该节点没有可编辑的段内步骤。", MessageType.None);
+                return;
+            }
+            data.UpdateIfRequiredOrScript();
+            using (new EditorGUI.DisabledScope(!NarrativeGraphModel.CanEdit(node)))
+            {
+                var item = list.GetArrayElementAtIndex(index);
+                Command(item, catalog, list, index);
+                TakeoverWarnings(item, list, index);
+            }
+            data.ApplyModifiedProperties();
+        }
+
         internal static void Draw(UnityEngine.Object asset, NarrativeSnapshot snapshot, NarrativeTableCatalog catalog = null)
         {
             if (!asset) return;
@@ -672,30 +735,7 @@ namespace Game.Narrative.Editor
                             if (commands)
                             {
                                 Command(item, catalog, list, i);
-                                if (NovelActorRules.IsAction((NovelCommandKind)item.FindPropertyRelative("_kind").enumValueIndex))
-                                    for (int j = i - 1; j >= 0; j--)
-                                    {
-                                        var earlier = list.GetArrayElementAtIndex(j);
-                                        var priorKind = (NovelCommandKind)earlier.FindPropertyRelative("_kind").enumValueIndex;
-                                        if (priorKind == NovelCommandKind.WaitActions) break;
-                                        var currentKind = (NovelCommandKind)item.FindPropertyRelative("_kind").enumValueIndex;
-                                        bool maskPair = (priorKind == NovelCommandKind.Cover || priorKind == NovelCommandKind.Flash) &&
-                                            (currentKind == NovelCommandKind.Cover || currentKind == NovelCommandKind.Flash);
-                                        if ((!maskPair && priorKind != currentKind) || !earlier.FindPropertyRelative("_parallel").boolValue) continue;
-                                        if (NovelScreenRules.IsAction(currentKind))
-                                        {
-                                            if (maskPair || earlier.FindPropertyRelative("_targetKind").enumValueIndex == item.FindPropertyRelative("_targetKind").enumValueIndex &&
-                                                (item.FindPropertyRelative("_targetKind").enumValueIndex != (int)NovelTargetKind.Character ||
-                                                earlier.FindPropertyRelative("_instanceId").stringValue == item.FindPropertyRelative("_instanceId").stringValue))
-                                            { EditorGUILayout.HelpBox("可能接管第 " + (j + 1) + " 步的同属性画面动作。", MessageType.Warning); break; }
-                                            continue;
-                                        }
-                                        if ((priorKind != NovelCommandKind.Opacity && earlier.FindPropertyRelative("_instanceId").stringValue == item.FindPropertyRelative("_instanceId").stringValue) ||
-                                            priorKind == NovelCommandKind.Opacity && earlier.FindPropertyRelative("_targetKind").enumValueIndex == item.FindPropertyRelative("_targetKind").enumValueIndex &&
-                                            (item.FindPropertyRelative("_targetKind").enumValueIndex != (int)NovelTargetKind.Character ||
-                                            earlier.FindPropertyRelative("_instanceId").stringValue == item.FindPropertyRelative("_instanceId").stringValue))
-                                        { EditorGUILayout.HelpBox("可能接管第 " + (j + 1) + " 步仍在运行的同属性动作；请确认这是预期行为。", MessageType.Warning); break; }
-                                    }
+                                TakeoverWarnings(item, list, i);
                             }
                             else
                             {

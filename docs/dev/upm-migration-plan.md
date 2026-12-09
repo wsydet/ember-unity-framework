@@ -2,7 +2,7 @@
 
 发布候选和证据复用按[发布耗时与影响矩阵](../../Packages/com.ember/Documentation~/maintenance/release-efficiency.md)执行。模板维护优先[项目中心无模态协议](../../Packages/com.ember/Documentation~/maintenance/project-operations.md)与公共`ember-template-version`，不固定七模板重封；先查已成功操作，分清文件提交、导入、编译和清理。此维护约定不改变下方各历史版本事实。
 
-当前源码版本为 Ember **0.30.0**，交付共享美术目录/交付规则与SpriteAtlas维护、保GUID迁移、字体扁平布局及Windows Patch提交投影修复，八模板经正式项目中心保存/封存/父同步。框架公共实现与第三方依赖沿用0.29.1基线，14公共技能/38文件bundle按真实提交源重建。详见 [0.30.0 发布说明](release-0.30.0.md)。正式发布身份以origin/main与annotated v0.30.0 peeled commit一致为准，准备候选不等于已推送。
+当前源码版本为 Ember **0.30.1**，为视觉小说模板交付步骤序列视图（白键台词行 + 黑键操作轨道，持续操作色带）与模板术语字典，visual-novel 经正式项目中心封存为 **0.23.6**。框架公共实现、其余七个模板、第三方依赖与公共技能 bundle 沿用 0.30.0，八模板兼容声明仍为 0.30.0。详见 [0.30.1 发布说明](release-0.30.1.md)。正式发布身份以origin/main与annotated v0.30.1 peeled commit一致为准，准备候选不等于已推送。
 
 > 2026-10-15：框架 **0.19.2** 文档补丁：模板保存与 Bump 必须通过项目中心，禁止直接修改快照及 metadata 代替正式操作。模板、运行时代码、公共技能及依赖不变。见[0.19.2 发布说明](release-0.19.2.md)。
 

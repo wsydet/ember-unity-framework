@@ -26,9 +26,16 @@ namespace Game.Narrative.Editor
         [SerializeField] private bool _overview = true;
         [SerializeField] private NarrativeChapterSO _selectedChapter;
         [SerializeField] private int _contentTab;
+        [SerializeField] private bool _sequence;
         #endregion
         // --------------------------------------------------------
         #region 内部参数
+        private NarrativeStepSequenceView _stepView;
+        private VisualElement _sequenceRoot;
+        private Toolbar _stepToolbar;
+        private Label _stepBreadcrumb;
+        private ToolbarButton _stepEnter, _stepExit, _stepPlay, _stepRefresh;
+        private ToolbarToggle _stepText;
         private INarrativeDiagnostics _source;
         private NarrativeSnapshot _snapshot;
         private EmberTableEngine _tableEngine;
@@ -98,6 +105,7 @@ namespace Game.Narrative.Editor
             EditorApplication.projectChanged -= OnProjectChanged;
             Undo.undoRedoPerformed -= OnUndo; Undo.postprocessModifications -= OnModified;
             _refresh?.Pause(); _refresh = null;
+            _stepView?.Dispose(); _stepView = null;
             Unbind(); _content?.Dispose(); _content = null;
             _storyContent?.Dispose(); _storyContent = null;
             _overviewContent?.Dispose(); _overviewContent = null;
@@ -156,8 +164,26 @@ namespace Game.Narrative.Editor
             Button(toolbar, "+", () => _graph.ZoomTo(_zoom * 1.2f));
             Button(toolbar, "1:1", () => _graph.ZoomTo(1));
             rootVisualElement.Add(toolbar);
+            // “步骤”行紧跟在“章节”行下面，和剧情/章节保持同一套层级；进入序列后这行变成序列操作栏。
+            var stepRow = _stepToolbar = new Toolbar();
+            ConfigureToolbar(stepRow, "步骤");
+            _stepBreadcrumb = new Label("选中对话段后可进入步骤序列");
+            _stepBreadcrumb.style.alignSelf = Align.Center;
+            _stepBreadcrumb.style.marginRight = 8;
+            _stepBreadcrumb.style.color = new Color(.72f, .75f, .78f);
+            stepRow.Add(_stepBreadcrumb);
+            _stepEnter = Button(stepRow, "步骤序列", () => OpenSequence(_selected));
+            _stepExit = Button(stepRow, "返回章节画布", ExitSequence);
+            _stepPlay = Button(stepRow, "从这里试播", () => _stepView?.PlaySelected());
+            Button(stepRow, "校验", Validate);
+            _stepRefresh = Button(stepRow, "刷新预览", () => _stepView?.RefreshPreviews());
+            _stepText = new ToolbarToggle { text = "缩略图含台词" };
+            _stepText.SetValueWithoutNotify(false);
+            _stepText.RegisterValueChangedCallback(e => _stepView?.SetShowText(e.newValue));
+            stepRow.Add(_stepText);
+            rootVisualElement.Add(stepRow);
             var split = new TwoPaneSplitView(1, 380, TwoPaneSplitViewOrientation.Horizontal); split.style.flexGrow = 1;
-            _graph = new NarrativeFlowGraphView(SetInspectedNode, TryEdit, OpenSearch) { SnapToGrid = _snap };
+            _graph = new NarrativeFlowGraphView(SetInspectedNode, TryEdit, OpenSearch, OpenSelectedSequence) { SnapToGrid = _snap };
             _graph.viewTransformChanged += view =>
             {
                 _pan = view.contentViewContainer.resolvedStyle.translate;
@@ -172,7 +198,12 @@ namespace Game.Narrative.Editor
                 _overviewPan = g.contentViewContainer.resolvedStyle.translate;
                 _overviewScale = g.contentViewContainer.resolvedStyle.scale.value;
             };
-            graphs.Add(_storyGraph); split.Add(graphs);
+            graphs.Add(_storyGraph);
+            // 步骤序列用 UIElements 卡片竖排（复用流程画布节点的观感），嵌在章节画布同一块区域。
+            _sequenceRoot = new VisualElement { style = { flexGrow = 1 } };
+            _sequenceRoot.style.display = DisplayStyle.None;
+            graphs.Add(_sequenceRoot);
+            split.Add(graphs);
             var sidebar = new VisualElement(); sidebar.style.minWidth = 280;
             var observe = new Toolbar();
             ConfigureToolbar(observe);
@@ -180,6 +211,11 @@ namespace Game.Narrative.Editor
             follow.RegisterValueChangedCallback(e => { _follow = e.newValue; if (_follow) LocateCurrent(true); }); observe.Add(follow);
             Button(observe, "定位当前", () => LocateCurrent(true)); Button(observe, "章节内容", () => SelectNode(null)); sidebar.Add(observe);
             Button(observe, "预览节点", () => Game.UI.Editor.NovelGameplayLayoutWindow.OpenNodePreview(_selected));
+            Button(observe, "步骤序列", () =>
+            {
+                if (!_selected) { _message = "请先选中一个对话段节点。"; _inspector?.MarkDirtyRepaint(); return; }
+                OpenSequence(_selected);
+            });
             Button(observe, "播放节点", () =>
             {
                 if (!_selected)
@@ -254,13 +290,14 @@ namespace Game.Narrative.Editor
         private static DropdownMenuAction.Status WriteStatus(UnityEngine.Object asset, bool create = false)
             => NarrativeEditorAvailability.Visible && !EditorApplication.isPlayingOrWillChangePlaymode &&
                 (create || NarrativeGraphModel.CanEdit(asset)) ? DropdownMenuAction.Status.Normal : DropdownMenuAction.Status.Disabled;
-        private void Button(VisualElement parent, string text, Action action, bool write = false)
+        private ToolbarButton Button(VisualElement parent, string text, Action action, bool write = false)
         {
             var button = new ToolbarButton(action) { text = text };
             button.style.minHeight = 26; button.style.marginLeft = 2; button.style.marginRight = 2;
             button.style.paddingLeft = 8; button.style.paddingRight = 8;
             parent.Add(button);
             if (write) _writeControls.Add(button);
+            return button;
         }
         private void OnShortcut(KeyDownEvent e)
         {
@@ -282,9 +319,15 @@ namespace Game.Narrative.Editor
             if (_selected && !_members.Contains(_selected)) _selected = null;
             _graph.Rebuild(_chapter, _catalog); _graph.ShowExecution(ChapterSnapshot);
             _storyGraph.Rebuild(_story); _storyGraph.ShowExecution(_snapshot); _storyGraph.SelectChapter(_selectedChapter, false);
-            _graph.style.display = _overview ? DisplayStyle.None : DisplayStyle.Flex;
-            _storyGraph.style.display = _overview ? DisplayStyle.Flex : DisplayStyle.None;
+            // 章节总览优先：从序列模式点“章节总览”时退出序列，避免总览被序列视图挡住。
+            if (_overview) _sequence = false;
+            _graph.style.display = _overview || _sequence ? DisplayStyle.None : DisplayStyle.Flex;
+            _storyGraph.style.display = _overview && !_sequence ? DisplayStyle.Flex : DisplayStyle.None;
+            if (_sequenceRoot != null) _sequenceRoot.style.display = _sequence ? DisplayStyle.Flex : DisplayStyle.None;
             _chapterToolbar.style.display = _overview ? DisplayStyle.None : DisplayStyle.Flex;
+            if (_stepToolbar != null) _stepToolbar.style.display = _overview ? DisplayStyle.None : DisplayStyle.Flex;
+            if (_sequence) _stepView?.SetContext(_story, _chapter, _catalog, _selected);
+            UpdateStepRow();
             _storyField.SetValueWithoutNotify(_story);
             _chapterField.SetValueWithoutNotify(_chapter);
             foreach (var control in _writeControls) control.SetEnabled(NarrativeGraphModel.CanEdit(_chapter));
@@ -292,13 +335,23 @@ namespace Game.Narrative.Editor
         }
         private UndoPropertyModification[] OnModified(UndoPropertyModification[] modifications)
         {
+            // 序列模式下右栏每帧都会 ApplyModifiedProperties，属性回调可能非常频繁；
+            // 此时不触发画布刷新与序列重建，避免 120ms 级的持续重绘（闪烁）。编辑结果由右栏自己的
+            // EndChangeCheck 重建，Undo/Redo 由 OnUndo 处理。
+            if (_sequence) return modifications;
             foreach (var modification in modifications)
                 if (modification.currentValue.target == _story || modification.currentValue.target == _selectedChapter || modification.currentValue.target == _chapter || modification.currentValue.target is NarrativeNodeSO node && _members.Contains(node))
                 { QueueRefresh(); break; }
             return modifications;
         }
-        private void OnProjectChanged() { NarrativeGraphModel.InvalidateTemplateCache(); QueueRefresh(); }
-        private void OnUndo() { QueueRefresh(); _inspector?.MarkDirtyRepaint(); }
+        private void OnProjectChanged()
+        {
+            // 资产导入（包括 TMP 字体图集的帧末重导入）会触发 projectChanged；
+            // 这里不能失效序列视图，否则“渲染 → 字体导入 → 清缓存 → 再渲染”会形成刷新循环。
+            NarrativeGraphModel.InvalidateTemplateCache();
+            QueueRefresh();
+        }
+        private void OnUndo() { QueueRefresh(); _stepView?.RebuildRows(); _inspector?.MarkDirtyRepaint(); }
         private void TryEdit(Action action)
         {
             try { action(); if (_story && NarrativeGraphModel.CanEdit(_story)) NarrativeStoryModel.SyncExits(_story); _message = null; }
@@ -328,7 +381,9 @@ namespace Game.Narrative.Editor
             _errors = NarrativeAssetValidation.Validate(_story, _chapter, _catalog);
             _hints = NarrativeAssetValidation.ValidateHints(_story, _chapter);
             _message = _errors.Count == 0 ? (_hints.Count == 0 ? "章节校验通过（已重新读取导出配表）。"
-                : "章节校验通过，另有 " + _hints.Count + " 条编写提示。") : null; QueueRefresh();
+                : "章节校验通过，另有 " + _hints.Count + " 条编写提示。") : null;
+            _stepView?.ApplyErrors(_errors);
+            QueueRefresh();
         }
         private void BindContent()
         {
@@ -341,11 +396,79 @@ namespace Game.Narrative.Editor
             Game.UI.Editor.NovelGameplayLayoutWindow.FollowNodeSelection(node);
             if (_selected == node && _content != null) return;
             _selected = node; _contentTab = 0; _scroll = Vector2.zero; BindContent(); _inspector?.MarkDirtyRepaint();
+            UpdateStepRow();
+        }
+        /// <summary>图编辑器入口：侧栏按钮、章节工具栏与节点双击都进入内嵌的步骤序列，保留画布选择/缩放。</summary>
+        private void OpenSelectedSequence(NarrativeNodeSO node)
+        {
+            if (!node) return;
+            OpenSequence(node);
+        }
+
+        private void EnsureStepView()
+        {
+            if (_stepView != null || _sequenceRoot == null) return;
+            _stepView = new NarrativeStepSequenceView();
+            _stepView.SelectionChanged = () => _inspector?.MarkDirtyRepaint();
+            _sequenceRoot.Add(_stepView.Root);
+        }
+
+        /// <summary>进入步骤序列模式：复用章节画布所在的区域，不打开第二个编辑器窗口。</summary>
+        public void OpenSequence(NarrativeNodeSO node)
+        {
+            if (!NarrativeEditorAvailability.Visible || !_chapter) return;
+            if (!node) { _message = "请先选中一个对话段节点。"; _inspector?.MarkDirtyRepaint(); return; }
+            if (_selected != node) SetInspectedNode(node);
+            _sequence = true; _overview = false;
+            EnsureStepView();
+            _stepView?.SetContext(_story, _chapter, _catalog, node);
+            _stepView?.ApplyErrors(_errors);
+            RefreshGraph();
+            _inspector?.MarkDirtyRepaint();
+        }
+
+        private void ExitSequence()
+        {
+            if (!_sequence) return;
+            _sequence = false;
+            RefreshGraph();
+        }
+
+        private void DrawSequenceInspector()
+        {
+            // 只画右栏（IMGUI）：卡片层级在 OpenSequence / RefreshGraph / Undo 等安全时机重建，
+            // 不在布局回调里改动 UIElements 层级。
+            _stepView?.DrawSidebar();
+        }
+
+        /// <summary>“步骤”行的按钮与面包屑随模式切换；进入序列后隐藏入口、显示返回/试播/刷新。</summary>
+        private void UpdateStepRow()
+        {
+            if (_stepToolbar == null) return;
+            bool sequence = _sequence;
+            _stepEnter.style.display = sequence ? DisplayStyle.None : DisplayStyle.Flex;
+            _stepExit.style.display = sequence ? DisplayStyle.Flex : DisplayStyle.None;
+            _stepPlay.style.display = sequence ? DisplayStyle.Flex : DisplayStyle.None;
+            _stepRefresh.style.display = sequence ? DisplayStyle.Flex : DisplayStyle.None;
+            _stepText.style.display = sequence ? DisplayStyle.Flex : DisplayStyle.None;
+            if (sequence) _stepBreadcrumb.text = SequenceBreadcrumb();
+            else if (_selected is NarrativeDialogueSO dialogue)
+                _stepBreadcrumb.text = "步骤 · " + _selected.name + " · " + dialogue.Commands.Count + " 步";
+            else _stepBreadcrumb.text = "选中对话段后可进入步骤序列";
+        }
+
+        private string SequenceBreadcrumb()
+        {
+            string chapter = _chapter ? _chapter.DisplayName : "（无章节）";
+            string node = _selected ? _selected.name : "（未选择节点）";
+            string count = _selected is NarrativeDialogueSO dialogue ? " · " + dialogue.Commands.Count + " 步" : string.Empty;
+            return "小说 › " + chapter + " › " + node + count;
         }
         private void DrawInspector()
         {
             _scroll = EditorGUILayout.BeginScrollView(_scroll);
             if (!string.IsNullOrEmpty(_message)) EditorGUILayout.HelpBox(_message, MessageType.Info);
+            if (_sequence) { DrawSequenceInspector(); EditorGUILayout.EndScrollView(); return; }
             if (_snapshot != null)
             {
                 _showDiagnostics = SirenixEditorGUI.Foldout(_showDiagnostics, "运行观察 · " + _snapshot.State + " / " + _snapshot.Wait);
@@ -585,7 +708,7 @@ namespace Game.Narrative.Editor
         }
         public void ShowChapter(NarrativeChapterSO chapter)
         {
-            _overview = false;
+            _overview = false; _sequence = false;
             if (chapter && (!_story || !_story.Chapters.Contains(chapter))) _story = NarrativeStoryModel.FindStory(chapter);
             _chapter = chapter; _selected = null; _errors = Array.Empty<NarrativeError>(); _hints = Array.Empty<NarrativeError>();
             BindContent(); RefreshGraph(); _graph?.schedule.Execute(() => _graph.FrameAll());
