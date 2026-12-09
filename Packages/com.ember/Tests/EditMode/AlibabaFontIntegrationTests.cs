@@ -56,6 +56,14 @@ namespace Ember.UI.Tests
                 foreach (var font in new[] { body, title, supplement, symbols })
                 {
                     Assert.IsTrue(AssetDatabase.GetAssetPath(font).StartsWith(ROOT + "/Fonts/"));
+                    string copyPath = AssetDatabase.GetAssetPath(font);
+                    Assert.AreEqual(ROOT + "/Fonts", Path.GetDirectoryName(copyPath).Replace('\\', '/'));
+                    string identity = AssetImporter.GetAtPath(copyPath).userData;
+                    StringAssert.StartsWith("ember-font:", identity);
+                    var original = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(AssetDatabase.GUIDToAssetPath(identity.Substring("ember-font:".Length)));
+                    Assert.IsNotNull(original);
+                    Assert.AreNotEqual(original.material, font.material);
+                    Assert.AreNotEqual(original.atlasTexture, font.atlasTexture);
                     Assert.IsTrue(font.atlasTexture == font.material.mainTexture, "Compare Unity native texture identity across managed wrappers.");
                     Assert.IsTrue(new SerializedObject(font).FindProperty("m_ClearDynamicDataOnBuild").boolValue);
                 }

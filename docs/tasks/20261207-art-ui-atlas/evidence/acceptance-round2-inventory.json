@@ -1,0 +1,1290 @@
+{
+  "observed": "2026-12-08T11:38:07.079Z",
+  "method": "all TextureImporter metas; folder GUID group resolution; every serialized atlas packable expanded; no extension allowlist",
+  "templates": [
+    {
+      "id": "base",
+      "version": "0.13.6",
+      "textureImporterCount": 23,
+      "scanRoots": [
+        "Packages/com.ember/Templates~/base/Assets/GameResource/Resources/UI",
+        "Packages/com.ember/Templates~/base/Assets/GameResource/Samples"
+      ],
+      "atlasCandidateCount": 7,
+      "atlasCount": 5,
+      "groupCount": 5,
+      "duplicateGuids": [],
+      "violations": [],
+      "mappings": [
+        {
+          "guid": "b4e75c0da65a4fc41a0a5d86290b7aac",
+          "actual": "Packages/com.ember/Templates~/base/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Checkmark.png",
+          "expected": "Packages/com.ember/Templates~/base/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Checkmark.png",
+          "correct": true,
+          "sourceSameAsHEAD": true,
+          "metaSameAsHEAD": true,
+          "original": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Checkmark.png",
+          "oldPathGone": true,
+          "consumers": [
+            "Assets/GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUIDynamicOptionRowItem.prefab"
+          ]
+        },
+        {
+          "guid": "689868554b75ffe41b86563ef4a1cce5",
+          "actual": "Packages/com.ember/Templates~/base/Assets/GameResource/Resources/UI/Module/UIFoundation/StaticTexture/BuiPilot/Progress.png",
+          "expected": "Packages/com.ember/Templates~/base/Assets/GameResource/Resources/UI/Module/UIFoundation/StaticTexture/BuiPilot/Progress.png",
+          "correct": true,
+          "sourceSameAsHEAD": true,
+          "metaSameAsHEAD": true,
+          "original": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Progress.png",
+          "oldPathGone": true,
+          "consumers": []
+        }
+      ],
+      "atlases": [
+        {
+          "path": "Packages/com.ember/Templates~/base/Assets/GameResource/Resources/UI/Common/Atlas/Backdrop/Ember_base_Backdrop.spriteatlas",
+          "refs": [
+            "Packages/com.ember/Templates~/base/Assets/GameResource/Resources/UI/Common/Atlas/Backdrop"
+          ],
+          "guid": "edc44c58638db6245869b4e00f5eef58",
+          "sha": "583b3dae1a2b4d0e24097d93aa2d0b64766aa77155e11f444fe25f42b0180fbd"
+        },
+        {
+          "path": "Packages/com.ember/Templates~/base/Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot/Ember_base_Navigation.spriteatlas",
+          "refs": [
+            "Packages/com.ember/Templates~/base/Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot"
+          ],
+          "guid": "81fe34798f6268a4f829bec1134f8a47",
+          "sha": "751fb4c7adac0dc42840e3929e12e8b3e95a4d80eb0e57e933daa7c5cbe3f120"
+        },
+        {
+          "path": "Packages/com.ember/Templates~/base/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas",
+          "refs": [
+            "Packages/com.ember/Templates~/base/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings"
+          ],
+          "guid": "dee90ee68bd31cb4a819ff5d9e9b4f31",
+          "sha": "0d20848c745bda9c09dbdc0f274ddc6d66ea77f8b72a17324d928cf52806466d"
+        },
+        {
+          "path": "Packages/com.ember/Templates~/base/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas",
+          "refs": [
+            "Packages/com.ember/Templates~/base/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight"
+          ],
+          "guid": "daa2ed02eb3b6004391a0e149863e3a2",
+          "sha": "06b4e6a327f2a45b02311e47f1636b0419862891c6879d005c2aad82622b6a91"
+        },
+        {
+          "path": "Packages/com.ember/Templates~/base/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Ember_base_UIFoundationSelection.spriteatlas",
+          "refs": [
+            "Packages/com.ember/Templates~/base/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot"
+          ],
+          "guid": "a9ac9b24510bc09478977bbdc05f8761",
+          "sha": "453f85daaac4cfc24f87264db93435037290479f6a0be3321567d19347973c89"
+        }
+      ],
+      "candidates": [
+        {
+          "path": "Packages/com.ember/Templates~/base/Assets/GameResource/Resources/UI/Common/Atlas/Backdrop/OverlayGradient.png",
+          "groups": [
+            "Packages/com.ember/Templates~/base/Assets/GameResource/Resources/UI/Common/Atlas/Backdrop"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/base/Assets/GameResource/Resources/UI/Common/Atlas/Backdrop/Ember_base_Backdrop.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/base/Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot/Surface.png",
+          "groups": [
+            "Packages/com.ember/Templates~/base/Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/base/Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot/Ember_base_Navigation.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/base/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/CloseBackground.png",
+          "groups": [
+            "Packages/com.ember/Templates~/base/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/base/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/base/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Surface.png",
+          "groups": [
+            "Packages/com.ember/Templates~/base/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/base/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/base/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/RoundedSurface.png",
+          "groups": [
+            "Packages/com.ember/Templates~/base/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/base/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/base/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/RoundedSurfaceHiDPI.png",
+          "groups": [
+            "Packages/com.ember/Templates~/base/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/base/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/base/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Checkmark.png",
+          "groups": [
+            "Packages/com.ember/Templates~/base/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/base/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Ember_base_UIFoundationSelection.spriteatlas"
+          ],
+          "sprite": true
+        }
+      ]
+    },
+    {
+      "id": "hidden-object",
+      "version": "0.1.4",
+      "textureImporterCount": 55,
+      "scanRoots": [
+        "Packages/com.ember/Templates~/hidden-object/Assets/GameResource/Resources/UI",
+        "Packages/com.ember/Templates~/hidden-object/Assets/GameResource/Samples"
+      ],
+      "atlasCandidateCount": 7,
+      "atlasCount": 5,
+      "groupCount": 5,
+      "duplicateGuids": [],
+      "violations": [],
+      "mappings": [
+        {
+          "guid": "b4e75c0da65a4fc41a0a5d86290b7aac",
+          "actual": "Packages/com.ember/Templates~/hidden-object/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Checkmark.png",
+          "expected": "Packages/com.ember/Templates~/hidden-object/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Checkmark.png",
+          "correct": true,
+          "sourceSameAsHEAD": true,
+          "metaSameAsHEAD": true,
+          "original": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Checkmark.png",
+          "oldPathGone": true,
+          "consumers": [
+            "Assets/GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUIDynamicOptionRowItem.prefab"
+          ]
+        },
+        {
+          "guid": "689868554b75ffe41b86563ef4a1cce5",
+          "actual": "Packages/com.ember/Templates~/hidden-object/Assets/GameResource/Resources/UI/Module/UIFoundation/StaticTexture/BuiPilot/Progress.png",
+          "expected": "Packages/com.ember/Templates~/hidden-object/Assets/GameResource/Resources/UI/Module/UIFoundation/StaticTexture/BuiPilot/Progress.png",
+          "correct": true,
+          "sourceSameAsHEAD": true,
+          "metaSameAsHEAD": true,
+          "original": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Progress.png",
+          "oldPathGone": true,
+          "consumers": []
+        }
+      ],
+      "atlases": [
+        {
+          "path": "Packages/com.ember/Templates~/hidden-object/Assets/GameResource/Resources/UI/Common/Atlas/Backdrop/Ember_base_Backdrop.spriteatlas",
+          "refs": [
+            "Packages/com.ember/Templates~/hidden-object/Assets/GameResource/Resources/UI/Common/Atlas/Backdrop"
+          ],
+          "guid": "edc44c58638db6245869b4e00f5eef58",
+          "sha": "583b3dae1a2b4d0e24097d93aa2d0b64766aa77155e11f444fe25f42b0180fbd"
+        },
+        {
+          "path": "Packages/com.ember/Templates~/hidden-object/Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot/Ember_base_Navigation.spriteatlas",
+          "refs": [
+            "Packages/com.ember/Templates~/hidden-object/Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot"
+          ],
+          "guid": "81fe34798f6268a4f829bec1134f8a47",
+          "sha": "751fb4c7adac0dc42840e3929e12e8b3e95a4d80eb0e57e933daa7c5cbe3f120"
+        },
+        {
+          "path": "Packages/com.ember/Templates~/hidden-object/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas",
+          "refs": [
+            "Packages/com.ember/Templates~/hidden-object/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings"
+          ],
+          "guid": "dee90ee68bd31cb4a819ff5d9e9b4f31",
+          "sha": "0d20848c745bda9c09dbdc0f274ddc6d66ea77f8b72a17324d928cf52806466d"
+        },
+        {
+          "path": "Packages/com.ember/Templates~/hidden-object/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas",
+          "refs": [
+            "Packages/com.ember/Templates~/hidden-object/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight"
+          ],
+          "guid": "daa2ed02eb3b6004391a0e149863e3a2",
+          "sha": "06b4e6a327f2a45b02311e47f1636b0419862891c6879d005c2aad82622b6a91"
+        },
+        {
+          "path": "Packages/com.ember/Templates~/hidden-object/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Ember_base_UIFoundationSelection.spriteatlas",
+          "refs": [
+            "Packages/com.ember/Templates~/hidden-object/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot"
+          ],
+          "guid": "a9ac9b24510bc09478977bbdc05f8761",
+          "sha": "453f85daaac4cfc24f87264db93435037290479f6a0be3321567d19347973c89"
+        }
+      ],
+      "candidates": [
+        {
+          "path": "Packages/com.ember/Templates~/hidden-object/Assets/GameResource/Resources/UI/Common/Atlas/Backdrop/OverlayGradient.png",
+          "groups": [
+            "Packages/com.ember/Templates~/hidden-object/Assets/GameResource/Resources/UI/Common/Atlas/Backdrop"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/hidden-object/Assets/GameResource/Resources/UI/Common/Atlas/Backdrop/Ember_base_Backdrop.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/hidden-object/Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot/Surface.png",
+          "groups": [
+            "Packages/com.ember/Templates~/hidden-object/Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/hidden-object/Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot/Ember_base_Navigation.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/hidden-object/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/CloseBackground.png",
+          "groups": [
+            "Packages/com.ember/Templates~/hidden-object/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/hidden-object/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/hidden-object/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Surface.png",
+          "groups": [
+            "Packages/com.ember/Templates~/hidden-object/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/hidden-object/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/hidden-object/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/RoundedSurface.png",
+          "groups": [
+            "Packages/com.ember/Templates~/hidden-object/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/hidden-object/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/hidden-object/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/RoundedSurfaceHiDPI.png",
+          "groups": [
+            "Packages/com.ember/Templates~/hidden-object/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/hidden-object/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/hidden-object/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Checkmark.png",
+          "groups": [
+            "Packages/com.ember/Templates~/hidden-object/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/hidden-object/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Ember_base_UIFoundationSelection.spriteatlas"
+          ],
+          "sprite": true
+        }
+      ]
+    },
+    {
+      "id": "lane-defense-2d",
+      "version": "0.2.5",
+      "textureImporterCount": 24,
+      "scanRoots": [
+        "Packages/com.ember/Templates~/lane-defense-2d/Assets/GameResource/Resources/UI",
+        "Packages/com.ember/Templates~/lane-defense-2d/Assets/GameResource/Samples"
+      ],
+      "atlasCandidateCount": 7,
+      "atlasCount": 5,
+      "groupCount": 5,
+      "duplicateGuids": [],
+      "violations": [],
+      "mappings": [
+        {
+          "guid": "b4e75c0da65a4fc41a0a5d86290b7aac",
+          "actual": "Packages/com.ember/Templates~/lane-defense-2d/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Checkmark.png",
+          "expected": "Packages/com.ember/Templates~/lane-defense-2d/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Checkmark.png",
+          "correct": true,
+          "sourceSameAsHEAD": true,
+          "metaSameAsHEAD": true,
+          "original": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Checkmark.png",
+          "oldPathGone": true,
+          "consumers": [
+            "Assets/GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUIDynamicOptionRowItem.prefab"
+          ]
+        },
+        {
+          "guid": "689868554b75ffe41b86563ef4a1cce5",
+          "actual": "Packages/com.ember/Templates~/lane-defense-2d/Assets/GameResource/Resources/UI/Module/UIFoundation/StaticTexture/BuiPilot/Progress.png",
+          "expected": "Packages/com.ember/Templates~/lane-defense-2d/Assets/GameResource/Resources/UI/Module/UIFoundation/StaticTexture/BuiPilot/Progress.png",
+          "correct": true,
+          "sourceSameAsHEAD": true,
+          "metaSameAsHEAD": true,
+          "original": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Progress.png",
+          "oldPathGone": true,
+          "consumers": []
+        }
+      ],
+      "atlases": [
+        {
+          "path": "Packages/com.ember/Templates~/lane-defense-2d/Assets/GameResource/Resources/UI/Common/Atlas/Backdrop/Ember_base_Backdrop.spriteatlas",
+          "refs": [
+            "Packages/com.ember/Templates~/lane-defense-2d/Assets/GameResource/Resources/UI/Common/Atlas/Backdrop"
+          ],
+          "guid": "edc44c58638db6245869b4e00f5eef58",
+          "sha": "583b3dae1a2b4d0e24097d93aa2d0b64766aa77155e11f444fe25f42b0180fbd"
+        },
+        {
+          "path": "Packages/com.ember/Templates~/lane-defense-2d/Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot/Ember_base_Navigation.spriteatlas",
+          "refs": [
+            "Packages/com.ember/Templates~/lane-defense-2d/Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot"
+          ],
+          "guid": "81fe34798f6268a4f829bec1134f8a47",
+          "sha": "751fb4c7adac0dc42840e3929e12e8b3e95a4d80eb0e57e933daa7c5cbe3f120"
+        },
+        {
+          "path": "Packages/com.ember/Templates~/lane-defense-2d/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas",
+          "refs": [
+            "Packages/com.ember/Templates~/lane-defense-2d/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings"
+          ],
+          "guid": "dee90ee68bd31cb4a819ff5d9e9b4f31",
+          "sha": "0d20848c745bda9c09dbdc0f274ddc6d66ea77f8b72a17324d928cf52806466d"
+        },
+        {
+          "path": "Packages/com.ember/Templates~/lane-defense-2d/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas",
+          "refs": [
+            "Packages/com.ember/Templates~/lane-defense-2d/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight"
+          ],
+          "guid": "daa2ed02eb3b6004391a0e149863e3a2",
+          "sha": "06b4e6a327f2a45b02311e47f1636b0419862891c6879d005c2aad82622b6a91"
+        },
+        {
+          "path": "Packages/com.ember/Templates~/lane-defense-2d/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Ember_base_UIFoundationSelection.spriteatlas",
+          "refs": [
+            "Packages/com.ember/Templates~/lane-defense-2d/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot"
+          ],
+          "guid": "a9ac9b24510bc09478977bbdc05f8761",
+          "sha": "453f85daaac4cfc24f87264db93435037290479f6a0be3321567d19347973c89"
+        }
+      ],
+      "candidates": [
+        {
+          "path": "Packages/com.ember/Templates~/lane-defense-2d/Assets/GameResource/Resources/UI/Common/Atlas/Backdrop/OverlayGradient.png",
+          "groups": [
+            "Packages/com.ember/Templates~/lane-defense-2d/Assets/GameResource/Resources/UI/Common/Atlas/Backdrop"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/lane-defense-2d/Assets/GameResource/Resources/UI/Common/Atlas/Backdrop/Ember_base_Backdrop.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/lane-defense-2d/Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot/Surface.png",
+          "groups": [
+            "Packages/com.ember/Templates~/lane-defense-2d/Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/lane-defense-2d/Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot/Ember_base_Navigation.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/lane-defense-2d/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/CloseBackground.png",
+          "groups": [
+            "Packages/com.ember/Templates~/lane-defense-2d/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/lane-defense-2d/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/lane-defense-2d/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Surface.png",
+          "groups": [
+            "Packages/com.ember/Templates~/lane-defense-2d/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/lane-defense-2d/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/lane-defense-2d/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/RoundedSurface.png",
+          "groups": [
+            "Packages/com.ember/Templates~/lane-defense-2d/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/lane-defense-2d/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/lane-defense-2d/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/RoundedSurfaceHiDPI.png",
+          "groups": [
+            "Packages/com.ember/Templates~/lane-defense-2d/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/lane-defense-2d/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/lane-defense-2d/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Checkmark.png",
+          "groups": [
+            "Packages/com.ember/Templates~/lane-defense-2d/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/lane-defense-2d/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Ember_base_UIFoundationSelection.spriteatlas"
+          ],
+          "sprite": true
+        }
+      ]
+    },
+    {
+      "id": "platformer-2d",
+      "version": "0.14.5",
+      "textureImporterCount": 25,
+      "scanRoots": [
+        "Packages/com.ember/Templates~/platformer-2d/Assets/GameResource/Resources/UI",
+        "Packages/com.ember/Templates~/platformer-2d/Assets/GameResource/Samples"
+      ],
+      "atlasCandidateCount": 7,
+      "atlasCount": 5,
+      "groupCount": 5,
+      "duplicateGuids": [],
+      "violations": [],
+      "mappings": [
+        {
+          "guid": "b4e75c0da65a4fc41a0a5d86290b7aac",
+          "actual": "Packages/com.ember/Templates~/platformer-2d/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Checkmark.png",
+          "expected": "Packages/com.ember/Templates~/platformer-2d/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Checkmark.png",
+          "correct": true,
+          "sourceSameAsHEAD": true,
+          "metaSameAsHEAD": true,
+          "original": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Checkmark.png",
+          "oldPathGone": true,
+          "consumers": [
+            "Assets/GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUIDynamicOptionRowItem.prefab"
+          ]
+        },
+        {
+          "guid": "689868554b75ffe41b86563ef4a1cce5",
+          "actual": "Packages/com.ember/Templates~/platformer-2d/Assets/GameResource/Resources/UI/Module/UIFoundation/StaticTexture/BuiPilot/Progress.png",
+          "expected": "Packages/com.ember/Templates~/platformer-2d/Assets/GameResource/Resources/UI/Module/UIFoundation/StaticTexture/BuiPilot/Progress.png",
+          "correct": true,
+          "sourceSameAsHEAD": true,
+          "metaSameAsHEAD": true,
+          "original": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Progress.png",
+          "oldPathGone": true,
+          "consumers": []
+        }
+      ],
+      "atlases": [
+        {
+          "path": "Packages/com.ember/Templates~/platformer-2d/Assets/GameResource/Resources/UI/Common/Atlas/Backdrop/Ember_base_Backdrop.spriteatlas",
+          "refs": [
+            "Packages/com.ember/Templates~/platformer-2d/Assets/GameResource/Resources/UI/Common/Atlas/Backdrop"
+          ],
+          "guid": "edc44c58638db6245869b4e00f5eef58",
+          "sha": "583b3dae1a2b4d0e24097d93aa2d0b64766aa77155e11f444fe25f42b0180fbd"
+        },
+        {
+          "path": "Packages/com.ember/Templates~/platformer-2d/Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot/Ember_base_Navigation.spriteatlas",
+          "refs": [
+            "Packages/com.ember/Templates~/platformer-2d/Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot"
+          ],
+          "guid": "81fe34798f6268a4f829bec1134f8a47",
+          "sha": "751fb4c7adac0dc42840e3929e12e8b3e95a4d80eb0e57e933daa7c5cbe3f120"
+        },
+        {
+          "path": "Packages/com.ember/Templates~/platformer-2d/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas",
+          "refs": [
+            "Packages/com.ember/Templates~/platformer-2d/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings"
+          ],
+          "guid": "dee90ee68bd31cb4a819ff5d9e9b4f31",
+          "sha": "0d20848c745bda9c09dbdc0f274ddc6d66ea77f8b72a17324d928cf52806466d"
+        },
+        {
+          "path": "Packages/com.ember/Templates~/platformer-2d/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas",
+          "refs": [
+            "Packages/com.ember/Templates~/platformer-2d/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight"
+          ],
+          "guid": "daa2ed02eb3b6004391a0e149863e3a2",
+          "sha": "06b4e6a327f2a45b02311e47f1636b0419862891c6879d005c2aad82622b6a91"
+        },
+        {
+          "path": "Packages/com.ember/Templates~/platformer-2d/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Ember_base_UIFoundationSelection.spriteatlas",
+          "refs": [
+            "Packages/com.ember/Templates~/platformer-2d/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot"
+          ],
+          "guid": "a9ac9b24510bc09478977bbdc05f8761",
+          "sha": "453f85daaac4cfc24f87264db93435037290479f6a0be3321567d19347973c89"
+        }
+      ],
+      "candidates": [
+        {
+          "path": "Packages/com.ember/Templates~/platformer-2d/Assets/GameResource/Resources/UI/Common/Atlas/Backdrop/OverlayGradient.png",
+          "groups": [
+            "Packages/com.ember/Templates~/platformer-2d/Assets/GameResource/Resources/UI/Common/Atlas/Backdrop"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/platformer-2d/Assets/GameResource/Resources/UI/Common/Atlas/Backdrop/Ember_base_Backdrop.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/platformer-2d/Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot/Surface.png",
+          "groups": [
+            "Packages/com.ember/Templates~/platformer-2d/Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/platformer-2d/Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot/Ember_base_Navigation.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/platformer-2d/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/CloseBackground.png",
+          "groups": [
+            "Packages/com.ember/Templates~/platformer-2d/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/platformer-2d/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/platformer-2d/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Surface.png",
+          "groups": [
+            "Packages/com.ember/Templates~/platformer-2d/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/platformer-2d/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/platformer-2d/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/RoundedSurface.png",
+          "groups": [
+            "Packages/com.ember/Templates~/platformer-2d/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/platformer-2d/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/platformer-2d/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/RoundedSurfaceHiDPI.png",
+          "groups": [
+            "Packages/com.ember/Templates~/platformer-2d/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/platformer-2d/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/platformer-2d/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Checkmark.png",
+          "groups": [
+            "Packages/com.ember/Templates~/platformer-2d/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/platformer-2d/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Ember_base_UIFoundationSelection.spriteatlas"
+          ],
+          "sprite": true
+        }
+      ]
+    },
+    {
+      "id": "source3d-2p5d",
+      "version": "0.7.7",
+      "textureImporterCount": 25,
+      "scanRoots": [
+        "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Resources/UI",
+        "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Samples"
+      ],
+      "atlasCandidateCount": 9,
+      "atlasCount": 6,
+      "groupCount": 6,
+      "duplicateGuids": [],
+      "violations": [],
+      "mappings": [
+        {
+          "guid": "b4e75c0da65a4fc41a0a5d86290b7aac",
+          "actual": "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Checkmark.png",
+          "expected": "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Checkmark.png",
+          "correct": true,
+          "sourceSameAsHEAD": true,
+          "metaSameAsHEAD": true,
+          "original": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Checkmark.png",
+          "oldPathGone": true,
+          "consumers": [
+            "Assets/GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUIDynamicOptionRowItem.prefab"
+          ]
+        },
+        {
+          "guid": "689868554b75ffe41b86563ef4a1cce5",
+          "actual": "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Resources/UI/Module/UIFoundation/StaticTexture/BuiPilot/Progress.png",
+          "expected": "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Resources/UI/Module/UIFoundation/StaticTexture/BuiPilot/Progress.png",
+          "correct": true,
+          "sourceSameAsHEAD": true,
+          "metaSameAsHEAD": true,
+          "original": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Progress.png",
+          "oldPathGone": true,
+          "consumers": []
+        },
+        {
+          "guid": "777a94c00b07afe41bceb6a276f54375",
+          "actual": "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Resources/UI/Module/SceneUI/Atlas/EventBubbles/UI_Main_EventBubble_Finish_Light.png",
+          "expected": "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Resources/UI/Module/SceneUI/Atlas/EventBubbles/UI_Main_EventBubble_Finish_Light.png",
+          "correct": true,
+          "sourceSameAsHEAD": true,
+          "metaSameAsHEAD": true,
+          "original": "Assets/GameResource/Resources/UI/Module/SceneUI/Atlas/UI_Main_EventBubble_Finish_Light.png",
+          "oldPathGone": true,
+          "consumers": []
+        },
+        {
+          "guid": "ca0477f23d921024db616bf1bf92a53c",
+          "actual": "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Resources/UI/Module/SceneUI/Atlas/EventBubbles/UI_Main_Event_Build_Bubble.png",
+          "expected": "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Resources/UI/Module/SceneUI/Atlas/EventBubbles/UI_Main_Event_Build_Bubble.png",
+          "correct": true,
+          "sourceSameAsHEAD": true,
+          "metaSameAsHEAD": true,
+          "original": "Assets/GameResource/Resources/UI/Module/SceneUI/Atlas/UI_Main_Event_Build_Bubble.png",
+          "oldPathGone": true,
+          "consumers": [
+            "Assets/GameResource/Resources/UI/Module/SceneUI/Prefabs/EUIBaseBubbleItem.prefab"
+          ]
+        }
+      ],
+      "atlases": [
+        {
+          "path": "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Resources/UI/Common/Atlas/Backdrop/Ember_base_Backdrop.spriteatlas",
+          "refs": [
+            "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Resources/UI/Common/Atlas/Backdrop"
+          ],
+          "guid": "edc44c58638db6245869b4e00f5eef58",
+          "sha": "583b3dae1a2b4d0e24097d93aa2d0b64766aa77155e11f444fe25f42b0180fbd"
+        },
+        {
+          "path": "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot/Ember_base_Navigation.spriteatlas",
+          "refs": [
+            "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot"
+          ],
+          "guid": "81fe34798f6268a4f829bec1134f8a47",
+          "sha": "751fb4c7adac0dc42840e3929e12e8b3e95a4d80eb0e57e933daa7c5cbe3f120"
+        },
+        {
+          "path": "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas",
+          "refs": [
+            "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings"
+          ],
+          "guid": "dee90ee68bd31cb4a819ff5d9e9b4f31",
+          "sha": "0d20848c745bda9c09dbdc0f274ddc6d66ea77f8b72a17324d928cf52806466d"
+        },
+        {
+          "path": "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas",
+          "refs": [
+            "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight"
+          ],
+          "guid": "daa2ed02eb3b6004391a0e149863e3a2",
+          "sha": "06b4e6a327f2a45b02311e47f1636b0419862891c6879d005c2aad82622b6a91"
+        },
+        {
+          "path": "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Resources/UI/Module/SceneUI/Atlas/EventBubbles/Ember_source3d-2p5d_SceneUIEventBubbles.spriteatlas",
+          "refs": [
+            "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Resources/UI/Module/SceneUI/Atlas/EventBubbles"
+          ],
+          "guid": "952bcad8685debc4baf87d8612ebe7d2",
+          "sha": "fdf92559a9f2bbd4f975cd77e571a01bd82991e91980b29420697523cadfb49a"
+        },
+        {
+          "path": "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Ember_base_UIFoundationSelection.spriteatlas",
+          "refs": [
+            "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot"
+          ],
+          "guid": "a9ac9b24510bc09478977bbdc05f8761",
+          "sha": "453f85daaac4cfc24f87264db93435037290479f6a0be3321567d19347973c89"
+        }
+      ],
+      "candidates": [
+        {
+          "path": "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Resources/UI/Common/Atlas/Backdrop/OverlayGradient.png",
+          "groups": [
+            "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Resources/UI/Common/Atlas/Backdrop"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Resources/UI/Common/Atlas/Backdrop/Ember_base_Backdrop.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot/Surface.png",
+          "groups": [
+            "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot/Ember_base_Navigation.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/CloseBackground.png",
+          "groups": [
+            "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Surface.png",
+          "groups": [
+            "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/RoundedSurface.png",
+          "groups": [
+            "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/RoundedSurfaceHiDPI.png",
+          "groups": [
+            "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Resources/UI/Module/SceneUI/Atlas/EventBubbles/UI_Main_EventBubble_Finish_Light.png",
+          "groups": [
+            "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Resources/UI/Module/SceneUI/Atlas/EventBubbles"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Resources/UI/Module/SceneUI/Atlas/EventBubbles/Ember_source3d-2p5d_SceneUIEventBubbles.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Resources/UI/Module/SceneUI/Atlas/EventBubbles/UI_Main_Event_Build_Bubble.png",
+          "groups": [
+            "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Resources/UI/Module/SceneUI/Atlas/EventBubbles"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Resources/UI/Module/SceneUI/Atlas/EventBubbles/Ember_source3d-2p5d_SceneUIEventBubbles.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Checkmark.png",
+          "groups": [
+            "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/source3d-2p5d/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Ember_base_UIFoundationSelection.spriteatlas"
+          ],
+          "sprite": true
+        }
+      ]
+    },
+    {
+      "id": "topdown-2d",
+      "version": "0.2.5",
+      "textureImporterCount": 24,
+      "scanRoots": [
+        "Packages/com.ember/Templates~/topdown-2d/Assets/GameResource/Resources/UI",
+        "Packages/com.ember/Templates~/topdown-2d/Assets/GameResource/Samples"
+      ],
+      "atlasCandidateCount": 7,
+      "atlasCount": 5,
+      "groupCount": 5,
+      "duplicateGuids": [],
+      "violations": [],
+      "mappings": [
+        {
+          "guid": "b4e75c0da65a4fc41a0a5d86290b7aac",
+          "actual": "Packages/com.ember/Templates~/topdown-2d/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Checkmark.png",
+          "expected": "Packages/com.ember/Templates~/topdown-2d/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Checkmark.png",
+          "correct": true,
+          "sourceSameAsHEAD": true,
+          "metaSameAsHEAD": true,
+          "original": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Checkmark.png",
+          "oldPathGone": true,
+          "consumers": [
+            "Assets/GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUIDynamicOptionRowItem.prefab"
+          ]
+        },
+        {
+          "guid": "689868554b75ffe41b86563ef4a1cce5",
+          "actual": "Packages/com.ember/Templates~/topdown-2d/Assets/GameResource/Resources/UI/Module/UIFoundation/StaticTexture/BuiPilot/Progress.png",
+          "expected": "Packages/com.ember/Templates~/topdown-2d/Assets/GameResource/Resources/UI/Module/UIFoundation/StaticTexture/BuiPilot/Progress.png",
+          "correct": true,
+          "sourceSameAsHEAD": true,
+          "metaSameAsHEAD": true,
+          "original": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Progress.png",
+          "oldPathGone": true,
+          "consumers": []
+        }
+      ],
+      "atlases": [
+        {
+          "path": "Packages/com.ember/Templates~/topdown-2d/Assets/GameResource/Resources/UI/Common/Atlas/Backdrop/Ember_base_Backdrop.spriteatlas",
+          "refs": [
+            "Packages/com.ember/Templates~/topdown-2d/Assets/GameResource/Resources/UI/Common/Atlas/Backdrop"
+          ],
+          "guid": "edc44c58638db6245869b4e00f5eef58",
+          "sha": "583b3dae1a2b4d0e24097d93aa2d0b64766aa77155e11f444fe25f42b0180fbd"
+        },
+        {
+          "path": "Packages/com.ember/Templates~/topdown-2d/Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot/Ember_base_Navigation.spriteatlas",
+          "refs": [
+            "Packages/com.ember/Templates~/topdown-2d/Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot"
+          ],
+          "guid": "81fe34798f6268a4f829bec1134f8a47",
+          "sha": "751fb4c7adac0dc42840e3929e12e8b3e95a4d80eb0e57e933daa7c5cbe3f120"
+        },
+        {
+          "path": "Packages/com.ember/Templates~/topdown-2d/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas",
+          "refs": [
+            "Packages/com.ember/Templates~/topdown-2d/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings"
+          ],
+          "guid": "dee90ee68bd31cb4a819ff5d9e9b4f31",
+          "sha": "0d20848c745bda9c09dbdc0f274ddc6d66ea77f8b72a17324d928cf52806466d"
+        },
+        {
+          "path": "Packages/com.ember/Templates~/topdown-2d/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas",
+          "refs": [
+            "Packages/com.ember/Templates~/topdown-2d/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight"
+          ],
+          "guid": "daa2ed02eb3b6004391a0e149863e3a2",
+          "sha": "06b4e6a327f2a45b02311e47f1636b0419862891c6879d005c2aad82622b6a91"
+        },
+        {
+          "path": "Packages/com.ember/Templates~/topdown-2d/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Ember_base_UIFoundationSelection.spriteatlas",
+          "refs": [
+            "Packages/com.ember/Templates~/topdown-2d/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot"
+          ],
+          "guid": "a9ac9b24510bc09478977bbdc05f8761",
+          "sha": "453f85daaac4cfc24f87264db93435037290479f6a0be3321567d19347973c89"
+        }
+      ],
+      "candidates": [
+        {
+          "path": "Packages/com.ember/Templates~/topdown-2d/Assets/GameResource/Resources/UI/Common/Atlas/Backdrop/OverlayGradient.png",
+          "groups": [
+            "Packages/com.ember/Templates~/topdown-2d/Assets/GameResource/Resources/UI/Common/Atlas/Backdrop"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/topdown-2d/Assets/GameResource/Resources/UI/Common/Atlas/Backdrop/Ember_base_Backdrop.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/topdown-2d/Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot/Surface.png",
+          "groups": [
+            "Packages/com.ember/Templates~/topdown-2d/Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/topdown-2d/Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot/Ember_base_Navigation.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/topdown-2d/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/CloseBackground.png",
+          "groups": [
+            "Packages/com.ember/Templates~/topdown-2d/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/topdown-2d/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/topdown-2d/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Surface.png",
+          "groups": [
+            "Packages/com.ember/Templates~/topdown-2d/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/topdown-2d/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/topdown-2d/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/RoundedSurface.png",
+          "groups": [
+            "Packages/com.ember/Templates~/topdown-2d/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/topdown-2d/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/topdown-2d/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/RoundedSurfaceHiDPI.png",
+          "groups": [
+            "Packages/com.ember/Templates~/topdown-2d/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/topdown-2d/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/topdown-2d/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Checkmark.png",
+          "groups": [
+            "Packages/com.ember/Templates~/topdown-2d/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/topdown-2d/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Ember_base_UIFoundationSelection.spriteatlas"
+          ],
+          "sprite": true
+        }
+      ]
+    },
+    {
+      "id": "ui-game",
+      "version": "0.3.7",
+      "textureImporterCount": 23,
+      "scanRoots": [
+        "Packages/com.ember/Templates~/ui-game/Assets/GameResource/Resources/UI",
+        "Packages/com.ember/Templates~/ui-game/Assets/GameResource/Samples"
+      ],
+      "atlasCandidateCount": 7,
+      "atlasCount": 5,
+      "groupCount": 5,
+      "duplicateGuids": [],
+      "violations": [],
+      "mappings": [
+        {
+          "guid": "b4e75c0da65a4fc41a0a5d86290b7aac",
+          "actual": "Packages/com.ember/Templates~/ui-game/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Checkmark.png",
+          "expected": "Packages/com.ember/Templates~/ui-game/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Checkmark.png",
+          "correct": true,
+          "sourceSameAsHEAD": true,
+          "metaSameAsHEAD": true,
+          "original": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Checkmark.png",
+          "oldPathGone": true,
+          "consumers": [
+            "Assets/GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUIDynamicOptionRowItem.prefab"
+          ]
+        },
+        {
+          "guid": "689868554b75ffe41b86563ef4a1cce5",
+          "actual": "Packages/com.ember/Templates~/ui-game/Assets/GameResource/Resources/UI/Module/UIFoundation/StaticTexture/BuiPilot/Progress.png",
+          "expected": "Packages/com.ember/Templates~/ui-game/Assets/GameResource/Resources/UI/Module/UIFoundation/StaticTexture/BuiPilot/Progress.png",
+          "correct": true,
+          "sourceSameAsHEAD": true,
+          "metaSameAsHEAD": true,
+          "original": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Progress.png",
+          "oldPathGone": true,
+          "consumers": []
+        }
+      ],
+      "atlases": [
+        {
+          "path": "Packages/com.ember/Templates~/ui-game/Assets/GameResource/Resources/UI/Common/Atlas/Backdrop/Ember_base_Backdrop.spriteatlas",
+          "refs": [
+            "Packages/com.ember/Templates~/ui-game/Assets/GameResource/Resources/UI/Common/Atlas/Backdrop"
+          ],
+          "guid": "edc44c58638db6245869b4e00f5eef58",
+          "sha": "583b3dae1a2b4d0e24097d93aa2d0b64766aa77155e11f444fe25f42b0180fbd"
+        },
+        {
+          "path": "Packages/com.ember/Templates~/ui-game/Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot/Ember_base_Navigation.spriteatlas",
+          "refs": [
+            "Packages/com.ember/Templates~/ui-game/Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot"
+          ],
+          "guid": "81fe34798f6268a4f829bec1134f8a47",
+          "sha": "751fb4c7adac0dc42840e3929e12e8b3e95a4d80eb0e57e933daa7c5cbe3f120"
+        },
+        {
+          "path": "Packages/com.ember/Templates~/ui-game/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas",
+          "refs": [
+            "Packages/com.ember/Templates~/ui-game/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings"
+          ],
+          "guid": "dee90ee68bd31cb4a819ff5d9e9b4f31",
+          "sha": "0d20848c745bda9c09dbdc0f274ddc6d66ea77f8b72a17324d928cf52806466d"
+        },
+        {
+          "path": "Packages/com.ember/Templates~/ui-game/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas",
+          "refs": [
+            "Packages/com.ember/Templates~/ui-game/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight"
+          ],
+          "guid": "daa2ed02eb3b6004391a0e149863e3a2",
+          "sha": "06b4e6a327f2a45b02311e47f1636b0419862891c6879d005c2aad82622b6a91"
+        },
+        {
+          "path": "Packages/com.ember/Templates~/ui-game/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Ember_base_UIFoundationSelection.spriteatlas",
+          "refs": [
+            "Packages/com.ember/Templates~/ui-game/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot"
+          ],
+          "guid": "a9ac9b24510bc09478977bbdc05f8761",
+          "sha": "453f85daaac4cfc24f87264db93435037290479f6a0be3321567d19347973c89"
+        }
+      ],
+      "candidates": [
+        {
+          "path": "Packages/com.ember/Templates~/ui-game/Assets/GameResource/Resources/UI/Common/Atlas/Backdrop/OverlayGradient.png",
+          "groups": [
+            "Packages/com.ember/Templates~/ui-game/Assets/GameResource/Resources/UI/Common/Atlas/Backdrop"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/ui-game/Assets/GameResource/Resources/UI/Common/Atlas/Backdrop/Ember_base_Backdrop.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/ui-game/Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot/Surface.png",
+          "groups": [
+            "Packages/com.ember/Templates~/ui-game/Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/ui-game/Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot/Ember_base_Navigation.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/ui-game/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/CloseBackground.png",
+          "groups": [
+            "Packages/com.ember/Templates~/ui-game/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/ui-game/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/ui-game/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Surface.png",
+          "groups": [
+            "Packages/com.ember/Templates~/ui-game/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/ui-game/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/ui-game/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/RoundedSurface.png",
+          "groups": [
+            "Packages/com.ember/Templates~/ui-game/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/ui-game/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/ui-game/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/RoundedSurfaceHiDPI.png",
+          "groups": [
+            "Packages/com.ember/Templates~/ui-game/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/ui-game/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/ui-game/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Checkmark.png",
+          "groups": [
+            "Packages/com.ember/Templates~/ui-game/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/ui-game/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Ember_base_UIFoundationSelection.spriteatlas"
+          ],
+          "sprite": true
+        }
+      ]
+    },
+    {
+      "id": "visual-novel",
+      "version": "0.23.5",
+      "textureImporterCount": 46,
+      "scanRoots": [
+        "Packages/com.ember/Templates~/visual-novel/Assets/GameResource/Resources/UI",
+        "Packages/com.ember/Templates~/visual-novel/Assets/GameResource/Samples"
+      ],
+      "atlasCandidateCount": 7,
+      "atlasCount": 5,
+      "groupCount": 5,
+      "duplicateGuids": [],
+      "violations": [],
+      "mappings": [
+        {
+          "guid": "b4e75c0da65a4fc41a0a5d86290b7aac",
+          "actual": "Packages/com.ember/Templates~/visual-novel/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Checkmark.png",
+          "expected": "Packages/com.ember/Templates~/visual-novel/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Checkmark.png",
+          "correct": true,
+          "sourceSameAsHEAD": true,
+          "metaSameAsHEAD": true,
+          "original": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Checkmark.png",
+          "oldPathGone": true,
+          "consumers": [
+            "Assets/GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUIDynamicOptionRowItem.prefab"
+          ]
+        },
+        {
+          "guid": "689868554b75ffe41b86563ef4a1cce5",
+          "actual": "Packages/com.ember/Templates~/visual-novel/Assets/GameResource/Resources/UI/Module/UIFoundation/StaticTexture/BuiPilot/Progress.png",
+          "expected": "Packages/com.ember/Templates~/visual-novel/Assets/GameResource/Resources/UI/Module/UIFoundation/StaticTexture/BuiPilot/Progress.png",
+          "correct": true,
+          "sourceSameAsHEAD": true,
+          "metaSameAsHEAD": true,
+          "original": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Progress.png",
+          "oldPathGone": true,
+          "consumers": []
+        }
+      ],
+      "atlases": [
+        {
+          "path": "Packages/com.ember/Templates~/visual-novel/Assets/GameResource/Resources/UI/Common/Atlas/Backdrop/Ember_base_Backdrop.spriteatlas",
+          "refs": [
+            "Packages/com.ember/Templates~/visual-novel/Assets/GameResource/Resources/UI/Common/Atlas/Backdrop"
+          ],
+          "guid": "edc44c58638db6245869b4e00f5eef58",
+          "sha": "583b3dae1a2b4d0e24097d93aa2d0b64766aa77155e11f444fe25f42b0180fbd"
+        },
+        {
+          "path": "Packages/com.ember/Templates~/visual-novel/Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot/Ember_base_Navigation.spriteatlas",
+          "refs": [
+            "Packages/com.ember/Templates~/visual-novel/Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot"
+          ],
+          "guid": "81fe34798f6268a4f829bec1134f8a47",
+          "sha": "751fb4c7adac0dc42840e3929e12e8b3e95a4d80eb0e57e933daa7c5cbe3f120"
+        },
+        {
+          "path": "Packages/com.ember/Templates~/visual-novel/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas",
+          "refs": [
+            "Packages/com.ember/Templates~/visual-novel/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings"
+          ],
+          "guid": "dee90ee68bd31cb4a819ff5d9e9b4f31",
+          "sha": "0d20848c745bda9c09dbdc0f274ddc6d66ea77f8b72a17324d928cf52806466d"
+        },
+        {
+          "path": "Packages/com.ember/Templates~/visual-novel/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas",
+          "refs": [
+            "Packages/com.ember/Templates~/visual-novel/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight"
+          ],
+          "guid": "daa2ed02eb3b6004391a0e149863e3a2",
+          "sha": "06b4e6a327f2a45b02311e47f1636b0419862891c6879d005c2aad82622b6a91"
+        },
+        {
+          "path": "Packages/com.ember/Templates~/visual-novel/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Ember_base_UIFoundationSelection.spriteatlas",
+          "refs": [
+            "Packages/com.ember/Templates~/visual-novel/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot"
+          ],
+          "guid": "a9ac9b24510bc09478977bbdc05f8761",
+          "sha": "453f85daaac4cfc24f87264db93435037290479f6a0be3321567d19347973c89"
+        }
+      ],
+      "candidates": [
+        {
+          "path": "Packages/com.ember/Templates~/visual-novel/Assets/GameResource/Resources/UI/Common/Atlas/Backdrop/OverlayGradient.png",
+          "groups": [
+            "Packages/com.ember/Templates~/visual-novel/Assets/GameResource/Resources/UI/Common/Atlas/Backdrop"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/visual-novel/Assets/GameResource/Resources/UI/Common/Atlas/Backdrop/Ember_base_Backdrop.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/visual-novel/Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot/Surface.png",
+          "groups": [
+            "Packages/com.ember/Templates~/visual-novel/Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/visual-novel/Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot/Ember_base_Navigation.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/visual-novel/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/CloseBackground.png",
+          "groups": [
+            "Packages/com.ember/Templates~/visual-novel/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/visual-novel/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/visual-novel/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Surface.png",
+          "groups": [
+            "Packages/com.ember/Templates~/visual-novel/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/visual-novel/Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/visual-novel/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/RoundedSurface.png",
+          "groups": [
+            "Packages/com.ember/Templates~/visual-novel/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/visual-novel/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/visual-novel/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/RoundedSurfaceHiDPI.png",
+          "groups": [
+            "Packages/com.ember/Templates~/visual-novel/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/visual-novel/Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas"
+          ],
+          "sprite": true
+        },
+        {
+          "path": "Packages/com.ember/Templates~/visual-novel/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Checkmark.png",
+          "groups": [
+            "Packages/com.ember/Templates~/visual-novel/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot"
+          ],
+          "atlases": [
+            "Packages/com.ember/Templates~/visual-novel/Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Ember_base_UIFoundationSelection.spriteatlas"
+          ],
+          "sprite": true
+        }
+      ]
+    }
+  ]
+}

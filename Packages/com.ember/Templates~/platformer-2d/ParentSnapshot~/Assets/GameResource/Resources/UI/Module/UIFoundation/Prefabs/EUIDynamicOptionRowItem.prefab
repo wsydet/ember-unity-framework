@@ -203,12 +203,24 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 444129826542597384, guid: 43432c95c3466274fb862b8eac2959c9, type: 3}
+      propertyPath: delivery
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 444129826542597384, guid: 43432c95c3466274fb862b8eac2959c9, type: 3}
       propertyPath: className
       value: EUIDynamicOptionRowItem
       objectReference: {fileID: 0}
     - target: {fileID: 444129826542597384, guid: 43432c95c3466274fb862b8eac2959c9, type: 3}
       propertyPath: prefabName
       value: EUIDynamicOptionRowItem
+      objectReference: {fileID: 0}
+    - target: {fileID: 444129826542597384, guid: 43432c95c3466274fb862b8eac2959c9, type: 3}
+      propertyPath: deliveryGroup
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 444129826542597384, guid: 43432c95c3466274fb862b8eac2959c9, type: 3}
+      propertyPath: deliveryOwner
+      value: base
       objectReference: {fileID: 0}
     - target: {fileID: 444129826542597384, guid: 43432c95c3466274fb862b8eac2959c9, type: 3}
       propertyPath: baseBindingUUID

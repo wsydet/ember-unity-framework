@@ -1,6 +1,6 @@
 {
   "name": "Ember.Resource.Tests",
-  "references": ["Ember.Resource.Runtime", "Ember.Core.Runtime", "Ember.Basic.Runtime"],
+  "references": ["Ember.Resource.Runtime", "Ember.Resource.Editor", "Ember.Core.Runtime", "Ember.Basic.Runtime"],
   "includePlatforms": ["Editor"],
   "optionalUnityReferences": ["TestAssemblies"],
   "defineConstraints": ["UNITY_INCLUDE_TESTS"]

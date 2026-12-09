@@ -90,7 +90,31 @@ namespace Ember.UI.Tests
                 .Where(r => (bool)r.GetType().GetField("isRunning").GetValue(r)).ToArray();
             Assert.AreEqual(1, runs.Length);
             _runnerScene = (Scene)runs[0].GetType().GetField("InitTestScene").GetValue(runs[0]);
-            Assert.IsTrue(_runnerScene.IsValid() && string.IsNullOrEmpty(_runnerScene.path) && !_runnerScene.isDirty);
+            var current = Enumerable.Range(0, SceneManager.sceneCount).Select(SceneManager.GetSceneAt).ToArray();
+            // 前面的测试可已关闭 bootstrap 并恢复具名场景；不能要求同一 InitTestScene 活到整个程序集末尾。
+            if (current.Length > 0 && current.All(s => s.IsValid() && !string.IsNullOrEmpty(s.path) && !s.isDirty)) return;
+            Assert.IsTrue(current.Length == 1 && current[0] == _runnerScene && _runnerScene.IsValid()
+                && string.IsNullOrEmpty(_runnerScene.path) && PrefabStageUtility.GetCurrentPrefabStage() == null,
+                "保留无法确认归属的场景：runnerValid=" + _runnerScene.IsValid()
+                + ", current=" + string.Join(";", current.Select(s => s.path + ":dirty=" + s.isDirty)));
+            if (_runnerScene.isDirty)
+            {
+                // 全量前序测试可创建/销毁对象而留下dirty标记。只重建原生job明确持有且无残留的临时场景。
+                var roots = _runnerScene.GetRootGameObjects();
+                Assert.IsTrue(roots.Length == 0 || roots.Length == 2
+                    && roots.Count(g => g.name == "Main Camera" && g.GetComponent<Camera>() != null) == 1
+                    && roots.Count(g => g.name == "Directional Light" && g.GetComponent<Light>() != null) == 1,
+                    "runner临时场景存在未知根对象，保留现场");
+                var allowed = new HashSet<string> { "UnityEngine.Transform", "UnityEngine.Camera", "UnityEngine.AudioListener",
+                    "UnityEngine.Light", "UnityEngine.Rendering.Universal.UniversalAdditionalCameraData",
+                    "UnityEngine.Rendering.Universal.UniversalAdditionalLightData" };
+                Assert.IsTrue(roots.All(g => g.transform.childCount == 0
+                    && g.GetComponents<Component>().All(c => c != null && allowed.Contains(c.GetType().FullName))),
+                    "runner临时场景存在未知组件或子对象，保留现场");
+                TestContext.Out.WriteLine("重建已确认归属的TestRunner bootstrap：" + string.Join(",", roots.Select(g => g.name)));
+                _runnerScene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                Assert.IsFalse(_runnerScene.isDirty);
+            }
         }
 
         [SetUp] public void SetUp()
@@ -247,6 +271,43 @@ namespace Ember.UI.Tests
             EditorSceneManager.sceneOpened += Opened;
             try { EmberProjectLoadSceneLifecycle.Restore(plan); Assert.Contains(_a, plan.dirtyAfterOpen); Assert.AreEqual(raw, Raw(_a)); }
             finally { EditorSceneManager.sceneOpened -= Opened; }
+        }
+
+        [Test] public void LS12_ExplicitExistingTargetsConfirmationDoesNotWriteScenes()
+        {
+            var plan = Plan(out var blockers); CollectionAssert.IsEmpty(blockers); Park(plan); CommitFixture(plan);
+            EditorSceneManager.OpenScene(_a, OpenSceneMode.Single);
+            var preview = new EmberOperationResult { projectRoot = _root };
+            EmberProjectLoadSceneLifecycle.PlanRestore(plan, preview, blockers, new List<EmberOperationDifference>(), "confirm_existing_targets");
+            CollectionAssert.IsEmpty(blockers);
+            string before = EmberProjectLoadSceneLifecycle.Context(_root); string bytes = Raw(_a);
+            int opened = 0, closed = 0, saved = 0;
+            void Opened(Scene scene, OpenSceneMode mode) => opened++;
+            void Closed(Scene scene) => closed++;
+            void Saved(Scene scene) => saved++;
+            EditorSceneManager.sceneOpened += Opened; EditorSceneManager.sceneClosed += Closed; EditorSceneManager.sceneSaved += Saved;
+            try { EmberProjectLoadSceneLifecycle.ConfirmExistingTargets(plan); }
+            finally { EditorSceneManager.sceneOpened -= Opened; EditorSceneManager.sceneClosed -= Closed; EditorSceneManager.sceneSaved -= Saved; }
+            Assert.AreEqual(before, EmberProjectLoadSceneLifecycle.Context(_root)); Assert.AreEqual(bytes, Raw(_a));
+            Assert.AreEqual(0, opened + closed + saved); Assert.AreEqual("completed", plan.sceneStatus);
+            Assert.IsTrue(plan.events.Any(e => e.phase == "scene_targets_confirmed_existing"));
+        }
+
+        [TestCase("extra")][TestCase("dirty")][TestCase("session")][TestCase("guid")][TestCase("business")]
+        public void LS13_ExistingTargetsConfirmationRejectsChangedContext(string kind)
+        {
+            var plan = Plan(out var blockers); CollectionAssert.IsEmpty(blockers); Park(plan); CommitFixture(plan);
+            EditorSceneManager.OpenScene(_a, OpenSceneMode.Single);
+            if (kind == "extra") _ownedHandles.Add(EmberProjectLoadSceneLifecycle.Handle(EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive)));
+            if (kind == "dirty") EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
+            if (kind == "session") plan.sceneSession = "other-session";
+            if (kind == "guid") plan.targetScenes[0].guid = Guid.NewGuid().ToString("N");
+            if (kind == "business") plan.loadedBusinessFingerprint = "changed";
+            string before = EmberProjectLoadSceneLifecycle.Context(_root);
+            EmberProjectLoadSceneLifecycle.PlanRestore(plan, new EmberOperationResult { projectRoot = _root }, blockers, new List<EmberOperationDifference>(), "confirm_existing_targets");
+            Assert.IsNotEmpty(blockers); Assert.AreEqual(before, EmberProjectLoadSceneLifecycle.Context(_root));
+            Assert.Throws<InvalidOperationException>(() => EmberProjectLoadSceneLifecycle.ConfirmExistingTargets(plan));
+            Assert.AreEqual("awaiting_scene_restore", plan.sceneStatus);
         }
     }
 }

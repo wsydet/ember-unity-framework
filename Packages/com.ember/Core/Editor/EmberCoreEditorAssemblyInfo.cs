@@ -4,3 +4,5 @@
 using System.Runtime.CompilerServices;
 
 [assembly: InternalsVisibleTo("Ember.UI.Tests")]
+[assembly: InternalsVisibleTo("Ember.Core.Fsm.Tests")]
+[assembly: InternalsVisibleTo("Ember.LevelAuthoring.Tests")]

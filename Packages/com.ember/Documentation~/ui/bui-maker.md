@@ -2,7 +2,7 @@
 
 `Ember.UIExtension.Editor.EmberBuiService` 1.0.0 消费 BUI schemaVersion 3、独立 EUI map schemaVersion 1 和 EUI contract schemaVersion 1/toolVersion 1.1。入口为 **Ember → UI → UI 开发中心 → BUI 制作**。窗口、MCP C# 调用和编辑器批处理使用同一服务；不增加运行时依赖或独立包。
 
-资源命名、输出目录及图片分类遵循 [UI 命名、路径与图片分类规范](naming-and-paths.md)。本页说明当前制作 API；分类约定不代表已实现自动分流或图集检查。
+资源命名、输出目录及图片分类遵循 [UI 命名、路径与图片分类规范](naming-and-paths.md)；路径与图片导入统一使用[美术资源与图集服务](../resource/art-and-atlas.md)。
 
 ## 输入与 API
 
@@ -39,7 +39,7 @@ Target 的 `mode` 为 `update`、`create` 或 `candidate`。更新绑定真实 `
 
 - 能力声明：`ember-eui-map-v1`、`dynamic-list-v1`。未知必需能力、节点类型、关键命名选项、重复身份、循环、资源缺失/摘要变化、未解析文本及不支持效果阻断。
 - 支持 Group/Bg/Top/Center/Bottom、Image/RawImage、Text、ExternalPrefab/GeneratedTarget、单模板纵向 List。不是完整通用 JSON Schema 引擎，也不执行任意业务表达式。
-- 图片只按 BUI 精确引用校验，按请求 `imagePath` 导入。Sprite Single、100 PPU、无 mipmap、Uncompressed、Clamp/Bilinear；九宫由 left/top/right/bottom 转为 Unity left/bottom/right/top。设计框与 PNG 像素尺寸分开，不按目录批量导入。
+- 图片按 BUI 精确引用与请求 `imagePath` 校验，Analyze合并只读图片导入计划和规则指纹；接受Atlas/StaticTexture，DynamicTexture保留明确的运行绑定。新Image导入Sprite，新RawImage导入Texture2D；既有类型冲突阻断并保留原GUID、切片、border和平台设置。九宫仅新Sprite按left/bottom/right/top初始化；设计框与PNG像素尺寸分开。
 - 几何只支持目标中心坐标、中心 anchor/pivot 与无旋转缩放路径。通过锚点帧计算，兼容 Canvas 零缩放/零尺寸的磁盘状态及 EUISafeArea 驱动的矩形；设计时采用完整安全区，刘海/异形屏需运行验证。可显式 `applyReferenceResolution`，默认不改 CanvasScaler。
 - `copyLayoutPath` 沿用工程布局，例如进度满宽；`textBoxSize` 显式扩展静态文本容纳框并保留左上位置。动态长文案继续使用 EUITextRowLayout，不能用字形裁切框代替容纳框。
 - 文字外观首版只应用字号和颜色。已有文字内容、字体、材质、皮肤、对齐保留；`textPolicy=design` 仅允许新建静态文字，且须显式 `newTextFontPath`。字体名称不自动映射 TMP 资产；ArialMT/字距/行距/描边/阴影/复杂混排/全语言覆盖不宣称还原。

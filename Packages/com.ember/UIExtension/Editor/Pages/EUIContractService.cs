@@ -19,6 +19,8 @@ namespace Ember.UIExtension.Editor
         public string toolVersion = "1.1", exportedUtc, prefabPath, prefabGuid, assetDigest;
         public List<string> requiredCapabilities = new();
         public string role, pageType, codeMode, className, pageName, baseBindingGuid, variantSource;
+        public Ember.Resource.EmberArtDelivery delivery;
+        public string deliveryOwner, deliveryGroup;
         public string generatedPath, generatedDigest;
         public string bindingScriptPath, bindingScriptDigest, pageDefinitionPath, pageDefinitionDigest, dependencyDigest;
         public string customSettingsType, customSettingsJson;
@@ -115,6 +117,7 @@ namespace Ember.UIExtension.Editor
                 prefabGuid = AssetDatabase.AssetPathToGUID(prefabPath), assetDigest = Digest(prefabPath),
                 role = binding.Role.ToString(), pageType = binding.PageType.ToString(), codeMode = binding.PathMode.ToString(),
                 className = binding.ClassName, pageName = binding.PageName, baseBindingGuid = snapshot.BaseBindingGuid,
+                delivery = binding.Delivery, deliveryOwner = binding.DeliveryOwner, deliveryGroup = binding.DeliveryGroup,
                 generatedPath = EUIBinding.OnGetGeneratedPath?.Invoke(binding)
             };
             result.generatedDigest = Digest(result.generatedPath);
@@ -269,6 +272,9 @@ namespace Ember.UIExtension.Editor
             if (oldLists != newLists) Add("list-contract", "lists", oldLists, newLists, true);
             if (before.prefabGuid != after.prefabGuid) Add("asset-identity", "prefabGuid", before.prefabGuid, after.prefabGuid, true);
             if (before.prefabPath != after.prefabPath) Add("asset-path", "prefabPath", before.prefabPath, after.prefabPath, true);
+            if (before.delivery != after.delivery || before.deliveryOwner != after.deliveryOwner || before.deliveryGroup != after.deliveryGroup)
+                Add("delivery", "root", before.delivery + "/" + before.deliveryOwner + "/" + before.deliveryGroup,
+                    after.delivery + "/" + after.deliveryOwner + "/" + after.deliveryGroup, true);
             if (before.role != after.role || before.codeMode != after.codeMode || before.className != after.className || before.baseBindingGuid != after.baseBindingGuid)
                 Add("ownership", "root", before.role + "/" + before.codeMode + "/" + before.className + "/" + before.baseBindingGuid,
                     after.role + "/" + after.codeMode + "/" + after.className + "/" + after.baseBindingGuid, true);

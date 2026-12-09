@@ -1,0 +1,928 @@
+{
+  "count": 151,
+  "mismatches": 0,
+  "checks": [
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture.meta",
+      "expected": "59EA4426548E57762FE0D0D763EC743549802F41C9F72D6610E573B1BE20CC9F",
+      "actual": "59EA4426548E57762FE0D0D763EC743549802F41C9F72D6610E573B1BE20CC9F",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests.meta",
+      "expected": "80EC952EA93C0C12DD2F30A258A0A642A80A67BFC08398BAC659ACD91C14EDA7",
+      "actual": "80EC952EA93C0C12DD2F30A258A0A642A80A67BFC08398BAC659ACD91C14EDA7",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Editor.meta",
+      "expected": "412EFECE084B565F4BFC255F4C1CB13BA59FCADE3CBC267E8EC52E4F46EF417D",
+      "actual": "412EFECE084B565F4BFC255F4C1CB13BA59FCADE3CBC267E8EC52E4F46EF417D",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Editor/FeatureFixtureAuthoring.cs",
+      "expected": "39985D94393A70CEC72D730D99A2621547B7F57147F789FD782C9827929C9BF3",
+      "actual": "39985D94393A70CEC72D730D99A2621547B7F57147F789FD782C9827929C9BF3",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Editor/FeatureFixtureAuthoring.cs.meta",
+      "expected": "C0FEF6EAC55A62BFDDE6FFE1A3DC4520319FFFAC6759EDF755F1F384B65B5685",
+      "actual": "C0FEF6EAC55A62BFDDE6FFE1A3DC4520319FFFAC6759EDF755F1F384B65B5685",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Editor/FeatureFixtureTableAuthoring.cs",
+      "expected": "B5F44FCAA584F6D02BBEBACA9F69D0B070EC3EDF70F3F7B62D5B35C15FE0BC9E",
+      "actual": "B5F44FCAA584F6D02BBEBACA9F69D0B070EC3EDF70F3F7B62D5B35C15FE0BC9E",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Editor/FeatureFixtureTableAuthoring.cs.meta",
+      "expected": "71B22CFD6C310372CDD0E9A7ECD0C5413656635575773F4E22378103568E2F55",
+      "actual": "71B22CFD6C310372CDD0E9A7ECD0C5413656635575773F4E22378103568E2F55",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Editor/Game.FeatureGateSkillFixture.Editor.asmdef",
+      "expected": "E9C03E70BE0B00091523449963BA6D796BDDE786AA57F4BC9F0E9223FA26E7BF",
+      "actual": "E9C03E70BE0B00091523449963BA6D796BDDE786AA57F4BC9F0E9223FA26E7BF",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Editor/Game.FeatureGateSkillFixture.Editor.asmdef.meta",
+      "expected": "DE6195112892A88D587003A2EA3E65FC1285600C801B70DAC2E22ABFA12FAA8C",
+      "actual": "DE6195112892A88D587003A2EA3E65FC1285600C801B70DAC2E22ABFA12FAA8C",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/FeatureFixtureData.cs",
+      "expected": "D0986602E516172DDC26C4CF319B37579938AC763A03F820842E343BCCDD61BE",
+      "actual": "D0986602E516172DDC26C4CF319B37579938AC763A03F820842E343BCCDD61BE",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/FeatureFixtureData.cs.meta",
+      "expected": "D4877326C764C80033D5E77AE857F66960E16FE7A0A071F460A2994280DE77F3",
+      "actual": "D4877326C764C80033D5E77AE857F66960E16FE7A0A071F460A2994280DE77F3",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/FeatureFixtureGateModule.cs",
+      "expected": "0BF8FD3CAB9FBC68AA9D91BE1A2A6AB405826A847D05A7835156128444C230F4",
+      "actual": "0BF8FD3CAB9FBC68AA9D91BE1A2A6AB405826A847D05A7835156128444C230F4",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/FeatureFixtureGateModule.cs.meta",
+      "expected": "07E16E1DC67F30BDFFC8D1D791155B698D86F0B051E557175E04ED374BA782E6",
+      "actual": "07E16E1DC67F30BDFFC8D1D791155B698D86F0B051E557175E04ED374BA782E6",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures.meta",
+      "expected": "BC0E57032819D230375FBA8807DA21F956EE3F615AE332D1FE32CA378FA5DDB8",
+      "actual": "BC0E57032819D230375FBA8807DA21F956EE3F615AE332D1FE32CA378FA5DDB8",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Definitions.meta",
+      "expected": "0ED2EA021B48A46DAC88D3E4081423C2CF50A6CFDBB18EC849445BCCF0753B81",
+      "actual": "0ED2EA021B48A46DAC88D3E4081423C2CF50A6CFDBB18EC849445BCCF0753B81",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Definitions/ember_feature_edges.asset.txt",
+      "expected": "0AB7B1340C8AC2F5E970BAC5E54974A46992BB2553B95173BC3E1CC8313CB2BF",
+      "actual": "0AB7B1340C8AC2F5E970BAC5E54974A46992BB2553B95173BC3E1CC8313CB2BF",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Definitions/ember_feature_edges.asset.txt.meta",
+      "expected": "101FE0651EFD54811B06B059F9636E470E94677A19F4B221A03D25D9D5E124A3",
+      "actual": "101FE0651EFD54811B06B059F9636E470E94677A19F4B221A03D25D9D5E124A3",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Definitions/ember_feature_edges.meta.txt",
+      "expected": "CFC7B8F19550B7661CCEE2F3609F285869397EEA2286D92BEC13359102848608",
+      "actual": "CFC7B8F19550B7661CCEE2F3609F285869397EEA2286D92BEC13359102848608",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Definitions/ember_feature_edges.meta.txt.meta",
+      "expected": "9DF6328137BCE26AF40D6F8C4B611A5EF0938DABA71038ACFA7AE831C7BDA840",
+      "actual": "9DF6328137BCE26AF40D6F8C4B611A5EF0938DABA71038ACFA7AE831C7BDA840",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Definitions/ember_feature_nodes.asset.txt",
+      "expected": "CD29F346C8F6C52A75D2569635B422F5D20C54E93D0664BB22F1FD15D68188DC",
+      "actual": "CD29F346C8F6C52A75D2569635B422F5D20C54E93D0664BB22F1FD15D68188DC",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Definitions/ember_feature_nodes.asset.txt.meta",
+      "expected": "DF1DFAA128E478467A7CDA722E923F1B2477E805D59F43AB7DE499F37435BEBE",
+      "actual": "DF1DFAA128E478467A7CDA722E923F1B2477E805D59F43AB7DE499F37435BEBE",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Definitions/ember_feature_nodes.meta.txt",
+      "expected": "2349477B04C7AAEEBA9094F0450E91B3148C0F48A687174066B17CF5DA8D30EE",
+      "actual": "2349477B04C7AAEEBA9094F0450E91B3148C0F48A687174066B17CF5DA8D30EE",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Definitions/ember_feature_nodes.meta.txt.meta",
+      "expected": "37A8BCE417777ACCE7F04A8146FB110B4360B899BAE41425858C0C7FE7AE22E2",
+      "actual": "37A8BCE417777ACCE7F04A8146FB110B4360B899BAE41425858C0C7FE7AE22E2",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Definitions/ember_feature_parameters.asset.txt",
+      "expected": "FB53B3F9ACF73CF9277548FCC9112D0CC733D6621DD0C6D6C970B043AB144CCE",
+      "actual": "FB53B3F9ACF73CF9277548FCC9112D0CC733D6621DD0C6D6C970B043AB144CCE",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Definitions/ember_feature_parameters.asset.txt.meta",
+      "expected": "751525CAE04901F899A83D39A0166961AE2ED5890904E18F015E2119494E6C33",
+      "actual": "751525CAE04901F899A83D39A0166961AE2ED5890904E18F015E2119494E6C33",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Definitions/ember_feature_parameters.meta.txt",
+      "expected": "7B5875D2F2EF105D7B835267D951DD03FD5EE11929A16B858166FF9343E8D62E",
+      "actual": "7B5875D2F2EF105D7B835267D951DD03FD5EE11929A16B858166FF9343E8D62E",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Definitions/ember_feature_parameters.meta.txt.meta",
+      "expected": "6E315719A4510578673CDE2DA9C7FA4C1B4E144B07D58376150FCA2461EDB43D",
+      "actual": "6E315719A4510578673CDE2DA9C7FA4C1B4E144B07D58376150FCA2461EDB43D",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Definitions/ember_features.asset.txt",
+      "expected": "28781BADF363C56C9FAE28AE80180ABC5071748263CC7A91CB37D33944BFB88E",
+      "actual": "28781BADF363C56C9FAE28AE80180ABC5071748263CC7A91CB37D33944BFB88E",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Definitions/ember_features.asset.txt.meta",
+      "expected": "8EB2FE2EC6944E1924EB655E6BFFE2D1B1E7A5F904729C6B1641BB928A041BA4",
+      "actual": "8EB2FE2EC6944E1924EB655E6BFFE2D1B1E7A5F904729C6B1641BB928A041BA4",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Definitions/ember_features.meta.txt",
+      "expected": "FD2F555B9672A6E53FDCFF1B8E65A9C262E06618666217A6355B4D57E8F34367",
+      "actual": "FD2F555B9672A6E53FDCFF1B8E65A9C262E06618666217A6355B4D57E8F34367",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Definitions/ember_features.meta.txt.meta",
+      "expected": "2E0DA5583116A2693F2D8A95F83C88AE1608BABCD87D3843FD605764342A7375",
+      "actual": "2E0DA5583116A2693F2D8A95F83C88AE1608BABCD87D3843FD605764342A7375",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Generated.meta",
+      "expected": "00EE2CD764A5B1234C81BAD651187C4F8C7A1671E347C04117DF8B343E929892",
+      "actual": "00EE2CD764A5B1234C81BAD651187C4F8C7A1671E347C04117DF8B343E929892",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Generated/Ember_FeatureGate_Table_EmberFeatureConditionEdgeRowTableBinding.TableBinding.g.cs",
+      "expected": "0D28CCC83A806468A8BE470849E3005410F424F0D407C814A94AF5B6FC82A1BC",
+      "actual": "0D28CCC83A806468A8BE470849E3005410F424F0D407C814A94AF5B6FC82A1BC",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Generated/Ember_FeatureGate_Table_EmberFeatureConditionEdgeRowTableBinding.TableBinding.g.cs.meta",
+      "expected": "7E7C5DD1E5BD108873FA712BC819BCAD2E8D52F21B730B1EE7621757CD3BC46D",
+      "actual": "7E7C5DD1E5BD108873FA712BC819BCAD2E8D52F21B730B1EE7621757CD3BC46D",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Generated/Ember_FeatureGate_Table_EmberFeatureConditionNodeRowTableBinding.TableBinding.g.cs",
+      "expected": "58C215F34589BA9DAE95C2CF3F6AF80B51F7A6A72E316D854FBC877FDA783F0A",
+      "actual": "58C215F34589BA9DAE95C2CF3F6AF80B51F7A6A72E316D854FBC877FDA783F0A",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Generated/Ember_FeatureGate_Table_EmberFeatureConditionNodeRowTableBinding.TableBinding.g.cs.meta",
+      "expected": "85D4A41AE9A9D8638C8A049002CAE9554F4142396BFA4185F40BEAAB489D3C43",
+      "actual": "85D4A41AE9A9D8638C8A049002CAE9554F4142396BFA4185F40BEAAB489D3C43",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Generated/Ember_FeatureGate_Table_EmberFeatureConditionParameterRowTableBinding.TableBinding.g.cs",
+      "expected": "578176E3A3C068EBECAD16CBAC09F453F5720DC7C96D52D3FFC83FA4B0F59802",
+      "actual": "578176E3A3C068EBECAD16CBAC09F453F5720DC7C96D52D3FFC83FA4B0F59802",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Generated/Ember_FeatureGate_Table_EmberFeatureConditionParameterRowTableBinding.TableBinding.g.cs.meta",
+      "expected": "0EB18215B926230B33F144333BC430941AD1CBADF4CC45BF47062A978C31B149",
+      "actual": "0EB18215B926230B33F144333BC430941AD1CBADF4CC45BF47062A978C31B149",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Generated/Ember_FeatureGate_Table_EmberFeatureRowTableBinding.TableBinding.g.cs",
+      "expected": "9D2A4D673607B516D51FAF87B8F61524A5D506F6AFF75EDC3203A420603482A1",
+      "actual": "9D2A4D673607B516D51FAF87B8F61524A5D506F6AFF75EDC3203A420603482A1",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Generated/Ember_FeatureGate_Table_EmberFeatureRowTableBinding.TableBinding.g.cs.meta",
+      "expected": "0722F7B9E5E18B49E8E7328FD3836599F110C4785F34717035972F685C496066",
+      "actual": "0722F7B9E5E18B49E8E7328FD3836599F110C4785F34717035972F685C496066",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Generated/GameTables.Catalog.g.cs",
+      "expected": "4E98D0DC54CAB11FE266C933707E2E625AFDFE0447DC4343FA8475BB70242EDD",
+      "actual": "4E98D0DC54CAB11FE266C933707E2E625AFDFE0447DC4343FA8475BB70242EDD",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Generated/GameTables.Catalog.g.cs.meta",
+      "expected": "F47ACC5E9F5F320F156F9CDF09A0BC5C0349C49AAA016111934E1752B56884E8",
+      "actual": "F47ACC5E9F5F320F156F9CDF09A0BC5C0349C49AAA016111934E1752B56884E8",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Tables.meta",
+      "expected": "2B6B401D7F572215C643F65113304A852ADCED34576C8ADFF15A5A25E9B6ECB9",
+      "actual": "2B6B401D7F572215C643F65113304A852ADCED34576C8ADFF15A5A25E9B6ECB9",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Tables/ember_feature_edges.bytes",
+      "expected": "668848264F85B41B6C43BBDB488288E6E3C17C5CEF4AC6825FF8C01379385073",
+      "actual": "668848264F85B41B6C43BBDB488288E6E3C17C5CEF4AC6825FF8C01379385073",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Tables/ember_feature_edges.bytes.meta",
+      "expected": "B2CA60157D3B93D114E84DB77E277D42FEEDA179065E58C92C8FBBB84A1BA2CD",
+      "actual": "B2CA60157D3B93D114E84DB77E277D42FEEDA179065E58C92C8FBBB84A1BA2CD",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Tables/ember_feature_nodes.bytes",
+      "expected": "103D3C12C65D08526235F4AFC02A4A9234F1E496CF227DAF82447B301C5026EF",
+      "actual": "103D3C12C65D08526235F4AFC02A4A9234F1E496CF227DAF82447B301C5026EF",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Tables/ember_feature_nodes.bytes.meta",
+      "expected": "6B23A9A4A5F080BE274AA534F47DBD6DBAA84C1C66ED929794E27FCEED682F9E",
+      "actual": "6B23A9A4A5F080BE274AA534F47DBD6DBAA84C1C66ED929794E27FCEED682F9E",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Tables/ember_feature_parameters.bytes",
+      "expected": "8064D8322DDE97D5747112AEA80591DE567FADD5BA928C246AE6341A30ED22DD",
+      "actual": "8064D8322DDE97D5747112AEA80591DE567FADD5BA928C246AE6341A30ED22DD",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Tables/ember_feature_parameters.bytes.meta",
+      "expected": "1A7A851AED28282141A95AE26A8EE0552EDD4CBB8747DA8B23D587D7166F0CD2",
+      "actual": "1A7A851AED28282141A95AE26A8EE0552EDD4CBB8747DA8B23D587D7166F0CD2",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Tables/ember_features.bytes",
+      "expected": "F57EC2933688B86DFBBB7128B2FD76186B4DF373411CD0293698D2CBF19EFD26",
+      "actual": "F57EC2933688B86DFBBB7128B2FD76186B4DF373411CD0293698D2CBF19EFD26",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Tables/ember_features.bytes.meta",
+      "expected": "13DBD0581113BEFFA246053BF71965FDBA0604CC152DA51A9039198F4CEA5DD5",
+      "actual": "13DBD0581113BEFFA246053BF71965FDBA0604CC152DA51A9039198F4CEA5DD5",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/stage.txt",
+      "expected": "DF7E70E5021544F4834BBEE64A9E3789FEBC4BE81470DF629CAD6DDB03320A5C",
+      "actual": "DF7E70E5021544F4834BBEE64A9E3789FEBC4BE81470DF629CAD6DDB03320A5C",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/stage.txt.meta",
+      "expected": "81DD9B15FC8C45BEBC015BF7D44CFB349EDAC847DB2C369C91B960DB15366CFA",
+      "actual": "81DD9B15FC8C45BEBC015BF7D44CFB349EDAC847DB2C369C91B960DB15366CFA",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Game.FeatureGateSkillFixture.asmdef",
+      "expected": "13915829B9EBDD242FD80260DE9F983C6A29F0826EC9EB939EA2709B37A00BD8",
+      "actual": "13915829B9EBDD242FD80260DE9F983C6A29F0826EC9EB939EA2709B37A00BD8",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Game.FeatureGateSkillFixture.asmdef.meta",
+      "expected": "061A9CC33264748431B3A0A0E28E8FF691C8E46931BD601244FFDA33A036C701",
+      "actual": "061A9CC33264748431B3A0A0E28E8FF691C8E46931BD601244FFDA33A036C701",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/PlayMode.meta",
+      "expected": "EA94236E27128A8BEB5A1FE547F43B22CA1D1F6D38E95C29397FDA82D0F81D48",
+      "actual": "EA94236E27128A8BEB5A1FE547F43B22CA1D1F6D38E95C29397FDA82D0F81D48",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/PlayMode/FeatureFixturePlayTests.cs",
+      "expected": "6A71EAC4C5AF9C1520ECA0C5340BC45C4B91F8B5A83D04723A120C8C854D6FC8",
+      "actual": "6A71EAC4C5AF9C1520ECA0C5340BC45C4B91F8B5A83D04723A120C8C854D6FC8",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/PlayMode/FeatureFixturePlayTests.cs.meta",
+      "expected": "533A51D45E38EA0C40EE950859BEB27AF966031A1F3237EDF4327C80CD36DD3C",
+      "actual": "533A51D45E38EA0C40EE950859BEB27AF966031A1F3237EDF4327C80CD36DD3C",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/PlayMode/Game.FeatureGateSkillFixture.PlayTests.asmdef",
+      "expected": "4577E496E880B158FE3E4B3911A2B68BDEE93426A9B7F17E620C5CBA55F12D8E",
+      "actual": "4577E496E880B158FE3E4B3911A2B68BDEE93426A9B7F17E620C5CBA55F12D8E",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/PlayMode/Game.FeatureGateSkillFixture.PlayTests.asmdef.meta",
+      "expected": "1FD14B1D52A71D311E127E71C6425CCF84614A648B9487F8AD690BB2217A000E",
+      "actual": "1FD14B1D52A71D311E127E71C6425CCF84614A648B9487F8AD690BB2217A000E",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/RedDotFixture.meta",
+      "expected": "89BF76BF6FB297E0F7EF92A3391179691CA1DB10EA2FFCAD6B06EFD6DAE2E6EA",
+      "actual": "89BF76BF6FB297E0F7EF92A3391179691CA1DB10EA2FFCAD6B06EFD6DAE2E6EA",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/RedDotFixture/Tests.meta",
+      "expected": "8700D37089F9AAC80AA4587D2DB45E8D273BBBEE7E09F545A0081CC78623F350",
+      "actual": "8700D37089F9AAC80AA4587D2DB45E8D273BBBEE7E09F545A0081CC78623F350",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/RedDotFixture/Tests/Editor.meta",
+      "expected": "EB2CBABE45296F1993FCAD5B8199552170A52F570B2C3FA44EF52A1DB0DEFC6C",
+      "actual": "EB2CBABE45296F1993FCAD5B8199552170A52F570B2C3FA44EF52A1DB0DEFC6C",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/RedDotFixture/Tests/Editor/Game.RedDotFixture.Editor.asmdef",
+      "expected": "86B6DB62EBDBADAFF5D3B5F67D75AF7F82D748FDAEF6A154A74EE03E3C2827FA",
+      "actual": "86B6DB62EBDBADAFF5D3B5F67D75AF7F82D748FDAEF6A154A74EE03E3C2827FA",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/RedDotFixture/Tests/Editor/Game.RedDotFixture.Editor.asmdef.meta",
+      "expected": "EEE6D4FE2F39E9E031A6BA041C9653A0EC929888F1EADDBD4C801A299B5B3A85",
+      "actual": "EEE6D4FE2F39E9E031A6BA041C9653A0EC929888F1EADDBD4C801A299B5B3A85",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/RedDotFixture/Tests/Editor/RedDotFixtureAuthoring.cs",
+      "expected": "6B04DC3A30F9590D2C96714C28C90141A5DCB7E873CB7A3A4B5FDD2AD3500F37",
+      "actual": "6B04DC3A30F9590D2C96714C28C90141A5DCB7E873CB7A3A4B5FDD2AD3500F37",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/RedDotFixture/Tests/Editor/RedDotFixtureAuthoring.cs.meta",
+      "expected": "F5E4B179C23AB033D568C7CBAAEB5F593EC338D8B131A2A7B38CBBD7A5667FCA",
+      "actual": "F5E4B179C23AB033D568C7CBAAEB5F593EC338D8B131A2A7B38CBBD7A5667FCA",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/RedDotFixture/Tests/Editor/RedDotFixtureIntegrationTests.cs",
+      "expected": "50DE9DE4B1A240E7BC6BC0DAFDB5D8CAA3C3AABBF1502FD8FE8B9FAA8500E9E9",
+      "actual": "50DE9DE4B1A240E7BC6BC0DAFDB5D8CAA3C3AABBF1502FD8FE8B9FAA8500E9E9",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/RedDotFixture/Tests/Editor/RedDotFixtureIntegrationTests.cs.meta",
+      "expected": "8D5305706CDEB8EA6D7E4986B731DC7B6712338DB742181323E8072FC39F5A91",
+      "actual": "8D5305706CDEB8EA6D7E4986B731DC7B6712338DB742181323E8072FC39F5A91",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/RedDotFixture/Tests/Fixtures.meta",
+      "expected": "8F8721038046586ABC2D89C50CF7FE0E3D16E919FE8DB99BAE117CC3F9ED8A64",
+      "actual": "8F8721038046586ABC2D89C50CF7FE0E3D16E919FE8DB99BAE117CC3F9ED8A64",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/RedDotFixture/Tests/Fixtures/LegacyRedDotConfig.asset",
+      "expected": "7A386562B4FAB34F73F14A936B5EAA05E166F5A4834E19DE780053FB549D4265",
+      "actual": "7A386562B4FAB34F73F14A936B5EAA05E166F5A4834E19DE780053FB549D4265",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/RedDotFixture/Tests/Fixtures/LegacyRedDotConfig.asset.meta",
+      "expected": "AB79BA0D687ADA2AB13B9A413027A8323F5843C608497D236D301537F944C4E1",
+      "actual": "AB79BA0D687ADA2AB13B9A413027A8323F5843C608497D236D301537F944C4E1",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/RedDotFixture/Tests/Fixtures/README.md",
+      "expected": "0821A1022FB92E5B53B3CA4DB051965B329E9189452589BF57CA2AEB60E510B7",
+      "actual": "0821A1022FB92E5B53B3CA4DB051965B329E9189452589BF57CA2AEB60E510B7",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/RedDotFixture/Tests/Fixtures/README.md.meta",
+      "expected": "6C095BA514E39BB792F9EC54B9B206B910807E7C59845BF4E6087D385D22E64F",
+      "actual": "6C095BA514E39BB792F9EC54B9B206B910807E7C59845BF4E6087D385D22E64F",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/RedDotFixture/Tests/Game.RedDotFixture.asmdef",
+      "expected": "99563362EB3CAD938CF51A25A8643E9DF86D4878A14ACC88A4E06E1E86ED6CC9",
+      "actual": "99563362EB3CAD938CF51A25A8643E9DF86D4878A14ACC88A4E06E1E86ED6CC9",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/RedDotFixture/Tests/Game.RedDotFixture.asmdef.meta",
+      "expected": "60918E5CD9EA398A45EABE49E8FB8E701DB4898768BA2A66B957D1401CD37D6C",
+      "actual": "60918E5CD9EA398A45EABE49E8FB8E701DB4898768BA2A66B957D1401CD37D6C",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/RedDotFixture/Tests/PlayMode.meta",
+      "expected": "EDCEF4B4415E20379FDA71F6020AC25E9648B86AA8CC36FC3C0B8C6B5649213A",
+      "actual": "EDCEF4B4415E20379FDA71F6020AC25E9648B86AA8CC36FC3C0B8C6B5649213A",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/RedDotFixture/Tests/PlayMode/Game.RedDotFixture.PlayTests.asmdef",
+      "expected": "38767F254C6785F1EF9D55DCBA593F3086DA48E782FE8BE9D633DAE076ABC654",
+      "actual": "38767F254C6785F1EF9D55DCBA593F3086DA48E782FE8BE9D633DAE076ABC654",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/RedDotFixture/Tests/PlayMode/Game.RedDotFixture.PlayTests.asmdef.meta",
+      "expected": "8E301DC59461B88C0364B1B5C07259E69C6FBFB5B9CB371688092B83A2BDDAE7",
+      "actual": "8E301DC59461B88C0364B1B5C07259E69C6FBFB5B9CB371688092B83A2BDDAE7",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/RedDotFixture/Tests/PlayMode/RedDotFixturePlayTests.cs",
+      "expected": "E14430C80C5E4C5ACA73A7618E9A3DED099E1475742F2EC4DCAC54ABBE4C0D3E",
+      "actual": "E14430C80C5E4C5ACA73A7618E9A3DED099E1475742F2EC4DCAC54ABBE4C0D3E",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/RedDotFixture/Tests/PlayMode/RedDotFixturePlayTests.cs.meta",
+      "expected": "A20F6C62BDC78935F394BAEC68F60BA40176B9FEF10EC3CA510543EBF57E1DBF",
+      "actual": "A20F6C62BDC78935F394BAEC68F60BA40176B9FEF10EC3CA510543EBF57E1DBF",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/RedDotFixture/Tests/RedDotFixtureSources.cs",
+      "expected": "F238BA42CAFCA3DCA1D1CE8A553302795EDA2B0C825D67E6C69DA09531FB4C72",
+      "actual": "F238BA42CAFCA3DCA1D1CE8A553302795EDA2B0C825D67E6C69DA09531FB4C72",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/Module/RedDotFixture/Tests/RedDotFixtureSources.cs.meta",
+      "expected": "7AA2FEB0EA040A776898507CED7DB852A3B105E78A0C4A7E88FCAB13DF62B0E4",
+      "actual": "7AA2FEB0EA040A776898507CED7DB852A3B105E78A0C4A7E88FCAB13DF62B0E4",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/UI/GamePages.User.cs",
+      "expected": "0BB8101972079C8D89511560A7D9637B9171F4E19E22FA9F2A5D792CBA8645D1",
+      "actual": "0BB8101972079C8D89511560A7D9637B9171F4E19E22FA9F2A5D792CBA8645D1",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/UI/Runtime/Module/FeatureGateSkillFixture.meta",
+      "expected": "D15805568D5BA85B29125CCF45D5D92511E8BB46371E919FB66914A7F0801F3E",
+      "actual": "D15805568D5BA85B29125CCF45D5D92511E8BB46371E919FB66914A7F0801F3E",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/UI/Runtime/Module/FeatureGateSkillFixture/FeatureGateFixturePage.Binding.cs",
+      "expected": "36ED3CEEB2D8B3B25D662C765429FFDCD7590E6241FDC37FEBAFB2E14F7DA316",
+      "actual": "36ED3CEEB2D8B3B25D662C765429FFDCD7590E6241FDC37FEBAFB2E14F7DA316",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/UI/Runtime/Module/FeatureGateSkillFixture/FeatureGateFixturePage.Binding.cs.meta",
+      "expected": "9A15D0425CD165A244CA51D18A3A5D25D95BB54F6625D7AA3F3D3BC809F5757C",
+      "actual": "9A15D0425CD165A244CA51D18A3A5D25D95BB54F6625D7AA3F3D3BC809F5757C",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/UI/Runtime/Module/FeatureGateSkillFixture/FeatureGateFixturePage.cs",
+      "expected": "1B684C2D4D65620BEBB23B96F64CB77F30A302C2BD239782AA3C7A88B4113012",
+      "actual": "1B684C2D4D65620BEBB23B96F64CB77F30A302C2BD239782AA3C7A88B4113012",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/UI/Runtime/Module/FeatureGateSkillFixture/FeatureGateFixturePage.cs.meta",
+      "expected": "46305150B4A827B42142E4A58B9339588ADC092B2DF92C5481EDB071F27AF58A",
+      "actual": "46305150B4A827B42142E4A58B9339588ADC092B2DF92C5481EDB071F27AF58A",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/UI/Runtime/Module/FeatureGateSkillFixture/Game.FeatureGateSkillFixture.UI.asmdef",
+      "expected": "63DA968149955276139E0EE8903E32EEF1803E95F43494BC6918F3AABA48A438",
+      "actual": "63DA968149955276139E0EE8903E32EEF1803E95F43494BC6918F3AABA48A438",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/UI/Runtime/Module/FeatureGateSkillFixture/Game.FeatureGateSkillFixture.UI.asmdef.meta",
+      "expected": "821D6EC8285C94C864717793A1FABA9DAC466160BA0E98935D08AB44BEDC5728",
+      "actual": "821D6EC8285C94C864717793A1FABA9DAC466160BA0E98935D08AB44BEDC5728",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/UI/Runtime/Module/RedDotFixture.meta",
+      "expected": "26EA300CCB26E7BE18C0151E20ADC762EAC6790A9532ED024F71A4D000943657",
+      "actual": "26EA300CCB26E7BE18C0151E20ADC762EAC6790A9532ED024F71A4D000943657",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/UI/Runtime/Module/RedDotFixture/Game.RedDotFixture.UI.asmdef",
+      "expected": "AEB55999767448A038A0CA4943A8E5A224F6A65248442F46B41F7DD1DC054983",
+      "actual": "AEB55999767448A038A0CA4943A8E5A224F6A65248442F46B41F7DD1DC054983",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/UI/Runtime/Module/RedDotFixture/Game.RedDotFixture.UI.asmdef.meta",
+      "expected": "A86C2D6E33A8253F6F67DA57F6F71966D9C85818647EEE71184890600B39E2BC",
+      "actual": "A86C2D6E33A8253F6F67DA57F6F71966D9C85818647EEE71184890600B39E2BC",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/UI/Runtime/Module/RedDotFixture/RedDotFixturePage.Binding.cs",
+      "expected": "36691DE925D3B00AA403E1313B13F6BFE3639A649E39005EE0A8F23F81EF7991",
+      "actual": "36691DE925D3B00AA403E1313B13F6BFE3639A649E39005EE0A8F23F81EF7991",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/UI/Runtime/Module/RedDotFixture/RedDotFixturePage.Binding.cs.meta",
+      "expected": "BEF4D06FE5D5F254FD005B79BBB6D120E2E87F250EC00ADD2A3DEE1ABAF5067A",
+      "actual": "BEF4D06FE5D5F254FD005B79BBB6D120E2E87F250EC00ADD2A3DEE1ABAF5067A",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/UI/Runtime/Module/RedDotFixture/RedDotFixturePage.cs",
+      "expected": "F7C3D5770CC9F02BBCCDB190293033DDC5D658FC2186E1313BDF85E6CB25FF7E",
+      "actual": "F7C3D5770CC9F02BBCCDB190293033DDC5D658FC2186E1313BDF85E6CB25FF7E",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/UI/Runtime/Module/RedDotFixture/RedDotFixturePage.cs.meta",
+      "expected": "639F730D249DB57403B4AA42F7D8BFD9C0D5596F47AAC2BC5E933F3B70A022C0",
+      "actual": "639F730D249DB57403B4AA42F7D8BFD9C0D5596F47AAC2BC5E933F3B70A022C0",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/UI/Runtime/Module/RedDotFixture/RedDotFixtureRowItem.Binding.cs",
+      "expected": "CA28C4E1D9995CF31FA9DBCCDD3A1737C7F8F8252276A619D3743A15989EF1D5",
+      "actual": "CA28C4E1D9995CF31FA9DBCCDD3A1737C7F8F8252276A619D3743A15989EF1D5",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/UI/Runtime/Module/RedDotFixture/RedDotFixtureRowItem.Binding.cs.meta",
+      "expected": "EC41E30DE5AD1C0E7186DDDB60F6B37CC0E548237AD5411573DC1BB92D810EC0",
+      "actual": "EC41E30DE5AD1C0E7186DDDB60F6B37CC0E548237AD5411573DC1BB92D810EC0",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/UI/Runtime/Module/RedDotFixture/RedDotFixtureRowItem.cs",
+      "expected": "06BD6D7092C23BDF2235863BBE17F05D461F88D3EF422CDA3CBDD19BA6FC88DD",
+      "actual": "06BD6D7092C23BDF2235863BBE17F05D461F88D3EF422CDA3CBDD19BA6FC88DD",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/UI/Runtime/Module/RedDotFixture/RedDotFixtureRowItem.cs.meta",
+      "expected": "E702248130534DEC64A9DBDA361777D5C9DBAA2242F9906BAAD72C5C07710525",
+      "actual": "E702248130534DEC64A9DBDA361777D5C9DBAA2242F9906BAAD72C5C07710525",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/UI/Runtime/Module/RedDotFixture/RedDotFixtureSpecialPresenter.cs",
+      "expected": "5C86A36CF8ECFED851B033C8D587DFC08078F57A5782BEFE5894176BA41BDAFD",
+      "actual": "5C86A36CF8ECFED851B033C8D587DFC08078F57A5782BEFE5894176BA41BDAFD",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/UI/Runtime/Module/RedDotFixture/RedDotFixtureSpecialPresenter.cs.meta",
+      "expected": "A6E79A333C11B27E2275834BB6797BD84145856C962B2D362018A838DD0BFFCD",
+      "actual": "A6E79A333C11B27E2275834BB6797BD84145856C962B2D362018A838DD0BFFCD",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/UI/Runtime/Module/UIViewportFixture.meta",
+      "expected": "05A48C806DC40FCD64474EC5ECF4182A9916C5B6CA6DCE361F37F4393C0A648E",
+      "actual": "05A48C806DC40FCD64474EC5ECF4182A9916C5B6CA6DCE361F37F4393C0A648E",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/UI/Runtime/Module/UIViewportFixture/EUIViewportFixturePage.Binding.cs",
+      "expected": "4A180AF60212EDC21C526F75735DC17FC725021C1553D24C7E6C440FE12717D7",
+      "actual": "4A180AF60212EDC21C526F75735DC17FC725021C1553D24C7E6C440FE12717D7",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/UI/Runtime/Module/UIViewportFixture/EUIViewportFixturePage.Binding.cs.meta",
+      "expected": "B7517ADDA4B0DC2ED8E3FF2723E2B0F41B6AF2FF8E05718CB7A76CF5D647368C",
+      "actual": "B7517ADDA4B0DC2ED8E3FF2723E2B0F41B6AF2FF8E05718CB7A76CF5D647368C",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/UI/Runtime/Module/UIViewportFixture/EUIViewportFixturePage.cs",
+      "expected": "AC78266720B13ABBF241AE98F37F49715BD066E24AD2349C0520796286B7BDB1",
+      "actual": "AC78266720B13ABBF241AE98F37F49715BD066E24AD2349C0520796286B7BDB1",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/UI/Runtime/Module/UIViewportFixture/EUIViewportFixturePage.cs.meta",
+      "expected": "20614FC70EC0A39226D96625EDA06BAD4F60FEBE8EA0314648454D42EC3C0B92",
+      "actual": "20614FC70EC0A39226D96625EDA06BAD4F60FEBE8EA0314648454D42EC3C0B92",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/UI/Runtime/Module/UIViewportFixture/EUIViewportFixturePopupPage.Binding.cs",
+      "expected": "A9E6DD2D8AC30AEC611EB9010EEDE90A13AA1E6D59212C6B7DDA4C2FE6FFD963",
+      "actual": "A9E6DD2D8AC30AEC611EB9010EEDE90A13AA1E6D59212C6B7DDA4C2FE6FFD963",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/UI/Runtime/Module/UIViewportFixture/EUIViewportFixturePopupPage.Binding.cs.meta",
+      "expected": "993333DD9B4648E913D5CA39FCF946549AED768FDB42F9C7E40DCB26752FDCD6",
+      "actual": "993333DD9B4648E913D5CA39FCF946549AED768FDB42F9C7E40DCB26752FDCD6",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/UI/Runtime/Module/UIViewportFixture/EUIViewportFixturePopupPage.cs",
+      "expected": "510615CCF9C77BD6D2646563F00488BB06DB9C3370309EFE47FF9D4DFEF5EAE1",
+      "actual": "510615CCF9C77BD6D2646563F00488BB06DB9C3370309EFE47FF9D4DFEF5EAE1",
+      "equal": true
+    },
+    {
+      "path": "Assets/Game/UI/Runtime/Module/UIViewportFixture/EUIViewportFixturePopupPage.cs.meta",
+      "expected": "7FE2751ED5F52AB18F657512EC739413A5925659ED557297F466B70E28C0CDCB",
+      "actual": "7FE2751ED5F52AB18F657512EC739413A5925659ED557297F466B70E28C0CDCB",
+      "equal": true
+    },
+    {
+      "path": "Assets/GameResource/Resources/UI/Module/FeatureGateSkillFixture.meta",
+      "expected": "4E86C23CF3F420E76FCAAB611BA3F15EEE0390A2984D176624E55AE266B7A9D7",
+      "actual": "4E86C23CF3F420E76FCAAB611BA3F15EEE0390A2984D176624E55AE266B7A9D7",
+      "equal": true
+    },
+    {
+      "path": "Assets/GameResource/Resources/UI/Module/FeatureGateSkillFixture/Animator.meta",
+      "expected": "C63ED7D19DC15A4A08871AD31DA65AF9572A2AA27257A50B68B95593F3ECC691",
+      "actual": "C63ED7D19DC15A4A08871AD31DA65AF9572A2AA27257A50B68B95593F3ECC691",
+      "equal": true
+    },
+    {
+      "path": "Assets/GameResource/Resources/UI/Module/FeatureGateSkillFixture/Atlas.meta",
+      "expected": "7C200C48427934F496278EE326C8C8AA0D326F25FB64B69AD1DA0BE42C4B0AB3",
+      "actual": "7C200C48427934F496278EE326C8C8AA0D326F25FB64B69AD1DA0BE42C4B0AB3",
+      "equal": true
+    },
+    {
+      "path": "Assets/GameResource/Resources/UI/Module/FeatureGateSkillFixture/DynamicTexture.meta",
+      "expected": "71383F78223FD5D6F19F8BA7C9B43AE7D5543F10D7C615AE1CDBBB6C5F25969A",
+      "actual": "71383F78223FD5D6F19F8BA7C9B43AE7D5543F10D7C615AE1CDBBB6C5F25969A",
+      "equal": true
+    },
+    {
+      "path": "Assets/GameResource/Resources/UI/Module/FeatureGateSkillFixture/Prefabs.meta",
+      "expected": "769536A196EF74035D4B4627F096BA9B563914B13E1DE0C62B6A889E409BFD52",
+      "actual": "769536A196EF74035D4B4627F096BA9B563914B13E1DE0C62B6A889E409BFD52",
+      "equal": true
+    },
+    {
+      "path": "Assets/GameResource/Resources/UI/Module/FeatureGateSkillFixture/Prefabs/FeatureGateFixturePage.prefab",
+      "expected": "FEDF11C5E7CDCD0A82B9B56C81DDAADB5930B6F70A64786382A322291968380C",
+      "actual": "FEDF11C5E7CDCD0A82B9B56C81DDAADB5930B6F70A64786382A322291968380C",
+      "equal": true
+    },
+    {
+      "path": "Assets/GameResource/Resources/UI/Module/FeatureGateSkillFixture/Prefabs/FeatureGateFixturePage.prefab.meta",
+      "expected": "2CF0B508719A46E410C3ED58BB4F18BE7D65DE106F15EF927C0BE7CF4C159139",
+      "actual": "2CF0B508719A46E410C3ED58BB4F18BE7D65DE106F15EF927C0BE7CF4C159139",
+      "equal": true
+    },
+    {
+      "path": "Assets/GameResource/Resources/UI/Module/FeatureGateSkillFixture/StaticTexture.meta",
+      "expected": "6C4D1E8F63DB0BE137028958F750A828A67D544026AF4556304E2A9CC6F0CD4B",
+      "actual": "6C4D1E8F63DB0BE137028958F750A828A67D544026AF4556304E2A9CC6F0CD4B",
+      "equal": true
+    },
+    {
+      "path": "Assets/GameResource/Resources/UI/Module/RedDotFixture.meta",
+      "expected": "CAB0C18D3B29AB72979ADAD2680E5C1CF8FF65E6411840009A058F797266359D",
+      "actual": "CAB0C18D3B29AB72979ADAD2680E5C1CF8FF65E6411840009A058F797266359D",
+      "equal": true
+    },
+    {
+      "path": "Assets/GameResource/Resources/UI/Module/RedDotFixture/Animator.meta",
+      "expected": "952800F256D560B8310EE3B55FE6CDB96B5D5F9618C9410120FE02B4FBC69513",
+      "actual": "952800F256D560B8310EE3B55FE6CDB96B5D5F9618C9410120FE02B4FBC69513",
+      "equal": true
+    },
+    {
+      "path": "Assets/GameResource/Resources/UI/Module/RedDotFixture/Atlas.meta",
+      "expected": "78AA6B4CFBF780008ADA16ABCEEAF672D2349A4E0F2D883D699CB7A22B15D2F2",
+      "actual": "78AA6B4CFBF780008ADA16ABCEEAF672D2349A4E0F2D883D699CB7A22B15D2F2",
+      "equal": true
+    },
+    {
+      "path": "Assets/GameResource/Resources/UI/Module/RedDotFixture/DynamicTexture.meta",
+      "expected": "31A5BC97FE11B04B12985F95B212C86B10595D2D3ECA42A0E140647F52745450",
+      "actual": "31A5BC97FE11B04B12985F95B212C86B10595D2D3ECA42A0E140647F52745450",
+      "equal": true
+    },
+    {
+      "path": "Assets/GameResource/Resources/UI/Module/RedDotFixture/Prefabs.meta",
+      "expected": "29E555262F913417A8E2638616FAAD367F9706B95309F190D64324759336D171",
+      "actual": "29E555262F913417A8E2638616FAAD367F9706B95309F190D64324759336D171",
+      "equal": true
+    },
+    {
+      "path": "Assets/GameResource/Resources/UI/Module/RedDotFixture/Prefabs/RedDotFixturePage.prefab",
+      "expected": "A6A425F9C323C61CB06EEC0684BBED565127E036B1CCFFC83B17A4420E668952",
+      "actual": "A6A425F9C323C61CB06EEC0684BBED565127E036B1CCFFC83B17A4420E668952",
+      "equal": true
+    },
+    {
+      "path": "Assets/GameResource/Resources/UI/Module/RedDotFixture/Prefabs/RedDotFixturePage.prefab.meta",
+      "expected": "B9A838BBE7E7D9BC305CF62F878E152588A73CAEC0347B9295A10D17F318800A",
+      "actual": "B9A838BBE7E7D9BC305CF62F878E152588A73CAEC0347B9295A10D17F318800A",
+      "equal": true
+    },
+    {
+      "path": "Assets/GameResource/Resources/UI/Module/RedDotFixture/Prefabs/RedDotFixtureRowItem.prefab",
+      "expected": "282EF286E2CC21AAB75043A66ED0DFB7622E4CE3BC8D59D3994D48FB6BCA89BF",
+      "actual": "282EF286E2CC21AAB75043A66ED0DFB7622E4CE3BC8D59D3994D48FB6BCA89BF",
+      "equal": true
+    },
+    {
+      "path": "Assets/GameResource/Resources/UI/Module/RedDotFixture/Prefabs/RedDotFixtureRowItem.prefab.meta",
+      "expected": "9207198E47D0CE99357734203025D293FFE15507D01B3EC5D2BAB7186B20D16B",
+      "actual": "9207198E47D0CE99357734203025D293FFE15507D01B3EC5D2BAB7186B20D16B",
+      "equal": true
+    },
+    {
+      "path": "Assets/GameResource/Resources/UI/Module/RedDotFixture/StaticTexture.meta",
+      "expected": "6E06A71E98A38DEA34F46D6DD2A2975E075F8962161BECED14E2EFA6820053CA",
+      "actual": "6E06A71E98A38DEA34F46D6DD2A2975E075F8962161BECED14E2EFA6820053CA",
+      "equal": true
+    },
+    {
+      "path": "Assets/GameResource/Resources/UI/Module/UIViewportFixture.meta",
+      "expected": "AD8E4ECE59B248A512E42E40F11FA63D4E6C045932F0C5F214DC717F6D5E0B4D",
+      "actual": "AD8E4ECE59B248A512E42E40F11FA63D4E6C045932F0C5F214DC717F6D5E0B4D",
+      "equal": true
+    },
+    {
+      "path": "Assets/GameResource/Resources/UI/Module/UIViewportFixture/Animator.meta",
+      "expected": "18B6D233C95AFE5D46F7E7BA4BC705A823666B169CDDC410234CAD2E6E2515C8",
+      "actual": "18B6D233C95AFE5D46F7E7BA4BC705A823666B169CDDC410234CAD2E6E2515C8",
+      "equal": true
+    },
+    {
+      "path": "Assets/GameResource/Resources/UI/Module/UIViewportFixture/Atlas.meta",
+      "expected": "6BB7DFB4EEE3B66BB7654BD636294566DD75390F452325176084AB8D1ED92704",
+      "actual": "6BB7DFB4EEE3B66BB7654BD636294566DD75390F452325176084AB8D1ED92704",
+      "equal": true
+    },
+    {
+      "path": "Assets/GameResource/Resources/UI/Module/UIViewportFixture/DynamicTexture.meta",
+      "expected": "A083A4ADAC222F21044E2C696ED0D6AFB3E21E23A1D956AEA29073D9B29E9D68",
+      "actual": "A083A4ADAC222F21044E2C696ED0D6AFB3E21E23A1D956AEA29073D9B29E9D68",
+      "equal": true
+    },
+    {
+      "path": "Assets/GameResource/Resources/UI/Module/UIViewportFixture/Prefabs.meta",
+      "expected": "5F1CA59D808A2848E9758B80D034C23CCB8CDA98B8B28D7B4D1F68A3D974B778",
+      "actual": "5F1CA59D808A2848E9758B80D034C23CCB8CDA98B8B28D7B4D1F68A3D974B778",
+      "equal": true
+    },
+    {
+      "path": "Assets/GameResource/Resources/UI/Module/UIViewportFixture/Prefabs/EUIViewportFixturePage.prefab",
+      "expected": "162988FF3148CDA4F339959503DE8DFA355F2959B4CB28C24FB6E7467809549F",
+      "actual": "162988FF3148CDA4F339959503DE8DFA355F2959B4CB28C24FB6E7467809549F",
+      "equal": true
+    },
+    {
+      "path": "Assets/GameResource/Resources/UI/Module/UIViewportFixture/Prefabs/EUIViewportFixturePage.prefab.meta",
+      "expected": "4CDB6A284A701F5534D3A0AF4674838C408D74A02F4B30E6F15E72446AE18D0D",
+      "actual": "4CDB6A284A701F5534D3A0AF4674838C408D74A02F4B30E6F15E72446AE18D0D",
+      "equal": true
+    },
+    {
+      "path": "Assets/GameResource/Resources/UI/Module/UIViewportFixture/Prefabs/EUIViewportFixturePopupPage.prefab",
+      "expected": "EF975D813317892598ABC1FF27C328023431C7CCA6554043DAF4B591F5BD781F",
+      "actual": "EF975D813317892598ABC1FF27C328023431C7CCA6554043DAF4B591F5BD781F",
+      "equal": true
+    },
+    {
+      "path": "Assets/GameResource/Resources/UI/Module/UIViewportFixture/Prefabs/EUIViewportFixturePopupPage.prefab.meta",
+      "expected": "9E2AE07D13B47ABF0098FBA60AAFEB9B4224EBC68F3599538B45602D93DE452C",
+      "actual": "9E2AE07D13B47ABF0098FBA60AAFEB9B4224EBC68F3599538B45602D93DE452C",
+      "equal": true
+    },
+    {
+      "path": "Assets/GameResource/Resources/UI/Module/UIViewportFixture/StaticTexture.meta",
+      "expected": "20254D2CC138F87A3D865506F331231E50114174C90911ABE3A0A0A83C9681F3",
+      "actual": "20254D2CC138F87A3D865506F331231E50114174C90911ABE3A0A0A83C9681F3",
+      "equal": true
+    },
+    {
+      "path": "Assets/GameResource/TableSources/FeatureGateSkillFixture.meta",
+      "expected": "6331315361DC8DD48B08DA3B319AD3BB428090555D644DE895227B7961FB8232",
+      "actual": "6331315361DC8DD48B08DA3B319AD3BB428090555D644DE895227B7961FB8232",
+      "equal": true
+    },
+    {
+      "path": "Assets/GameResource/TableSources/FeatureGateSkillFixture/ember_feature_edges.csv",
+      "expected": "D9C71363F32F42F5CDB796B08223BF520E522D474F60ACDCE497D63D380026C8",
+      "actual": "D9C71363F32F42F5CDB796B08223BF520E522D474F60ACDCE497D63D380026C8",
+      "equal": true
+    },
+    {
+      "path": "Assets/GameResource/TableSources/FeatureGateSkillFixture/ember_feature_edges.csv.meta",
+      "expected": "B07E0AB06A23AC8631F5968B44205C7A49D53C271184FFCE7820BA833ED63930",
+      "actual": "B07E0AB06A23AC8631F5968B44205C7A49D53C271184FFCE7820BA833ED63930",
+      "equal": true
+    },
+    {
+      "path": "Assets/GameResource/TableSources/FeatureGateSkillFixture/ember_feature_nodes.csv",
+      "expected": "7CE1FEA6E316EA9724EE4F90F8D3304A00FD54796F46151EC86643655C3CE2D5",
+      "actual": "7CE1FEA6E316EA9724EE4F90F8D3304A00FD54796F46151EC86643655C3CE2D5",
+      "equal": true
+    },
+    {
+      "path": "Assets/GameResource/TableSources/FeatureGateSkillFixture/ember_feature_nodes.csv.meta",
+      "expected": "AE2B03E9D402B85FA64A1BCB0AA8644CD5AEF3AF8767C572D3A27012A49C9951",
+      "actual": "AE2B03E9D402B85FA64A1BCB0AA8644CD5AEF3AF8767C572D3A27012A49C9951",
+      "equal": true
+    },
+    {
+      "path": "Assets/GameResource/TableSources/FeatureGateSkillFixture/ember_feature_parameters.csv",
+      "expected": "6508242B13110A7BA8ADE10951AB13FC7908FE4F13F6270C0979F2168D4B8802",
+      "actual": "6508242B13110A7BA8ADE10951AB13FC7908FE4F13F6270C0979F2168D4B8802",
+      "equal": true
+    },
+    {
+      "path": "Assets/GameResource/TableSources/FeatureGateSkillFixture/ember_feature_parameters.csv.meta",
+      "expected": "7A172122C0E8BB4AD5A620DB258405218804A98E9C87E5E7F0C1612233544373",
+      "actual": "7A172122C0E8BB4AD5A620DB258405218804A98E9C87E5E7F0C1612233544373",
+      "equal": true
+    },
+    {
+      "path": "Assets/GameResource/TableSources/FeatureGateSkillFixture/ember_features.csv",
+      "expected": "66F92C61A72B1FDB06453E16A5530CE7733258154CA3CDE24A05547A5A9B662E",
+      "actual": "66F92C61A72B1FDB06453E16A5530CE7733258154CA3CDE24A05547A5A9B662E",
+      "equal": true
+    },
+    {
+      "path": "Assets/GameResource/TableSources/FeatureGateSkillFixture/ember_features.csv.meta",
+      "expected": "EBD7C83B10CA954E73A042AC15A546E546C58A16D7768418FC5E1448D5E254A8",
+      "actual": "EBD7C83B10CA954E73A042AC15A546E546C58A16D7768418FC5E1448D5E254A8",
+      "equal": true
+    },
+    {
+      "path": "Assets/GameResource/TableSources/common_ui_text.etable.csv",
+      "expected": "AE978A9259B0D7B3AD6C56F0E1AA482A793675286987E81F9331227C0C061241",
+      "actual": "AE978A9259B0D7B3AD6C56F0E1AA482A793675286987E81F9331227C0C061241",
+      "equal": true
+    }
+  ],
+  "removedTaskRoots": [
+    {
+      "path": ".utmp/aat1-151",
+      "exists": false
+    },
+    {
+      "path": ".utmp/aat1-generated-metas",
+      "exists": false
+    },
+    {
+      "path": ".utmp/ember-workflow/20261207-art-ui-atlas/validation-project",
+      "exists": false
+    }
+  ],
+  "cleanupReparseCheck": "Historical FAILED nonterminating check; not retroactively certified",
+  "buildSettingsDiff": []
+}

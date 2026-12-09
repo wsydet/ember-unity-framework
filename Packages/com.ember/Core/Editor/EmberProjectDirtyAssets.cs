@@ -17,7 +17,8 @@ namespace Ember.Core.Editor
         #region 外部方法
         internal static string Describe(UnityEngine.Object asset) => "asset:" + AssetDatabase.GetAssetPath(asset) + ":" + asset.GetType().FullName
             + ":" + GlobalObjectId.GetGlobalObjectIdSlow(asset) + ":" + EditorUtility.GetDirtyCount(asset)
-            + (asset is Texture texture ? ":pixels:" + texture.imageContentsHash : "");
+            + (asset is Texture texture ? ":pixels:" + texture.imageContentsHash : "")
+            + (ImportedFontTexture(asset) ? ":backing:" + Raw(AssetDatabase.GetAssetPath(asset)) + ":meta:" + Raw(AssetDatabase.GetAssetPath(asset) + ".meta") : "");
         internal static bool ImportedFontTexture(UnityEngine.Object asset)
         {
             if (!(asset is Texture2D) || AssetDatabase.IsMainAsset(asset)) return false;
@@ -29,6 +30,7 @@ namespace Ember.Core.Editor
         {
             if (!ImportedFontTexture(asset)) return false;
             if (action == "scene_restore") return true; // 只开关scene，业务raw另有写后冻结核对。
+            if (action == "bump" || action == "parent_sync") return true; // 只写模板快照/metadata，当前Assets字体保持原位。
             string path = AssetDatabase.GetAssetPath(asset);
             if (action == "template_skills" && !path.StartsWith("Assets/" + Ember.UPMManager.Editor.EmberAISkillInstaller.TemplateSourceDirectory + "/", StringComparison.Ordinal)) return true;
             if (action != "save" && action != "load") return false;

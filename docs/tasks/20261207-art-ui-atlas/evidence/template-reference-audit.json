@@ -1,0 +1,735 @@
+{
+  "observedAt": "2026-12-08T04:12:55.073Z",
+  "registeredPackageRoots": 70,
+  "sharedGuidCount": 11421,
+  "templates": [
+    {
+      "id": "base",
+      "files": 112,
+      "references": 8412,
+      "missing": [],
+      "externalProjectReferences": [
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/DefaultLight/DefaultLightSans.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/410e2504c5fcf9f43a3d390f5cacdbd9/NovelSerif SDF.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/521ea8845c18e994e9e41b28572d18c5/AlibabaPuHuiTi3-Regular SDF.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/72f943e104914db4ca84c69b531b8f91/AlibabaPuHuiTi3-SemiBold SDF.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/77c89972350737f44a59171e94bffe21/AlimamaDongFangDaKai SDF.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/a32ba8ab7d4aa814e8b5f0a267b29b42/DingTalk-JinBuTi SDF.asset",
+          "guid": "68e6db2ebdc24f95958faec2be5558d6",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/c2f8d501f39a00440b53d72a9183ef8c/DefaultLightSans.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/c7a84069be03475d8bbf927ef431d010/NotoSansSymbols2-Regular SDF.asset",
+          "guid": "68e6db2ebdc24f95958faec2be5558d6",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/f828d1b289c05cc4aadb18e9306cb791/AlibabaPuHuiTi3-RegularL3 Supplement SDF.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        }
+      ],
+      "newExternalProjectReferences": [],
+      "runtimeEditorScripts": []
+    },
+    {
+      "id": "hidden-object",
+      "files": 127,
+      "references": 10797,
+      "missing": [],
+      "externalProjectReferences": [
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/DefaultLight/DefaultLightSans.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/410e2504c5fcf9f43a3d390f5cacdbd9/NovelSerif SDF.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/521ea8845c18e994e9e41b28572d18c5/AlibabaPuHuiTi3-Regular SDF.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/72f943e104914db4ca84c69b531b8f91/AlibabaPuHuiTi3-SemiBold SDF.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/77c89972350737f44a59171e94bffe21/AlimamaDongFangDaKai SDF.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/a32ba8ab7d4aa814e8b5f0a267b29b42/DingTalk-JinBuTi SDF.asset",
+          "guid": "68e6db2ebdc24f95958faec2be5558d6",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/c2f8d501f39a00440b53d72a9183ef8c/DefaultLightSans.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/c7a84069be03475d8bbf927ef431d010/NotoSansSymbols2-Regular SDF.asset",
+          "guid": "68e6db2ebdc24f95958faec2be5558d6",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/f828d1b289c05cc4aadb18e9306cb791/AlibabaPuHuiTi3-RegularL3 Supplement SDF.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        }
+      ],
+      "newExternalProjectReferences": [],
+      "runtimeEditorScripts": []
+    },
+    {
+      "id": "lane-defense-2d",
+      "files": 116,
+      "references": 8626,
+      "missing": [],
+      "externalProjectReferences": [
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/DefaultLight/DefaultLightSans.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/410e2504c5fcf9f43a3d390f5cacdbd9/NovelSerif SDF.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/521ea8845c18e994e9e41b28572d18c5/AlibabaPuHuiTi3-Regular SDF.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/72f943e104914db4ca84c69b531b8f91/AlibabaPuHuiTi3-SemiBold SDF.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/77c89972350737f44a59171e94bffe21/AlimamaDongFangDaKai SDF.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/a32ba8ab7d4aa814e8b5f0a267b29b42/DingTalk-JinBuTi SDF.asset",
+          "guid": "68e6db2ebdc24f95958faec2be5558d6",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/c2f8d501f39a00440b53d72a9183ef8c/DefaultLightSans.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/c7a84069be03475d8bbf927ef431d010/NotoSansSymbols2-Regular SDF.asset",
+          "guid": "68e6db2ebdc24f95958faec2be5558d6",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/f828d1b289c05cc4aadb18e9306cb791/AlibabaPuHuiTi3-RegularL3 Supplement SDF.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Module/LaneDefense/Prefabs/EUILaneBattleHUD.prefab",
+          "guid": "8f586378b4e144a9851e7b34d9b748ee",
+          "resolved": "Assets\\TextMesh Pro\\Resources\\Fonts & Materials\\LiberationSans SDF.asset",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Module/LaneDefense/Prefabs/EUILaneBattleHUD.prefab",
+          "guid": "8f586378b4e144a9851e7b34d9b748ee",
+          "resolved": "Assets\\TextMesh Pro\\Resources\\Fonts & Materials\\LiberationSans SDF.asset",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Module/LaneDefense/Prefabs/EUILaneBattleHUD.prefab",
+          "guid": "8f586378b4e144a9851e7b34d9b748ee",
+          "resolved": "Assets\\TextMesh Pro\\Resources\\Fonts & Materials\\LiberationSans SDF.asset",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Module/LaneDefense/Prefabs/EUILaneBattleHUD.prefab",
+          "guid": "8f586378b4e144a9851e7b34d9b748ee",
+          "resolved": "Assets\\TextMesh Pro\\Resources\\Fonts & Materials\\LiberationSans SDF.asset",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Module/LaneDefense/Prefabs/EUILaneBattleHUD.prefab",
+          "guid": "8f586378b4e144a9851e7b34d9b748ee",
+          "resolved": "Assets\\TextMesh Pro\\Resources\\Fonts & Materials\\LiberationSans SDF.asset",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Module/LaneDefense/Prefabs/EUILaneBattleHUD.prefab",
+          "guid": "8f586378b4e144a9851e7b34d9b748ee",
+          "resolved": "Assets\\TextMesh Pro\\Resources\\Fonts & Materials\\LiberationSans SDF.asset",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Module/LaneDefense/Prefabs/EUILaneBattleHUD.prefab",
+          "guid": "8f586378b4e144a9851e7b34d9b748ee",
+          "resolved": "Assets\\TextMesh Pro\\Resources\\Fonts & Materials\\LiberationSans SDF.asset",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Module/LaneDefense/Prefabs/EUILaneBattleHUD.prefab",
+          "guid": "8f586378b4e144a9851e7b34d9b748ee",
+          "resolved": "Assets\\TextMesh Pro\\Resources\\Fonts & Materials\\LiberationSans SDF.asset",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Module/LaneDefense/Prefabs/EUILaneBattleHUD.prefab",
+          "guid": "8f586378b4e144a9851e7b34d9b748ee",
+          "resolved": "Assets\\TextMesh Pro\\Resources\\Fonts & Materials\\LiberationSans SDF.asset",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Module/LaneDefense/Prefabs/EUILaneBattleHUD.prefab",
+          "guid": "8f586378b4e144a9851e7b34d9b748ee",
+          "resolved": "Assets\\TextMesh Pro\\Resources\\Fonts & Materials\\LiberationSans SDF.asset",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Module/LaneDefense/Prefabs/EUILaneBattleHUD.prefab",
+          "guid": "8f586378b4e144a9851e7b34d9b748ee",
+          "resolved": "Assets\\TextMesh Pro\\Resources\\Fonts & Materials\\LiberationSans SDF.asset",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Module/LaneDefense/Prefabs/EUILaneBattleHUD.prefab",
+          "guid": "8f586378b4e144a9851e7b34d9b748ee",
+          "resolved": "Assets\\TextMesh Pro\\Resources\\Fonts & Materials\\LiberationSans SDF.asset",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Module/LaneDefense/Prefabs/EUILaneCardItem.prefab",
+          "guid": "8f586378b4e144a9851e7b34d9b748ee",
+          "resolved": "Assets\\TextMesh Pro\\Resources\\Fonts & Materials\\LiberationSans SDF.asset",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Module/LaneDefense/Prefabs/EUILaneCardItem.prefab",
+          "guid": "8f586378b4e144a9851e7b34d9b748ee",
+          "resolved": "Assets\\TextMesh Pro\\Resources\\Fonts & Materials\\LiberationSans SDF.asset",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Module/LaneDefense/Prefabs/EUILaneCardItem.prefab",
+          "guid": "8f586378b4e144a9851e7b34d9b748ee",
+          "resolved": "Assets\\TextMesh Pro\\Resources\\Fonts & Materials\\LiberationSans SDF.asset",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Module/LaneDefense/Prefabs/EUILaneCardItem.prefab",
+          "guid": "8f586378b4e144a9851e7b34d9b748ee",
+          "resolved": "Assets\\TextMesh Pro\\Resources\\Fonts & Materials\\LiberationSans SDF.asset",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Module/LaneDefense/Prefabs/EUILaneCardItem.prefab",
+          "guid": "8f586378b4e144a9851e7b34d9b748ee",
+          "resolved": "Assets\\TextMesh Pro\\Resources\\Fonts & Materials\\LiberationSans SDF.asset",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Module/LaneDefense/Prefabs/EUILaneCardItem.prefab",
+          "guid": "8f586378b4e144a9851e7b34d9b748ee",
+          "resolved": "Assets\\TextMesh Pro\\Resources\\Fonts & Materials\\LiberationSans SDF.asset",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Module/LaneDefense/Prefabs/EUILanePausePopup.prefab",
+          "guid": "8f586378b4e144a9851e7b34d9b748ee",
+          "resolved": "Assets\\TextMesh Pro\\Resources\\Fonts & Materials\\LiberationSans SDF.asset",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Module/LaneDefense/Prefabs/EUILanePausePopup.prefab",
+          "guid": "8f586378b4e144a9851e7b34d9b748ee",
+          "resolved": "Assets\\TextMesh Pro\\Resources\\Fonts & Materials\\LiberationSans SDF.asset",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Module/LaneDefense/Prefabs/EUILanePausePopup.prefab",
+          "guid": "8f586378b4e144a9851e7b34d9b748ee",
+          "resolved": "Assets\\TextMesh Pro\\Resources\\Fonts & Materials\\LiberationSans SDF.asset",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Module/LaneDefense/Prefabs/EUILanePausePopup.prefab",
+          "guid": "8f586378b4e144a9851e7b34d9b748ee",
+          "resolved": "Assets\\TextMesh Pro\\Resources\\Fonts & Materials\\LiberationSans SDF.asset",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Module/LaneDefense/Prefabs/EUILanePausePopup.prefab",
+          "guid": "8f586378b4e144a9851e7b34d9b748ee",
+          "resolved": "Assets\\TextMesh Pro\\Resources\\Fonts & Materials\\LiberationSans SDF.asset",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Module/LaneDefense/Prefabs/EUILanePausePopup.prefab",
+          "guid": "8f586378b4e144a9851e7b34d9b748ee",
+          "resolved": "Assets\\TextMesh Pro\\Resources\\Fonts & Materials\\LiberationSans SDF.asset",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Module/LaneDefense/Prefabs/EUILanePausePopup.prefab",
+          "guid": "8f586378b4e144a9851e7b34d9b748ee",
+          "resolved": "Assets\\TextMesh Pro\\Resources\\Fonts & Materials\\LiberationSans SDF.asset",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Module/LaneDefense/Prefabs/EUILanePausePopup.prefab",
+          "guid": "8f586378b4e144a9851e7b34d9b748ee",
+          "resolved": "Assets\\TextMesh Pro\\Resources\\Fonts & Materials\\LiberationSans SDF.asset",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Module/LaneDefense/Prefabs/EUILanePausePopup.prefab",
+          "guid": "8f586378b4e144a9851e7b34d9b748ee",
+          "resolved": "Assets\\TextMesh Pro\\Resources\\Fonts & Materials\\LiberationSans SDF.asset",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Module/LaneDefense/Prefabs/EUILanePausePopup.prefab",
+          "guid": "8f586378b4e144a9851e7b34d9b748ee",
+          "resolved": "Assets\\TextMesh Pro\\Resources\\Fonts & Materials\\LiberationSans SDF.asset",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Module/LaneDefense/Prefabs/EUILaneResultPopup.prefab",
+          "guid": "8f586378b4e144a9851e7b34d9b748ee",
+          "resolved": "Assets\\TextMesh Pro\\Resources\\Fonts & Materials\\LiberationSans SDF.asset",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Module/LaneDefense/Prefabs/EUILaneResultPopup.prefab",
+          "guid": "8f586378b4e144a9851e7b34d9b748ee",
+          "resolved": "Assets\\TextMesh Pro\\Resources\\Fonts & Materials\\LiberationSans SDF.asset",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Module/LaneDefense/Prefabs/EUILaneResultPopup.prefab",
+          "guid": "8f586378b4e144a9851e7b34d9b748ee",
+          "resolved": "Assets\\TextMesh Pro\\Resources\\Fonts & Materials\\LiberationSans SDF.asset",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Module/LaneDefense/Prefabs/EUILaneResultPopup.prefab",
+          "guid": "8f586378b4e144a9851e7b34d9b748ee",
+          "resolved": "Assets\\TextMesh Pro\\Resources\\Fonts & Materials\\LiberationSans SDF.asset",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Module/LaneDefense/Prefabs/EUILaneResultPopup.prefab",
+          "guid": "8f586378b4e144a9851e7b34d9b748ee",
+          "resolved": "Assets\\TextMesh Pro\\Resources\\Fonts & Materials\\LiberationSans SDF.asset",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Module/LaneDefense/Prefabs/EUILaneResultPopup.prefab",
+          "guid": "8f586378b4e144a9851e7b34d9b748ee",
+          "resolved": "Assets\\TextMesh Pro\\Resources\\Fonts & Materials\\LiberationSans SDF.asset",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Module/LaneDefense/Prefabs/EUILaneResultPopup.prefab",
+          "guid": "8f586378b4e144a9851e7b34d9b748ee",
+          "resolved": "Assets\\TextMesh Pro\\Resources\\Fonts & Materials\\LiberationSans SDF.asset",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Module/LaneDefense/Prefabs/EUILaneResultPopup.prefab",
+          "guid": "8f586378b4e144a9851e7b34d9b748ee",
+          "resolved": "Assets\\TextMesh Pro\\Resources\\Fonts & Materials\\LiberationSans SDF.asset",
+          "baselinePresent": true
+        }
+      ],
+      "newExternalProjectReferences": [],
+      "runtimeEditorScripts": []
+    },
+    {
+      "id": "platformer-2d",
+      "files": 113,
+      "references": 8034,
+      "missing": [],
+      "externalProjectReferences": [
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/DefaultLight/DefaultLightSans.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/410e2504c5fcf9f43a3d390f5cacdbd9/NovelSerif SDF.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/521ea8845c18e994e9e41b28572d18c5/AlibabaPuHuiTi3-Regular SDF.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/72f943e104914db4ca84c69b531b8f91/AlibabaPuHuiTi3-SemiBold SDF.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/77c89972350737f44a59171e94bffe21/AlimamaDongFangDaKai SDF.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/a32ba8ab7d4aa814e8b5f0a267b29b42/DingTalk-JinBuTi SDF.asset",
+          "guid": "68e6db2ebdc24f95958faec2be5558d6",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/c2f8d501f39a00440b53d72a9183ef8c/DefaultLightSans.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/c7a84069be03475d8bbf927ef431d010/NotoSansSymbols2-Regular SDF.asset",
+          "guid": "68e6db2ebdc24f95958faec2be5558d6",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/f828d1b289c05cc4aadb18e9306cb791/AlibabaPuHuiTi3-RegularL3 Supplement SDF.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        }
+      ],
+      "newExternalProjectReferences": [],
+      "runtimeEditorScripts": []
+    },
+    {
+      "id": "source3d-2p5d",
+      "files": 115,
+      "references": 8251,
+      "missing": [],
+      "externalProjectReferences": [
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/DefaultLight/DefaultLightSans.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/410e2504c5fcf9f43a3d390f5cacdbd9/NovelSerif SDF.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/521ea8845c18e994e9e41b28572d18c5/AlibabaPuHuiTi3-Regular SDF.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/72f943e104914db4ca84c69b531b8f91/AlibabaPuHuiTi3-SemiBold SDF.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/77c89972350737f44a59171e94bffe21/AlimamaDongFangDaKai SDF.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/a32ba8ab7d4aa814e8b5f0a267b29b42/DingTalk-JinBuTi SDF.asset",
+          "guid": "68e6db2ebdc24f95958faec2be5558d6",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/c2f8d501f39a00440b53d72a9183ef8c/DefaultLightSans.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/c7a84069be03475d8bbf927ef431d010/NotoSansSymbols2-Regular SDF.asset",
+          "guid": "68e6db2ebdc24f95958faec2be5558d6",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/f828d1b289c05cc4aadb18e9306cb791/AlibabaPuHuiTi3-RegularL3 Supplement SDF.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        }
+      ],
+      "newExternalProjectReferences": [],
+      "runtimeEditorScripts": []
+    },
+    {
+      "id": "topdown-2d",
+      "files": 113,
+      "references": 8456,
+      "missing": [],
+      "externalProjectReferences": [
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/DefaultLight/DefaultLightSans.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/410e2504c5fcf9f43a3d390f5cacdbd9/NovelSerif SDF.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/521ea8845c18e994e9e41b28572d18c5/AlibabaPuHuiTi3-Regular SDF.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/72f943e104914db4ca84c69b531b8f91/AlibabaPuHuiTi3-SemiBold SDF.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/77c89972350737f44a59171e94bffe21/AlimamaDongFangDaKai SDF.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/a32ba8ab7d4aa814e8b5f0a267b29b42/DingTalk-JinBuTi SDF.asset",
+          "guid": "68e6db2ebdc24f95958faec2be5558d6",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/c2f8d501f39a00440b53d72a9183ef8c/DefaultLightSans.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/c7a84069be03475d8bbf927ef431d010/NotoSansSymbols2-Regular SDF.asset",
+          "guid": "68e6db2ebdc24f95958faec2be5558d6",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/f828d1b289c05cc4aadb18e9306cb791/AlibabaPuHuiTi3-RegularL3 Supplement SDF.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        }
+      ],
+      "newExternalProjectReferences": [],
+      "runtimeEditorScripts": []
+    },
+    {
+      "id": "ui-game",
+      "files": 116,
+      "references": 9085,
+      "missing": [],
+      "externalProjectReferences": [
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/DefaultLight/DefaultLightSans.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/410e2504c5fcf9f43a3d390f5cacdbd9/NovelSerif SDF.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/521ea8845c18e994e9e41b28572d18c5/AlibabaPuHuiTi3-Regular SDF.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/72f943e104914db4ca84c69b531b8f91/AlibabaPuHuiTi3-SemiBold SDF.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/77c89972350737f44a59171e94bffe21/AlimamaDongFangDaKai SDF.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/a32ba8ab7d4aa814e8b5f0a267b29b42/DingTalk-JinBuTi SDF.asset",
+          "guid": "68e6db2ebdc24f95958faec2be5558d6",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/c2f8d501f39a00440b53d72a9183ef8c/DefaultLightSans.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/c7a84069be03475d8bbf927ef431d010/NotoSansSymbols2-Regular SDF.asset",
+          "guid": "68e6db2ebdc24f95958faec2be5558d6",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/f828d1b289c05cc4aadb18e9306cb791/AlibabaPuHuiTi3-RegularL3 Supplement SDF.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        }
+      ],
+      "newExternalProjectReferences": [],
+      "runtimeEditorScripts": []
+    },
+    {
+      "id": "visual-novel",
+      "files": 122,
+      "references": 8547,
+      "missing": [],
+      "externalProjectReferences": [
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/DefaultLight/DefaultLightSans.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/410e2504c5fcf9f43a3d390f5cacdbd9/NovelSerif SDF.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/521ea8845c18e994e9e41b28572d18c5/AlibabaPuHuiTi3-Regular SDF.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/72f943e104914db4ca84c69b531b8f91/AlibabaPuHuiTi3-SemiBold SDF.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/77c89972350737f44a59171e94bffe21/AlimamaDongFangDaKai SDF.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/a32ba8ab7d4aa814e8b5f0a267b29b42/DingTalk-JinBuTi SDF.asset",
+          "guid": "68e6db2ebdc24f95958faec2be5558d6",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/c2f8d501f39a00440b53d72a9183ef8c/DefaultLightSans.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/c7a84069be03475d8bbf927ef431d010/NotoSansSymbols2-Regular SDF.asset",
+          "guid": "68e6db2ebdc24f95958faec2be5558d6",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF.shader",
+          "baselinePresent": true
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Fonts/EmberGenerated/f828d1b289c05cc4aadb18e9306cb791/AlibabaPuHuiTi3-RegularL3 Supplement SDF.asset",
+          "guid": "fe393ace9b354375a9cb14cdbbc28be4",
+          "resolved": "Assets\\TextMesh Pro\\Shaders\\TMP_SDF-Mobile.shader",
+          "baselinePresent": true
+        }
+      ],
+      "newExternalProjectReferences": [],
+      "runtimeEditorScripts": []
+    }
+  ]
+}

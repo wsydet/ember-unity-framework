@@ -134,6 +134,45 @@ namespace Ember.UI.Tests
             if (D.Exists(_root)) D.Delete(_root, true);
         }
 
+        [TestCase(5)][TestCase(32)][TestCase(33)]
+        public void RollbackDirectoryTransientDenial_RestoresVerifiedTreeAndIdentity(int code)
+        {
+            WindowsOnly();
+            string source = Path.Combine(_root, "owned-backup"), destination = Path.Combine(_root, "restored");
+            Put(Path.Combine(source, "catalog.json"), "original");
+            string identity = Identity(source); var expected = EmberTemplateRawTree.Capture(source);
+            int calls = 0; var delays = new List<int>();
+            EmberTemplateTransaction.RestoreBackup(source, destination, (s, d) =>
+            {
+                if (++calls < 3) throw new IOException("transient", unchecked((int)0x80070000) | code);
+                D.Move(s, d);
+            }, delays.Add);
+            Assert.AreEqual(3, calls); CollectionAssert.AreEqual(new[] { 25, 75 }, delays);
+            expected.Verify(destination); Assert.AreEqual(identity, Identity(destination)); Assert.IsFalse(D.Exists(source));
+        }
+
+        [TestCase("changed")][TestCase("occupied")][TestCase("permanent")][TestCase("other-error")]
+        public void RollbackDirectoryDenial_StopsWithoutOverwritingUnknownContent(string change)
+        {
+            WindowsOnly();
+            string source = Path.Combine(_root, "owned-backup"), destination = Path.Combine(_root, "restored");
+            Put(Path.Combine(source, "catalog.json"), "original");
+            int calls = 0;
+            Assert.Throws<IOException>(() => EmberTemplateTransaction.RestoreBackup(source, destination, (s, d) =>
+            {
+                calls++;
+                throw new IOException("denied", unchecked((int)0x80070000) | (change == "other-error" ? 112 : 5));
+            }, delay =>
+            {
+                if (change == "changed") Put(Path.Combine(source, "catalog.json"), "external");
+                if (change == "occupied") Put(Path.Combine(destination, "user.txt"), "user");
+            }));
+            Assert.AreEqual(change == "permanent" ? 3 : 1, calls);
+            Assert.AreEqual(change == "changed" ? "external" : "original", F.ReadAllText(Path.Combine(source, "catalog.json")));
+            if (change == "occupied") Assert.AreEqual("user", F.ReadAllText(Path.Combine(destination, "user.txt")));
+            else Assert.IsFalse(D.Exists(destination));
+        }
+
         [Test] public void CommonDirectory_NoDeleteShare_OldSwapFails_NewCommitSucceeds()
         {
             WindowsOnly();

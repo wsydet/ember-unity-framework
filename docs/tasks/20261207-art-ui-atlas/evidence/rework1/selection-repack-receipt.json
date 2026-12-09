@@ -1,0 +1,11 @@
+{
+    "operationId": "4221477d0cb0498d8b600f3d9e6cf06d",
+    "intent": "b1da7af6c1f53334aa8629a7ee6c57d5ff206b3bb169404f8a2a2858b5dbe906",
+    "status": "completed",
+    "error": "",
+    "saved": [
+        "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Ember_base_UIFoundationSelection.spriteatlas"
+    ],
+    "packed": true,
+    "packRequested": true
+}

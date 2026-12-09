@@ -10,6 +10,8 @@ namespace Ember.UIExtension.Editor
         public string mapPath, ownerTemplateId, moduleType, receiptPath;
         public string fontPolicy = "preserve-existing";
         public string newTextFontPath;
+        public string[] atlasScope;
+        public bool packAtlases;
         public List<EmberBuiTargetEdit> targets = new();
     }
 
@@ -17,6 +19,8 @@ namespace Ember.UIExtension.Editor
     {
         public string targetId;
         public string mode = "update";
+        public Ember.Resource.EmberArtDelivery delivery;
+        public string deliveryOwner, deliveryGroup;
         public string prefabPath, prefabGuid, sourceSkeletonPath, className, classPath, contentPath;
         public bool structureOnly, inheritBinding, applyReferenceResolution;
         public List<EmberBuiNodeEdit> nodes = new();
@@ -45,11 +49,14 @@ namespace Ember.UIExtension.Editor
     [Serializable] public sealed class EmberBuiPlan
     {
         public string consumerVersion = EmberBuiService.VERSION;
-        public string requestPath, requestDigest, projectRoot, digest;
+        public string requestPath, requestDigest, projectRoot, digest, artRulesFingerprint;
         public bool valid, noChanges;
         public List<string> issues = new(), operations = new(), limitations = new();
         public List<EmberBuiFileState> inputs = new();
         public List<string> writes = new();
+        public List<Ember.Resource.Editor.EmberArtImportPlan> imageImports = new();
+        public Ember.Resource.Editor.EmberAtlasPlan atlasPlan;
+        public bool packAtlases;
     }
 
     [Serializable] public sealed class EmberBuiReceipt
@@ -59,5 +66,8 @@ namespace Ember.UIExtension.Editor
         public List<string> saved = new(), generated = new();
         public List<EmberBuiFileState> after = new();
         public List<string> verification = new();
+        public List<string> imagesSaved = new(), atlasesSaved = new();
+        public string atlasOperationId, atlasStatus, atlasError;
+        public bool atlasPacked;
     }
 }

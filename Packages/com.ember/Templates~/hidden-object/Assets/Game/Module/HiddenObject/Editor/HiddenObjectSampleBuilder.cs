@@ -53,11 +53,8 @@ namespace Game.HiddenObject.Editor
             foreach (Ember.Basic.LitJson.JsonData entry in json)
             {
                 string id = (string)entry["id"]; string path = ART + "Sprites/" + id + ".png";
-                var importer = (TextureImporter)AssetImporter.GetAtPath(path);
-                importer.textureType = TextureImporterType.Sprite; importer.spriteImportMode = SpriteImportMode.Single; importer.spritePixelsPerUnit = 128;
-                importer.alphaIsTransparency = true; importer.mipmapEnabled = false; importer.textureCompression = TextureImporterCompression.Uncompressed;
-                var settings = new TextureImporterSettings(); importer.ReadTextureSettings(settings); settings.spriteMeshType = SpriteMeshType.FullRect; importer.SetTextureSettings(settings); importer.SaveAndReimport();
-                var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path); var vertices = new List<Vector2>(); var tags = new List<string>();
+                var sprite = HiddenObjectSpriteImport.LoadExisting(path);
+                var vertices = new List<Vector2>(); var tags = new List<string>();
                 foreach (Ember.Basic.LitJson.JsonData p in entry["outline"]) vertices.Add(new Vector2(Convert.ToSingle((double)p[0]), Convert.ToSingle((double)p[1])));
                 foreach (Ember.Basic.LitJson.JsonData tag in entry["tags"]) tags.Add((string)tag);
                 items.Add(new HiddenObjectItem(id, (string)entry["title"], sprite, tags.ToArray(), vertices.ToArray()));

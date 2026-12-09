@@ -2,7 +2,7 @@
  * author       : Bingo
  * prefab name  : EUIDynamicSummaryItem
  * page name    : 
- * update time  : 2026/10/27 10:34:44
+ * update time  : 2026/12/8 2:34:24
  * ============================================================
  * 本文件为自动生成，请勿修改
 */

@@ -100,7 +100,7 @@ TMP/SDF 字体图集、Shader 数据纹理、特效纹理、RenderTexture、视�
 
 PSD 标志属于上游导出协议，Prefab 文件名和 EUI 角色属于本项目契约。BUI Target、GeneratedTarget、ExternalPrefab 等必须映射到真实资产、节点和角色；不能直接把其他项目的 `@PrefabRef_`、`Component`、`Embed` 或切图前缀当作 Ember 已支持的命名协议。
 
-当前 EmberBuiService 按请求 `imagePath` 导入、按 BUI 精确引用校验，不根据这三类目录自动规划资源。其图片导入设置和支持能力以 [BUI 制作](bui-maker.md) 为准。动态 Icon 的实际内容由业务更新；新增动态图素材需明确制作源、是否导出 PNG、目标地址及接线，不以“已有动态占位节点”代替素材制作已完成。
+EmberBuiService按请求`imagePath`和BUI精确引用校验，通过公共Resource.Editor规则解析根与类别并预检导入；图集只按显式用途组生成，详见[美术资源与图集](../resource/art-and-atlas.md)。其支持能力以[BUI制作](bui-maker.md)为准。动态Icon实际内容由业务更新；新增动态图素材需明确制作源、是否导出PNG、目标地址及接线，不以已有占位代替素材完成。
 
 ## 6. 既有资产与迁移检查
 

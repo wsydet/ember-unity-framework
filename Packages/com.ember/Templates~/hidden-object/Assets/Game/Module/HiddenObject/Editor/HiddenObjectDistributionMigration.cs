@@ -59,12 +59,8 @@ namespace Game.HiddenObject.Editor
                 foreach(Ember.Basic.LitJson.JsonData data in json)
                 {
                     string id=(string)data["id"],path="Assets/GameResource/HiddenObject/Sprites/"+id+".png";
-                    var importer=(TextureImporter)AssetImporter.GetAtPath(path);
-                    if(importer==null)throw new InvalidOperationException("缺少导入Sprite："+path);
-                    importer.textureType=TextureImporterType.Sprite;importer.spriteImportMode=SpriteImportMode.Single;importer.spritePixelsPerUnit=128;importer.mipmapEnabled=false;importer.alphaIsTransparency=true;importer.textureCompression=TextureImporterCompression.Uncompressed;importer.filterMode=FilterMode.Bilinear;
-                    var options=new TextureImporterSettings();importer.ReadTextureSettings(options);options.spriteMeshType=SpriteMeshType.FullRect;
-                    if(id.Contains("hammer")){options.spriteAlignment=(int)SpriteAlignment.Custom;options.spritePivot=new Vector2(.32f,.46f);}importer.SetTextureSettings(options);importer.SaveAndReimport();
-                    var sprite=AssetDatabase.LoadAssetAtPath<Sprite>(path);var item=new HiddenObjectItem(id,(string)data["title"],sprite,Tags(data),Array.Empty<Vector2>());
+                    var sprite=HiddenObjectSpriteImport.LoadExisting(path,id.Contains("hammer") ? new Vector2(.32f,.46f) : (Vector2?)null);
+                    var item=new HiddenObjectItem(id,(string)data["title"],sprite,Tags(data),Array.Empty<Vector2>());
                     string shape=(string)data["shape"];var sizeClass=index%3==0?HiddenObjectSizeClass.Small:index%3==1?HiddenObjectSizeClass.Medium:HiddenObjectSizeClass.Large;
                     float size=shape=="token"?1.0f:shape=="notch"?1.30f:shape=="key"?1.30f:shape=="hammer"?1.30f:shape=="ring"?1.45f:shape=="flask"?1.15f:sizeClass==HiddenObjectSizeClass.Small?1.15f:sizeClass==HiddenObjectSizeClass.Medium?1.20f:1.45f;
                     if(shape=="ring")sizeClass=HiddenObjectSizeClass.Large;if(shape=="flask"||shape=="hammer")sizeClass=HiddenObjectSizeClass.Small;if(shape=="notch"||shape=="key")sizeClass=HiddenObjectSizeClass.Medium;if(shape=="token"){sizeClass=HiddenObjectSizeClass.Small;}

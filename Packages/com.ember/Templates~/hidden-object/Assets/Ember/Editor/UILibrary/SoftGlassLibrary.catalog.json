@@ -1,6 +1,6 @@
 {
     "schemaVersion": 1,
-    "inputDigest": "ec466e80c218dacfe624eba2853c19843826573c5effa8fec87412d918203916",
+    "inputDigest": "a47ae07b723630b97f91bef931290afb18e7df45f6d164cac7cc6d079cfa0910",
     "entries": [
         {
             "id": "ember.softglass.alertpage",
@@ -395,248 +395,6 @@
             ]
         },
         {
-            "id": "ember.softglass.extensionexampleitem",
-            "family": "SoftGlass",
-            "category": "Component",
-            "prefabGuid": "4fe620d1280b46b46806bbbd63a1460c",
-            "skinId": "EmberSoftGlass",
-            "skinVersion": "1.0.0",
-            "allowedOverrides": [
-                "root.position",
-                "root.size",
-                "slot.text",
-                "slot.tint",
-                "slot.radius"
-            ],
-            "slots": [
-                {
-                    "id": "slot-0",
-                    "role": "text",
-                    "targetId": "4fe620d1280b46b46806bbbd63a1460c:3361180458656676066",
-                    "path": "Label",
-                    "componentType": "Ember.UIExtension.TMPEx",
-                    "state": "default",
-                    "properties": [
-                        "m_text",
-                        "m_fontColor",
-                        "m_fontSize"
-                    ]
-                },
-                {
-                    "id": "slot-1",
-                    "role": "text",
-                    "targetId": "4fe620d1280b46b46806bbbd63a1460c:815602302734486524",
-                    "path": "Icon",
-                    "componentType": "Ember.UIExtension.TMPEx",
-                    "state": "default",
-                    "properties": [
-                        "m_text",
-                        "m_fontColor",
-                        "m_fontSize"
-                    ]
-                },
-                {
-                    "id": "slot-2",
-                    "role": "surface",
-                    "targetId": "4fe620d1280b46b46806bbbd63a1460c:6050912475882408101",
-                    "path": "",
-                    "componentType": "Ember.UIExtension.EUIGlassImage",
-                    "state": "default",
-                    "properties": [
-                        "m_Color",
-                        "_radius"
-                    ]
-                },
-                {
-                    "id": "slot-3",
-                    "role": "control",
-                    "targetId": "4fe620d1280b46b46806bbbd63a1460c:3644680231801733868",
-                    "path": "",
-                    "componentType": "Ember.UIExtension.EUIButtonEx",
-                    "state": "normal / pressed / selected / disabled",
-                    "properties": [
-                        "m_Interactable"
-                    ]
-                }
-            ]
-        },
-        {
-            "id": "ember.softglass.extensionexamplepage",
-            "family": "SoftGlass",
-            "category": "Page",
-            "prefabGuid": "e4cf6babadae4f2469e9bee5410e5f9e",
-            "skinId": "EmberSoftGlass",
-            "skinVersion": "1.0.0",
-            "allowedOverrides": [
-                "root.position",
-                "root.size",
-                "slot.text",
-                "slot.tint",
-                "slot.radius"
-            ],
-            "slots": [
-                {
-                    "id": "slot-0",
-                    "role": "text",
-                    "targetId": "e4cf6babadae4f2469e9bee5410e5f9e:2517347368238996828",
-                    "path": "Animator/EUISafeArea/Center/Title",
-                    "componentType": "Ember.UIExtension.TMPEx",
-                    "state": "default",
-                    "properties": [
-                        "m_text",
-                        "m_fontColor",
-                        "m_fontSize"
-                    ]
-                },
-                {
-                    "id": "slot-1",
-                    "role": "text",
-                    "targetId": "e4cf6babadae4f2469e9bee5410e5f9e:9001781063913212630",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassExtensionExampleItem/Label",
-                    "componentType": "Ember.UIExtension.TMPEx",
-                    "state": "default",
-                    "properties": [
-                        "m_text",
-                        "m_fontColor",
-                        "m_fontSize"
-                    ]
-                },
-                {
-                    "id": "slot-2",
-                    "role": "text",
-                    "targetId": "e4cf6babadae4f2469e9bee5410e5f9e:6419905490690472392",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassExtensionExampleItem/Icon",
-                    "componentType": "Ember.UIExtension.TMPEx",
-                    "state": "default",
-                    "properties": [
-                        "m_text",
-                        "m_fontColor",
-                        "m_fontSize"
-                    ]
-                },
-                {
-                    "id": "slot-3",
-                    "role": "text",
-                    "targetId": "e4cf6babadae4f2469e9bee5410e5f9e:652065182505632580",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassPanelItem/Header",
-                    "componentType": "Ember.UIExtension.TMPEx",
-                    "state": "default",
-                    "properties": [
-                        "m_text",
-                        "m_fontColor",
-                        "m_fontSize"
-                    ]
-                },
-                {
-                    "id": "slot-4",
-                    "role": "text",
-                    "targetId": "e4cf6babadae4f2469e9bee5410e5f9e:1674476437594429972",
-                    "path": "Animator/EUISafeArea/Center/ShowPopup/Label",
-                    "componentType": "Ember.UIExtension.TMPEx",
-                    "state": "default",
-                    "properties": [
-                        "m_text",
-                        "m_fontColor",
-                        "m_fontSize"
-                    ]
-                },
-                {
-                    "id": "slot-5",
-                    "role": "text",
-                    "targetId": "e4cf6babadae4f2469e9bee5410e5f9e:4371590995161763899",
-                    "path": "Animator/EUISafeArea/Center/BackgroundMode/Label",
-                    "componentType": "Ember.UIExtension.TMPEx",
-                    "state": "default",
-                    "properties": [
-                        "m_text",
-                        "m_fontColor",
-                        "m_fontSize"
-                    ]
-                },
-                {
-                    "id": "slot-6",
-                    "role": "surface",
-                    "targetId": "e4cf6babadae4f2469e9bee5410e5f9e:121780984334449297",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassExtensionExampleItem",
-                    "componentType": "Ember.UIExtension.EUIGlassImage",
-                    "state": "default",
-                    "properties": [
-                        "m_Color",
-                        "_radius"
-                    ]
-                },
-                {
-                    "id": "slot-7",
-                    "role": "surface",
-                    "targetId": "e4cf6babadae4f2469e9bee5410e5f9e:6902909091136262146",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassPanelItem",
-                    "componentType": "Ember.UIExtension.EUIGlassImage",
-                    "state": "default",
-                    "properties": [
-                        "m_Color",
-                        "_radius"
-                    ]
-                },
-                {
-                    "id": "slot-8",
-                    "role": "surface",
-                    "targetId": "e4cf6babadae4f2469e9bee5410e5f9e:4314527420387495224",
-                    "path": "Animator/EUISafeArea/Center/ShowPopup",
-                    "componentType": "Ember.UIExtension.EUIGlassImage",
-                    "state": "default",
-                    "properties": [
-                        "m_Color",
-                        "_radius"
-                    ]
-                },
-                {
-                    "id": "slot-9",
-                    "role": "surface",
-                    "targetId": "e4cf6babadae4f2469e9bee5410e5f9e:8805213780945985525",
-                    "path": "Animator/EUISafeArea/Center/BackgroundMode",
-                    "componentType": "Ember.UIExtension.EUIGlassImage",
-                    "state": "default",
-                    "properties": [
-                        "m_Color",
-                        "_radius"
-                    ]
-                },
-                {
-                    "id": "slot-10",
-                    "role": "control",
-                    "targetId": "e4cf6babadae4f2469e9bee5410e5f9e:6979751089868107992",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassExtensionExampleItem",
-                    "componentType": "Ember.UIExtension.EUIButtonEx",
-                    "state": "normal / pressed / selected / disabled",
-                    "properties": [
-                        "m_Interactable"
-                    ]
-                },
-                {
-                    "id": "slot-11",
-                    "role": "control",
-                    "targetId": "e4cf6babadae4f2469e9bee5410e5f9e:5573968477702432751",
-                    "path": "Animator/EUISafeArea/Center/ShowPopup",
-                    "componentType": "Ember.UIExtension.EUIButtonEx",
-                    "state": "normal / pressed / selected / disabled",
-                    "properties": [
-                        "m_Interactable"
-                    ]
-                },
-                {
-                    "id": "slot-12",
-                    "role": "control",
-                    "targetId": "e4cf6babadae4f2469e9bee5410e5f9e:3355326541959394755",
-                    "path": "Animator/EUISafeArea/Center/BackgroundMode",
-                    "componentType": "Ember.UIExtension.EUIButtonEx",
-                    "state": "normal / pressed / selected / disabled",
-                    "properties": [
-                        "m_Interactable"
-                    ]
-                }
-            ]
-        },
-        {
             "id": "ember.softglass.gmactionitem",
             "family": "SoftGlass",
             "category": "Component",
@@ -654,8 +412,8 @@
                 {
                     "id": "slot-0",
                     "role": "text",
-                    "targetId": "2d6f3c559cb9a5f448d0a5c941ab06d3:4979116881303805057",
-                    "path": "Action/Label",
+                    "targetId": "2d6f3c559cb9a5f448d0a5c941ab06d3:5564416845742957623",
+                    "path": "Action/Icon",
                     "componentType": "Ember.UIExtension.TMPEx",
                     "state": "default",
                     "properties": [
@@ -667,8 +425,8 @@
                 {
                     "id": "slot-1",
                     "role": "text",
-                    "targetId": "2d6f3c559cb9a5f448d0a5c941ab06d3:7846440462088906644",
-                    "path": "Label",
+                    "targetId": "2d6f3c559cb9a5f448d0a5c941ab06d3:3762937768944680007",
+                    "path": "Action/Label",
                     "componentType": "Ember.UIExtension.TMPEx",
                     "state": "default",
                     "properties": [
@@ -679,8 +437,21 @@
                 },
                 {
                     "id": "slot-2",
+                    "role": "text",
+                    "targetId": "2d6f3c559cb9a5f448d0a5c941ab06d3:8816736151364246654",
+                    "path": "Action/Favorite",
+                    "componentType": "Ember.UIExtension.TMPEx",
+                    "state": "default",
+                    "properties": [
+                        "m_text",
+                        "m_fontColor",
+                        "m_fontSize"
+                    ]
+                },
+                {
+                    "id": "slot-3",
                     "role": "surface",
-                    "targetId": "2d6f3c559cb9a5f448d0a5c941ab06d3:1963862869076602147",
+                    "targetId": "2d6f3c559cb9a5f448d0a5c941ab06d3:8593000674025378473",
                     "path": "Action",
                     "componentType": "Ember.UIExtension.EUIGlassImage",
                     "state": "default",
@@ -690,9 +461,9 @@
                     ]
                 },
                 {
-                    "id": "slot-3",
+                    "id": "slot-4",
                     "role": "control",
-                    "targetId": "2d6f3c559cb9a5f448d0a5c941ab06d3:2770720513397187133",
+                    "targetId": "2d6f3c559cb9a5f448d0a5c941ab06d3:7585241461903248167",
                     "path": "Action",
                     "componentType": "Ember.UIExtension.EUIButtonEx",
                     "state": "normal / pressed / selected / disabled",
@@ -701,9 +472,9 @@
                     ]
                 },
                 {
-                    "id": "slot-4",
+                    "id": "slot-5",
                     "role": "icon",
-                    "targetId": "2d6f3c559cb9a5f448d0a5c941ab06d3:6792534231714049837",
+                    "targetId": "2d6f3c559cb9a5f448d0a5c941ab06d3:3811345297283900386",
                     "path": "Action/Glyph",
                     "componentType": "Ember.UIExtension.EUIControlGlyph",
                     "state": "default",
@@ -732,7 +503,7 @@
                 {
                     "id": "slot-0",
                     "role": "text",
-                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:8364421216566939945",
+                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:2495220827756995120",
                     "path": "Title",
                     "componentType": "Ember.UIExtension.TMPEx",
                     "state": "default",
@@ -745,8 +516,8 @@
                 {
                     "id": "slot-1",
                     "role": "text",
-                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:5022392755327197772",
-                    "path": "Close/Label",
+                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:7046543544842880761",
+                    "path": "Drag/Label",
                     "componentType": "Ember.UIExtension.TMPEx",
                     "state": "default",
                     "properties": [
@@ -758,8 +529,8 @@
                 {
                     "id": "slot-2",
                     "role": "text",
-                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:5430807526789208885",
-                    "path": "Viewport/Content/EUISoftGlassGMStateItem/Eyebrow",
+                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:3988982605973136831",
+                    "path": "Close/Label",
                     "componentType": "Ember.UIExtension.TMPEx",
                     "state": "default",
                     "properties": [
@@ -771,8 +542,8 @@
                 {
                     "id": "slot-3",
                     "role": "text",
-                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:3042856096654096986",
-                    "path": "Viewport/Content/EUISoftGlassGMStateItem/State",
+                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:1943901045157712090",
+                    "path": "EUISoftGlassGMStateItem/Eyebrow",
                     "componentType": "Ember.UIExtension.TMPEx",
                     "state": "default",
                     "properties": [
@@ -784,8 +555,8 @@
                 {
                     "id": "slot-4",
                     "role": "text",
-                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:6629187449689939696",
-                    "path": "Viewport/Content/EUISoftGlassGMStateItem/UnityTime",
+                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:6851807778358630898",
+                    "path": "EUISoftGlassGMStateItem/State",
                     "componentType": "Ember.UIExtension.TMPEx",
                     "state": "default",
                     "properties": [
@@ -797,8 +568,8 @@
                 {
                     "id": "slot-5",
                     "role": "text",
-                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:5797063846317008452",
-                    "path": "Viewport/Content/EUISoftGlassGMStateItem/EmberTime",
+                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:904025864852356117",
+                    "path": "EUISoftGlassGMStateItem/UnityTime",
                     "componentType": "Ember.UIExtension.TMPEx",
                     "state": "default",
                     "properties": [
@@ -810,8 +581,8 @@
                 {
                     "id": "slot-6",
                     "role": "text",
-                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:4308539634566842693",
-                    "path": "Viewport/Content/EUISoftGlassGMStateItem/Caption",
+                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:8984634919545035508",
+                    "path": "EUISoftGlassGMStateItem/EmberTime",
                     "componentType": "Ember.UIExtension.TMPEx",
                     "state": "default",
                     "properties": [
@@ -823,8 +594,8 @@
                 {
                     "id": "slot-7",
                     "role": "text",
-                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:6659172710808168324",
-                    "path": "Viewport/Content/EUISoftGlassGMTimeItem/Title",
+                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:6549758408345553935",
+                    "path": "EUISoftGlassGMStateItem/Caption",
                     "componentType": "Ember.UIExtension.TMPEx",
                     "state": "default",
                     "properties": [
@@ -836,8 +607,8 @@
                 {
                     "id": "slot-8",
                     "role": "text",
-                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:8775614380582960225",
-                    "path": "Viewport/Content/EUISoftGlassGMTimeItem/EUISoftGlassSwitchItem/Label",
+                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:1881480414613546544",
+                    "path": "EUISoftGlassGMTimeItem/Reset/Label",
                     "componentType": "Ember.UIExtension.TMPEx",
                     "state": "default",
                     "properties": [
@@ -849,8 +620,8 @@
                 {
                     "id": "slot-9",
                     "role": "text",
-                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:8003536587744868536",
-                    "path": "Viewport/Content/EUISoftGlassGMTimeItem/EUISoftGlassVerticalSliderItem/Value",
+                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:7445913188209661991",
+                    "path": "EUISoftGlassGMTimeItem/TimeScale/Value",
                     "componentType": "Ember.UIExtension.TMPEx",
                     "state": "default",
                     "properties": [
@@ -862,8 +633,8 @@
                 {
                     "id": "slot-10",
                     "role": "text",
-                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:2045853898113499258",
-                    "path": "Viewport/Content/EUISoftGlassGMTimeItem/Value",
+                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:9166576608192963513",
+                    "path": "FrameRate/Economy/Label",
                     "componentType": "Ember.UIExtension.TMPEx",
                     "state": "default",
                     "properties": [
@@ -875,8 +646,8 @@
                 {
                     "id": "slot-11",
                     "role": "text",
-                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:7382418453454734929",
-                    "path": "Viewport/Content/EUISoftGlassGMTimeItem/Reset/Label",
+                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:174593657571425307",
+                    "path": "FrameRate/Balanced/Label",
                     "componentType": "Ember.UIExtension.TMPEx",
                     "state": "default",
                     "properties": [
@@ -888,8 +659,8 @@
                 {
                     "id": "slot-12",
                     "role": "text",
-                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:3149887251209561066",
-                    "path": "Viewport/Content/EUISoftGlassGMTestItem/Title",
+                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:6062279436345785819",
+                    "path": "FrameRate/Responsive/Label",
                     "componentType": "Ember.UIExtension.TMPEx",
                     "state": "default",
                     "properties": [
@@ -901,8 +672,8 @@
                 {
                     "id": "slot-13",
                     "role": "text",
-                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:5117492814750071731",
-                    "path": "Viewport/Content/EUISoftGlassGMTestItem/EUISoftGlassSwitchItem/Label",
+                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:4109099232975750793",
+                    "path": "FrameRate/Summary",
                     "componentType": "Ember.UIExtension.TMPEx",
                     "state": "default",
                     "properties": [
@@ -914,8 +685,8 @@
                 {
                     "id": "slot-14",
                     "role": "text",
-                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:5865284418901595032",
-                    "path": "Viewport/Content/EUISoftGlassGMTestItem/Viewport/Content/Sample0/Caption",
+                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:1593819710716404701",
+                    "path": "FrameRate/FPS",
                     "componentType": "Ember.UIExtension.TMPEx",
                     "state": "default",
                     "properties": [
@@ -927,8 +698,8 @@
                 {
                     "id": "slot-15",
                     "role": "text",
-                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:7267550813687630583",
-                    "path": "Viewport/Content/EUISoftGlassGMTestItem/Viewport/Content/Sample1/Caption",
+                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:1088634132196036",
+                    "path": "FrameRate/FPSCaption",
                     "componentType": "Ember.UIExtension.TMPEx",
                     "state": "default",
                     "properties": [
@@ -940,8 +711,8 @@
                 {
                     "id": "slot-16",
                     "role": "text",
-                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:6546754018406114165",
-                    "path": "Viewport/Content/EUISoftGlassGMTestItem/Viewport/Content/Sample2/Caption",
+                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:929993552841328364",
+                    "path": "Notice",
                     "componentType": "Ember.UIExtension.TMPEx",
                     "state": "default",
                     "properties": [
@@ -952,48 +723,45 @@
                 },
                 {
                     "id": "slot-17",
-                    "role": "text",
-                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:1766616862085338276",
-                    "path": "Viewport/Content/EUISoftGlassGMTestItem/Viewport/Content/Sample3/Caption",
-                    "componentType": "Ember.UIExtension.TMPEx",
+                    "role": "surface",
+                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:8604937233074816695",
+                    "path": "",
+                    "componentType": "Ember.UIExtension.EUIGlassImage",
                     "state": "default",
                     "properties": [
-                        "m_text",
-                        "m_fontColor",
-                        "m_fontSize"
+                        "m_Color",
+                        "_radius"
                     ]
                 },
                 {
                     "id": "slot-18",
-                    "role": "text",
-                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:4439193224747507874",
-                    "path": "Viewport/Content/ActionHeading",
-                    "componentType": "Ember.UIExtension.TMPEx",
+                    "role": "surface",
+                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:584802482767502270",
+                    "path": "Drag",
+                    "componentType": "Ember.UIExtension.EUIGlassImage",
                     "state": "default",
                     "properties": [
-                        "m_text",
-                        "m_fontColor",
-                        "m_fontSize"
+                        "m_Color",
+                        "_radius"
                     ]
                 },
                 {
                     "id": "slot-19",
-                    "role": "text",
-                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:81621785754901335",
-                    "path": "Eyebrow",
-                    "componentType": "Ember.UIExtension.TMPEx",
+                    "role": "surface",
+                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:5640258437065452851",
+                    "path": "Close",
+                    "componentType": "Ember.UIExtension.EUIGlassImage",
                     "state": "default",
                     "properties": [
-                        "m_text",
-                        "m_fontColor",
-                        "m_fontSize"
+                        "m_Color",
+                        "_radius"
                     ]
                 },
                 {
                     "id": "slot-20",
                     "role": "surface",
-                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:7612943463767867133",
-                    "path": "Close",
+                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:3400740387952125869",
+                    "path": "EUISoftGlassGMStateItem",
                     "componentType": "Ember.UIExtension.EUIGlassImage",
                     "state": "default",
                     "properties": [
@@ -1004,8 +772,8 @@
                 {
                     "id": "slot-21",
                     "role": "surface",
-                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:1965387505945097478",
-                    "path": "Viewport/Content/EUISoftGlassGMStateItem",
+                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:2187527045329826777",
+                    "path": "EUISoftGlassGMTimeItem/Enable",
                     "componentType": "Ember.UIExtension.EUIGlassImage",
                     "state": "default",
                     "properties": [
@@ -1016,8 +784,8 @@
                 {
                     "id": "slot-22",
                     "role": "surface",
-                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:8322316138908026725",
-                    "path": "Viewport/Content/EUISoftGlassGMTimeItem",
+                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:5701248426339646722",
+                    "path": "EUISoftGlassGMTimeItem/Enable/Enabled",
                     "componentType": "Ember.UIExtension.EUIGlassImage",
                     "state": "default",
                     "properties": [
@@ -1028,8 +796,8 @@
                 {
                     "id": "slot-23",
                     "role": "surface",
-                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:1319716717794883847",
-                    "path": "Viewport/Content/EUISoftGlassGMTimeItem/EUISoftGlassSwitchItem",
+                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:5935490877141168287",
+                    "path": "EUISoftGlassGMTimeItem/Reset",
                     "componentType": "Ember.UIExtension.EUIGlassImage",
                     "state": "default",
                     "properties": [
@@ -1040,8 +808,8 @@
                 {
                     "id": "slot-24",
                     "role": "surface",
-                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:3798979251965354823",
-                    "path": "Viewport/Content/EUISoftGlassGMTimeItem/EUISoftGlassSwitchItem/Track",
+                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:3275869910654210324",
+                    "path": "EUISoftGlassGMTimeItem/TimeScale/Track",
                     "componentType": "Ember.UIExtension.EUIGlassImage",
                     "state": "default",
                     "properties": [
@@ -1052,8 +820,8 @@
                 {
                     "id": "slot-25",
                     "role": "surface",
-                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:24832750268667158",
-                    "path": "Viewport/Content/EUISoftGlassGMTimeItem/EUISoftGlassSwitchItem/Track/On",
+                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:1263219317033378424",
+                    "path": "EUISoftGlassGMTimeItem/TimeScale/Track/FillArea/Fill",
                     "componentType": "Ember.UIExtension.EUIGlassImage",
                     "state": "default",
                     "properties": [
@@ -1064,8 +832,8 @@
                 {
                     "id": "slot-26",
                     "role": "surface",
-                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:5468669189201292068",
-                    "path": "Viewport/Content/EUISoftGlassGMTimeItem/EUISoftGlassSwitchItem/Track/Off",
+                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:696746222082216206",
+                    "path": "FrameRate",
                     "componentType": "Ember.UIExtension.EUIGlassImage",
                     "state": "default",
                     "properties": [
@@ -1076,8 +844,8 @@
                 {
                     "id": "slot-27",
                     "role": "surface",
-                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:2680009929360847243",
-                    "path": "Viewport/Content/EUISoftGlassGMTimeItem/EUISoftGlassVerticalSliderItem/Track",
+                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:5634650466634317651",
+                    "path": "FrameRate/Economy",
                     "componentType": "Ember.UIExtension.EUIGlassImage",
                     "state": "default",
                     "properties": [
@@ -1088,8 +856,8 @@
                 {
                     "id": "slot-28",
                     "role": "surface",
-                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:1855676292655104743",
-                    "path": "Viewport/Content/EUISoftGlassGMTimeItem/EUISoftGlassVerticalSliderItem/Track/FillArea/Fill",
+                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:5482881054981372816",
+                    "path": "FrameRate/Balanced",
                     "componentType": "Ember.UIExtension.EUIGlassImage",
                     "state": "default",
                     "properties": [
@@ -1100,8 +868,8 @@
                 {
                     "id": "slot-29",
                     "role": "surface",
-                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:7113603561278037205",
-                    "path": "Viewport/Content/EUISoftGlassGMTimeItem/Reset",
+                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:4763637133714923879",
+                    "path": "FrameRate/Responsive",
                     "componentType": "Ember.UIExtension.EUIGlassImage",
                     "state": "default",
                     "properties": [
@@ -1111,69 +879,64 @@
                 },
                 {
                     "id": "slot-30",
-                    "role": "surface",
-                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:6731814758883239987",
-                    "path": "Viewport/Content/EUISoftGlassGMTestItem",
-                    "componentType": "Ember.UIExtension.EUIGlassImage",
-                    "state": "default",
+                    "role": "control",
+                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:2913426436824955812",
+                    "path": "Drag",
+                    "componentType": "Ember.UIExtension.EUIButtonEx",
+                    "state": "normal / pressed / selected / disabled",
                     "properties": [
-                        "m_Color",
-                        "_radius"
+                        "m_Interactable"
                     ]
                 },
                 {
                     "id": "slot-31",
-                    "role": "surface",
-                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:3214814827905072853",
-                    "path": "Viewport/Content/EUISoftGlassGMTestItem/EUISoftGlassSwitchItem",
-                    "componentType": "Ember.UIExtension.EUIGlassImage",
-                    "state": "default",
+                    "role": "control",
+                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:7612035399287833661",
+                    "path": "Close",
+                    "componentType": "Ember.UIExtension.EUIButtonEx",
+                    "state": "normal / pressed / selected / disabled",
                     "properties": [
-                        "m_Color",
-                        "_radius"
+                        "m_Interactable"
                     ]
                 },
                 {
                     "id": "slot-32",
-                    "role": "surface",
-                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:753629257972262037",
-                    "path": "Viewport/Content/EUISoftGlassGMTestItem/EUISoftGlassSwitchItem/Track",
-                    "componentType": "Ember.UIExtension.EUIGlassImage",
-                    "state": "default",
+                    "role": "control",
+                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:3070580675680804927",
+                    "path": "EUISoftGlassGMTimeItem/Enable",
+                    "componentType": "Ember.UIExtension.EUIToggleEx",
+                    "state": "normal / pressed / selected / disabled",
                     "properties": [
-                        "m_Color",
-                        "_radius"
+                        "m_Interactable"
                     ]
                 },
                 {
                     "id": "slot-33",
-                    "role": "surface",
-                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:4509786650052727492",
-                    "path": "Viewport/Content/EUISoftGlassGMTestItem/EUISoftGlassSwitchItem/Track/On",
-                    "componentType": "Ember.UIExtension.EUIGlassImage",
-                    "state": "default",
+                    "role": "control",
+                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:8184865186049620483",
+                    "path": "EUISoftGlassGMTimeItem/Reset",
+                    "componentType": "Ember.UIExtension.EUIButtonEx",
+                    "state": "normal / pressed / selected / disabled",
                     "properties": [
-                        "m_Color",
-                        "_radius"
+                        "m_Interactable"
                     ]
                 },
                 {
                     "id": "slot-34",
-                    "role": "surface",
-                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:8442384486712814838",
-                    "path": "Viewport/Content/EUISoftGlassGMTestItem/EUISoftGlassSwitchItem/Track/Off",
-                    "componentType": "Ember.UIExtension.EUIGlassImage",
-                    "state": "default",
+                    "role": "control",
+                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:1670484454327210159",
+                    "path": "EUISoftGlassGMTimeItem/TimeScale",
+                    "componentType": "UnityEngine.UI.Slider",
+                    "state": "normal / pressed / selected / disabled",
                     "properties": [
-                        "m_Color",
-                        "_radius"
+                        "m_Interactable"
                     ]
                 },
                 {
                     "id": "slot-35",
                     "role": "control",
-                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:2924269121783369543",
-                    "path": "Close",
+                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:6764455438227351038",
+                    "path": "FrameRate/Economy",
                     "componentType": "Ember.UIExtension.EUIButtonEx",
                     "state": "normal / pressed / selected / disabled",
                     "properties": [
@@ -1183,9 +946,9 @@
                 {
                     "id": "slot-36",
                     "role": "control",
-                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:1623658412462270707",
-                    "path": "Viewport/Content/EUISoftGlassGMTimeItem/EUISoftGlassSwitchItem",
-                    "componentType": "Ember.UIExtension.EUIToggleEx",
+                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:8264399478886792012",
+                    "path": "FrameRate/Balanced",
+                    "componentType": "Ember.UIExtension.EUIButtonEx",
                     "state": "normal / pressed / selected / disabled",
                     "properties": [
                         "m_Interactable"
@@ -1194,19 +957,8 @@
                 {
                     "id": "slot-37",
                     "role": "control",
-                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:2263538499363909680",
-                    "path": "Viewport/Content/EUISoftGlassGMTimeItem/EUISoftGlassVerticalSliderItem",
-                    "componentType": "UnityEngine.UI.Slider",
-                    "state": "normal / pressed / selected / disabled",
-                    "properties": [
-                        "m_Interactable"
-                    ]
-                },
-                {
-                    "id": "slot-38",
-                    "role": "control",
-                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:5500886369640626069",
-                    "path": "Viewport/Content/EUISoftGlassGMTimeItem/Reset",
+                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:6477011567957065632",
+                    "path": "FrameRate/Responsive",
                     "componentType": "Ember.UIExtension.EUIButtonEx",
                     "state": "normal / pressed / selected / disabled",
                     "properties": [
@@ -1214,14 +966,39 @@
                     ]
                 },
                 {
-                    "id": "slot-39",
-                    "role": "control",
-                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:2901909052367646497",
-                    "path": "Viewport/Content/EUISoftGlassGMTestItem/EUISoftGlassSwitchItem",
-                    "componentType": "Ember.UIExtension.EUIToggleEx",
-                    "state": "normal / pressed / selected / disabled",
+                    "id": "slot-38",
+                    "role": "icon",
+                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:3524712890022404567",
+                    "path": "Drag/Glyph",
+                    "componentType": "Ember.UIExtension.EUIControlGlyph",
+                    "state": "default",
                     "properties": [
-                        "m_Interactable"
+                        "_key",
+                        "m_Color"
+                    ]
+                },
+                {
+                    "id": "slot-39",
+                    "role": "icon",
+                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:6206638126886843819",
+                    "path": "EUISoftGlassGMTimeItem/Enable/Glyph",
+                    "componentType": "Ember.UIExtension.EUIControlGlyph",
+                    "state": "default",
+                    "properties": [
+                        "_key",
+                        "m_Color"
+                    ]
+                },
+                {
+                    "id": "slot-40",
+                    "role": "icon",
+                    "targetId": "2917b7c2ba74daf4ca511dfc6b67d83a:7138879044450144978",
+                    "path": "EUISoftGlassGMTimeItem/Reset/Glyph",
+                    "componentType": "Ember.UIExtension.EUIControlGlyph",
+                    "state": "default",
+                    "properties": [
+                        "_key",
+                        "m_Color"
                     ]
                 }
             ]
@@ -1310,8 +1087,8 @@
                 {
                     "id": "slot-0",
                     "role": "text",
-                    "targetId": "e420b347aa489e140a22e07af74e7f0c:5806584330755734778",
-                    "path": "Animator/EUISafeArea/Center/EUISoftGlassGMEntryItem/FrameRate",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:1315782442344035274",
+                    "path": "Animator/EUISafeArea/Center/HUDOutside/Label",
                     "componentType": "Ember.UIExtension.TMPEx",
                     "state": "default",
                     "properties": [
@@ -1323,8 +1100,8 @@
                 {
                     "id": "slot-1",
                     "role": "text",
-                    "targetId": "e420b347aa489e140a22e07af74e7f0c:3039627582947047179",
-                    "path": "Animator/EUISafeArea/Center/EUISoftGlassGMEntryItem/FPSLabel",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:5488722554085179166",
+                    "path": "Animator/EUISafeArea/Center/FavoriteHUD/EmptyCard/Empty",
                     "componentType": "Ember.UIExtension.TMPEx",
                     "state": "default",
                     "properties": [
@@ -1336,8 +1113,8 @@
                 {
                     "id": "slot-2",
                     "role": "text",
-                    "targetId": "e420b347aa489e140a22e07af74e7f0c:4908092327177095991",
-                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Title",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:632488321817541666",
+                    "path": "Animator/EUISafeArea/Center/EUISoftGlassGMEntryItem/FrameRate",
                     "componentType": "Ember.UIExtension.TMPEx",
                     "state": "default",
                     "properties": [
@@ -1349,8 +1126,8 @@
                 {
                     "id": "slot-3",
                     "role": "text",
-                    "targetId": "e420b347aa489e140a22e07af74e7f0c:8483216723095681106",
-                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Close/Label",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:8249680027009333203",
+                    "path": "Animator/EUISafeArea/Center/EUISoftGlassGMEntryItem/FPSLabel",
                     "componentType": "Ember.UIExtension.TMPEx",
                     "state": "default",
                     "properties": [
@@ -1362,8 +1139,8 @@
                 {
                     "id": "slot-4",
                     "role": "text",
-                    "targetId": "e420b347aa489e140a22e07af74e7f0c:8887701702628163883",
-                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Viewport/Content/EUISoftGlassGMStateItem/Eyebrow",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:8741807269563119796",
+                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Title",
                     "componentType": "Ember.UIExtension.TMPEx",
                     "state": "default",
                     "properties": [
@@ -1375,8 +1152,8 @@
                 {
                     "id": "slot-5",
                     "role": "text",
-                    "targetId": "e420b347aa489e140a22e07af74e7f0c:1887864005443346500",
-                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Viewport/Content/EUISoftGlassGMStateItem/State",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:4196149234771074173",
+                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Drag/Label",
                     "componentType": "Ember.UIExtension.TMPEx",
                     "state": "default",
                     "properties": [
@@ -1388,8 +1165,8 @@
                 {
                     "id": "slot-6",
                     "role": "text",
-                    "targetId": "e420b347aa489e140a22e07af74e7f0c:7779675803834352878",
-                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Viewport/Content/EUISoftGlassGMStateItem/UnityTime",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:7830171995124645691",
+                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Close/Label",
                     "componentType": "Ember.UIExtension.TMPEx",
                     "state": "default",
                     "properties": [
@@ -1401,8 +1178,8 @@
                 {
                     "id": "slot-7",
                     "role": "text",
-                    "targetId": "e420b347aa489e140a22e07af74e7f0c:6951906266406763610",
-                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Viewport/Content/EUISoftGlassGMStateItem/EmberTime",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:4687106785205733982",
+                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/EUISoftGlassGMStateItem/Eyebrow",
                     "componentType": "Ember.UIExtension.TMPEx",
                     "state": "default",
                     "properties": [
@@ -1414,8 +1191,8 @@
                 {
                     "id": "slot-8",
                     "role": "text",
-                    "targetId": "e420b347aa489e140a22e07af74e7f0c:847361486514606939",
-                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Viewport/Content/EUISoftGlassGMStateItem/Caption",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:353373850734625654",
+                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/EUISoftGlassGMStateItem/State",
                     "componentType": "Ember.UIExtension.TMPEx",
                     "state": "default",
                     "properties": [
@@ -1427,8 +1204,8 @@
                 {
                     "id": "slot-9",
                     "role": "text",
-                    "targetId": "e420b347aa489e140a22e07af74e7f0c:7810171375753280922",
-                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Viewport/Content/EUISoftGlassGMTimeItem/Title",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:6303442720508225169",
+                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/EUISoftGlassGMStateItem/UnityTime",
                     "componentType": "Ember.UIExtension.TMPEx",
                     "state": "default",
                     "properties": [
@@ -1440,8 +1217,8 @@
                 {
                     "id": "slot-10",
                     "role": "text",
-                    "targetId": "e420b347aa489e140a22e07af74e7f0c:5314337688901674623",
-                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Viewport/Content/EUISoftGlassGMTimeItem/EUISoftGlassSwitchItem/Label",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:2836767081438724208",
+                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/EUISoftGlassGMStateItem/EmberTime",
                     "componentType": "Ember.UIExtension.TMPEx",
                     "state": "default",
                     "properties": [
@@ -1453,8 +1230,8 @@
                 {
                     "id": "slot-11",
                     "role": "text",
-                    "targetId": "e420b347aa489e140a22e07af74e7f0c:6853116540760318630",
-                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Viewport/Content/EUISoftGlassGMTimeItem/EUISoftGlassVerticalSliderItem/Value",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:77836540611434123",
+                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/EUISoftGlassGMStateItem/Caption",
                     "componentType": "Ember.UIExtension.TMPEx",
                     "state": "default",
                     "properties": [
@@ -1466,8 +1243,8 @@
                 {
                     "id": "slot-12",
                     "role": "text",
-                    "targetId": "e420b347aa489e140a22e07af74e7f0c:3201279196804930148",
-                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Viewport/Content/EUISoftGlassGMTimeItem/Value",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:4750647854882962612",
+                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/EUISoftGlassGMTimeItem/Reset/Label",
                     "componentType": "Ember.UIExtension.TMPEx",
                     "state": "default",
                     "properties": [
@@ -1479,8 +1256,8 @@
                 {
                     "id": "slot-13",
                     "role": "text",
-                    "targetId": "e420b347aa489e140a22e07af74e7f0c:6231558327008353359",
-                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Viewport/Content/EUISoftGlassGMTimeItem/Reset/Label",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:4369863700547502755",
+                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/EUISoftGlassGMTimeItem/TimeScale/Value",
                     "componentType": "Ember.UIExtension.TMPEx",
                     "state": "default",
                     "properties": [
@@ -1492,8 +1269,8 @@
                 {
                     "id": "slot-14",
                     "role": "text",
-                    "targetId": "e420b347aa489e140a22e07af74e7f0c:1999539909464963572",
-                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Viewport/Content/EUISoftGlassGMTestItem/Title",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:2650321797192300861",
+                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/FrameRate/Economy/Label",
                     "componentType": "Ember.UIExtension.TMPEx",
                     "state": "default",
                     "properties": [
@@ -1505,8 +1282,8 @@
                 {
                     "id": "slot-15",
                     "role": "text",
-                    "targetId": "e420b347aa489e140a22e07af74e7f0c:8578675223309197741",
-                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Viewport/Content/EUISoftGlassGMTestItem/EUISoftGlassSwitchItem/Label",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:6457499390770980511",
+                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/FrameRate/Balanced/Label",
                     "componentType": "Ember.UIExtension.TMPEx",
                     "state": "default",
                     "properties": [
@@ -1518,8 +1295,8 @@
                 {
                     "id": "slot-16",
                     "role": "text",
-                    "targetId": "e420b347aa489e140a22e07af74e7f0c:7020199406758775174",
-                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Viewport/Content/EUISoftGlassGMTestItem/Viewport/Content/Sample0/Caption",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:1139523392969090911",
+                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/FrameRate/Responsive/Label",
                     "componentType": "Ember.UIExtension.TMPEx",
                     "state": "default",
                     "properties": [
@@ -1531,8 +1308,8 @@
                 {
                     "id": "slot-17",
                     "role": "text",
-                    "targetId": "e420b347aa489e140a22e07af74e7f0c:6112204679833407721",
-                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Viewport/Content/EUISoftGlassGMTestItem/Viewport/Content/Sample1/Caption",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:7131342813596851213",
+                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/FrameRate/Summary",
                     "componentType": "Ember.UIExtension.TMPEx",
                     "state": "default",
                     "properties": [
@@ -1544,8 +1321,8 @@
                 {
                     "id": "slot-18",
                     "role": "text",
-                    "targetId": "e420b347aa489e140a22e07af74e7f0c:7697726157599652203",
-                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Viewport/Content/EUISoftGlassGMTestItem/Viewport/Content/Sample2/Caption",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:5615865518002305369",
+                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/FrameRate/FPS",
                     "componentType": "Ember.UIExtension.TMPEx",
                     "state": "default",
                     "properties": [
@@ -1557,8 +1334,8 @@
                 {
                     "id": "slot-19",
                     "role": "text",
-                    "targetId": "e420b347aa489e140a22e07af74e7f0c:2922035288862576314",
-                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Viewport/Content/EUISoftGlassGMTestItem/Viewport/Content/Sample3/Caption",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:6625414494679822400",
+                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/FrameRate/FPSCaption",
                     "componentType": "Ember.UIExtension.TMPEx",
                     "state": "default",
                     "properties": [
@@ -1570,8 +1347,8 @@
                 {
                     "id": "slot-20",
                     "role": "text",
-                    "targetId": "e420b347aa489e140a22e07af74e7f0c:977916120682330812",
-                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Viewport/Content/ActionHeading",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:6276308482079775848",
+                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Notice",
                     "componentType": "Ember.UIExtension.TMPEx",
                     "state": "default",
                     "properties": [
@@ -1582,21 +1359,20 @@
                 },
                 {
                     "id": "slot-21",
-                    "role": "text",
-                    "targetId": "e420b347aa489e140a22e07af74e7f0c:3542245642474225993",
-                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Eyebrow",
-                    "componentType": "Ember.UIExtension.TMPEx",
+                    "role": "surface",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:1246994820435082734",
+                    "path": "Animator/EUISafeArea/Center/FavoriteHUD/EmptyCard",
+                    "componentType": "Ember.UIExtension.EUIGlassImage",
                     "state": "default",
                     "properties": [
-                        "m_text",
-                        "m_fontColor",
-                        "m_fontSize"
+                        "m_Color",
+                        "_radius"
                     ]
                 },
                 {
                     "id": "slot-22",
                     "role": "surface",
-                    "targetId": "e420b347aa489e140a22e07af74e7f0c:441935521148027738",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:6805008769712964482",
                     "path": "Animator/EUISafeArea/Center/EUISoftGlassGMEntryItem",
                     "componentType": "Ember.UIExtension.EUIGlassImage",
                     "state": "default",
@@ -1608,8 +1384,8 @@
                 {
                     "id": "slot-23",
                     "role": "surface",
-                    "targetId": "e420b347aa489e140a22e07af74e7f0c:5249970308409689869",
-                    "path": "Animator/EUISafeArea/Center/CenterHost/Backdrop",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:3214177777290124339",
+                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem",
                     "componentType": "Ember.UIExtension.EUIGlassImage",
                     "state": "default",
                     "properties": [
@@ -1620,8 +1396,8 @@
                 {
                     "id": "slot-24",
                     "role": "surface",
-                    "targetId": "e420b347aa489e140a22e07af74e7f0c:6462652884344595683",
-                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Close",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:6047296052933919034",
+                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Drag",
                     "componentType": "Ember.UIExtension.EUIGlassImage",
                     "state": "default",
                     "properties": [
@@ -1632,8 +1408,8 @@
                 {
                     "id": "slot-25",
                     "role": "surface",
-                    "targetId": "e420b347aa489e140a22e07af74e7f0c:3120742435959451416",
-                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Viewport/Content/EUISoftGlassGMStateItem",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:1564952837225428919",
+                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Close",
                     "componentType": "Ember.UIExtension.EUIGlassImage",
                     "state": "default",
                     "properties": [
@@ -1644,8 +1420,8 @@
                 {
                     "id": "slot-26",
                     "role": "surface",
-                    "targetId": "e420b347aa489e140a22e07af74e7f0c:4861531753558154619",
-                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Viewport/Content/EUISoftGlassGMTimeItem",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:8412783646311054633",
+                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/EUISoftGlassGMStateItem",
                     "componentType": "Ember.UIExtension.EUIGlassImage",
                     "state": "default",
                     "properties": [
@@ -1656,8 +1432,8 @@
                 {
                     "id": "slot-27",
                     "role": "surface",
-                    "targetId": "e420b347aa489e140a22e07af74e7f0c:2475287014682813209",
-                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Viewport/Content/EUISoftGlassGMTimeItem/EUISoftGlassSwitchItem",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:5019900858101508445",
+                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/EUISoftGlassGMTimeItem/Enable",
                     "componentType": "Ember.UIExtension.EUIGlassImage",
                     "state": "default",
                     "properties": [
@@ -1668,8 +1444,8 @@
                 {
                     "id": "slot-28",
                     "role": "surface",
-                    "targetId": "e420b347aa489e140a22e07af74e7f0c:338263311147202905",
-                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Viewport/Content/EUISoftGlassGMTimeItem/EUISoftGlassSwitchItem/Track",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:1508435698566997894",
+                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/EUISoftGlassGMTimeItem/Enable/Enabled",
                     "componentType": "Ember.UIExtension.EUIGlassImage",
                     "state": "default",
                     "properties": [
@@ -1680,8 +1456,8 @@
                 {
                     "id": "slot-29",
                     "role": "surface",
-                    "targetId": "e420b347aa489e140a22e07af74e7f0c:3481659031231123208",
-                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Viewport/Content/EUISoftGlassGMTimeItem/EUISoftGlassSwitchItem/Track/On",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:697764353112418843",
+                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/EUISoftGlassGMTimeItem/Reset",
                     "componentType": "Ember.UIExtension.EUIGlassImage",
                     "state": "default",
                     "properties": [
@@ -1692,8 +1468,8 @@
                 {
                     "id": "slot-30",
                     "role": "surface",
-                    "targetId": "e420b347aa489e140a22e07af74e7f0c:8930060367631479098",
-                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Viewport/Content/EUISoftGlassGMTimeItem/EUISoftGlassSwitchItem/Track/Off",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:8541031793540680592",
+                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/EUISoftGlassGMTimeItem/TimeScale/Track",
                     "componentType": "Ember.UIExtension.EUIGlassImage",
                     "state": "default",
                     "properties": [
@@ -1704,8 +1480,8 @@
                 {
                     "id": "slot-31",
                     "role": "surface",
-                    "targetId": "e420b347aa489e140a22e07af74e7f0c:1529009340270390165",
-                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Viewport/Content/EUISoftGlassGMTimeItem/EUISoftGlassVerticalSliderItem/Track",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:5365535639776246012",
+                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/EUISoftGlassGMTimeItem/TimeScale/Track/FillArea/Fill",
                     "componentType": "Ember.UIExtension.EUIGlassImage",
                     "state": "default",
                     "properties": [
@@ -1716,8 +1492,8 @@
                 {
                     "id": "slot-32",
                     "role": "surface",
-                    "targetId": "e420b347aa489e140a22e07af74e7f0c:3011149969925265657",
-                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Viewport/Content/EUISoftGlassGMTimeItem/EUISoftGlassVerticalSliderItem/Track/FillArea/Fill",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:5934261641040251786",
+                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/FrameRate",
                     "componentType": "Ember.UIExtension.EUIGlassImage",
                     "state": "default",
                     "properties": [
@@ -1728,8 +1504,8 @@
                 {
                     "id": "slot-33",
                     "role": "surface",
-                    "targetId": "e420b347aa489e140a22e07af74e7f0c:5958815979263674059",
-                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Viewport/Content/EUISoftGlassGMTimeItem/Reset",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:1568274961906935255",
+                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/FrameRate/Economy",
                     "componentType": "Ember.UIExtension.EUIGlassImage",
                     "state": "default",
                     "properties": [
@@ -1740,8 +1516,8 @@
                 {
                     "id": "slot-34",
                     "role": "surface",
-                    "targetId": "e420b347aa489e140a22e07af74e7f0c:7882806689353118253",
-                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Viewport/Content/EUISoftGlassGMTestItem",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:1722334658970132756",
+                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/FrameRate/Balanced",
                     "componentType": "Ember.UIExtension.EUIGlassImage",
                     "state": "default",
                     "properties": [
@@ -1752,8 +1528,8 @@
                 {
                     "id": "slot-35",
                     "role": "surface",
-                    "targetId": "e420b347aa489e140a22e07af74e7f0c:2059339363894961355",
-                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Viewport/Content/EUISoftGlassGMTestItem/EUISoftGlassSwitchItem",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:1867370699343018979",
+                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/FrameRate/Responsive",
                     "componentType": "Ember.UIExtension.EUIGlassImage",
                     "state": "default",
                     "properties": [
@@ -1763,45 +1539,42 @@
                 },
                 {
                     "id": "slot-36",
-                    "role": "surface",
-                    "targetId": "e420b347aa489e140a22e07af74e7f0c:4214246517621898891",
-                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Viewport/Content/EUISoftGlassGMTestItem/EUISoftGlassSwitchItem/Track",
-                    "componentType": "Ember.UIExtension.EUIGlassImage",
-                    "state": "default",
+                    "role": "control",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:7409890716564745290",
+                    "path": "Animator/EUISafeArea/Center/HUDOutside",
+                    "componentType": "Ember.UIExtension.EUIButtonEx",
+                    "state": "normal / pressed / selected / disabled",
                     "properties": [
-                        "m_Color",
-                        "_radius"
+                        "m_Interactable"
                     ]
                 },
                 {
                     "id": "slot-37",
-                    "role": "surface",
-                    "targetId": "e420b347aa489e140a22e07af74e7f0c:1052879280107784410",
-                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Viewport/Content/EUISoftGlassGMTestItem/EUISoftGlassSwitchItem/Track/On",
-                    "componentType": "Ember.UIExtension.EUIGlassImage",
-                    "state": "default",
+                    "role": "control",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:5342286011519500319",
+                    "path": "Animator/EUISafeArea/Center/EUISoftGlassGMEntryItem",
+                    "componentType": "Ember.UIExtension.EUIButtonEx",
+                    "state": "normal / pressed / selected / disabled",
                     "properties": [
-                        "m_Color",
-                        "_radius"
+                        "m_Interactable"
                     ]
                 },
                 {
                     "id": "slot-38",
-                    "role": "surface",
-                    "targetId": "e420b347aa489e140a22e07af74e7f0c:4981034814846645992",
-                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Viewport/Content/EUISoftGlassGMTestItem/EUISoftGlassSwitchItem/Track/Off",
-                    "componentType": "Ember.UIExtension.EUIGlassImage",
-                    "state": "default",
+                    "role": "control",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:8331514804876271904",
+                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Drag",
+                    "componentType": "Ember.UIExtension.EUIButtonEx",
+                    "state": "normal / pressed / selected / disabled",
                     "properties": [
-                        "m_Color",
-                        "_radius"
+                        "m_Interactable"
                     ]
                 },
                 {
                     "id": "slot-39",
                     "role": "control",
-                    "targetId": "e420b347aa489e140a22e07af74e7f0c:1329038780134817991",
-                    "path": "Animator/EUISafeArea/Center/EUISoftGlassGMEntryItem",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:3626115301824798393",
+                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Close",
                     "componentType": "Ember.UIExtension.EUIButtonEx",
                     "state": "normal / pressed / selected / disabled",
                     "properties": [
@@ -1811,9 +1584,9 @@
                 {
                     "id": "slot-40",
                     "role": "control",
-                    "targetId": "e420b347aa489e140a22e07af74e7f0c:1773424800749458777",
-                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Close",
-                    "componentType": "Ember.UIExtension.EUIButtonEx",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:8173199486840093371",
+                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/EUISoftGlassGMTimeItem/Enable",
+                    "componentType": "Ember.UIExtension.EUIToggleEx",
                     "state": "normal / pressed / selected / disabled",
                     "properties": [
                         "m_Interactable"
@@ -1822,9 +1595,9 @@
                 {
                     "id": "slot-41",
                     "role": "control",
-                    "targetId": "e420b347aa489e140a22e07af74e7f0c:2774511529488544493",
-                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Viewport/Content/EUISoftGlassGMTimeItem/EUISoftGlassSwitchItem",
-                    "componentType": "Ember.UIExtension.EUIToggleEx",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:3055576895687155847",
+                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/EUISoftGlassGMTimeItem/Reset",
+                    "componentType": "Ember.UIExtension.EUIButtonEx",
                     "state": "normal / pressed / selected / disabled",
                     "properties": [
                         "m_Interactable"
@@ -1833,8 +1606,8 @@
                 {
                     "id": "slot-42",
                     "role": "control",
-                    "targetId": "e420b347aa489e140a22e07af74e7f0c:3413969816275462702",
-                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Viewport/Content/EUISoftGlassGMTimeItem/EUISoftGlassVerticalSliderItem",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:5539196337424976427",
+                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/EUISoftGlassGMTimeItem/TimeScale",
                     "componentType": "UnityEngine.UI.Slider",
                     "state": "normal / pressed / selected / disabled",
                     "properties": [
@@ -1844,8 +1617,8 @@
                 {
                     "id": "slot-43",
                     "role": "control",
-                    "targetId": "e420b347aa489e140a22e07af74e7f0c:8961736863227784587",
-                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Viewport/Content/EUISoftGlassGMTimeItem/Reset",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:437342962706300794",
+                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/FrameRate/Economy",
                     "componentType": "Ember.UIExtension.EUIButtonEx",
                     "state": "normal / pressed / selected / disabled",
                     "properties": [
@@ -1855,12 +1628,59 @@
                 {
                     "id": "slot-44",
                     "role": "control",
-                    "targetId": "e420b347aa489e140a22e07af74e7f0c:1750996286835635519",
-                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Viewport/Content/EUISoftGlassGMTestItem/EUISoftGlassSwitchItem",
-                    "componentType": "Ember.UIExtension.EUIToggleEx",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:2972629673392497096",
+                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/FrameRate/Balanced",
+                    "componentType": "Ember.UIExtension.EUIButtonEx",
                     "state": "normal / pressed / selected / disabled",
                     "properties": [
                         "m_Interactable"
+                    ]
+                },
+                {
+                    "id": "slot-45",
+                    "role": "control",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:149492686671127844",
+                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/FrameRate/Responsive",
+                    "componentType": "Ember.UIExtension.EUIButtonEx",
+                    "state": "normal / pressed / selected / disabled",
+                    "properties": [
+                        "m_Interactable"
+                    ]
+                },
+                {
+                    "id": "slot-46",
+                    "role": "icon",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:7717945767685962579",
+                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/Drag/Glyph",
+                    "componentType": "Ember.UIExtension.EUIControlGlyph",
+                    "state": "default",
+                    "properties": [
+                        "_key",
+                        "m_Color"
+                    ]
+                },
+                {
+                    "id": "slot-47",
+                    "role": "icon",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:996286195440578351",
+                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/EUISoftGlassGMTimeItem/Enable/Glyph",
+                    "componentType": "Ember.UIExtension.EUIControlGlyph",
+                    "state": "default",
+                    "properties": [
+                        "_key",
+                        "m_Color"
+                    ]
+                },
+                {
+                    "id": "slot-48",
+                    "role": "icon",
+                    "targetId": "e420b347aa489e140a22e07af74e7f0c:4099271615593728086",
+                    "path": "Animator/EUISafeArea/Center/CenterHost/EUISoftGlassGMCenterItem/EUISoftGlassGMTimeItem/Reset/Glyph",
+                    "componentType": "Ember.UIExtension.EUIControlGlyph",
+                    "state": "default",
+                    "properties": [
+                        "_key",
+                        "m_Color"
                     ]
                 }
             ]
@@ -1883,7 +1703,7 @@
                 {
                     "id": "slot-0",
                     "role": "text",
-                    "targetId": "8ad3905634c277945a34ca91834b14e2:7509251928931944063",
+                    "targetId": "8ad3905634c277945a34ca91834b14e2:1001368202290143035",
                     "path": "Eyebrow",
                     "componentType": "Ember.UIExtension.TMPEx",
                     "state": "default",
@@ -1896,7 +1716,7 @@
                 {
                     "id": "slot-1",
                     "role": "text",
-                    "targetId": "8ad3905634c277945a34ca91834b14e2:671677378994169616",
+                    "targetId": "8ad3905634c277945a34ca91834b14e2:5190695986889086483",
                     "path": "State",
                     "componentType": "Ember.UIExtension.TMPEx",
                     "state": "default",
@@ -1909,7 +1729,7 @@
                 {
                     "id": "slot-2",
                     "role": "text",
-                    "targetId": "8ad3905634c277945a34ca91834b14e2:8689617034189800378",
+                    "targetId": "8ad3905634c277945a34ca91834b14e2:1987268428859765748",
                     "path": "UnityTime",
                     "componentType": "Ember.UIExtension.TMPEx",
                     "state": "default",
@@ -1922,7 +1742,7 @@
                 {
                     "id": "slot-3",
                     "role": "text",
-                    "targetId": "8ad3905634c277945a34ca91834b14e2:8294342579069270798",
+                    "targetId": "8ad3905634c277945a34ca91834b14e2:7759800546161038613",
                     "path": "EmberTime",
                     "componentType": "Ember.UIExtension.TMPEx",
                     "state": "default",
@@ -1935,7 +1755,7 @@
                 {
                     "id": "slot-4",
                     "role": "text",
-                    "targetId": "8ad3905634c277945a34ca91834b14e2:1775301726583280655",
+                    "targetId": "8ad3905634c277945a34ca91834b14e2:5619056584967734254",
                     "path": "Caption",
                     "componentType": "Ember.UIExtension.TMPEx",
                     "state": "default",
@@ -2143,8 +1963,8 @@
                 {
                     "id": "slot-0",
                     "role": "text",
-                    "targetId": "26e2480bb19da8a48ad69f2dacef929a:2577840979647649676",
-                    "path": "Title",
+                    "targetId": "26e2480bb19da8a48ad69f2dacef929a:7685960748065255409",
+                    "path": "Reset/Label",
                     "componentType": "Ember.UIExtension.TMPEx",
                     "state": "default",
                     "properties": [
@@ -2156,8 +1976,8 @@
                 {
                     "id": "slot-1",
                     "role": "text",
-                    "targetId": "26e2480bb19da8a48ad69f2dacef929a:460853917577710697",
-                    "path": "EUISoftGlassSwitchItem/Label",
+                    "targetId": "26e2480bb19da8a48ad69f2dacef929a:1721336562677010918",
+                    "path": "TimeScale/Value",
                     "componentType": "Ember.UIExtension.TMPEx",
                     "state": "default",
                     "properties": [
@@ -2168,48 +1988,45 @@
                 },
                 {
                     "id": "slot-2",
-                    "role": "text",
-                    "targetId": "26e2480bb19da8a48ad69f2dacef929a:1206455513671927984",
-                    "path": "EUISoftGlassVerticalSliderItem/Value",
-                    "componentType": "Ember.UIExtension.TMPEx",
+                    "role": "surface",
+                    "targetId": "26e2480bb19da8a48ad69f2dacef929a:7993309492757592600",
+                    "path": "Enable",
+                    "componentType": "Ember.UIExtension.EUIGlassImage",
                     "state": "default",
                     "properties": [
-                        "m_text",
-                        "m_fontColor",
-                        "m_fontSize"
+                        "m_Color",
+                        "_radius"
                     ]
                 },
                 {
                     "id": "slot-3",
-                    "role": "text",
-                    "targetId": "26e2480bb19da8a48ad69f2dacef929a:7190036100180783218",
-                    "path": "Value",
-                    "componentType": "Ember.UIExtension.TMPEx",
+                    "role": "surface",
+                    "targetId": "26e2480bb19da8a48ad69f2dacef929a:4587127186499695811",
+                    "path": "Enable/Enabled",
+                    "componentType": "Ember.UIExtension.EUIGlassImage",
                     "state": "default",
                     "properties": [
-                        "m_text",
-                        "m_fontColor",
-                        "m_fontSize"
+                        "m_Color",
+                        "_radius"
                     ]
                 },
                 {
                     "id": "slot-4",
-                    "role": "text",
-                    "targetId": "26e2480bb19da8a48ad69f2dacef929a:1864464419280434777",
-                    "path": "Reset/Label",
-                    "componentType": "Ember.UIExtension.TMPEx",
+                    "role": "surface",
+                    "targetId": "26e2480bb19da8a48ad69f2dacef929a:2515613759069845854",
+                    "path": "Reset",
+                    "componentType": "Ember.UIExtension.EUIGlassImage",
                     "state": "default",
                     "properties": [
-                        "m_text",
-                        "m_fontColor",
-                        "m_fontSize"
+                        "m_Color",
+                        "_radius"
                     ]
                 },
                 {
                     "id": "slot-5",
                     "role": "surface",
-                    "targetId": "26e2480bb19da8a48ad69f2dacef929a:924003826388236141",
-                    "path": "",
+                    "targetId": "26e2480bb19da8a48ad69f2dacef929a:6755507949982718165",
+                    "path": "TimeScale/Track",
                     "componentType": "Ember.UIExtension.EUIGlassImage",
                     "state": "default",
                     "properties": [
@@ -2220,8 +2037,8 @@
                 {
                     "id": "slot-6",
                     "role": "surface",
-                    "targetId": "26e2480bb19da8a48ad69f2dacef929a:7925461946108414223",
-                    "path": "EUISoftGlassSwitchItem",
+                    "targetId": "26e2480bb19da8a48ad69f2dacef929a:7003523641569504185",
+                    "path": "TimeScale/Track/FillArea/Fill",
                     "componentType": "Ember.UIExtension.EUIGlassImage",
                     "state": "default",
                     "properties": [
@@ -2231,81 +2048,9 @@
                 },
                 {
                     "id": "slot-7",
-                    "role": "surface",
-                    "targetId": "26e2480bb19da8a48ad69f2dacef929a:5410188172612899663",
-                    "path": "EUISoftGlassSwitchItem/Track",
-                    "componentType": "Ember.UIExtension.EUIGlassImage",
-                    "state": "default",
-                    "properties": [
-                        "m_Color",
-                        "_radius"
-                    ]
-                },
-                {
-                    "id": "slot-8",
-                    "role": "surface",
-                    "targetId": "26e2480bb19da8a48ad69f2dacef929a:9220082005074158878",
-                    "path": "EUISoftGlassSwitchItem/Track/On",
-                    "componentType": "Ember.UIExtension.EUIGlassImage",
-                    "state": "default",
-                    "properties": [
-                        "m_Color",
-                        "_radius"
-                    ]
-                },
-                {
-                    "id": "slot-9",
-                    "role": "surface",
-                    "targetId": "26e2480bb19da8a48ad69f2dacef929a:3767519875955858220",
-                    "path": "EUISoftGlassSwitchItem/Track/Off",
-                    "componentType": "Ember.UIExtension.EUIGlassImage",
-                    "state": "default",
-                    "properties": [
-                        "m_Color",
-                        "_radius"
-                    ]
-                },
-                {
-                    "id": "slot-10",
-                    "role": "surface",
-                    "targetId": "26e2480bb19da8a48ad69f2dacef929a:6529436805664031107",
-                    "path": "EUISoftGlassVerticalSliderItem/Track",
-                    "componentType": "Ember.UIExtension.EUIGlassImage",
-                    "state": "default",
-                    "properties": [
-                        "m_Color",
-                        "_radius"
-                    ]
-                },
-                {
-                    "id": "slot-11",
-                    "role": "surface",
-                    "targetId": "26e2480bb19da8a48ad69f2dacef929a:7380512738175857391",
-                    "path": "EUISoftGlassVerticalSliderItem/Track/FillArea/Fill",
-                    "componentType": "Ember.UIExtension.EUIGlassImage",
-                    "state": "default",
-                    "properties": [
-                        "m_Color",
-                        "_radius"
-                    ]
-                },
-                {
-                    "id": "slot-12",
-                    "role": "surface",
-                    "targetId": "26e2480bb19da8a48ad69f2dacef929a:2095561707493240029",
-                    "path": "Reset",
-                    "componentType": "Ember.UIExtension.EUIGlassImage",
-                    "state": "default",
-                    "properties": [
-                        "m_Color",
-                        "_radius"
-                    ]
-                },
-                {
-                    "id": "slot-13",
                     "role": "control",
-                    "targetId": "26e2480bb19da8a48ad69f2dacef929a:7576200555564275963",
-                    "path": "EUISoftGlassSwitchItem",
+                    "targetId": "26e2480bb19da8a48ad69f2dacef929a:6497212365346531838",
+                    "path": "Enable",
                     "componentType": "Ember.UIExtension.EUIToggleEx",
                     "state": "normal / pressed / selected / disabled",
                     "properties": [
@@ -2313,10 +2058,21 @@
                     ]
                 },
                 {
-                    "id": "slot-14",
+                    "id": "slot-8",
                     "role": "control",
-                    "targetId": "26e2480bb19da8a48ad69f2dacef929a:6973193724937650232",
-                    "path": "EUISoftGlassVerticalSliderItem",
+                    "targetId": "26e2480bb19da8a48ad69f2dacef929a:81103716871156674",
+                    "path": "Reset",
+                    "componentType": "Ember.UIExtension.EUIButtonEx",
+                    "state": "normal / pressed / selected / disabled",
+                    "properties": [
+                        "m_Interactable"
+                    ]
+                },
+                {
+                    "id": "slot-9",
+                    "role": "control",
+                    "targetId": "26e2480bb19da8a48ad69f2dacef929a:7464883651212155246",
+                    "path": "TimeScale",
                     "componentType": "UnityEngine.UI.Slider",
                     "state": "normal / pressed / selected / disabled",
                     "properties": [
@@ -2324,14 +2080,27 @@
                     ]
                 },
                 {
-                    "id": "slot-15",
-                    "role": "control",
-                    "targetId": "26e2480bb19da8a48ad69f2dacef929a:3745699634921752477",
-                    "path": "Reset",
-                    "componentType": "Ember.UIExtension.EUIButtonEx",
-                    "state": "normal / pressed / selected / disabled",
+                    "id": "slot-10",
+                    "role": "icon",
+                    "targetId": "26e2480bb19da8a48ad69f2dacef929a:2779900324698078314",
+                    "path": "Enable/Glyph",
+                    "componentType": "Ember.UIExtension.EUIControlGlyph",
+                    "state": "default",
                     "properties": [
-                        "m_Interactable"
+                        "_key",
+                        "m_Color"
+                    ]
+                },
+                {
+                    "id": "slot-11",
+                    "role": "icon",
+                    "targetId": "26e2480bb19da8a48ad69f2dacef929a:1415322467199425299",
+                    "path": "Reset/Glyph",
+                    "componentType": "Ember.UIExtension.EUIControlGlyph",
+                    "state": "default",
+                    "properties": [
+                        "_key",
+                        "m_Color"
                     ]
                 }
             ]
@@ -2798,644 +2567,6 @@
                     "role": "control",
                     "targetId": "bc7199fb3e09e1343af2a89dc4a7aef9:2730952933969693663",
                     "path": "",
-                    "componentType": "Ember.UIExtension.EUIButtonEx",
-                    "state": "normal / pressed / selected / disabled",
-                    "properties": [
-                        "m_Interactable"
-                    ]
-                }
-            ]
-        },
-        {
-            "id": "ember.softglass.showcasepage",
-            "family": "SoftGlass",
-            "category": "Page",
-            "prefabGuid": "fdb31c710b6be9e45b3abdb67629f10b",
-            "skinId": "EmberSoftGlass",
-            "skinVersion": "1.0.0",
-            "allowedOverrides": [
-                "root.position",
-                "root.size",
-                "slot.text",
-                "slot.tint",
-                "slot.radius"
-            ],
-            "slots": [
-                {
-                    "id": "slot-0",
-                    "role": "text",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:167358296552331170",
-                    "path": "Animator/EUISafeArea/Center/Title",
-                    "componentType": "Ember.UIExtension.TMPEx",
-                    "state": "default",
-                    "properties": [
-                        "m_text",
-                        "m_fontColor",
-                        "m_fontSize"
-                    ]
-                },
-                {
-                    "id": "slot-1",
-                    "role": "text",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:7453511728749754811",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassPrimaryButtonItem/Label",
-                    "componentType": "Ember.UIExtension.TMPEx",
-                    "state": "default",
-                    "properties": [
-                        "m_text",
-                        "m_fontColor",
-                        "m_fontSize"
-                    ]
-                },
-                {
-                    "id": "slot-2",
-                    "role": "text",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:4793210191080049317",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassPrimaryButtonItem/Icon",
-                    "componentType": "Ember.UIExtension.TMPEx",
-                    "state": "default",
-                    "properties": [
-                        "m_text",
-                        "m_fontColor",
-                        "m_fontSize"
-                    ]
-                },
-                {
-                    "id": "slot-3",
-                    "role": "text",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:8746230229349273381",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassSecondaryButtonItem/Label",
-                    "componentType": "Ember.UIExtension.TMPEx",
-                    "state": "default",
-                    "properties": [
-                        "m_text",
-                        "m_fontColor",
-                        "m_fontSize"
-                    ]
-                },
-                {
-                    "id": "slot-4",
-                    "role": "text",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:6670970302780439611",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassSecondaryButtonItem/Icon",
-                    "componentType": "Ember.UIExtension.TMPEx",
-                    "state": "default",
-                    "properties": [
-                        "m_text",
-                        "m_fontColor",
-                        "m_fontSize"
-                    ]
-                },
-                {
-                    "id": "slot-5",
-                    "role": "text",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:1843349031959135159",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassSwitchItem/Label",
-                    "componentType": "Ember.UIExtension.TMPEx",
-                    "state": "default",
-                    "properties": [
-                        "m_text",
-                        "m_fontColor",
-                        "m_fontSize"
-                    ]
-                },
-                {
-                    "id": "slot-6",
-                    "role": "text",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:440527588495202495",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassSliderItem/Value",
-                    "componentType": "Ember.UIExtension.TMPEx",
-                    "state": "default",
-                    "properties": [
-                        "m_text",
-                        "m_fontColor",
-                        "m_fontSize"
-                    ]
-                },
-                {
-                    "id": "slot-7",
-                    "role": "text",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:6273303222520978872",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassInputItem/Viewport/Text",
-                    "componentType": "Ember.UIExtension.TMPEx",
-                    "state": "default",
-                    "properties": [
-                        "m_text",
-                        "m_fontColor",
-                        "m_fontSize"
-                    ]
-                },
-                {
-                    "id": "slot-8",
-                    "role": "text",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:3537315209308902537",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassInputItem/Viewport/Placeholder",
-                    "componentType": "Ember.UIExtension.TMPEx",
-                    "state": "default",
-                    "properties": [
-                        "m_text",
-                        "m_fontColor",
-                        "m_fontSize"
-                    ]
-                },
-                {
-                    "id": "slot-9",
-                    "role": "text",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:8440936595547315014",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassInputItem/Clear/Label",
-                    "componentType": "Ember.UIExtension.TMPEx",
-                    "state": "default",
-                    "properties": [
-                        "m_text",
-                        "m_fontColor",
-                        "m_fontSize"
-                    ]
-                },
-                {
-                    "id": "slot-10",
-                    "role": "text",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:8369566442823991997",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassInputItem/Error",
-                    "componentType": "Ember.UIExtension.TMPEx",
-                    "state": "default",
-                    "properties": [
-                        "m_text",
-                        "m_fontColor",
-                        "m_fontSize"
-                    ]
-                },
-                {
-                    "id": "slot-11",
-                    "role": "text",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:6090421394421874945",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassSearchItem/Viewport/Text",
-                    "componentType": "Ember.UIExtension.TMPEx",
-                    "state": "default",
-                    "properties": [
-                        "m_text",
-                        "m_fontColor",
-                        "m_fontSize"
-                    ]
-                },
-                {
-                    "id": "slot-12",
-                    "role": "text",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:3647304948404193328",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassSearchItem/Viewport/Placeholder",
-                    "componentType": "Ember.UIExtension.TMPEx",
-                    "state": "default",
-                    "properties": [
-                        "m_text",
-                        "m_fontColor",
-                        "m_fontSize"
-                    ]
-                },
-                {
-                    "id": "slot-13",
-                    "role": "text",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:8552053026979366911",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassSearchItem/Clear/Label",
-                    "componentType": "Ember.UIExtension.TMPEx",
-                    "state": "default",
-                    "properties": [
-                        "m_text",
-                        "m_fontColor",
-                        "m_fontSize"
-                    ]
-                },
-                {
-                    "id": "slot-14",
-                    "role": "text",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:8623383538476277252",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassSearchItem/Error",
-                    "componentType": "Ember.UIExtension.TMPEx",
-                    "state": "default",
-                    "properties": [
-                        "m_text",
-                        "m_fontColor",
-                        "m_fontSize"
-                    ]
-                },
-                {
-                    "id": "slot-15",
-                    "role": "text",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:1705849886090153379",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassPanelItem/Header",
-                    "componentType": "Ember.UIExtension.TMPEx",
-                    "state": "default",
-                    "properties": [
-                        "m_text",
-                        "m_fontColor",
-                        "m_fontSize"
-                    ]
-                },
-                {
-                    "id": "slot-16",
-                    "role": "text",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:9129898685121332277",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassIconButtonItem/Label",
-                    "componentType": "Ember.UIExtension.TMPEx",
-                    "state": "default",
-                    "properties": [
-                        "m_text",
-                        "m_fontColor",
-                        "m_fontSize"
-                    ]
-                },
-                {
-                    "id": "slot-17",
-                    "role": "text",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:4528709777827323984",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassIconButtonItem/Icon",
-                    "componentType": "Ember.UIExtension.TMPEx",
-                    "state": "default",
-                    "properties": [
-                        "m_text",
-                        "m_fontColor",
-                        "m_fontSize"
-                    ]
-                },
-                {
-                    "id": "slot-18",
-                    "role": "text",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:6034691389154192902",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassVerticalSliderItem/Value",
-                    "componentType": "Ember.UIExtension.TMPEx",
-                    "state": "default",
-                    "properties": [
-                        "m_text",
-                        "m_fontColor",
-                        "m_fontSize"
-                    ]
-                },
-                {
-                    "id": "slot-19",
-                    "role": "text",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:1505067588765294795",
-                    "path": "Animator/EUISafeArea/Center/ShowPopup/Label",
-                    "componentType": "Ember.UIExtension.TMPEx",
-                    "state": "default",
-                    "properties": [
-                        "m_text",
-                        "m_fontColor",
-                        "m_fontSize"
-                    ]
-                },
-                {
-                    "id": "slot-20",
-                    "role": "text",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:9204395113889883533",
-                    "path": "Animator/EUISafeArea/Center/BackgroundMode/Label",
-                    "componentType": "Ember.UIExtension.TMPEx",
-                    "state": "default",
-                    "properties": [
-                        "m_text",
-                        "m_fontColor",
-                        "m_fontSize"
-                    ]
-                },
-                {
-                    "id": "slot-21",
-                    "role": "surface",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:1885977359821195772",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassPrimaryButtonItem",
-                    "componentType": "Ember.UIExtension.EUIGlassImage",
-                    "state": "default",
-                    "properties": [
-                        "m_Color",
-                        "_radius"
-                    ]
-                },
-                {
-                    "id": "slot-22",
-                    "role": "surface",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:305326725601034082",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassSecondaryButtonItem",
-                    "componentType": "Ember.UIExtension.EUIGlassImage",
-                    "state": "default",
-                    "properties": [
-                        "m_Color",
-                        "_radius"
-                    ]
-                },
-                {
-                    "id": "slot-23",
-                    "role": "surface",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:8218305958213191377",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassSwitchItem",
-                    "componentType": "Ember.UIExtension.EUIGlassImage",
-                    "state": "default",
-                    "properties": [
-                        "m_Color",
-                        "_radius"
-                    ]
-                },
-                {
-                    "id": "slot-24",
-                    "role": "surface",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:6117424746862845073",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassSwitchItem/Track",
-                    "componentType": "Ember.UIExtension.EUIGlassImage",
-                    "state": "default",
-                    "properties": [
-                        "m_Color",
-                        "_radius"
-                    ]
-                },
-                {
-                    "id": "slot-25",
-                    "role": "surface",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:6919186696509041344",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassSwitchItem/Track/On",
-                    "componentType": "Ember.UIExtension.EUIGlassImage",
-                    "state": "default",
-                    "properties": [
-                        "m_Color",
-                        "_radius"
-                    ]
-                },
-                {
-                    "id": "slot-26",
-                    "role": "surface",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:3150627764843812082",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassSwitchItem/Track/Off",
-                    "componentType": "Ember.UIExtension.EUIGlassImage",
-                    "state": "default",
-                    "properties": [
-                        "m_Color",
-                        "_radius"
-                    ]
-                },
-                {
-                    "id": "slot-27",
-                    "role": "surface",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:5429077625544311004",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassSliderItem/Track",
-                    "componentType": "Ember.UIExtension.EUIGlassImage",
-                    "state": "default",
-                    "properties": [
-                        "m_Color",
-                        "_radius"
-                    ]
-                },
-                {
-                    "id": "slot-28",
-                    "role": "surface",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:640725548888508737",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassSliderItem/Track/FillArea/Fill",
-                    "componentType": "Ember.UIExtension.EUIGlassImage",
-                    "state": "default",
-                    "properties": [
-                        "m_Color",
-                        "_radius"
-                    ]
-                },
-                {
-                    "id": "slot-29",
-                    "role": "surface",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:6420576027453310973",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassInputItem",
-                    "componentType": "Ember.UIExtension.EUIGlassImage",
-                    "state": "default",
-                    "properties": [
-                        "m_Color",
-                        "_radius"
-                    ]
-                },
-                {
-                    "id": "slot-30",
-                    "role": "surface",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:1692500762044136365",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassInputItem/Clear",
-                    "componentType": "Ember.UIExtension.EUIGlassImage",
-                    "state": "default",
-                    "properties": [
-                        "m_Color",
-                        "_radius"
-                    ]
-                },
-                {
-                    "id": "slot-31",
-                    "role": "surface",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:6525911673422207812",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassSearchItem",
-                    "componentType": "Ember.UIExtension.EUIGlassImage",
-                    "state": "default",
-                    "properties": [
-                        "m_Color",
-                        "_radius"
-                    ]
-                },
-                {
-                    "id": "slot-32",
-                    "role": "surface",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:1510462411833763604",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassSearchItem/Clear",
-                    "componentType": "Ember.UIExtension.EUIGlassImage",
-                    "state": "default",
-                    "properties": [
-                        "m_Color",
-                        "_radius"
-                    ]
-                },
-                {
-                    "id": "slot-33",
-                    "role": "surface",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:4714410658560515813",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassPanelItem",
-                    "componentType": "Ember.UIExtension.EUIGlassImage",
-                    "state": "default",
-                    "properties": [
-                        "m_Color",
-                        "_radius"
-                    ]
-                },
-                {
-                    "id": "slot-34",
-                    "role": "surface",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:8383914526083236254",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassIconButtonItem",
-                    "componentType": "Ember.UIExtension.EUIGlassImage",
-                    "state": "default",
-                    "properties": [
-                        "m_Color",
-                        "_radius"
-                    ]
-                },
-                {
-                    "id": "slot-35",
-                    "role": "surface",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:1845507261278562101",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassVerticalSliderItem/Track",
-                    "componentType": "Ember.UIExtension.EUIGlassImage",
-                    "state": "default",
-                    "properties": [
-                        "m_Color",
-                        "_radius"
-                    ]
-                },
-                {
-                    "id": "slot-36",
-                    "role": "surface",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:2696932728093889625",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassVerticalSliderItem/Track/FillArea/Fill",
-                    "componentType": "Ember.UIExtension.EUIGlassImage",
-                    "state": "default",
-                    "properties": [
-                        "m_Color",
-                        "_radius"
-                    ]
-                },
-                {
-                    "id": "slot-37",
-                    "role": "surface",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:8101533521405980642",
-                    "path": "Animator/EUISafeArea/Center/ShowPopup",
-                    "componentType": "Ember.UIExtension.EUIGlassImage",
-                    "state": "default",
-                    "properties": [
-                        "m_Color",
-                        "_radius"
-                    ]
-                },
-                {
-                    "id": "slot-38",
-                    "role": "surface",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:9032718780703184232",
-                    "path": "Animator/EUISafeArea/Center/BackgroundMode",
-                    "componentType": "Ember.UIExtension.EUIGlassImage",
-                    "state": "default",
-                    "properties": [
-                        "m_Color",
-                        "_radius"
-                    ]
-                },
-                {
-                    "id": "slot-39",
-                    "role": "control",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:8881661280391218101",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassPrimaryButtonItem",
-                    "componentType": "Ember.UIExtension.EUIButtonEx",
-                    "state": "normal / pressed / selected / disabled",
-                    "properties": [
-                        "m_Interactable"
-                    ]
-                },
-                {
-                    "id": "slot-40",
-                    "role": "control",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:7300639011746149675",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassSecondaryButtonItem",
-                    "componentType": "Ember.UIExtension.EUIButtonEx",
-                    "state": "normal / pressed / selected / disabled",
-                    "properties": [
-                        "m_Interactable"
-                    ]
-                },
-                {
-                    "id": "slot-41",
-                    "role": "control",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:8562959569296004901",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassSwitchItem",
-                    "componentType": "Ember.UIExtension.EUIToggleEx",
-                    "state": "normal / pressed / selected / disabled",
-                    "properties": [
-                        "m_Interactable"
-                    ]
-                },
-                {
-                    "id": "slot-42",
-                    "role": "control",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:5656241407905180642",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassSliderItem",
-                    "componentType": "UnityEngine.UI.Slider",
-                    "state": "normal / pressed / selected / disabled",
-                    "properties": [
-                        "m_Interactable"
-                    ]
-                },
-                {
-                    "id": "slot-43",
-                    "role": "control",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:7773555736563146245",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassInputItem",
-                    "componentType": "TMPro.TMP_InputField",
-                    "state": "normal / pressed / selected / disabled",
-                    "properties": [
-                        "m_Interactable"
-                    ]
-                },
-                {
-                    "id": "slot-44",
-                    "role": "control",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:602432775669128184",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassInputItem/Clear",
-                    "componentType": "Ember.UIExtension.EUIButtonEx",
-                    "state": "normal / pressed / selected / disabled",
-                    "properties": [
-                        "m_Interactable"
-                    ]
-                },
-                {
-                    "id": "slot-45",
-                    "role": "control",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:7524373924244767420",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassSearchItem",
-                    "componentType": "TMPro.TMP_InputField",
-                    "state": "normal / pressed / selected / disabled",
-                    "properties": [
-                        "m_Interactable"
-                    ]
-                },
-                {
-                    "id": "slot-46",
-                    "role": "control",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:853010589798500161",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassSearchItem/Clear",
-                    "componentType": "Ember.UIExtension.EUIButtonEx",
-                    "state": "normal / pressed / selected / disabled",
-                    "properties": [
-                        "m_Interactable"
-                    ]
-                },
-                {
-                    "id": "slot-47",
-                    "role": "control",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:7338318301422684572",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassIconButtonItem",
-                    "componentType": "Ember.UIExtension.EUIButtonEx",
-                    "state": "normal / pressed / selected / disabled",
-                    "properties": [
-                        "m_Interactable"
-                    ]
-                },
-                {
-                    "id": "slot-48",
-                    "role": "control",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:2577314091844150926",
-                    "path": "Animator/EUISafeArea/Center/Viewport/Content/EUISoftGlassVerticalSliderItem",
-                    "componentType": "UnityEngine.UI.Slider",
-                    "state": "normal / pressed / selected / disabled",
-                    "properties": [
-                        "m_Interactable"
-                    ]
-                },
-                {
-                    "id": "slot-49",
-                    "role": "control",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:2049694164768628872",
-                    "path": "Animator/EUISafeArea/Center/ShowPopup",
-                    "componentType": "Ember.UIExtension.EUIButtonEx",
-                    "state": "normal / pressed / selected / disabled",
-                    "properties": [
-                        "m_Interactable"
-                    ]
-                },
-                {
-                    "id": "slot-50",
-                    "role": "control",
-                    "targetId": "fdb31c710b6be9e45b3abdb67629f10b:191573668355472525",
-                    "path": "Animator/EUISafeArea/Center/BackgroundMode",
                     "componentType": "Ember.UIExtension.EUIButtonEx",
                     "state": "normal / pressed / selected / disabled",
                     "properties": [

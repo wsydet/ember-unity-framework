@@ -36,7 +36,7 @@ namespace Ember.UI.Tests
         public void HorizontalBands_RenderFormalPrefabParametersAndSaveEvidence()
         {
             const string source = "Assets/GameResource/Resources/UI/Common/Prefabs/EUILoadingPage.prefab";
-            string output = System.IO.Path.GetFullPath("docs/dev/evidence/loading-curtain-20261023");
+            string output = System.IO.Path.GetFullPath(".utmp/ember-test-evidence/loading-curtain");
             System.IO.Directory.CreateDirectory(output);
             var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
             GameObject canvasObject = null, cameraObject = null;

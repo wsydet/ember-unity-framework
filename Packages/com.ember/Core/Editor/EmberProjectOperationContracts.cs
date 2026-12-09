@@ -17,6 +17,7 @@ namespace Ember.Core.Editor
         public string versionPolicy = "seal_changed";
         public string targetVersion, revision = "main", catalogTicket;
         public string scenePolicy = "restore_existing_paths", parentOperationId;
+        public string sceneRestorePolicy = "restore_parked";
         public EmberOperationScene[] sceneSetup;
         public string[] protectedPaths;
         public EmberOperationChoice[] choices;

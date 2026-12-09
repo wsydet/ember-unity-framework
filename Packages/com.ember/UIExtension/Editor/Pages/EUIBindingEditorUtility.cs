@@ -30,6 +30,9 @@ namespace Ember.UIExtension.Editor
         public string ClassName;
         public string UIDescription;
         public EUIBinding.CodePathMode? CodePathMode;
+        public Ember.Resource.EmberArtDelivery? Delivery;
+        public string DeliveryOwner;
+        public string DeliveryGroup;
         public bool? GenerateCustomSettings;
         public bool? UseMask, ClickMaskToClose, UsePresetFade, UseTransitionBlock, UseAnimator, UseCustomTransition;
         public Color? MaskColor;
@@ -206,6 +209,7 @@ namespace Ember.UIExtension.Editor
                 ClassName = binding.ClassName,
                 UIDescription = binding.UIDescription,
                 CodePathMode = binding.PathMode,
+                Delivery = binding.Delivery, DeliveryOwner = binding.DeliveryOwner, DeliveryGroup = binding.DeliveryGroup,
                 GenerateCustomSettings = binding.GenerateCustomSettings,
                 UseMask = binding.UseMask,
                 MaskColor = binding.MaskColor,
@@ -266,6 +270,9 @@ namespace Ember.UIExtension.Editor
             {
                 so.FindProperty(UIDescriptionProperty).stringValue = snapshot.UIDescription ?? string.Empty;
                 if (snapshot.CodePathMode.HasValue) so.FindProperty(CodePathModeProperty).intValue = (int)snapshot.CodePathMode.Value;
+                if (snapshot.Delivery.HasValue) so.FindProperty("delivery").intValue = (int)snapshot.Delivery.Value;
+                if (snapshot.DeliveryOwner != null) so.FindProperty("deliveryOwner").stringValue = snapshot.DeliveryOwner;
+                if (snapshot.DeliveryGroup != null) so.FindProperty("deliveryGroup").stringValue = snapshot.DeliveryGroup;
                 if (snapshot.GenerateCustomSettings.HasValue) so.FindProperty(GenerateCustomSettingsProperty).boolValue = snapshot.GenerateCustomSettings.Value;
                 if (snapshot.UseMask.HasValue) so.FindProperty(UseMaskProperty).boolValue = snapshot.UseMask.Value;
                 if (snapshot.MaskColor.HasValue) so.FindProperty(MaskColorProperty).colorValue = snapshot.MaskColor.Value;
@@ -361,6 +368,9 @@ namespace Ember.UIExtension.Editor
             using (var so = new SerializedObject(binding))
             {
                 so.FindProperty(CodePathModeProperty).intValue = (int)request.CodePathMode;
+                so.FindProperty("delivery").intValue = (int)request.Delivery;
+                so.FindProperty("deliveryOwner").stringValue = request.DeliveryOwner ?? "";
+                so.FindProperty("deliveryGroup").stringValue = request.DeliveryGroup ?? "";
                 so.FindProperty(ClassPathProperty).stringValue = request.ClassPath;
                 so.FindProperty(ClassNameProperty).stringValue = request.ClassName;
                 so.FindProperty(PrefabNameProperty).stringValue = request.PrefabName;

@@ -10,24 +10,17 @@ namespace Ember.Core.Fsm.Tests
 {
     public sealed class EmberFsmBlueprintAccessTests
     {
-        private string _configurationPath;
-        private byte[] _configurationBytes;
+        private EmberExtensionTestScope _configuration;
 
         [SetUp] public void SetUp()
         {
-            _configurationPath = EmberExtensionProject.ConfigurationPath;
-            _configurationBytes = File.Exists(_configurationPath) ? File.ReadAllBytes(_configurationPath) : null;
-            // The host template may intentionally have every optional extension disabled.
-            var config = EmberExtensionProject.CreateConfiguration(new[] { EmberExtensionProject.FsmBlueprint });
-            File.WriteAllText(_configurationPath, JsonUtility.ToJson(config));
-            EmberConditionalMenu.Refresh();
+            _configuration = new EmberExtensionTestScope(EmberExtensionProject.FsmBlueprint);
         }
 
         [TearDown] public void TearDown()
         {
-            if (_configurationBytes == null) File.Delete(_configurationPath);
-            else File.WriteAllBytes(_configurationPath, _configurationBytes);
-            EmberConditionalMenu.Refresh();
+            _configuration?.Dispose();
+            _configuration = null;
         }
 
         [Test] public void UnknownOwnerAndDisabledModuleCannotGrantAccess()

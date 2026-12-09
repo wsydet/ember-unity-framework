@@ -1,0 +1,186 @@
+{
+  "observedAt": "2026-12-08T11:23:59.016Z",
+  "manualBoundary": "External/concatenated/persisted addresses require upgrade review; zero exact hits does not prove no external consumers.",
+  "result": [
+    {
+      "template": "base",
+      "guid": "689868554b75ffe41b86563ef4a1cce5",
+      "old": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Progress.png",
+      "current": "Assets/GameResource/Resources/UI/Module/UIFoundation/StaticTexture/BuiPilot/Progress.png",
+      "expected": "Assets/GameResource/Resources/UI/Module/UIFoundation/StaticTexture/BuiPilot/Progress.png",
+      "guidUnique": true,
+      "sourceBytesUnchanged": "37ca50a7fb0e3af150d6f50ed4e3d8b5",
+      "oldAddressHits": [
+        {
+          "path": "Game/Documentation/base/art-and-atlas.md",
+          "line": 15,
+          "documentation": true,
+          "text": "UIFoundationSelection组覆盖Module/UIFoundation/Atlas/BuiPilot/Checkmark.png（31×25，正式Runtime OptionRow选中状态，UI会话生命周期）。Progress.png为原S4/S5 BUI制作源360×6水平条，保GUID/导入设置独立保留于Module/UIFoundation/StaticTexture/BuiPilot/Progress.png，不因无当前命中删除或强并选中图集。旧Resources地址UI/Module/UIFoundation/Atlas/BuiPilot/Progress改为UI/Module/UIFoundation/StaticTexture/BuiPilot/Progress；历史制作回执是来源证据，外部/拼接地址仍须人工迁移。"
+        }
+      ],
+      "activeOldAddressHits": []
+    },
+    {
+      "template": "hidden-object",
+      "guid": "689868554b75ffe41b86563ef4a1cce5",
+      "old": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Progress.png",
+      "current": "Assets/GameResource/Resources/UI/Module/UIFoundation/StaticTexture/BuiPilot/Progress.png",
+      "expected": "Assets/GameResource/Resources/UI/Module/UIFoundation/StaticTexture/BuiPilot/Progress.png",
+      "guidUnique": true,
+      "sourceBytesUnchanged": "37ca50a7fb0e3af150d6f50ed4e3d8b5",
+      "oldAddressHits": [
+        {
+          "path": "Game/Documentation/base/art-and-atlas.md",
+          "line": 15,
+          "documentation": true,
+          "text": "UIFoundationSelection组覆盖Module/UIFoundation/Atlas/BuiPilot/Checkmark.png（31×25，正式Runtime OptionRow选中状态，UI会话生命周期）。Progress.png为原S4/S5 BUI制作源360×6水平条，保GUID/导入设置独立保留于Module/UIFoundation/StaticTexture/BuiPilot/Progress.png，不因无当前命中删除或强并选中图集。旧Resources地址UI/Module/UIFoundation/Atlas/BuiPilot/Progress改为UI/Module/UIFoundation/StaticTexture/BuiPilot/Progress；历史制作回执是来源证据，外部/拼接地址仍须人工迁移。"
+        }
+      ],
+      "activeOldAddressHits": []
+    },
+    {
+      "template": "lane-defense-2d",
+      "guid": "689868554b75ffe41b86563ef4a1cce5",
+      "old": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Progress.png",
+      "current": "Assets/GameResource/Resources/UI/Module/UIFoundation/StaticTexture/BuiPilot/Progress.png",
+      "expected": "Assets/GameResource/Resources/UI/Module/UIFoundation/StaticTexture/BuiPilot/Progress.png",
+      "guidUnique": true,
+      "sourceBytesUnchanged": "37ca50a7fb0e3af150d6f50ed4e3d8b5",
+      "oldAddressHits": [
+        {
+          "path": "Game/Documentation/base/art-and-atlas.md",
+          "line": 15,
+          "documentation": true,
+          "text": "UIFoundationSelection组覆盖Module/UIFoundation/Atlas/BuiPilot/Checkmark.png（31×25，正式Runtime OptionRow选中状态，UI会话生命周期）。Progress.png为原S4/S5 BUI制作源360×6水平条，保GUID/导入设置独立保留于Module/UIFoundation/StaticTexture/BuiPilot/Progress.png，不因无当前命中删除或强并选中图集。旧Resources地址UI/Module/UIFoundation/Atlas/BuiPilot/Progress改为UI/Module/UIFoundation/StaticTexture/BuiPilot/Progress；历史制作回执是来源证据，外部/拼接地址仍须人工迁移。"
+        }
+      ],
+      "activeOldAddressHits": []
+    },
+    {
+      "template": "platformer-2d",
+      "guid": "689868554b75ffe41b86563ef4a1cce5",
+      "old": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Progress.png",
+      "current": "Assets/GameResource/Resources/UI/Module/UIFoundation/StaticTexture/BuiPilot/Progress.png",
+      "expected": "Assets/GameResource/Resources/UI/Module/UIFoundation/StaticTexture/BuiPilot/Progress.png",
+      "guidUnique": true,
+      "sourceBytesUnchanged": "37ca50a7fb0e3af150d6f50ed4e3d8b5",
+      "oldAddressHits": [
+        {
+          "path": "Game/Documentation/base/art-and-atlas.md",
+          "line": 15,
+          "documentation": true,
+          "text": "UIFoundationSelection组覆盖Module/UIFoundation/Atlas/BuiPilot/Checkmark.png（31×25，正式Runtime OptionRow选中状态，UI会话生命周期）。Progress.png为原S4/S5 BUI制作源360×6水平条，保GUID/导入设置独立保留于Module/UIFoundation/StaticTexture/BuiPilot/Progress.png，不因无当前命中删除或强并选中图集。旧Resources地址UI/Module/UIFoundation/Atlas/BuiPilot/Progress改为UI/Module/UIFoundation/StaticTexture/BuiPilot/Progress；历史制作回执是来源证据，外部/拼接地址仍须人工迁移。"
+        }
+      ],
+      "activeOldAddressHits": []
+    },
+    {
+      "template": "source3d-2p5d",
+      "guid": "689868554b75ffe41b86563ef4a1cce5",
+      "old": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Progress.png",
+      "current": "Assets/GameResource/Resources/UI/Module/UIFoundation/StaticTexture/BuiPilot/Progress.png",
+      "expected": "Assets/GameResource/Resources/UI/Module/UIFoundation/StaticTexture/BuiPilot/Progress.png",
+      "guidUnique": true,
+      "sourceBytesUnchanged": "37ca50a7fb0e3af150d6f50ed4e3d8b5",
+      "oldAddressHits": [
+        {
+          "path": "Game/Documentation/base/art-and-atlas.md",
+          "line": 15,
+          "documentation": true,
+          "text": "UIFoundationSelection组覆盖Module/UIFoundation/Atlas/BuiPilot/Checkmark.png（31×25，正式Runtime OptionRow选中状态，UI会话生命周期）。Progress.png为原S4/S5 BUI制作源360×6水平条，保GUID/导入设置独立保留于Module/UIFoundation/StaticTexture/BuiPilot/Progress.png，不因无当前命中删除或强并选中图集。旧Resources地址UI/Module/UIFoundation/Atlas/BuiPilot/Progress改为UI/Module/UIFoundation/StaticTexture/BuiPilot/Progress；历史制作回执是来源证据，外部/拼接地址仍须人工迁移。"
+        }
+      ],
+      "activeOldAddressHits": []
+    },
+    {
+      "template": "source3d-2p5d",
+      "guid": "777a94c00b07afe41bceb6a276f54375",
+      "old": "Assets/GameResource/Resources/UI/Module/SceneUI/Atlas/UI_Main_EventBubble_Finish_Light.png",
+      "current": "Assets/GameResource/Resources/UI/Module/SceneUI/Atlas/EventBubbles/UI_Main_EventBubble_Finish_Light.png",
+      "expected": "Assets/GameResource/Resources/UI/Module/SceneUI/Atlas/EventBubbles/UI_Main_EventBubble_Finish_Light.png",
+      "guidUnique": true,
+      "sourceBytesUnchanged": "dafb99fc4249770be42d34ec7ec630a1",
+      "oldAddressHits": [
+        {
+          "path": "Game/Documentation/source3d-2p5d/scene-ui-business.md",
+          "line": 289,
+          "documentation": true,
+          "text": "两张维护源保留，旧 Resources 地址分别是 UI/Module/SceneUI/Atlas/UI_Main_EventBubble_Finish_Light 与 UI/Module/SceneUI/Atlas/UI_Main_Event_Build_Bubble；新地址分别是 UI/Module/SceneUI/Atlas/EventBubbles/UI_Main_EventBubble_Finish_Light 与 UI/Module/SceneUI/Atlas/EventBubbles/UI_Main_Event_Build_Bubble。Build_Bubble 由 EUIBaseBubbleItem 的 Image 以 GUID 引用；Finish 保留同制作族用途，不凭零文本命中删除。模板内代码、配置表、BUI 与制作器未发现旧精确地址消费者；外部请求、拼接地址、存档与服务器内容升级时须人工核查，不自动迁移消费项目。"
+        }
+      ],
+      "activeOldAddressHits": []
+    },
+    {
+      "template": "source3d-2p5d",
+      "guid": "ca0477f23d921024db616bf1bf92a53c",
+      "old": "Assets/GameResource/Resources/UI/Module/SceneUI/Atlas/UI_Main_Event_Build_Bubble.png",
+      "current": "Assets/GameResource/Resources/UI/Module/SceneUI/Atlas/EventBubbles/UI_Main_Event_Build_Bubble.png",
+      "expected": "Assets/GameResource/Resources/UI/Module/SceneUI/Atlas/EventBubbles/UI_Main_Event_Build_Bubble.png",
+      "guidUnique": true,
+      "sourceBytesUnchanged": "2c50f796b27a956c33dcde2dbdd33d6f",
+      "oldAddressHits": [
+        {
+          "path": "Game/Documentation/source3d-2p5d/scene-ui-business.md",
+          "line": 289,
+          "documentation": true,
+          "text": "两张维护源保留，旧 Resources 地址分别是 UI/Module/SceneUI/Atlas/UI_Main_EventBubble_Finish_Light 与 UI/Module/SceneUI/Atlas/UI_Main_Event_Build_Bubble；新地址分别是 UI/Module/SceneUI/Atlas/EventBubbles/UI_Main_EventBubble_Finish_Light 与 UI/Module/SceneUI/Atlas/EventBubbles/UI_Main_Event_Build_Bubble。Build_Bubble 由 EUIBaseBubbleItem 的 Image 以 GUID 引用；Finish 保留同制作族用途，不凭零文本命中删除。模板内代码、配置表、BUI 与制作器未发现旧精确地址消费者；外部请求、拼接地址、存档与服务器内容升级时须人工核查，不自动迁移消费项目。"
+        }
+      ],
+      "activeOldAddressHits": []
+    },
+    {
+      "template": "topdown-2d",
+      "guid": "689868554b75ffe41b86563ef4a1cce5",
+      "old": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Progress.png",
+      "current": "Assets/GameResource/Resources/UI/Module/UIFoundation/StaticTexture/BuiPilot/Progress.png",
+      "expected": "Assets/GameResource/Resources/UI/Module/UIFoundation/StaticTexture/BuiPilot/Progress.png",
+      "guidUnique": true,
+      "sourceBytesUnchanged": "37ca50a7fb0e3af150d6f50ed4e3d8b5",
+      "oldAddressHits": [
+        {
+          "path": "Game/Documentation/base/art-and-atlas.md",
+          "line": 15,
+          "documentation": true,
+          "text": "UIFoundationSelection组覆盖Module/UIFoundation/Atlas/BuiPilot/Checkmark.png（31×25，正式Runtime OptionRow选中状态，UI会话生命周期）。Progress.png为原S4/S5 BUI制作源360×6水平条，保GUID/导入设置独立保留于Module/UIFoundation/StaticTexture/BuiPilot/Progress.png，不因无当前命中删除或强并选中图集。旧Resources地址UI/Module/UIFoundation/Atlas/BuiPilot/Progress改为UI/Module/UIFoundation/StaticTexture/BuiPilot/Progress；历史制作回执是来源证据，外部/拼接地址仍须人工迁移。"
+        }
+      ],
+      "activeOldAddressHits": []
+    },
+    {
+      "template": "ui-game",
+      "guid": "689868554b75ffe41b86563ef4a1cce5",
+      "old": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Progress.png",
+      "current": "Assets/GameResource/Resources/UI/Module/UIFoundation/StaticTexture/BuiPilot/Progress.png",
+      "expected": "Assets/GameResource/Resources/UI/Module/UIFoundation/StaticTexture/BuiPilot/Progress.png",
+      "guidUnique": true,
+      "sourceBytesUnchanged": "37ca50a7fb0e3af150d6f50ed4e3d8b5",
+      "oldAddressHits": [
+        {
+          "path": "Game/Documentation/base/art-and-atlas.md",
+          "line": 15,
+          "documentation": true,
+          "text": "UIFoundationSelection组覆盖Module/UIFoundation/Atlas/BuiPilot/Checkmark.png（31×25，正式Runtime OptionRow选中状态，UI会话生命周期）。Progress.png为原S4/S5 BUI制作源360×6水平条，保GUID/导入设置独立保留于Module/UIFoundation/StaticTexture/BuiPilot/Progress.png，不因无当前命中删除或强并选中图集。旧Resources地址UI/Module/UIFoundation/Atlas/BuiPilot/Progress改为UI/Module/UIFoundation/StaticTexture/BuiPilot/Progress；历史制作回执是来源证据，外部/拼接地址仍须人工迁移。"
+        }
+      ],
+      "activeOldAddressHits": []
+    },
+    {
+      "template": "visual-novel",
+      "guid": "689868554b75ffe41b86563ef4a1cce5",
+      "old": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Progress.png",
+      "current": "Assets/GameResource/Resources/UI/Module/UIFoundation/StaticTexture/BuiPilot/Progress.png",
+      "expected": "Assets/GameResource/Resources/UI/Module/UIFoundation/StaticTexture/BuiPilot/Progress.png",
+      "guidUnique": true,
+      "sourceBytesUnchanged": "37ca50a7fb0e3af150d6f50ed4e3d8b5",
+      "oldAddressHits": [
+        {
+          "path": "Game/Documentation/base/art-and-atlas.md",
+          "line": 15,
+          "documentation": true,
+          "text": "UIFoundationSelection组覆盖Module/UIFoundation/Atlas/BuiPilot/Checkmark.png（31×25，正式Runtime OptionRow选中状态，UI会话生命周期）。Progress.png为原S4/S5 BUI制作源360×6水平条，保GUID/导入设置独立保留于Module/UIFoundation/StaticTexture/BuiPilot/Progress.png，不因无当前命中删除或强并选中图集。旧Resources地址UI/Module/UIFoundation/Atlas/BuiPilot/Progress改为UI/Module/UIFoundation/StaticTexture/BuiPilot/Progress；历史制作回执是来源证据，外部/拼接地址仍须人工迁移。"
+        }
+      ],
+      "activeOldAddressHits": []
+    }
+  ]
+}

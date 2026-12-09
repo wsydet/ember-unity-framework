@@ -1,0 +1,1093 @@
+{
+  "observedAt": "2026-12-08T04:12:29.431Z",
+  "templates": [
+    {
+      "id": "base",
+      "version": "0.13.5",
+      "frameworkVersion": "0.30.0",
+      "parentId": "",
+      "parentVersion": "",
+      "parentContentHash": "",
+      "contentHash": "e0c9885b522e09eda45e8923601b6feb",
+      "versionedContentHash": "e0c9885b522e09eda45e8923601b6feb",
+      "sealed": true,
+      "duplicateGuids": [],
+      "configuration": [
+        {
+          "path": "Assets/GameResource/Resources/UI",
+          "guid": "2d1b093971edaf1499c5cb9cc0615819",
+          "resolved": [
+            "Assets/GameResource/Resources/UI"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Samples",
+          "guid": "a1dda464e1e9b294897e648ef1f42332",
+          "resolved": [
+            "Assets/GameResource/Samples"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI",
+          "guid": "2d1b093971edaf1499c5cb9cc0615819",
+          "resolved": [
+            "Assets/GameResource/Resources/UI"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Samples",
+          "guid": "a1dda464e1e9b294897e648ef1f42332",
+          "resolved": [
+            "Assets/GameResource/Samples"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight",
+          "guid": "87124bd14b3c6f144911826a6332782b",
+          "resolved": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot",
+          "guid": "c2e813084ea0b41419f107c2290a9fcd",
+          "resolved": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings",
+          "guid": "51903f6ddf9b7034793a449b6932746f",
+          "resolved": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop",
+          "guid": "b10b134458c817f4fbe821a346feec60",
+          "resolved": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop"
+          ]
+        }
+      ],
+      "configurationErrors": [],
+      "atlasDetails": [
+        {
+          "path": "GameResource/Resources/UI/Common/Atlas/Backdrop/Ember_base_Backdrop.spriteatlas",
+          "sha256": "583b3dae1a2b4d0e24097d93aa2d0b64766aa77155e11f444fe25f42b0180fbd",
+          "matchesBase": true,
+          "packableGuids": [
+            "b10b134458c817f4fbe821a346feec60"
+          ],
+          "missingPackables": [],
+          "packedSpriteCount": 1
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Atlas/BuiPilot/Ember_base_Navigation.spriteatlas",
+          "sha256": "751fb4c7adac0dc42840e3929e12e8b3e95a4d80eb0e57e933daa7c5cbe3f120",
+          "matchesBase": true,
+          "packableGuids": [
+            "c2e813084ea0b41419f107c2290a9fcd"
+          ],
+          "missingPackables": [],
+          "packedSpriteCount": 1
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas",
+          "sha256": "0d20848c745bda9c09dbdc0f274ddc6d66ea77f8b72a17324d928cf52806466d",
+          "matchesBase": true,
+          "packableGuids": [
+            "51903f6ddf9b7034793a449b6932746f"
+          ],
+          "missingPackables": [],
+          "packedSpriteCount": 2
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas",
+          "sha256": "06b4e6a327f2a45b02311e47f1636b0419862891c6879d005c2aad82622b6a91",
+          "matchesBase": true,
+          "packableGuids": [
+            "87124bd14b3c6f144911826a6332782b"
+          ],
+          "missingPackables": [],
+          "packedSpriteCount": 2
+        }
+      ],
+      "atlases": [
+        "GameResource/Resources/UI/Common/Atlas/Backdrop/Ember_base_Backdrop.spriteatlas",
+        "GameResource/Resources/UI/Common/Atlas/BuiPilot/Ember_base_Navigation.spriteatlas",
+        "GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas",
+        "GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas"
+      ],
+      "runtimeItems": [
+        {
+          "guid": "0236256f3df79bf47b176289da266e6b",
+          "paths": [
+            "GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUIDynamicListItem.prefab.meta"
+          ]
+        },
+        {
+          "guid": "31e58672571f8fc45a944d3915096d0f",
+          "paths": [
+            "GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUIDynamicOptionRowItem.prefab.meta"
+          ]
+        }
+      ],
+      "samplePrefabs": 15,
+      "accidentalStructureCode": [],
+      "parentMatches": true
+    },
+    {
+      "id": "hidden-object",
+      "version": "0.1.3",
+      "frameworkVersion": "0.30.0",
+      "parentId": "ui-game",
+      "parentVersion": "0.3.6",
+      "parentContentHash": "b90c2715dd5ca0b269545be2e0ae7c86",
+      "contentHash": "eba8354ac9c9ca49a3c9139663c0de48",
+      "versionedContentHash": "eba8354ac9c9ca49a3c9139663c0de48",
+      "sealed": true,
+      "duplicateGuids": [],
+      "configuration": [
+        {
+          "path": "Assets/GameResource/Resources/UI",
+          "guid": "2d1b093971edaf1499c5cb9cc0615819",
+          "resolved": [
+            "Assets/GameResource/Resources/UI"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Samples",
+          "guid": "a1dda464e1e9b294897e648ef1f42332",
+          "resolved": [
+            "Assets/GameResource/Samples"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI",
+          "guid": "2d1b093971edaf1499c5cb9cc0615819",
+          "resolved": [
+            "Assets/GameResource/Resources/UI"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Samples",
+          "guid": "a1dda464e1e9b294897e648ef1f42332",
+          "resolved": [
+            "Assets/GameResource/Samples"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight",
+          "guid": "87124bd14b3c6f144911826a6332782b",
+          "resolved": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot",
+          "guid": "c2e813084ea0b41419f107c2290a9fcd",
+          "resolved": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings",
+          "guid": "51903f6ddf9b7034793a449b6932746f",
+          "resolved": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop",
+          "guid": "b10b134458c817f4fbe821a346feec60",
+          "resolved": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop"
+          ]
+        }
+      ],
+      "configurationErrors": [],
+      "atlasDetails": [
+        {
+          "path": "GameResource/Resources/UI/Common/Atlas/Backdrop/Ember_base_Backdrop.spriteatlas",
+          "sha256": "583b3dae1a2b4d0e24097d93aa2d0b64766aa77155e11f444fe25f42b0180fbd",
+          "matchesBase": true,
+          "packableGuids": [
+            "b10b134458c817f4fbe821a346feec60"
+          ],
+          "missingPackables": [],
+          "packedSpriteCount": 1
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Atlas/BuiPilot/Ember_base_Navigation.spriteatlas",
+          "sha256": "751fb4c7adac0dc42840e3929e12e8b3e95a4d80eb0e57e933daa7c5cbe3f120",
+          "matchesBase": true,
+          "packableGuids": [
+            "c2e813084ea0b41419f107c2290a9fcd"
+          ],
+          "missingPackables": [],
+          "packedSpriteCount": 1
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas",
+          "sha256": "0d20848c745bda9c09dbdc0f274ddc6d66ea77f8b72a17324d928cf52806466d",
+          "matchesBase": true,
+          "packableGuids": [
+            "51903f6ddf9b7034793a449b6932746f"
+          ],
+          "missingPackables": [],
+          "packedSpriteCount": 2
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas",
+          "sha256": "06b4e6a327f2a45b02311e47f1636b0419862891c6879d005c2aad82622b6a91",
+          "matchesBase": true,
+          "packableGuids": [
+            "87124bd14b3c6f144911826a6332782b"
+          ],
+          "missingPackables": [],
+          "packedSpriteCount": 2
+        }
+      ],
+      "atlases": [
+        "GameResource/Resources/UI/Common/Atlas/Backdrop/Ember_base_Backdrop.spriteatlas",
+        "GameResource/Resources/UI/Common/Atlas/BuiPilot/Ember_base_Navigation.spriteatlas",
+        "GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas",
+        "GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas"
+      ],
+      "runtimeItems": [
+        {
+          "guid": "0236256f3df79bf47b176289da266e6b",
+          "paths": [
+            "GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUIDynamicListItem.prefab.meta"
+          ]
+        },
+        {
+          "guid": "31e58672571f8fc45a944d3915096d0f",
+          "paths": [
+            "GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUIDynamicOptionRowItem.prefab.meta"
+          ]
+        }
+      ],
+      "samplePrefabs": 15,
+      "accidentalStructureCode": [],
+      "parentMatches": true
+    },
+    {
+      "id": "lane-defense-2d",
+      "version": "0.2.4",
+      "frameworkVersion": "0.30.0",
+      "parentId": "base",
+      "parentVersion": "0.13.5",
+      "parentContentHash": "e0c9885b522e09eda45e8923601b6feb",
+      "contentHash": "dc943d02332c4c27ea8d8d3294adf7c4",
+      "versionedContentHash": "dc943d02332c4c27ea8d8d3294adf7c4",
+      "sealed": true,
+      "duplicateGuids": [],
+      "configuration": [
+        {
+          "path": "Assets/GameResource/Resources/UI",
+          "guid": "2d1b093971edaf1499c5cb9cc0615819",
+          "resolved": [
+            "Assets/GameResource/Resources/UI"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Samples",
+          "guid": "a1dda464e1e9b294897e648ef1f42332",
+          "resolved": [
+            "Assets/GameResource/Samples"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI",
+          "guid": "2d1b093971edaf1499c5cb9cc0615819",
+          "resolved": [
+            "Assets/GameResource/Resources/UI"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Samples",
+          "guid": "a1dda464e1e9b294897e648ef1f42332",
+          "resolved": [
+            "Assets/GameResource/Samples"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight",
+          "guid": "87124bd14b3c6f144911826a6332782b",
+          "resolved": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot",
+          "guid": "c2e813084ea0b41419f107c2290a9fcd",
+          "resolved": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings",
+          "guid": "51903f6ddf9b7034793a449b6932746f",
+          "resolved": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop",
+          "guid": "b10b134458c817f4fbe821a346feec60",
+          "resolved": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop"
+          ]
+        }
+      ],
+      "configurationErrors": [],
+      "atlasDetails": [
+        {
+          "path": "GameResource/Resources/UI/Common/Atlas/Backdrop/Ember_base_Backdrop.spriteatlas",
+          "sha256": "583b3dae1a2b4d0e24097d93aa2d0b64766aa77155e11f444fe25f42b0180fbd",
+          "matchesBase": true,
+          "packableGuids": [
+            "b10b134458c817f4fbe821a346feec60"
+          ],
+          "missingPackables": [],
+          "packedSpriteCount": 1
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Atlas/BuiPilot/Ember_base_Navigation.spriteatlas",
+          "sha256": "751fb4c7adac0dc42840e3929e12e8b3e95a4d80eb0e57e933daa7c5cbe3f120",
+          "matchesBase": true,
+          "packableGuids": [
+            "c2e813084ea0b41419f107c2290a9fcd"
+          ],
+          "missingPackables": [],
+          "packedSpriteCount": 1
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas",
+          "sha256": "0d20848c745bda9c09dbdc0f274ddc6d66ea77f8b72a17324d928cf52806466d",
+          "matchesBase": true,
+          "packableGuids": [
+            "51903f6ddf9b7034793a449b6932746f"
+          ],
+          "missingPackables": [],
+          "packedSpriteCount": 2
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas",
+          "sha256": "06b4e6a327f2a45b02311e47f1636b0419862891c6879d005c2aad82622b6a91",
+          "matchesBase": true,
+          "packableGuids": [
+            "87124bd14b3c6f144911826a6332782b"
+          ],
+          "missingPackables": [],
+          "packedSpriteCount": 2
+        }
+      ],
+      "atlases": [
+        "GameResource/Resources/UI/Common/Atlas/Backdrop/Ember_base_Backdrop.spriteatlas",
+        "GameResource/Resources/UI/Common/Atlas/BuiPilot/Ember_base_Navigation.spriteatlas",
+        "GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas",
+        "GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas"
+      ],
+      "runtimeItems": [
+        {
+          "guid": "0236256f3df79bf47b176289da266e6b",
+          "paths": [
+            "GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUIDynamicListItem.prefab.meta"
+          ]
+        },
+        {
+          "guid": "31e58672571f8fc45a944d3915096d0f",
+          "paths": [
+            "GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUIDynamicOptionRowItem.prefab.meta"
+          ]
+        }
+      ],
+      "samplePrefabs": 15,
+      "accidentalStructureCode": [],
+      "parentMatches": true
+    },
+    {
+      "id": "platformer-2d",
+      "version": "0.14.4",
+      "frameworkVersion": "0.30.0",
+      "parentId": "base",
+      "parentVersion": "0.13.5",
+      "parentContentHash": "e0c9885b522e09eda45e8923601b6feb",
+      "contentHash": "024e660d0b9b2d501c9e932cb50c7ddb",
+      "versionedContentHash": "024e660d0b9b2d501c9e932cb50c7ddb",
+      "sealed": true,
+      "duplicateGuids": [],
+      "configuration": [
+        {
+          "path": "Assets/GameResource/Resources/UI",
+          "guid": "2d1b093971edaf1499c5cb9cc0615819",
+          "resolved": [
+            "Assets/GameResource/Resources/UI"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Samples",
+          "guid": "a1dda464e1e9b294897e648ef1f42332",
+          "resolved": [
+            "Assets/GameResource/Samples"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI",
+          "guid": "2d1b093971edaf1499c5cb9cc0615819",
+          "resolved": [
+            "Assets/GameResource/Resources/UI"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Samples",
+          "guid": "a1dda464e1e9b294897e648ef1f42332",
+          "resolved": [
+            "Assets/GameResource/Samples"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight",
+          "guid": "87124bd14b3c6f144911826a6332782b",
+          "resolved": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot",
+          "guid": "c2e813084ea0b41419f107c2290a9fcd",
+          "resolved": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings",
+          "guid": "51903f6ddf9b7034793a449b6932746f",
+          "resolved": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop",
+          "guid": "b10b134458c817f4fbe821a346feec60",
+          "resolved": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop"
+          ]
+        }
+      ],
+      "configurationErrors": [],
+      "atlasDetails": [
+        {
+          "path": "GameResource/Resources/UI/Common/Atlas/Backdrop/Ember_base_Backdrop.spriteatlas",
+          "sha256": "583b3dae1a2b4d0e24097d93aa2d0b64766aa77155e11f444fe25f42b0180fbd",
+          "matchesBase": true,
+          "packableGuids": [
+            "b10b134458c817f4fbe821a346feec60"
+          ],
+          "missingPackables": [],
+          "packedSpriteCount": 1
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Atlas/BuiPilot/Ember_base_Navigation.spriteatlas",
+          "sha256": "751fb4c7adac0dc42840e3929e12e8b3e95a4d80eb0e57e933daa7c5cbe3f120",
+          "matchesBase": true,
+          "packableGuids": [
+            "c2e813084ea0b41419f107c2290a9fcd"
+          ],
+          "missingPackables": [],
+          "packedSpriteCount": 1
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas",
+          "sha256": "0d20848c745bda9c09dbdc0f274ddc6d66ea77f8b72a17324d928cf52806466d",
+          "matchesBase": true,
+          "packableGuids": [
+            "51903f6ddf9b7034793a449b6932746f"
+          ],
+          "missingPackables": [],
+          "packedSpriteCount": 2
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas",
+          "sha256": "06b4e6a327f2a45b02311e47f1636b0419862891c6879d005c2aad82622b6a91",
+          "matchesBase": true,
+          "packableGuids": [
+            "87124bd14b3c6f144911826a6332782b"
+          ],
+          "missingPackables": [],
+          "packedSpriteCount": 2
+        }
+      ],
+      "atlases": [
+        "GameResource/Resources/UI/Common/Atlas/Backdrop/Ember_base_Backdrop.spriteatlas",
+        "GameResource/Resources/UI/Common/Atlas/BuiPilot/Ember_base_Navigation.spriteatlas",
+        "GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas",
+        "GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas"
+      ],
+      "runtimeItems": [
+        {
+          "guid": "0236256f3df79bf47b176289da266e6b",
+          "paths": [
+            "GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUIDynamicListItem.prefab.meta"
+          ]
+        },
+        {
+          "guid": "31e58672571f8fc45a944d3915096d0f",
+          "paths": [
+            "GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUIDynamicOptionRowItem.prefab.meta"
+          ]
+        }
+      ],
+      "samplePrefabs": 15,
+      "accidentalStructureCode": [],
+      "parentMatches": true
+    },
+    {
+      "id": "source3d-2p5d",
+      "version": "0.7.5",
+      "frameworkVersion": "0.30.0",
+      "parentId": "base",
+      "parentVersion": "0.13.5",
+      "parentContentHash": "e0c9885b522e09eda45e8923601b6feb",
+      "contentHash": "fd6e09f49a1f70d3731801c7a365ee60",
+      "versionedContentHash": "fd6e09f49a1f70d3731801c7a365ee60",
+      "sealed": true,
+      "duplicateGuids": [],
+      "configuration": [
+        {
+          "path": "Assets/GameResource/Resources/UI",
+          "guid": "2d1b093971edaf1499c5cb9cc0615819",
+          "resolved": [
+            "Assets/GameResource/Resources/UI"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Samples",
+          "guid": "a1dda464e1e9b294897e648ef1f42332",
+          "resolved": [
+            "Assets/GameResource/Samples"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI",
+          "guid": "2d1b093971edaf1499c5cb9cc0615819",
+          "resolved": [
+            "Assets/GameResource/Resources/UI"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Samples",
+          "guid": "a1dda464e1e9b294897e648ef1f42332",
+          "resolved": [
+            "Assets/GameResource/Samples"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight",
+          "guid": "87124bd14b3c6f144911826a6332782b",
+          "resolved": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot",
+          "guid": "c2e813084ea0b41419f107c2290a9fcd",
+          "resolved": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings",
+          "guid": "51903f6ddf9b7034793a449b6932746f",
+          "resolved": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop",
+          "guid": "b10b134458c817f4fbe821a346feec60",
+          "resolved": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop"
+          ]
+        }
+      ],
+      "configurationErrors": [],
+      "atlasDetails": [
+        {
+          "path": "GameResource/Resources/UI/Common/Atlas/Backdrop/Ember_base_Backdrop.spriteatlas",
+          "sha256": "583b3dae1a2b4d0e24097d93aa2d0b64766aa77155e11f444fe25f42b0180fbd",
+          "matchesBase": true,
+          "packableGuids": [
+            "b10b134458c817f4fbe821a346feec60"
+          ],
+          "missingPackables": [],
+          "packedSpriteCount": 1
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Atlas/BuiPilot/Ember_base_Navigation.spriteatlas",
+          "sha256": "751fb4c7adac0dc42840e3929e12e8b3e95a4d80eb0e57e933daa7c5cbe3f120",
+          "matchesBase": true,
+          "packableGuids": [
+            "c2e813084ea0b41419f107c2290a9fcd"
+          ],
+          "missingPackables": [],
+          "packedSpriteCount": 1
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas",
+          "sha256": "0d20848c745bda9c09dbdc0f274ddc6d66ea77f8b72a17324d928cf52806466d",
+          "matchesBase": true,
+          "packableGuids": [
+            "51903f6ddf9b7034793a449b6932746f"
+          ],
+          "missingPackables": [],
+          "packedSpriteCount": 2
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas",
+          "sha256": "06b4e6a327f2a45b02311e47f1636b0419862891c6879d005c2aad82622b6a91",
+          "matchesBase": true,
+          "packableGuids": [
+            "87124bd14b3c6f144911826a6332782b"
+          ],
+          "missingPackables": [],
+          "packedSpriteCount": 2
+        }
+      ],
+      "atlases": [
+        "GameResource/Resources/UI/Common/Atlas/Backdrop/Ember_base_Backdrop.spriteatlas",
+        "GameResource/Resources/UI/Common/Atlas/BuiPilot/Ember_base_Navigation.spriteatlas",
+        "GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas",
+        "GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas"
+      ],
+      "runtimeItems": [
+        {
+          "guid": "0236256f3df79bf47b176289da266e6b",
+          "paths": [
+            "GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUIDynamicListItem.prefab.meta"
+          ]
+        },
+        {
+          "guid": "31e58672571f8fc45a944d3915096d0f",
+          "paths": [
+            "GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUIDynamicOptionRowItem.prefab.meta"
+          ]
+        }
+      ],
+      "samplePrefabs": 15,
+      "accidentalStructureCode": [],
+      "parentMatches": true
+    },
+    {
+      "id": "topdown-2d",
+      "version": "0.2.4",
+      "frameworkVersion": "0.30.0",
+      "parentId": "base",
+      "parentVersion": "0.13.5",
+      "parentContentHash": "e0c9885b522e09eda45e8923601b6feb",
+      "contentHash": "f8fe3cd1cd761414e9f2a69f9ba36413",
+      "versionedContentHash": "f8fe3cd1cd761414e9f2a69f9ba36413",
+      "sealed": true,
+      "duplicateGuids": [],
+      "configuration": [
+        {
+          "path": "Assets/GameResource/Resources/UI",
+          "guid": "2d1b093971edaf1499c5cb9cc0615819",
+          "resolved": [
+            "Assets/GameResource/Resources/UI"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Samples",
+          "guid": "a1dda464e1e9b294897e648ef1f42332",
+          "resolved": [
+            "Assets/GameResource/Samples"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI",
+          "guid": "2d1b093971edaf1499c5cb9cc0615819",
+          "resolved": [
+            "Assets/GameResource/Resources/UI"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Samples",
+          "guid": "a1dda464e1e9b294897e648ef1f42332",
+          "resolved": [
+            "Assets/GameResource/Samples"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight",
+          "guid": "87124bd14b3c6f144911826a6332782b",
+          "resolved": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot",
+          "guid": "c2e813084ea0b41419f107c2290a9fcd",
+          "resolved": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings",
+          "guid": "51903f6ddf9b7034793a449b6932746f",
+          "resolved": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop",
+          "guid": "b10b134458c817f4fbe821a346feec60",
+          "resolved": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop"
+          ]
+        }
+      ],
+      "configurationErrors": [],
+      "atlasDetails": [
+        {
+          "path": "GameResource/Resources/UI/Common/Atlas/Backdrop/Ember_base_Backdrop.spriteatlas",
+          "sha256": "583b3dae1a2b4d0e24097d93aa2d0b64766aa77155e11f444fe25f42b0180fbd",
+          "matchesBase": true,
+          "packableGuids": [
+            "b10b134458c817f4fbe821a346feec60"
+          ],
+          "missingPackables": [],
+          "packedSpriteCount": 1
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Atlas/BuiPilot/Ember_base_Navigation.spriteatlas",
+          "sha256": "751fb4c7adac0dc42840e3929e12e8b3e95a4d80eb0e57e933daa7c5cbe3f120",
+          "matchesBase": true,
+          "packableGuids": [
+            "c2e813084ea0b41419f107c2290a9fcd"
+          ],
+          "missingPackables": [],
+          "packedSpriteCount": 1
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas",
+          "sha256": "0d20848c745bda9c09dbdc0f274ddc6d66ea77f8b72a17324d928cf52806466d",
+          "matchesBase": true,
+          "packableGuids": [
+            "51903f6ddf9b7034793a449b6932746f"
+          ],
+          "missingPackables": [],
+          "packedSpriteCount": 2
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas",
+          "sha256": "06b4e6a327f2a45b02311e47f1636b0419862891c6879d005c2aad82622b6a91",
+          "matchesBase": true,
+          "packableGuids": [
+            "87124bd14b3c6f144911826a6332782b"
+          ],
+          "missingPackables": [],
+          "packedSpriteCount": 2
+        }
+      ],
+      "atlases": [
+        "GameResource/Resources/UI/Common/Atlas/Backdrop/Ember_base_Backdrop.spriteatlas",
+        "GameResource/Resources/UI/Common/Atlas/BuiPilot/Ember_base_Navigation.spriteatlas",
+        "GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas",
+        "GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas"
+      ],
+      "runtimeItems": [
+        {
+          "guid": "0236256f3df79bf47b176289da266e6b",
+          "paths": [
+            "GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUIDynamicListItem.prefab.meta"
+          ]
+        },
+        {
+          "guid": "31e58672571f8fc45a944d3915096d0f",
+          "paths": [
+            "GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUIDynamicOptionRowItem.prefab.meta"
+          ]
+        }
+      ],
+      "samplePrefabs": 15,
+      "accidentalStructureCode": [],
+      "parentMatches": true
+    },
+    {
+      "id": "ui-game",
+      "version": "0.3.6",
+      "frameworkVersion": "0.30.0",
+      "parentId": "base",
+      "parentVersion": "0.13.5",
+      "parentContentHash": "e0c9885b522e09eda45e8923601b6feb",
+      "contentHash": "b90c2715dd5ca0b269545be2e0ae7c86",
+      "versionedContentHash": "b90c2715dd5ca0b269545be2e0ae7c86",
+      "sealed": true,
+      "duplicateGuids": [],
+      "configuration": [
+        {
+          "path": "Assets/GameResource/Resources/UI",
+          "guid": "2d1b093971edaf1499c5cb9cc0615819",
+          "resolved": [
+            "Assets/GameResource/Resources/UI"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Samples",
+          "guid": "a1dda464e1e9b294897e648ef1f42332",
+          "resolved": [
+            "Assets/GameResource/Samples"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI",
+          "guid": "2d1b093971edaf1499c5cb9cc0615819",
+          "resolved": [
+            "Assets/GameResource/Resources/UI"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Samples",
+          "guid": "a1dda464e1e9b294897e648ef1f42332",
+          "resolved": [
+            "Assets/GameResource/Samples"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight",
+          "guid": "87124bd14b3c6f144911826a6332782b",
+          "resolved": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot",
+          "guid": "c2e813084ea0b41419f107c2290a9fcd",
+          "resolved": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings",
+          "guid": "51903f6ddf9b7034793a449b6932746f",
+          "resolved": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop",
+          "guid": "b10b134458c817f4fbe821a346feec60",
+          "resolved": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop"
+          ]
+        }
+      ],
+      "configurationErrors": [],
+      "atlasDetails": [
+        {
+          "path": "GameResource/Resources/UI/Common/Atlas/Backdrop/Ember_base_Backdrop.spriteatlas",
+          "sha256": "583b3dae1a2b4d0e24097d93aa2d0b64766aa77155e11f444fe25f42b0180fbd",
+          "matchesBase": true,
+          "packableGuids": [
+            "b10b134458c817f4fbe821a346feec60"
+          ],
+          "missingPackables": [],
+          "packedSpriteCount": 1
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Atlas/BuiPilot/Ember_base_Navigation.spriteatlas",
+          "sha256": "751fb4c7adac0dc42840e3929e12e8b3e95a4d80eb0e57e933daa7c5cbe3f120",
+          "matchesBase": true,
+          "packableGuids": [
+            "c2e813084ea0b41419f107c2290a9fcd"
+          ],
+          "missingPackables": [],
+          "packedSpriteCount": 1
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas",
+          "sha256": "0d20848c745bda9c09dbdc0f274ddc6d66ea77f8b72a17324d928cf52806466d",
+          "matchesBase": true,
+          "packableGuids": [
+            "51903f6ddf9b7034793a449b6932746f"
+          ],
+          "missingPackables": [],
+          "packedSpriteCount": 2
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas",
+          "sha256": "06b4e6a327f2a45b02311e47f1636b0419862891c6879d005c2aad82622b6a91",
+          "matchesBase": true,
+          "packableGuids": [
+            "87124bd14b3c6f144911826a6332782b"
+          ],
+          "missingPackables": [],
+          "packedSpriteCount": 2
+        }
+      ],
+      "atlases": [
+        "GameResource/Resources/UI/Common/Atlas/Backdrop/Ember_base_Backdrop.spriteatlas",
+        "GameResource/Resources/UI/Common/Atlas/BuiPilot/Ember_base_Navigation.spriteatlas",
+        "GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas",
+        "GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas"
+      ],
+      "runtimeItems": [
+        {
+          "guid": "0236256f3df79bf47b176289da266e6b",
+          "paths": [
+            "GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUIDynamicListItem.prefab.meta"
+          ]
+        },
+        {
+          "guid": "31e58672571f8fc45a944d3915096d0f",
+          "paths": [
+            "GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUIDynamicOptionRowItem.prefab.meta"
+          ]
+        }
+      ],
+      "samplePrefabs": 15,
+      "accidentalStructureCode": [],
+      "parentMatches": true
+    },
+    {
+      "id": "visual-novel",
+      "version": "0.23.4",
+      "frameworkVersion": "0.30.0",
+      "parentId": "base",
+      "parentVersion": "0.13.5",
+      "parentContentHash": "e0c9885b522e09eda45e8923601b6feb",
+      "contentHash": "bcfec8c98cf13e4b618f78c5898445db",
+      "versionedContentHash": "bcfec8c98cf13e4b618f78c5898445db",
+      "sealed": true,
+      "duplicateGuids": [],
+      "configuration": [
+        {
+          "path": "Assets/GameResource/Resources/UI",
+          "guid": "2d1b093971edaf1499c5cb9cc0615819",
+          "resolved": [
+            "Assets/GameResource/Resources/UI"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Samples",
+          "guid": "a1dda464e1e9b294897e648ef1f42332",
+          "resolved": [
+            "Assets/GameResource/Samples"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI",
+          "guid": "2d1b093971edaf1499c5cb9cc0615819",
+          "resolved": [
+            "Assets/GameResource/Resources/UI"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Samples",
+          "guid": "a1dda464e1e9b294897e648ef1f42332",
+          "resolved": [
+            "Assets/GameResource/Samples"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight",
+          "guid": "87124bd14b3c6f144911826a6332782b",
+          "resolved": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot",
+          "guid": "c2e813084ea0b41419f107c2290a9fcd",
+          "resolved": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings",
+          "guid": "51903f6ddf9b7034793a449b6932746f",
+          "resolved": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop",
+          "guid": "b10b134458c817f4fbe821a346feec60",
+          "resolved": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop"
+          ]
+        }
+      ],
+      "configurationErrors": [],
+      "atlasDetails": [
+        {
+          "path": "GameResource/Resources/UI/Common/Atlas/Backdrop/Ember_base_Backdrop.spriteatlas",
+          "sha256": "583b3dae1a2b4d0e24097d93aa2d0b64766aa77155e11f444fe25f42b0180fbd",
+          "matchesBase": true,
+          "packableGuids": [
+            "b10b134458c817f4fbe821a346feec60"
+          ],
+          "missingPackables": [],
+          "packedSpriteCount": 1
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Atlas/BuiPilot/Ember_base_Navigation.spriteatlas",
+          "sha256": "751fb4c7adac0dc42840e3929e12e8b3e95a4d80eb0e57e933daa7c5cbe3f120",
+          "matchesBase": true,
+          "packableGuids": [
+            "c2e813084ea0b41419f107c2290a9fcd"
+          ],
+          "missingPackables": [],
+          "packedSpriteCount": 1
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas",
+          "sha256": "0d20848c745bda9c09dbdc0f274ddc6d66ea77f8b72a17324d928cf52806466d",
+          "matchesBase": true,
+          "packableGuids": [
+            "51903f6ddf9b7034793a449b6932746f"
+          ],
+          "missingPackables": [],
+          "packedSpriteCount": 2
+        },
+        {
+          "path": "GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas",
+          "sha256": "06b4e6a327f2a45b02311e47f1636b0419862891c6879d005c2aad82622b6a91",
+          "matchesBase": true,
+          "packableGuids": [
+            "87124bd14b3c6f144911826a6332782b"
+          ],
+          "missingPackables": [],
+          "packedSpriteCount": 2
+        }
+      ],
+      "atlases": [
+        "GameResource/Resources/UI/Common/Atlas/Backdrop/Ember_base_Backdrop.spriteatlas",
+        "GameResource/Resources/UI/Common/Atlas/BuiPilot/Ember_base_Navigation.spriteatlas",
+        "GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas",
+        "GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas"
+      ],
+      "runtimeItems": [
+        {
+          "guid": "0236256f3df79bf47b176289da266e6b",
+          "paths": [
+            "GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUIDynamicListItem.prefab.meta"
+          ]
+        },
+        {
+          "guid": "31e58672571f8fc45a944d3915096d0f",
+          "paths": [
+            "GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUIDynamicOptionRowItem.prefab.meta"
+          ]
+        }
+      ],
+      "samplePrefabs": 15,
+      "accidentalStructureCode": [],
+      "parentMatches": true
+    }
+  ]
+}

@@ -13,14 +13,14 @@ namespace Game.UI.Editor
     public static class SoftGlassUIRevisionTwo
     {
         #region 内部参数
-        private const string Root=SoftGlassUILibraryBuilder.ROOT;
+        private static string Root=>SoftGlassUILibraryBuilder.ROOT;
         private static readonly Color Ink=new(.035f,.075f,.14f);
         private static readonly Color White=new(.96f,.98f,1);
         #endregion
         #region 外部方法
         public static string Apply()
         {
-            var paths=AssetDatabase.FindAssets("EUISoftGlass t:Prefab",new[]{Root.TrimEnd('/')}).Select(AssetDatabase.GUIDToAssetPath).ToArray();
+            var paths=AssetDatabase.FindAssets("EUISoftGlass t:Prefab",new[]{Root.TrimEnd('/'),Ember.Resource.Editor.EmberArtRules.ResolveSampleRoot()+"/UIFoundation/SoftGlass"}).Select(AssetDatabase.GUIDToAssetPath).ToArray();
             if(paths.Length!=24)throw new InvalidOperationException("Expected the existing 24 SoftGlass targets");
             foreach(var path in paths)Edit(path,go=>{
                 foreach(var g in go.GetComponentsInChildren<EUIGlassImage>(true))

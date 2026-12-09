@@ -3,6 +3,8 @@
 资源入口是 `EmberResourceManager`，由 `IResourceProvider` 隔离后端。源码位于
 [Resource/Runtime](../../Resource/Runtime)，默认实现为 `ResourcesProvider`。
 
+Editor端图片分类、共享导入、SpriteAtlas检查/预览/更新/打包和可回退迁移见[美术资源与图集](art-and-atlas.md)。这些服务不进入Player程序集，也不改变默认加载后端。
+
 ## API
 
 | 方法 | 行为 |

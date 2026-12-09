@@ -1,0 +1,254 @@
+{
+    "strategy": "PreserveCommonDirectories",
+    "stage": "G:\\d.UnityProject\\ember-unity-framework\\Library\\EmberPatchTests-bc60f93174ca4f25849931f19b124acd\\Project\\Temp\\EmberPatchApply-490ae910967243d88bf8cd1a3848a745~",
+    "recovery": "G:\\d.UnityProject\\ember-unity-framework\\Library\\EmberPatchTests-bc60f93174ca4f25849931f19b124acd\\Project\\Temp\\EmberPatchApply-490ae910967243d88bf8cd1a3848a745~\\Recovery~",
+    "error": "System.IO.IOException: 模板提交与回滚均失败；请保留备份与暂存恢复资料。 ---> System.AggregateException: One or more errors occurred. (事务原始字节/路径/物理目录发生变化：G:\\d.UnityProject\\ember-unity-framework\\Library\\EmberPatchTests-bc60f93174ca4f25849931f19b124acd\\Project\\ProjectSettings/EmberTemplateBaseline~) (模板事务失败，且自动回滚未能完整恢复；请保留 *.ember-backup~ 并人工检查。) ---> System.IO.IOException: 事务原始字节/路径/物理目录发生变化：G:\\d.UnityProject\\ember-unity-framework\\Library\\EmberPatchTests-bc60f93174ca4f25849931f19b124acd\\Project\\ProjectSettings/EmberTemplateBaseline~\r\n  at Ember.Core.Editor.EmberTemplateRawTree.Verify (System.String root) [0x0002b] in .\\Packages\\com.ember\\Core\\Editor\\EmberTemplateCommitPlanner.cs:116 \r\n  at Ember.Core.Editor.EmberProjectSetup+<>c__DisplayClass49_0.<ConfigurePatchProjection>b__6 () [0x00010] in .\\Packages\\com.ember\\Core\\Editor\\EmberProjectSetup.PatchCommit.cs:66 \r\n  at Ember.UI.Tests.EmberTemplatePatchEditTests+<>c__DisplayClass7_1.<PatchFinalAuxiliaryProjection_DetectsIncorrectPlacementAndRollsBack>b__2 () [0x00049] in .\\Packages\\com.ember\\Tests\\EditMode\\EmberTemplatePatchCommitEditTests.cs:89 \r\n  at Ember.Core.Editor.EmberTemplateTransaction.CommitPreparedTargetsCore (System.Collections.Generic.IReadOnlyList`1[T] targets, System.Action`1[T] faultInjector, Ember.Core.Editor.EmberTemplateCommitOptions options) [0x00425] in .\\Packages\\com.ember\\Core\\Editor\\EmberTemplateTransaction.cs:288 \r\n   --- End of inner exception stack trace ---\r\n   --- End of inner exception stack trace ---",
+    "summary": "PreserveCommonDirectories logical=3, physical=4, commonDirectories=3, skippedRawFiles=3, dataFilesChanged=3, added=0, deleted=0, directoryNodes=0; ",
+    "cleanupStatus": "recovery_required",
+    "filesCommitted": false,
+    "rollbackAttempted": true,
+    "rollbackCompleted": false,
+    "nodes": [
+        {
+            "logical": 0,
+            "physical": 0,
+            "destination": "G:\\d.UnityProject\\ember-unity-framework\\Library\\EmberPatchTests-bc60f93174ca4f25849931f19b124acd\\Project\\Assets\\Game/Shared.txt",
+            "staged": "G:\\d.UnityProject\\ember-unity-framework\\Library\\EmberPatchTests-bc60f93174ca4f25849931f19b124acd\\Project\\Temp\\EmberPatchApply-490ae910967243d88bf8cd1a3848a745~\\Assets\\Game/Shared.txt",
+            "backup": "G:\\d.UnityProject\\ember-unity-framework\\Library\\EmberPatchTests-bc60f93174ca4f25849931f19b124acd\\Project\\Temp\\EmberPatchApply-490ae910967243d88bf8cd1a3848a745~\\Recovery~\\0\\0",
+            "backupExists": false,
+            "stagedExists": false,
+            "destinationExists": true,
+            "backupCreated": true,
+            "newContentPlaced": true,
+            "newContentRemoved": true,
+            "backupRestored": true,
+            "oldRaw": [
+                "\tF:3:CBA06B5736FAF67E54B07B561EAE94395E774C517A7D910A54369E1263CCFBD4"
+            ],
+            "expectedRaw": [
+                "\tF:3:11507A0E2F5E69D5DFA40A62A1BD7B6EE57E6BCD85C67C9B8431B36FFF21C437"
+            ],
+            "currentStagedRaw": [],
+            "currentDestinationRaw": [
+                "\tF:3:CBA06B5736FAF67E54B07B561EAE94395E774C517A7D910A54369E1263CCFBD4"
+            ],
+            "currentBackupRaw": [],
+            "stagedReadError": "",
+            "destinationReadError": "",
+            "backupReadError": ""
+        },
+        {
+            "logical": 1,
+            "physical": 1,
+            "destination": "G:\\d.UnityProject\\ember-unity-framework\\Library\\EmberPatchTests-bc60f93174ca4f25849931f19b124acd\\Project\\ProjectSettings/EmberTemplateBaseline~\\Assets\\Game\\Shared.txt",
+            "staged": "G:\\d.UnityProject\\ember-unity-framework\\Library\\EmberPatchTests-bc60f93174ca4f25849931f19b124acd\\Project\\Temp\\EmberPatchApply-490ae910967243d88bf8cd1a3848a745~\\Baseline\\Assets\\Game\\Shared.txt",
+            "backup": "G:\\d.UnityProject\\ember-unity-framework\\Library\\EmberPatchTests-bc60f93174ca4f25849931f19b124acd\\Project\\Temp\\EmberPatchApply-490ae910967243d88bf8cd1a3848a745~\\Recovery~\\1\\1",
+            "backupExists": false,
+            "stagedExists": false,
+            "destinationExists": true,
+            "backupCreated": true,
+            "newContentPlaced": true,
+            "newContentRemoved": true,
+            "backupRestored": true,
+            "oldRaw": [
+                "\tF:3:CBA06B5736FAF67E54B07B561EAE94395E774C517A7D910A54369E1263CCFBD4"
+            ],
+            "expectedRaw": [
+                "\tF:3:11507A0E2F5E69D5DFA40A62A1BD7B6EE57E6BCD85C67C9B8431B36FFF21C437"
+            ],
+            "currentStagedRaw": [],
+            "currentDestinationRaw": [
+                "\tF:3:CBA06B5736FAF67E54B07B561EAE94395E774C517A7D910A54369E1263CCFBD4"
+            ],
+            "currentBackupRaw": [],
+            "stagedReadError": "",
+            "destinationReadError": "",
+            "backupReadError": ""
+        },
+        {
+            "logical": 1,
+            "physical": 2,
+            "destination": "G:\\d.UnityProject\\ember-unity-framework\\Library\\EmberPatchTests-bc60f93174ca4f25849931f19b124acd\\Project\\ProjectSettings/EmberTemplateBaseline~\\template.json",
+            "staged": "G:\\d.UnityProject\\ember-unity-framework\\Library\\EmberPatchTests-bc60f93174ca4f25849931f19b124acd\\Project\\Temp\\EmberPatchApply-490ae910967243d88bf8cd1a3848a745~\\Baseline\\template.json",
+            "backup": "G:\\d.UnityProject\\ember-unity-framework\\Library\\EmberPatchTests-bc60f93174ca4f25849931f19b124acd\\Project\\Temp\\EmberPatchApply-490ae910967243d88bf8cd1a3848a745~\\Recovery~\\1\\2",
+            "backupExists": true,
+            "stagedExists": false,
+            "destinationExists": true,
+            "backupCreated": true,
+            "newContentPlaced": true,
+            "newContentRemoved": false,
+            "backupRestored": false,
+            "oldRaw": [
+                "\tF:379:67E977A871694C4ADE68F269C35B8747E996C38336B0A6E10ADEDE55451DAAEE"
+            ],
+            "expectedRaw": [
+                "\tF:379:C8B2D78B942894A3F3469478DBD9E448C1FC82C5F6A7959A82469955E3D3BC00"
+            ],
+            "currentStagedRaw": [],
+            "currentDestinationRaw": [
+                "\tF:2:44136FA355B3678A1146AD16F7E8649E94FB4FC21FE77E8310C060F61CAAFF8A"
+            ],
+            "currentBackupRaw": [
+                "\tF:379:67E977A871694C4ADE68F269C35B8747E996C38336B0A6E10ADEDE55451DAAEE"
+            ],
+            "stagedReadError": "",
+            "destinationReadError": "",
+            "backupReadError": ""
+        },
+        {
+            "logical": 2,
+            "physical": 3,
+            "destination": "G:\\d.UnityProject\\ember-unity-framework\\Library\\EmberPatchTests-bc60f93174ca4f25849931f19b124acd\\Project\\Assets/Editor/EmberDeployedTemplates.json",
+            "staged": "G:\\d.UnityProject\\ember-unity-framework\\Library\\EmberPatchTests-bc60f93174ca4f25849931f19b124acd\\Project\\Temp\\EmberPatchApply-490ae910967243d88bf8cd1a3848a745~\\deployment.json",
+            "backup": "G:\\d.UnityProject\\ember-unity-framework\\Library\\EmberPatchTests-bc60f93174ca4f25849931f19b124acd\\Project\\Temp\\EmberPatchApply-490ae910967243d88bf8cd1a3848a745~\\Recovery~\\2\\3",
+            "backupExists": false,
+            "stagedExists": false,
+            "destinationExists": true,
+            "backupCreated": true,
+            "newContentPlaced": true,
+            "newContentRemoved": true,
+            "backupRestored": true,
+            "oldRaw": [
+                "\tF:312:2D9B5B779F4C4DCACF0B5D4DDAC7830635DA7106A1A36D69CAC40A0F69019A2B"
+            ],
+            "expectedRaw": [
+                "\tF:312:F9104C095AE7D005FC537DE18ADECB7563F9A37BE3B2A104A7BB442BE550154A"
+            ],
+            "currentStagedRaw": [],
+            "currentDestinationRaw": [
+                "\tF:312:2D9B5B779F4C4DCACF0B5D4DDAC7830635DA7106A1A36D69CAC40A0F69019A2B"
+            ],
+            "currentBackupRaw": [],
+            "stagedReadError": "",
+            "destinationReadError": "",
+            "backupReadError": ""
+        }
+    ],
+    "errors": [
+        {
+            "type": "System.IO.IOException",
+            "message": "模板提交与回滚均失败；请保留备份与暂存恢复资料。",
+            "stack": "",
+            "phase": "",
+            "path": "",
+            "moveSource": "",
+            "moveDestination": "",
+            "hresult": -2146232800,
+            "nativeCode": -1,
+            "logical": -1,
+            "physical": -1,
+            "index": 0,
+            "parentIndex": -1
+        },
+        {
+            "type": "System.AggregateException",
+            "message": "One or more errors occurred. (事务原始字节/路径/物理目录发生变化：G:\\d.UnityProject\\ember-unity-framework\\Library\\EmberPatchTests-bc60f93174ca4f25849931f19b124acd\\Project\\ProjectSettings/EmberTemplateBaseline~) (模板事务失败，且自动回滚未能完整恢复；请保留 *.ember-backup~ 并人工检查。)",
+            "stack": "",
+            "phase": "",
+            "path": "",
+            "moveSource": "",
+            "moveDestination": "",
+            "hresult": -2146233088,
+            "nativeCode": -1,
+            "logical": -1,
+            "physical": -1,
+            "index": 1,
+            "parentIndex": 0
+        },
+        {
+            "type": "System.IO.IOException",
+            "message": "事务原始字节/路径/物理目录发生变化：G:\\d.UnityProject\\ember-unity-framework\\Library\\EmberPatchTests-bc60f93174ca4f25849931f19b124acd\\Project\\ProjectSettings/EmberTemplateBaseline~",
+            "stack": "  at Ember.Core.Editor.EmberTemplateRawTree.Verify (System.String root) [0x0002b] in .\\Packages\\com.ember\\Core\\Editor\\EmberTemplateCommitPlanner.cs:116 \r\n  at Ember.Core.Editor.EmberProjectSetup+<>c__DisplayClass49_0.<ConfigurePatchProjection>b__6 () [0x00010] in .\\Packages\\com.ember\\Core\\Editor\\EmberProjectSetup.PatchCommit.cs:66 \r\n  at Ember.UI.Tests.EmberTemplatePatchEditTests+<>c__DisplayClass7_1.<PatchFinalAuxiliaryProjection_DetectsIncorrectPlacementAndRollsBack>b__2 () [0x00049] in .\\Packages\\com.ember\\Tests\\EditMode\\EmberTemplatePatchCommitEditTests.cs:89 \r\n  at Ember.Core.Editor.EmberTemplateTransaction.CommitPreparedTargetsCore (System.Collections.Generic.IReadOnlyList`1[T] targets, System.Action`1[T] faultInjector, Ember.Core.Editor.EmberTemplateCommitOptions options) [0x00425] in .\\Packages\\com.ember\\Core\\Editor\\EmberTemplateTransaction.cs:288 ",
+            "phase": "Validate",
+            "path": "G:\\d.UnityProject\\ember-unity-framework\\Library\\EmberPatchTests-bc60f93174ca4f25849931f19b124acd\\Project\\Temp\\EmberPatchApply-490ae910967243d88bf8cd1a3848a745~",
+            "moveSource": "",
+            "moveDestination": "",
+            "hresult": -2146232800,
+            "nativeCode": -1,
+            "logical": -1,
+            "physical": -1,
+            "index": 2,
+            "parentIndex": 1
+        },
+        {
+            "type": "System.IO.IOException",
+            "message": "模板事务失败，且自动回滚未能完整恢复；请保留 *.ember-backup~ 并人工检查。",
+            "stack": "  at Ember.Core.Editor.EmberTemplateTransaction.Rollback (System.Collections.Generic.List`1[T] states, Ember.Core.Editor.EmberTemplateCommitPlanner plan) [0x001e7] in .\\Packages\\com.ember\\Core\\Editor\\EmberTemplateTransaction.cs:841 \r\n  at Ember.Core.Editor.EmberTemplateTransaction.CommitPreparedTargetsCore (System.Collections.Generic.IReadOnlyList`1[T] targets, System.Action`1[T] faultInjector, Ember.Core.Editor.EmberTemplateCommitOptions options) [0x00451] in .\\Packages\\com.ember\\Core\\Editor\\EmberTemplateTransaction.cs:298 ",
+            "phase": "",
+            "path": "",
+            "moveSource": "",
+            "moveDestination": "",
+            "hresult": -2146232800,
+            "nativeCode": -1,
+            "logical": -1,
+            "physical": -1,
+            "index": 3,
+            "parentIndex": 1
+        },
+        {
+            "type": "System.AggregateException",
+            "message": "One or more errors occurred. (恢复失败，目标 [G:\\d.UnityProject\\ember-unity-framework\\Library\\EmberPatchTests-bc60f93174ca4f25849931f19b124acd\\Project\\ProjectSettings/EmberTemplateBaseline~\\template.json]，备份 [G:\\d.UnityProject\\ember-unity-framework\\Library\\EmberPatchTests-bc60f93174ca4f25849931f19b124acd\\Project\\Temp\\EmberPatchApply-490ae910967243d88bf8cd1a3848a745~\\Recovery~\\1\\2]；请保留相关文件。) (事务原始字节/路径/物理目录发生变化：G:\\d.UnityProject\\ember-unity-framework\\Library\\EmberPatchTests-bc60f93174ca4f25849931f19b124acd\\Project\\ProjectSettings/EmberTemplateBaseline~)",
+            "stack": "",
+            "phase": "",
+            "path": "",
+            "moveSource": "",
+            "moveDestination": "",
+            "hresult": -2146233088,
+            "nativeCode": -1,
+            "logical": -1,
+            "physical": -1,
+            "index": 4,
+            "parentIndex": 3
+        },
+        {
+            "type": "System.IO.IOException",
+            "message": "恢复失败，目标 [G:\\d.UnityProject\\ember-unity-framework\\Library\\EmberPatchTests-bc60f93174ca4f25849931f19b124acd\\Project\\ProjectSettings/EmberTemplateBaseline~\\template.json]，备份 [G:\\d.UnityProject\\ember-unity-framework\\Library\\EmberPatchTests-bc60f93174ca4f25849931f19b124acd\\Project\\Temp\\EmberPatchApply-490ae910967243d88bf8cd1a3848a745~\\Recovery~\\1\\2]；请保留相关文件。",
+            "stack": "",
+            "phase": "",
+            "path": "",
+            "moveSource": "",
+            "moveDestination": "",
+            "hresult": -2146232800,
+            "nativeCode": -1,
+            "logical": -1,
+            "physical": -1,
+            "index": 5,
+            "parentIndex": 4
+        },
+        {
+            "type": "System.IO.IOException",
+            "message": "事务原始字节/路径/物理目录发生变化：G:\\d.UnityProject\\ember-unity-framework\\Library\\EmberPatchTests-bc60f93174ca4f25849931f19b124acd\\Project\\ProjectSettings/EmberTemplateBaseline~\\template.json",
+            "stack": "  at Ember.Core.Editor.EmberTemplateRawTree.Verify (System.String root) [0x0002b] in .\\Packages\\com.ember\\Core\\Editor\\EmberTemplateCommitPlanner.cs:116 \r\n  at Ember.Core.Editor.EmberTemplateTransaction.Rollback (System.Collections.Generic.List`1[T] states, Ember.Core.Editor.EmberTemplateCommitPlanner plan) [0x00045] in .\\Packages\\com.ember\\Core\\Editor\\EmberTemplateTransaction.cs:810 ",
+            "phase": "Rollback",
+            "path": "G:\\d.UnityProject\\ember-unity-framework\\Library\\EmberPatchTests-bc60f93174ca4f25849931f19b124acd\\Project\\ProjectSettings/EmberTemplateBaseline~\\template.json",
+            "moveSource": "",
+            "moveDestination": "",
+            "hresult": -2146232800,
+            "nativeCode": -1,
+            "logical": 1,
+            "physical": 2,
+            "index": 6,
+            "parentIndex": 5
+        },
+        {
+            "type": "System.IO.IOException",
+            "message": "事务原始字节/路径/物理目录发生变化：G:\\d.UnityProject\\ember-unity-framework\\Library\\EmberPatchTests-bc60f93174ca4f25849931f19b124acd\\Project\\ProjectSettings/EmberTemplateBaseline~",
+            "stack": "  at Ember.Core.Editor.EmberTemplateRawTree.Verify (System.String root) [0x0002b] in .\\Packages\\com.ember\\Core\\Editor\\EmberTemplateCommitPlanner.cs:116 \r\n  at Ember.Core.Editor.EmberTemplateCommitPlanner.VerifyAll (System.Boolean old) [0x00004] in .\\Packages\\com.ember\\Core\\Editor\\EmberTemplateCommitPlanner.cs:426 \r\n  at Ember.Core.Editor.EmberTemplateTransaction.Rollback (System.Collections.Generic.List`1[T] states, Ember.Core.Editor.EmberTemplateCommitPlanner plan) [0x001b9] in .\\Packages\\com.ember\\Core\\Editor\\EmberTemplateTransaction.cs:833 ",
+            "phase": "",
+            "path": "",
+            "moveSource": "",
+            "moveDestination": "",
+            "hresult": -2146232800,
+            "nativeCode": -1,
+            "logical": -1,
+            "physical": -1,
+            "index": 7,
+            "parentIndex": 4
+        }
+    ],
+    "createdParents": [
+        "G:\\d.UnityProject\\ember-unity-framework\\Library\\EmberPatchTests-bc60f93174ca4f25849931f19b124acd\\Project\\Temp\\EmberPatchApply-490ae910967243d88bf8cd1a3848a745~\\Recovery~\\0",
+        "G:\\d.UnityProject\\ember-unity-framework\\Library\\EmberPatchTests-bc60f93174ca4f25849931f19b124acd\\Project\\Temp\\EmberPatchApply-490ae910967243d88bf8cd1a3848a745~\\Recovery~\\1",
+        "G:\\d.UnityProject\\ember-unity-framework\\Library\\EmberPatchTests-bc60f93174ca4f25849931f19b124acd\\Project\\Temp\\EmberPatchApply-490ae910967243d88bf8cd1a3848a745~\\Recovery~\\2"
+    ]
+}

@@ -1,0 +1,17 @@
+{
+  "current151Verified": 151,
+  "mismatches": 0,
+  "longOriginalBackupExists": true,
+  "deletedExactPaths": [
+    "G:/d.UnityProject/ember-unity-framework/.utmp/aat1-151",
+    "G:/d.UnityProject/ember-unity-framework/.utmp/aat1-generated-metas"
+  ],
+  "reparseCheck": "FAILED: Method invocation failed because System.Object[] does not contain op_BitwiseAnd; nonterminating, deletion proceeded",
+  "boundary": "Only two task-created exact temporary backup roots removed; ownership/manifest/SHA checked, reparse traversal was not verified; no claim it passed",
+  "retainedEvidence": [
+    "drafts-before.json",
+    "extra-meta-protection.json",
+    "base-load-extra-metas.json",
+    "final-drafts-restoration.json"
+  ]
+}

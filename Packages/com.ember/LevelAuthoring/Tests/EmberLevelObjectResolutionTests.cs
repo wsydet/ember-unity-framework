@@ -2,12 +2,15 @@
 using System.Collections.Generic;
 using System.Reflection;
 using System.Runtime.ExceptionServices;
+using System.Collections;
+using Ember.Core.Editor;
 using Ember.LevelAuthoring.Editor;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
 
 namespace Ember.LevelAuthoring.Tests
 {
@@ -19,6 +22,22 @@ namespace Ember.LevelAuthoring.Tests
         private EmberLevelWorkbench _window;
         private UnityEngine.Object _selection;
         private string _folder;
+        private EmberExtensionTestScope _extensions;
+        private LevelAdapter _levelAdapter;
+
+        private sealed class LevelAdapter : IEmberLevelAdapter
+        {
+            public string Id => "test.object-resolution-level";
+            public string UnavailableReason => null;
+            public string TrialStatus => "fixture";
+            public bool TrialReady => false;
+            public bool IsCleaning => false;
+            public IEnumerable<EmberLevelDescriptor> Discover() => Array.Empty<EmberLevelDescriptor>();
+            public IEnumerable<EmberLevelDiagnostic> Validate(EmberLevelDescriptor level, EmberLevelTrialRequest trial) => Array.Empty<EmberLevelDiagnostic>();
+            public EmberLevelDescriptor Create(string folder, string name, EmberLevelDescriptor source) => throw new NotSupportedException();
+            public void BeginTrial(EmberLevelTrialRequest frozen) => throw new NotSupportedException();
+            public void StopTrial() { }
+        }
 
         private sealed class Adapter : IEmberLevelObjectAdapter
         {
@@ -57,8 +76,10 @@ namespace Ember.LevelAuthoring.Tests
             }
         }
 
-        [SetUp] public void Setup()
+        [UnitySetUp] public IEnumerator Setup()
         {
+            yield return EmberExtensionTestScope.WaitForIdle();
+            _extensions = new EmberExtensionTestScope(EmberExtensionProject.LevelAuthoring);
             _guiShown = false; _folder = null; _clickedRect = default;
             _selection = Selection.activeObject;
             _scene = EditorSceneManager.NewPreviewScene();
@@ -80,10 +101,12 @@ namespace Ember.LevelAuthoring.Tests
         {
             EmberLevelAdapters.UnregisterObjectResolver("test.raw"); EmberLevelAdapters.UnregisterObjectResolver("test.other");
             EmberLevelAdapters.Unregister(_adapter); EmberLevelAdapters.Unregister(_other);
+            EmberLevelAdapters.Unregister(_levelAdapter); _levelAdapter = null;
             if (_window != null) { if (_guiShown) _window.Close(); else UnityEngine.Object.DestroyImmediate(_window); }
             Undo.ClearAll(); Selection.activeObject = _selection;
             if (_scene.IsValid()) EditorSceneManager.ClosePreviewScene(_scene);
             if (_folder != null) AssetDatabase.DeleteAsset(_folder);
+            _extensions?.Dispose(); _extensions = null;
         }
 
         private void Invoke(string method)

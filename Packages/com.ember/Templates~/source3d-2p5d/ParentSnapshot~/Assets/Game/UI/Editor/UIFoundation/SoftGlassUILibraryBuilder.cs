@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Ember.Core.Editor;
+using Ember.Resource;
+using Ember.Resource.Editor;
 using Ember.UI;
 using Ember.UIExtension;
 using Ember.UIExtension.Editor;
@@ -17,7 +19,7 @@ namespace Game.UI.Editor
     public static class SoftGlassUILibraryBuilder
     {
         #region 内部参数
-        public const string ROOT = "Assets/GameResource/Resources/UI/Module/UIFoundation/Prefabs/";
+        public static string ROOT => EmberArtRules.ResolveUIRoot() + "/Module/UIFoundation/Prefabs/";
         private const string PREFIX = "EUISoftGlass";
         private const string LIBRARY = "Assets/Ember/Editor/UILibrary/SoftGlassLibrary.asset";
         private const string RECEIPT = ".utmp/ember-workflow/20261117-soft-glass-ui-gm/evidence/eui-build-receipt.json";
@@ -50,7 +52,7 @@ namespace Game.UI.Editor
             if (stage < 0 || stage > 2) throw new ArgumentOutOfRangeException(nameof(stage));
             var preflight = stage == 0 && !resume ? Preflight() : "See initial preflight and task receipt";
             if (AssetDatabase.LoadAssetAtPath<EUILibrary>(LIBRARY)) throw new InvalidOperationException("SoftGlassLibrary已存在；拒绝整体重建。");
-            _font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/GameResource/Resources/UI/Common/Fonts/DefaultLight/DefaultLightSans.asset");
+            _font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(EmberArtRules.ResolveUIRoot() + "/Common/Fonts/DefaultLight/DefaultLightSans.asset");
             if (!_font) throw new InvalidOperationException("项目既有DefaultLightSans字体缺失。");
             var receipt = stage == 0 && !resume ? new Receipt { date = DateTime.UtcNow.ToString("O"), preflight = preflight.Split('\n').ToList() } : JsonUtility.FromJson<Receipt>(File.ReadAllText(RECEIPT));
             if (receipt.task != "20261117-soft-glass-ui-gm") throw new InvalidOperationException("Receipt ownership mismatch");
@@ -72,8 +74,8 @@ namespace Game.UI.Editor
             if (stage < 2) return "Stage " + stage + " assets created. Explicit compilation required before next stage. Receipt: " + RECEIPT;
             SoftGlassUIRevisionTwo.Apply();
             var library = ScriptableObject.CreateInstance<EUILibrary>(); library.SkinId = "EmberSoftGlass"; library.SkinVersion = "1.0.0";
-            foreach (var name in Names) library.Entries.Add(Entry(AssetDatabase.LoadAssetAtPath<GameObject>(PathFor(name))));
-            AssetDatabase.CreateAsset(library, LIBRARY); AssetDatabase.SaveAssets();
+            foreach (var name in Names.Where(n => !IsSample(n))) library.Entries.Add(Entry(AssetDatabase.LoadAssetAtPath<GameObject>(PathFor(name))));
+            AssetDatabase.CreateAsset(library, LIBRARY); AssetDatabase.SaveAssetIfDirty(library);
             var errors = EUILibraryService.Validate(library); if (errors.Count > 0) throw new InvalidOperationException(string.Join("\n", errors));
             EUILibraryService.GenerateCatalog(library, "Assets/Ember/Editor/UILibrary/SoftGlassLibrary.catalog.json");
             return JsonUtility.ToJson(receipt, true);
@@ -89,8 +91,8 @@ namespace Game.UI.Editor
             var library=AssetDatabase.LoadAssetAtPath<EUILibrary>(LIBRARY);
             if(!library || library.SkinId!="EmberSoftGlass")throw new InvalidOperationException("Task library missing");
             library.Entries.Clear();
-            foreach(var name in Names)library.Entries.Add(Entry(AssetDatabase.LoadAssetAtPath<GameObject>(PathFor(name))));
-            EditorUtility.SetDirty(library);AssetDatabase.SaveAssets();
+            foreach(var name in Names.Where(n => !IsSample(n)))library.Entries.Add(Entry(AssetDatabase.LoadAssetAtPath<GameObject>(PathFor(name))));
+            EditorUtility.SetDirty(library);AssetDatabase.SaveAssetIfDirty(library);
             var errors=EUILibraryService.Validate(library);
             if(errors.Count>0)throw new InvalidOperationException(string.Join("\n",errors));
             EUILibraryService.GenerateCatalog(library,"Assets/Ember/Editor/UILibrary/SoftGlassLibrary.catalog.json");
@@ -99,8 +101,11 @@ namespace Game.UI.Editor
         #endregion
 
         #region 内部方法
-        private static string PathFor(string name) => ROOT + PREFIX + name + ".prefab";
+        private static bool IsSample(string name) => name == "ShowcasePage" || name == "ExtensionExamplePage" || name == "ExtensionExampleItem";
+        private static string PathFor(string name) => EmberArtRules.ResolvePrefabOutput(
+            IsSample(name) ? EmberArtDelivery.Sample : EmberArtDelivery.Runtime, "base", "UIFoundation", IsSample(name) ? "SoftGlass" : "", PREFIX + name, "Module/UIFoundation");
         private static EUICreationRequest Request(string name) => new() {
+            Delivery = IsSample(name) ? EmberArtDelivery.Sample : EmberArtDelivery.Runtime, DeliveryOwner = "base", DeliveryGroup = IsSample(name) ? "SoftGlass" : "",
             PrefabName = PREFIX + name, ClassName = PREFIX + name, PageName = PREFIX + name, ClassPath = "Module/UIFoundation",
             Role = name.EndsWith("Item") ? EUIBindingRole.Item : EUIBindingRole.Page,
             StructureOnly = name == "StandardPage" || name == "StandardPopupPage", CodePathMode = EUIBinding.CodePathMode.Business,
@@ -275,7 +280,7 @@ namespace Game.UI.Editor
             var toggle=Nest("SwitchItem",r,280,64,0,80).GetComponent<EUIToggleEx>();toggle.Label.text="Enhanced toggle";
             var viewport=Rect("Viewport",r,280,160,0,-70);viewport.gameObject.AddComponent<RectMask2D>();var content=Rect("Content",viewport,280,300,0,-70);
             var scroll=root.AddComponent<ScrollRect>();scroll.viewport=viewport;scroll.content=content;scroll.horizontal=false;
-            var original=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/GameResource/Resources/UI/Common/Prefabs/GMPage.prefab").GetComponent<EUIBinding>();
+            var original=AssetDatabase.LoadAssetAtPath<GameObject>(EmberArtRules.ResolveUIRoot() + "/Common/Prefabs/GMPage.prefab").GetComponent<EUIBinding>();
             int index=0;foreach(var key in new[]{"Img_Test","Raw_Test","EUIImg_Test","Img_Circle"})
             {
                 var source=original.Bindings.FirstOrDefault(e=>e.Name==key).GameObject;if(!source)continue;

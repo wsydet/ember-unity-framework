@@ -468,7 +468,7 @@ namespace Ember.Table.Editor
             string extension = Path.GetExtension(full).ToLowerInvariant();
             if (!new[] { ".png", ".jpg", ".jpeg" }.Contains(extension) || !File.Exists(full))
                 throw new InvalidOperationException("本地导入支持 PNG / JPG 图片。");
-            string destination = Active.Source.ImportFolder.TrimEnd('/') + "/" + Guid.NewGuid().ToString("N") + extension;
+            string destination = Active.Source.ResolveImportFolder() + "/" + Guid.NewGuid().ToString("N") + extension;
             if (destination.Split('/').Any(p => p == "." || p == ".." || p.Contains('\\')))
                 throw new InvalidOperationException("导入目录不能包含 .、.. 或反斜杠。");
             string destinationFull = Path.GetFullPath(destination);
@@ -506,15 +506,10 @@ namespace Ember.Table.Editor
                 {
                     if (File.Exists(pending.Destination)) throw new IOException("导入目标已存在，请重新选择图片。");
                     EnsureAssetFolder(Path.GetDirectoryName(pending.Destination).Replace('\\', '/'));
-                    File.Copy(pending.File, pending.Destination, false); created.Add(pending.Destination);
-                    AssetDatabase.ImportAsset(pending.Destination, ImportAssetOptions.ForceSynchronousImport);
-                    if (related.First(s => s.Source.Identity == pending.Source).Source.Sprite)
-                    {
-                        var importer = AssetImporter.GetAtPath(pending.Destination) as TextureImporter;
-                        if (!importer) throw new InvalidOperationException("不能识别图片导入器。");
-                        importer.textureType = TextureImporterType.Sprite; importer.spriteImportMode = SpriteImportMode.Single;
-                        importer.SaveAndReimport();
-                    }
+                    var importPlan = Ember.Resource.Editor.EmberArtImportService.Preview(pending.File, pending.Destination,
+                        related.First(s => s.Source.Identity == pending.Source).Source.Sprite, Vector4.zero);
+                    created.Add(pending.Destination);
+                    Ember.Resource.Editor.EmberArtImportService.Apply(importPlan);
                 }
                 foreach (var entry in related)
                     foreach (var row in entry.Document.Rows)

@@ -3,6 +3,8 @@ using System;
 using System.Linq;
 using System.Collections.Generic;
 using Ember.Core.Editor;
+using Ember.Resource;
+using Ember.Resource.Editor;
 using Ember.UI;
 using Ember.UIExtension;
 using Ember.UIExtension.Editor;
@@ -16,9 +18,9 @@ namespace Game.UI.Editor
     public static class ExpandedUILibraryBuilder
     {
         #region 内部参数
-        private const string COMMON = "Assets/GameResource/Resources/UI/Common/Prefabs/";
-        private const string MODULE = "Assets/GameResource/Resources/UI/Module/UIFoundation/Prefabs/";
-        private const string ATLAS = "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/";
+        private static string COMMON => EmberArtRules.ResolveUIRoot() + "/Common/Prefabs/";
+        private static string MODULE => EmberArtRules.ResolveUIRoot() + "/Module/UIFoundation/Prefabs/";
+        private static string ATLAS => EmberArtRules.ResolveUIRoot() + "/Common/Atlas/DefaultLight/";
         private static readonly Color Ink = new Color32(32,35,42,255), Blue = new Color32(10,100,232,255), Muted = new Color32(100,106,118,255), Pale = new Color32(237,240,245,255);
         private static TMP_FontAsset _font;
         private static Sprite _round;
@@ -28,28 +30,27 @@ namespace Game.UI.Editor
         public static string Build()
         {
             if (!EmberProjectSetup.IsTemplateActive("base") || EditorApplication.isPlaying) throw new InvalidOperationException("需要 base 编辑态。");
-            _font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/GameResource/Resources/UI/Common/Fonts/DefaultLight/DefaultLightSans.asset");
+            _font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(EmberArtRules.ResolveUIRoot() + "/Common/Fonts/DefaultLight/DefaultLightSans.asset");
             _round = AssetDatabase.LoadAssetAtPath<Sprite>(ATLAS + "RoundedSurfaceHiDPI.png");
             foreach (var icon in new[]{"Close","Back","Search","Help","Plus","Minus","Chevron","Lock"})
             {
-                var path = "Assets/GameResource/Resources/UI/Common/StaticTexture/DefaultLight/" + icon + ".png"; AssetDatabase.ImportAsset(path);
-                var importer = (TextureImporter)AssetImporter.GetAtPath(path);
-                importer.textureType = TextureImporterType.Sprite; importer.spriteImportMode = SpriteImportMode.Single;
-                importer.alphaIsTransparency = true; importer.mipmapEnabled = false; importer.textureCompression = TextureImporterCompression.Uncompressed;
-                importer.maxTextureSize = 256; importer.filterMode = FilterMode.Bilinear; importer.SaveAndReimport();
+                var path = EmberArtRules.ResolveUIRoot() + "/Common/StaticTexture/DefaultLight/" + icon + ".png";
+                EmberArtImportService.Apply(EmberArtImportService.Preview(path, path, true, Vector4.zero));
             }
             foreach (var name in Names)
             {
                 var page = name.EndsWith("Page"); var full = "EUI" + name + (page ? "" : "Item");
-                var path = (page ? MODULE : COMMON) + full + ".prefab";
+                var sample = name == "ExpandedLibraryPage";
+                var path = EmberArtRules.ResolvePrefabOutput(sample ? EmberArtDelivery.Sample : EmberArtDelivery.Runtime, "base", "UIFoundation", sample ? "Expanded" : "", full, page ? "Module/UIFoundation" : "Common");
                 if (AssetDatabase.LoadAssetAtPath<GameObject>(path))
                 {
                     var existing = PrefabUtility.LoadPrefabContents(path);
                     try { UniqueChildren(existing.transform); Record(existing); PrefabUtility.SaveAsPrefabAsset(existing,path); }
                     finally { PrefabUtility.UnloadPrefabContents(existing); }
-                    Register(AssetDatabase.LoadAssetAtPath<GameObject>(path),name); continue;
+                    if (!sample) Register(AssetDatabase.LoadAssetAtPath<GameObject>(path),name); continue;
                 }
-                var request = new EUICreationRequest { PrefabName = full, ClassName = full, PageName = full, ClassPath = "Module/UIFoundation", Role = page ? EUIBindingRole.Page : EUIBindingRole.Item,
+                var request = new EUICreationRequest { PrefabName = full, ClassName = full, PageName = full, Delivery = sample ? EmberArtDelivery.Sample : EmberArtDelivery.Runtime, DeliveryOwner = "base", DeliveryGroup = sample ? "Expanded" : "",
+                    ClassPath = "Module/UIFoundation", Role = page ? EUIBindingRole.Page : EUIBindingRole.Item,
                     CodePathMode = page ? EUIBinding.CodePathMode.Business : EUIBinding.CodePathMode.Framework, StructureOnly = !page,
                     PageType = name == "ExpandedLibraryPage" ? PageType.MainPage : PageType.Popup, UseMask = page && name != "ExpandedLibraryPage", ClickMaskToClose = true,
                     ReferenceResolution = new Vector2(1280,720), ContentSlotPath = "Animator/EUISafeArea/Center/Content" };
@@ -61,9 +62,9 @@ namespace Game.UI.Editor
                 finally { PrefabUtility.UnloadPrefabContents(root); }
                 var saved = AssetDatabase.LoadAssetAtPath<GameObject>(result.PrefabPath);
                 if (page && !EUIBindingCodeGenUtility.TryRegenerateCode(saved.GetComponent<EUIBinding>(), out var error)) throw new InvalidOperationException(error);
-                Register(saved, name);
+                if (!sample) Register(saved, name);
             }
-            var lib = EUILibraryService.LoadDefault(); lib.SkinVersion = "1.1.0"; EditorUtility.SetDirty(lib); AssetDatabase.SaveAssets();
+            var lib = EUILibraryService.LoadDefault(); lib.SkinVersion = "1.1.0"; EditorUtility.SetDirty(lib); AssetDatabase.SaveAssetIfDirty(lib);
             EUILibraryService.GenerateCatalog(lib); return string.Join(", ", Names);
         }
         #endregion
@@ -85,7 +86,7 @@ namespace Game.UI.Editor
             var i=r.gameObject.AddComponent<EUIImageEx>(); i.sprite=_round; i.type=Image.Type.Sliced; i.pixelsPerUnitMultiplier=16/radius; i.color=color; i.raycastTarget=hit; return i;
         }
         private static Image Icon(string name,Transform parent,string sprite,float size=24,float x=0,float y=0)
-        { var i=Rect(name,parent,size,size,x,y).gameObject.AddComponent<EUIImageEx>(); i.sprite=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/GameResource/Resources/UI/Common/StaticTexture/DefaultLight/"+sprite+".png"); i.preserveAspect=true; i.color=Ink; i.raycastTarget=false; return i; }
+        { var i=Rect(name,parent,size,size,x,y).gameObject.AddComponent<EUIImageEx>(); i.sprite=AssetDatabase.LoadAssetAtPath<Sprite>(EmberArtRules.ResolveUIRoot() + "/Common/StaticTexture/DefaultLight/"+sprite+".png"); i.preserveAspect=true; i.color=Ink; i.raycastTarget=false; return i; }
         private static TMPEx Text(string name,Transform parent,string value,float w,float h,float x=0,float y=0,float size=16)
         {
             var t=Rect(name,parent,w,h,x,y).gameObject.AddComponent<TMPEx>(); t.font=_font; t.SetFontForSkin(4,1);t.SetFontSkin(4,1);t.fontSize=size;t.color=Ink;t.text=value;
@@ -133,7 +134,7 @@ namespace Game.UI.Editor
                 case "IconButton":
                     r.sizeDelta=new Vector2(40,40);var ib=root.AddComponent<EUIButtonEx>();ib.targetGraphic=Surface(r,Pale,8,true);Icon("Icon",r,"Help");Bind(root,("Button",ib));break;
                 case "CloseButton":case "BackButton":
-                    r.sizeDelta=new Vector2(40,40);root.transform.Find("Icon").GetComponent<Image>().sprite=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/GameResource/Resources/UI/Common/StaticTexture/DefaultLight/"+(name=="CloseButton"?"Close":"Back")+".png");break;
+                    r.sizeDelta=new Vector2(40,40);root.transform.Find("Icon").GetComponent<Image>().sprite=AssetDatabase.LoadAssetAtPath<Sprite>(EmberArtRules.ResolveUIRoot() + "/Common/StaticTexture/DefaultLight/"+(name=="CloseButton"?"Close":"Back")+".png");break;
                 case "AmountButton":
                     r.sizeDelta=new Vector2(240,48);var ab=root.GetComponent<EUIButtonEx>();ab.Label.text="Unlock";ab.Label.rectTransform.sizeDelta=new Vector2(110,40);ab.Label.rectTransform.anchorMin=ab.Label.rectTransform.anchorMax=new Vector2(.25f,.5f);ab.Label.rectTransform.anchoredPosition=Vector2.zero;
                     Icon("AmountIcon",r,"Plus",22,38);var amount=Text("Amount",r,"120",50,36,82);amount.color=Color.white;break;

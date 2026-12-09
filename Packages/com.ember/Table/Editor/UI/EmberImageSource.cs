@@ -16,11 +16,21 @@ namespace Ember.Table.Editor
         [LabelText("图片路径列")] public string ImageColumn = "resourcePath";
         [LabelText("自动分组列")] public string[] GroupColumns = Array.Empty<string>();
         [LabelText("按 Sprite 加载")] public bool Sprite;
-        [LabelText("导入目录")] public string ImportFolder = "Assets/GameResource/Resources/UI/Common/Atlas/Imported";
+        [LabelText("导入目录（空为规则根的 DynamicTexture/Imported）")] public string ImportFolder;
         #endregion
         // --------------------------------------------------------
         #region 外部方法
         public string Identity => TableId + "/" + ImageColumn;
+        public string ResolveImportFolder()
+        {
+            string folder = string.IsNullOrWhiteSpace(ImportFolder)
+                ? Ember.Resource.Editor.EmberArtRules.ResolveUIRoot() + "/Common/DynamicTexture/Imported"
+                : Ember.Resource.Editor.EmberArtRules.Normalize(ImportFolder);
+            if (!Ember.Resource.Editor.EmberArtRules.IsUIPath(folder + "/candidate.png"))
+                throw new InvalidOperationException("图片导入目录不在明确的扫描根内：" + folder);
+            Ember.Resource.Editor.EmberArtRules.Category(folder + "/candidate.png");
+            return folder;
+        }
         public string AutoGroup(EmberTableSourceDocument document, EmberTableSourceDocument.Row row)
             => string.Join("/", GroupColumns.Select(c => GroupSegment(document.Get(row, c))));
         public static string GroupSegment(string value) => string.IsNullOrWhiteSpace(value)

@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Linq;
+using System.Collections;
+using Ember.Core.Editor;
 using Ember.Core.Editor;
 using Ember.LevelAuthoring.Editor;
 using NUnit.Framework;
@@ -8,6 +10,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.Tilemaps;
+using UnityEngine.TestTools;
 
 namespace Ember.LevelAuthoring.Tests
 {
@@ -18,8 +21,11 @@ namespace Ember.LevelAuthoring.Tests
         private EmberTerrainTile _tile;
         private Texture2D _texture;
         private Sprite _sprite;
-        [SetUp] public void Setup()
+        private EmberExtensionTestScope _extensions;
+        [UnitySetUp] public IEnumerator Setup()
         {
+            yield return EmberExtensionTestScope.WaitForIdle();
+            _extensions = new EmberExtensionTestScope(EmberExtensionProject.LevelAuthoring);
             _scene = EditorSceneManager.NewPreviewScene();
             var grid = new GameObject("TestGrid"); SceneManager.MoveGameObjectToScene(grid, _scene); grid.AddComponent<Grid>().cellSize = new Vector3(.5f,.5f,1);
             var go = new GameObject("Map"); go.transform.SetParent(grid.transform); _map = go.AddComponent<Tilemap>(); go.AddComponent<TilemapRenderer>(); go.AddComponent<TilemapCollider2D>();
@@ -32,6 +38,7 @@ namespace Ember.LevelAuthoring.Tests
         {
             Undo.ClearAll(); if (_scene.IsValid()) EditorSceneManager.ClosePreviewScene(_scene);
             UnityEngine.Object.DestroyImmediate(_tile); UnityEngine.Object.DestroyImmediate(_sprite); UnityEngine.Object.DestroyImmediate(_texture);
+            _extensions?.Dispose(); _extensions = null;
         }
         [TestCase(.5f,.5f,1,1)] [TestCase(1,1,2,2)] [TestCase(.5f,10,1,20)] [TestCase(10,.5f,20,1)] [TestCase(3.5f,.5f,7,1)]
         public void DimensionsAreExact(float w,float h,int x,int y) => Assert.AreEqual(new Vector2Int(x,y),EmberTerrainEditing.GetCellCount(new Vector2(w,h),new Vector2(.5f,.5f)));

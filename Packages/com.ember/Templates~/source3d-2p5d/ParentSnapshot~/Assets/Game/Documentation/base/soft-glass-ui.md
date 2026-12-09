@@ -18,7 +18,7 @@ Popup 效果独立于上述选择：`EUIManager.PopupMaskEffect` 默认 Blur，�
 
 独立 Editor 库为 `Assets/Ember/Editor/UILibrary/SoftGlassLibrary.asset`，24项、AutoMatch关闭，不替换 DefaultLibrary。菜单 `Ember/UI/柔光玻璃制作` 提供本任务范围的制作/再生成入口；正式 Prefab、Binding 和 GamePages 由 EUI 开发中心维护。
 
-运行时 Prefab 地址前缀为 `UI/Module/UIFoundation/Prefabs/EUISoftGlass`。包括 StandardPage/StandardPopupPage 两个结构骨架，Panel、PrimaryButton、SecondaryButton、IconButton、CloseButton、Switch、Slider、VerticalSlider、Input、Search、ExtensionExample、GMEntry、GMState、GMTime、GMAction、GMTest、GMCenter 共17个 Item，以及 Alert、Confirm、Showcase、ExtensionExample、GM 共5个 Page。骨架不注册，Item 不生成 PageDef。生成 `.Binding.cs` 不手改，业务逻辑写同名用户 `.cs`。
+正式运行Prefab前缀仍为 `UI/Module/UIFoundation/Prefabs/EUISoftGlass`：骨架、可复用控件、Alert/Confirm与开发GM保留运行职责。ShowcasePage、ExtensionExamplePage与专属ExtensionExampleItem为Sample，路径为`Assets/GameResource/Samples/UIFoundation/SoftGlass/Prefabs/`，从正式库Catalog排除，由示例场景表明确持有。动态ExampleItem从页面的EUISamplePrefabReferences获取，不再硬编码Resources地址。骨架不注册，Item不生成PageDef；生成Binding仍由中心维护。
 
 Showcase 是可操作的控件页，包含禁用按钮、开关、输入清除、横竖 Slider 和深/浅/彩色动态背景；ExtensionExample 同时演示静态嵌套 Item 与资源句柄加载、EUIItemFactory 创建的动态 Item。原 Primary/Secondary、Icon/Close、Input/Search 及消费扩展分别保留 Variant 来源。样式资产 SoftGlassNeutral/Light/Accent 的 tint 与 Small12/Control20/Card32/Panel48 圆角 token 可显式 ApplyTo，库 slot 可修改文字、颜色、圆角和控件状态。
 

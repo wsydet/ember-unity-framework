@@ -45,6 +45,23 @@ namespace Ember.UIExtension.Editor
                 error = "仅可重新生成项目 Assets 内的 Prefab，包内资源保持只读。";
                 return false;
             }
+            if (binding.NoCodeGeneration)
+            {
+                error = "结构复用 Prefab 不生成独立逻辑代码。";
+                return false;
+            }
+            if (binding.Delivery == Ember.Resource.EmberArtDelivery.Sample)
+            {
+                var implementation = CSharpLogicImplementationData.FindDefault();
+                string expected;
+                if (!implementation) { error = "未配置CSharp实现。"; return false; }
+                if (!implementation.TryResolvePrefabPath(binding, out expected, out error)) return false;
+                if (!string.Equals(expected, prefabPath, StringComparison.Ordinal))
+                {
+                    error = "Sample交付路径与明确归属不一致；请先执行显式迁移，重新生成不自动移动：" + expected;
+                    return false;
+                }
+            }
             return TryGenerateCode(binding, false, false, false, out error);
         }
 

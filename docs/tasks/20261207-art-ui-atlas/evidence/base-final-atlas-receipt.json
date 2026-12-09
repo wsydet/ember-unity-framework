@@ -1,0 +1,14 @@
+{
+    "operationId": "f816c64fb3f94618985b216510978e92",
+    "intent": "9890d6246df618b10b8c60f7c26101864f136fd620b5f7474da920994a704e7d",
+    "status": "completed",
+    "error": "",
+    "saved": [
+        "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas",
+        "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot/Ember_base_Navigation.spriteatlas",
+        "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas",
+        "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop/Ember_base_Backdrop.spriteatlas"
+    ],
+    "packed": true,
+    "packRequested": true
+}

@@ -2,7 +2,7 @@
  * author       : Bingo
  * prefab name  : EUIBuiCandidateMainPage
  * page name    : EUIBuiCandidateMainPage
- * update time  : 2026/11/20 19:05:50
+ * update time  : 2026/12/8 3:08:25
  * ============================================================
  * 本文件为自动生成，请勿修改
 */

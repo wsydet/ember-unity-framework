@@ -34,6 +34,10 @@ namespace Ember.Core.Editor
         public static string ConfigurationPath => EmberProjectSetup.IsEmbeddedPackage()
             ? "ProjectSettings/EmberExtensions." + (EmberFsmBlueprintAccess.CurrentTemplateId ?? "unassigned") + ".json"
             : "ProjectSettings/EmberExtensions.json";
+#if UNITY_INCLUDE_TESTS
+        /// <summary>测试作用域持有的忙碌写入豁免计数；仅供测试夹具设置，产品路径不设置。</summary>
+        internal static bool TestAllowsBusyWrites { get; set; }
+#endif
         #endregion
         // --------------------------------------------------------
         #region 内部方法
@@ -114,7 +118,13 @@ namespace Ember.Core.Editor
                 EmberEditorMetadataCache.ValidateNow(false); InvalidateChecks();
             }
             if (!IsEnabled(id)) throw new InvalidOperationException("扩展未启用或依赖/兼容条件不满足：" + id + "。请检查 Ember 项目中心的扩展组合。");
-            if (writing && (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorApplication.isUpdating))
+            bool busyWriteAllowed = false;
+#if UNITY_INCLUDE_TESTS
+            // 测试作用域内允许在编译/导入期间写入：切换 Build Profile 会请求一次脚本编译，
+            // 测试运行期间该编译不会结束，门禁会把整组用例挡掉。用户编辑仍走下方门禁。
+            busyWriteAllowed = TestAllowsBusyWrites;
+#endif
+            if (writing && !busyWriteAllowed && (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorApplication.isUpdating))
                 throw new InvalidOperationException("请等待播放、编译或导入结束再编辑。");
         }
         public static void Save(Configuration config)

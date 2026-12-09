@@ -184,11 +184,15 @@ namespace Ember.Core.Editor
             Action<int> faultInjector = null,
             EmberTemplateCommitOptions options = null)
         {
-            Ember.UPMManager.Editor.EmberProjectOperationGate.EnsureAvailable();
-            Ember.UPMManager.Editor.EmberProjectOperationGate.ValidateWriteInputs();
             if (System.Threading.Interlocked.CompareExchange(ref _commitActive, 1, 0) != 0)
                 throw new InvalidOperationException("模板事务正在提交，拒绝并发或嵌套提交。");
-            try { CommitPreparedTargetsCore(targets, faultInjector, options); }
+            try
+            {
+                // 先拒绝并发，再读取只允许主线程访问的 SessionState/项目门禁。
+                Ember.UPMManager.Editor.EmberProjectOperationGate.EnsureAvailable();
+                Ember.UPMManager.Editor.EmberProjectOperationGate.ValidateWriteInputs();
+                CommitPreparedTargetsCore(targets, faultInjector, options);
+            }
             finally
             {
                 System.Threading.Volatile.Write(ref _commitActive, 0);
@@ -816,7 +820,7 @@ namespace Ember.Core.Editor
                         if (plan != null && PathExists(state.Target.DestinationPath))
                             throw new IOException("恢复目标含未知内容，保留：" + state.Target.DestinationPath);
                         state.Node?.OldTree.Verify(state.BackupPath);
-                        if (PathExists(state.BackupPath)) MovePath(state.BackupPath, state.Target.DestinationPath);
+                        if (PathExists(state.BackupPath)) RestoreBackup(state.BackupPath, state.Target.DestinationPath);
                         if (state.Node != null) state.Node.BackupRestored = true;
                     }
                 }
@@ -843,6 +847,38 @@ namespace Ember.Core.Editor
         private static bool PathExists(string path)
         {
             return File.Exists(path) || Directory.Exists(path);
+        }
+
+        /// <summary>只对 Windows 回滚目录的短暂占用作两次有界重试；每次仍验证备份及空目标。</summary>
+        internal static void RestoreBackup(string source, string destination,
+            Action<string, string> move = null, Action<int> wait = null)
+        {
+            move ??= MovePath;
+            wait ??= System.Threading.Thread.Sleep;
+            if (Application.platform != RuntimePlatform.WindowsEditor || !Directory.Exists(source))
+            {
+                move(source, destination);
+                return;
+            }
+            var expected = EmberTemplateRawTree.Capture(source);
+            for (int attempt = 0; ; attempt++)
+            {
+                expected.Verify(source);
+                ValidatePathLinks(destination);
+                if (PathExists(destination)) throw new IOException("恢复目标含未知内容，保留：" + destination);
+                try { move(source, destination); }
+                catch (IOException error) when (attempt < 2
+                    && (error.HResult == unchecked((int)0x80070005)
+                        || error.HResult == unchecked((int)0x80070020)
+                        || error.HResult == unchecked((int)0x80070021)))
+                {
+                    // 不删除占位、不改 ACL、不回退为复制；下一次尝试前重新核对完整物理树。
+                    wait(attempt == 0 ? 25 : 75);
+                    continue;
+                }
+                expected.Verify(destination);
+                return;
+            }
         }
 
         private static void MovePath(string source, string destination)

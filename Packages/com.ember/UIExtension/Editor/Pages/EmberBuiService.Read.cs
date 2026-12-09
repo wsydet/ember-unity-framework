@@ -173,6 +173,7 @@ namespace Ember.UIExtension.Editor
         {
             var role=S(input.targets[edit.targetId],"targetType");
             return new EUICreationRequest { PrefabName=edit.className,ClassName=edit.className,PageName=edit.className,
+                Delivery=edit.delivery,DeliveryOwner=edit.deliveryOwner,DeliveryGroup=edit.deliveryGroup,
                 ClassPath=edit.classPath,Role=role=="Page"||role=="Popup"?EUIBindingRole.Page:EUIBindingRole.Item,
                 PageType=role=="Popup"?PageType.Popup:PageType.MainPage,SourceSkeleton=AssetDatabase.LoadAssetAtPath<GameObject>(edit.sourceSkeletonPath),
                 ContentSlotPath=edit.contentPath,StructureOnly=edit.structureOnly,InheritBinding=edit.inheritBinding,
@@ -180,10 +181,45 @@ namespace Ember.UIExtension.Editor
         }
         private static void AddWrite(EmberBuiPlan plan,string path)
         { if(string.IsNullOrEmpty(path))return; SafePath(path); if(!plan.writes.Contains(path))plan.writes.Add(path); if(!plan.writes.Contains(path+".meta"))plan.writes.Add(path+".meta"); }
+        private static void AnalyzeAtlases(Input input, EmberBuiPlan plan)
+        {
+            var unique = new List<Ember.Resource.Editor.EmberArtImportPlan>();
+            foreach (var imports in plan.imageImports.GroupBy(p => p.path, StringComparer.OrdinalIgnoreCase))
+            {
+                var first = imports.First();
+                Require(imports.All(p => JsonUtility.ToJson(p) == JsonUtility.ToJson(first)), "IMAGE_IMPORT_CONFLICT: " + first.path);
+                unique.Add(first);
+            }
+            plan.imageImports = unique.OrderBy(p => p.path, StringComparer.Ordinal).ToList();
+            var atlasImages = unique.Where(p => Ember.Resource.Editor.EmberArtRules.Category(p.path) == Ember.Resource.Editor.EmberArtCategory.Atlas).ToArray();
+            bool selected = input.request.atlasScope != null && input.request.atlasScope.Length > 0;
+            Require(selected || atlasImages.Length == 0 && !input.request.packAtlases, "ATLAS_SCOPE_REQUIRED");
+            if (!selected) return;
+            Require(input.request.atlasScope.All(p => !string.IsNullOrWhiteSpace(p)), "ATLAS_SCOPE_REQUIRED");
+            Require(!input.request.receiptPath.StartsWith("Assets/", StringComparison.OrdinalIgnoreCase)
+                && !input.request.receiptPath.StartsWith("Packages/", StringComparison.OrdinalIgnoreCase), "ATLAS_RECEIPT_MUST_BE_OUTSIDE_ASSETS_AND_PACKAGES");
+            plan.packAtlases = input.request.packAtlases;
+            plan.atlasPlan = Ember.Resource.Editor.EmberAtlasService.PreviewWithImports(input.request.atlasScope, plan.imageImports);
+            Require(plan.atlasPlan.CanApply, "ATLAS_PLAN_BLOCKED: " + string.Join(";", plan.atlasPlan.issues.Where(i => i.blocking).Select(i => i.code + ":" + i.path)));
+            foreach (var image in atlasImages)
+                Require(plan.atlasPlan.targets.Any(t => Ember.Resource.Editor.EmberArtRules.Contains(t.folder, image.path)), "ATLAS_IMAGE_OUTSIDE_SCOPE: " + image.path);
+            foreach (var target in plan.atlasPlan.targets)
+            {
+                AddWrite(plan, target.path);
+                if (File.Exists(target.path)) Pin(plan, target.path);
+                if (File.Exists(target.path + ".meta")) Pin(plan, target.path + ".meta");
+            }
+        }
         private static void AnalyzeTarget(Input input,EmberBuiTargetEdit edit,EmberBuiPlan plan,bool repeat)
         {
             Require(new[]{"update","create","candidate"}.Contains(edit.mode),"MODE_UNSUPPORTED");
-            Require(edit.prefabPath.StartsWith("Assets/GameResource/Resources/UI/",StringComparison.Ordinal)&&edit.prefabPath.EndsWith(".prefab",StringComparison.Ordinal),"OUTPUT_PATH_INVALID");
+            if(edit.delivery==Ember.Resource.EmberArtDelivery.Sample)
+            {
+                var module=(edit.classPath??"").Split('/').FirstOrDefault(s=>s!="Module"&&s!="Page"&&s!="Item");
+                Require(edit.prefabPath==Ember.Resource.Editor.EmberArtRules.ResolvePrefabOutput(edit.delivery,edit.deliveryOwner,module,
+                    edit.deliveryGroup,Path.GetFileNameWithoutExtension(edit.prefabPath),""),"OUTPUT_PATH_INVALID");
+            }
+            else Require(Ember.Resource.Editor.EmberArtRules.IsUIPath(edit.prefabPath,".prefab"),"OUTPUT_PATH_INVALID");
             var mapped=Items(Get(input.map,"targets")).Single(t=>S(t,"targetId")==edit.targetId);
             var old=input.contracts[S(mapped,"prefabGuid")];
             var sourcePath=edit.mode=="update"?edit.prefabPath:edit.sourceSkeletonPath;
@@ -192,6 +228,7 @@ namespace Ember.UIExtension.Editor
             {
                 Require(edit.prefabGuid==old.prefabGuid && edit.prefabPath==old.prefabPath && AssetDatabase.AssetPathToGUID(edit.prefabPath)==edit.prefabGuid,"ASSET_IDENTITY_CHANGED");
                 var current=EUIContractService.Export(edit.prefabPath);
+                Require(current.delivery==edit.delivery&&(current.deliveryOwner??"")==(edit.deliveryOwner??"")&&(current.deliveryGroup??"")==(edit.deliveryGroup??""),"DELIVERY_CHANGED_REQUIRES_EXPLICIT_MIGRATION");
                 Require(current.blockers.Count==0,"CONTRACT_BLOCKED: "+string.Join(";",current.blockers));
                 Require(current.codeMode==old.codeMode && current.role==old.role && current.className==old.className && current.pageType==old.pageType,"BINDING_CONFIG_CHANGED");
                 foreach(var binding in old.bindings)
@@ -222,8 +259,11 @@ namespace Ember.UIExtension.Editor
                 if(existing)Require(!EditorUtility.IsDirty(root),"ASSET_DIRTY");
                 if(!string.IsNullOrEmpty(op.imagePath))
                 {
-                    Require(op.imagePath.StartsWith("Assets/GameResource/Resources/UI/",StringComparison.Ordinal)&&op.imagePath.Contains("/Atlas/")&&op.imagePath.EndsWith(".png",StringComparison.Ordinal),"IMAGE_OUTPUT_PATH_INVALID");
+                    Require(Ember.Resource.Editor.EmberArtRules.IsUIPath(op.imagePath,".png"),"IMAGE_OUTPUT_PATH_INVALID");
+                    var category=Ember.Resource.Editor.EmberArtRules.Category(op.imagePath);
+                    Require(category!=Ember.Resource.Editor.EmberArtCategory.DynamicTexture,"DYNAMIC_IMAGE_REQUIRES_RUNTIME_BINDING");
                     var resource=Get(node,"resource"); Require(resource!=null,"IMAGE_RESOURCE_MISSING");
+                    plan.imageImports.Add(Ember.Resource.Editor.EmberArtImportService.Preview(ImageSource(input,resource),op.imagePath,S(node,"type")!="RawImage",Border(resource)));
                     if(File.Exists(op.imagePath))Pin(plan,op.imagePath,S(resource,"sha256"));
                     AddWrite(plan,op.imagePath);
                 }

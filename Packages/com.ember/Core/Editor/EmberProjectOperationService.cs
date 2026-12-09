@@ -87,6 +87,10 @@ namespace Ember.Core.Editor
                 throw new ArgumentException("bumpField 只允许 0/1/2。");
             if (request.parameters.versionPolicy != "seal_changed" && request.parameters.versionPolicy != "explicit_target")
                 throw new ArgumentException("未知 versionPolicy。");
+            if (request.parameters.sceneRestorePolicy != "restore_parked" && request.parameters.sceneRestorePolicy != "confirm_existing_targets")
+                throw new ArgumentException("未知 sceneRestorePolicy。");
+            if (request.action != "scene_restore" && request.parameters.sceneRestorePolicy != "restore_parked")
+                throw new ArgumentException("sceneRestorePolicy只适用于scene_restore。");
             if (request.action != "general_skills_check" && (request.targetIds == null || request.targetIds.Length != 1))
                 throw new ArgumentException("一次操作必须指定一个目标；批次逐项记录结果。");
             if (request.action == "general_skills_check" && request.targetIds?.Length > 0)
@@ -220,7 +224,7 @@ namespace Ember.Core.Editor
                     throw new InvalidOperationException("scene_restore目标与父Load不匹配。");
                 plan.ParentOperation = parent;
                 result.identities = parent.identities;
-                EmberProjectLoadSceneLifecycle.PlanRestore(parent, result, blockers, changes);
+                EmberProjectLoadSceneLifecycle.PlanRestore(parent, result, blockers, changes, request.parameters.sceneRestorePolicy);
             }
             else
             {
@@ -262,7 +266,8 @@ namespace Ember.Core.Editor
                     {
                         var report = EmberProjectValidationService.CompareEditingTemplate(id);
                         if (report.DifferenceCount > 0) blockers.Add("editing_changes:先保存或保护作者副本，再同步父级。");
-                        if (EmberProjectValidationService.HasUnsavedProjectContent()) blockers.Add("dirty_content");
+                        if (EmberProjectValidationService.HasUnsavedScenes()
+                            || result.dirtyObjects.Except(result.readOnlyDirtyObjects).Any()) blockers.Add("dirty_content");
                     }
                     plan.Parent = EmberProjectSetup.ComputeParentSyncPreviewPlan(id);
                     foreach (var selected in request.parameters.choices ?? Array.Empty<EmberOperationChoice>())
@@ -349,7 +354,8 @@ namespace Ember.Core.Editor
                 EmberProjectOperationJournal.Phase(result, "preparing");
                 if (request.action == "scene_restore" && CommitForTest == null)
                 {
-                    EmberProjectLoadSceneLifecycle.Restore(plan.ParentOperation);
+                    if (request.parameters.sceneRestorePolicy == "confirm_existing_targets") EmberProjectLoadSceneLifecycle.ConfirmExistingTargets(plan.ParentOperation);
+                    else EmberProjectLoadSceneLifecycle.Restore(plan.ParentOperation);
                     result.sceneStatus = plan.ParentOperation.sceneStatus; result.actualScenes = plan.ParentOperation.actualScenes;
                     result.parentOperationId = plan.ParentOperation.operationId;
                     result.cleanupStatus = "completed";

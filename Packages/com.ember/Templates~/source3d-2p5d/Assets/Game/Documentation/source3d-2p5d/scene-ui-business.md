@@ -281,3 +281,9 @@ sceneUI.NotifyWorldCameraUpdated();
 | Binder 单例只能保存无状态逻辑 | 每个气泡的独立内容不能写进共享 Binder 字段 |
 | `SceneUIObject` 禁止重复挂载 | 类型带有 `[DisallowMultipleComponent]` |
 | 模块销毁会使旧句柄失效 | 不能跨模块代次缓存并复用句柄 |
+
+## SceneUI 事件气泡图集
+
+SceneUIEventBubbles 独立登记 source3d-2p5d 所有权，生命周期为场景事件交互气泡；两张小图保持原 GUID、PPU、平台及直接 Image 引用，属于 UI，不将世界 Sprite 纳入。现有 UI scanRoot 已覆盖，日常在明确 EventBubbles 范围预览、更新或只重打已有图集。成员变化先预览，不能遗漏未归组 Atlas 图。
+
+两张维护源保留，旧 Resources 地址分别是 UI/Module/SceneUI/Atlas/UI_Main_EventBubble_Finish_Light 与 UI/Module/SceneUI/Atlas/UI_Main_Event_Build_Bubble；新地址分别是 UI/Module/SceneUI/Atlas/EventBubbles/UI_Main_EventBubble_Finish_Light 与 UI/Module/SceneUI/Atlas/EventBubbles/UI_Main_Event_Build_Bubble。Build_Bubble 由 EUIBaseBubbleItem 的 Image 以 GUID 引用；Finish 保留同制作族用途，不凭零文本命中删除。模板内代码、配置表、BUI 与制作器未发现旧精确地址消费者；外部请求、拼接地址、存档与服务器内容升级时须人工核查，不自动迁移消费项目。

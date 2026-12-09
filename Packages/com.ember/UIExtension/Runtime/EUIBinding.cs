@@ -181,6 +181,16 @@ namespace Ember.UIExtension
         [ValueDropdown("GetCodePathModeOptions")]
         private CodePathMode codePathMode;
 
+        [FoldoutGroup("$GROUP"), BoxGroup("$GROUP/输出设置")]
+        [SerializeField, LabelText("资源交付职责")]
+        private Ember.Resource.EmberArtDelivery delivery;
+        [FoldoutGroup("$GROUP"), BoxGroup("$GROUP/输出设置")]
+        [SerializeField, LabelText("交付归属模板")]
+        private string deliveryOwner;
+        [FoldoutGroup("$GROUP"), BoxGroup("$GROUP/输出设置")]
+        [SerializeField, LabelText("示例用途组")]
+        private string deliveryGroup;
+
 #if UNITY_EDITOR
         [PropertyOrder(-79)]
         [FoldoutGroup("$GROUP")]
@@ -511,6 +521,9 @@ namespace Ember.UIExtension
         public bool IsDeletionProtected => deletionProtected;
         public string PrefabName => !string.IsNullOrEmpty(prefabName) ? prefabName : ClassName;
         public CodePathMode PathMode => codePathMode;
+        public Ember.Resource.EmberArtDelivery Delivery => delivery;
+        public string DeliveryOwner => deliveryOwner;
+        public string DeliveryGroup => deliveryGroup;
 #if UNITY_EDITOR
         public string CodePath => OnGetCodeRootPath?.Invoke(codePathMode);
 #endif

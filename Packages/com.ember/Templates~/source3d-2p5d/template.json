@@ -3,13 +3,13 @@
     "id": "source3d-2p5d",
     "displayName": "3D → 2.5D 视觉模板",
     "description": "基于 Ember 基础模板，面向以 3D 场景和角色为源，通过相机约束、分层构图、风格化材质与光照及后处理形成 2.5D 视觉效果的项目。",
-    "version": "0.7.2",
-    "frameworkVersion": "0.29.0",
+    "version": "0.7.7",
+    "frameworkVersion": "0.30.0",
     "channel": "preview",
     "order": 99,
     "parentId": "base",
-    "parentVersion": "0.13.2",
-    "parentContentHash": "6a7942a9620e1f28d00bf193f339fced",
-    "contentHash": "90a4637496411172a16b0e695c3563f2",
-    "versionedContentHash": "90a4637496411172a16b0e695c3563f2"
+    "parentVersion": "0.13.6",
+    "parentContentHash": "76054a1d41f84890a72fa222447b8b43",
+    "contentHash": "898ba553aa4aadc1117a241d5714c86c",
+    "versionedContentHash": "898ba553aa4aadc1117a241d5714c86c"
 }

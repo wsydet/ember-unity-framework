@@ -1,0 +1,42 @@
+{
+  "hashes": [
+    {
+      "id": "base",
+      "hash": "e0c9885b522e09eda45e8923601b6feb"
+    },
+    {
+      "id": "hidden-object",
+      "hash": "eba8354ac9c9ca49a3c9139663c0de48"
+    },
+    {
+      "id": "lane-defense-2d",
+      "hash": "dc943d02332c4c27ea8d8d3294adf7c4"
+    },
+    {
+      "id": "platformer-2d",
+      "hash": "024e660d0b9b2d501c9e932cb50c7ddb"
+    },
+    {
+      "id": "source3d-2p5d",
+      "hash": "fd6e09f49a1f70d3731801c7a365ee60"
+    },
+    {
+      "id": "topdown-2d",
+      "hash": "f8fe3cd1cd761414e9f2a69f9ba36413"
+    },
+    {
+      "id": "ui-game",
+      "hash": "b90c2715dd5ca0b269545be2e0ae7c86"
+    },
+    {
+      "id": "visual-novel",
+      "hash": "bcfec8c98cf13e4b618f78c5898445db"
+    }
+  ],
+  "graph": [],
+  "previewFiles": 362,
+  "previewFilesUnchanged": true,
+  "fileSetUnchanged": true,
+  "CanApply": true,
+  "issues": []
+}

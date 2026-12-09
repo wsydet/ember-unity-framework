@@ -3,6 +3,7 @@
     "rootNamespace": "Ember.Table.Editor",
     "references": [
         "Ember.Table.Runtime",
+        "Ember.Resource.Editor",
         "Ember.Basic.Runtime",
         "Ember.Core.Editor"
     ],

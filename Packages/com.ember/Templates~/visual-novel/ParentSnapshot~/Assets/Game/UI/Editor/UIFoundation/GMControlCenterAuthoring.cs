@@ -17,8 +17,8 @@ namespace Game.UI.Editor
     public static class GMControlCenterAuthoring
     {
         #region 内部参数
-        private const string Root = SoftGlassUILibraryBuilder.ROOT;
-        private const string Common = "Assets/GameResource/Resources/UI/Common/Prefabs/";
+        private static string Root => SoftGlassUILibraryBuilder.ROOT;
+        private static string Common => Ember.Resource.Editor.EmberArtRules.ResolveUIRoot() + "/Common/Prefabs/";
         private const string Config = "Assets/GameResource/Resources/Config/UIFoundation/";
         public const string ReceiptDirectory = ".utmp/ember-ui/gm-control-center/";
         public static string LastReceiptPath { get; private set; }

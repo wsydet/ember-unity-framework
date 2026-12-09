@@ -18,7 +18,7 @@ namespace Game.UI.Editor
     public static class NovelUISkinEditorService
     {
         #region 内部参数
-        public const string ROOT = "Assets/GameResource/Resources/UI/Module/Narrative/DynamicTexture/Skins";
+        public static string ROOT => Ember.Resource.Editor.EmberArtRules.ResolveUIRoot() + "/Module/Narrative/DynamicTexture/Skins";
         private const string ASSIGNMENTS = "Assets/GameResource/Resources/Config/Narrative/UISkinAssignments.asset";
         private static readonly HashSet<string> PAGES = new(StringComparer.Ordinal)
         {
@@ -59,9 +59,11 @@ namespace Game.UI.Editor
                 if (!AssetDatabase.CopyAsset(path, destination)) throw new IOException("无法复制图片：" + path);
                 AssetDatabase.ImportAsset(destination, ImportAssetOptions.ForceSynchronousImport);
                 var copyImporter = (TextureImporter)AssetImporter.GetAtPath(destination);
-                var copy = copyImporter.spriteImportMode == SpriteImportMode.Single
-                    ? AssetDatabase.LoadAssetAtPath<Sprite>(destination)
-                    : AssetDatabase.LoadAllAssetsAtPath(destination).OfType<Sprite>().FirstOrDefault(s => s.name == source.name);
+                var matches = copyImporter.spriteImportMode == SpriteImportMode.Single
+                    ? new[] { AssetDatabase.LoadAssetAtPath<Sprite>(destination) }
+                    : AssetDatabase.LoadAllAssetsAtPath(destination).OfType<Sprite>().Where(s => s.name == source.name).ToArray();
+                if (matches.Length != 1) throw new InvalidOperationException("复制后的 Sprite 切片名称不唯一：" + source.name);
+                var copy = matches[0];
                 if (!copy) throw new InvalidOperationException("复制后的图片没有对应 Sprite：" + source.name);
                 return copy;
             }
@@ -76,18 +78,20 @@ namespace Game.UI.Editor
                 Graphics.Blit(texture, rt); RenderTexture.active = rt;
                 pixels = new Texture2D((int)rect.width, (int)rect.height, TextureFormat.RGBA32, false);
                 pixels.ReadPixels(rect, 0, 0); pixels.Apply();
-                destination += ".png"; File.WriteAllBytes(destination, pixels.EncodeToPNG());
+                destination += ".png";
+                string temporary = ".utmp/EmberNovelSkin/" + Guid.NewGuid().ToString("N") + ".png";
+                Directory.CreateDirectory(Path.GetDirectoryName(temporary));
+                File.WriteAllBytes(temporary, pixels.EncodeToPNG());
+                try { Ember.Resource.Editor.EmberArtImportService.Apply(Ember.Resource.Editor.EmberArtImportService.Preview(temporary, destination, true, source.border)); }
+                finally { File.Delete(temporary); }
             }
             finally
             {
                 RenderTexture.active = previous; RenderTexture.ReleaseTemporary(rt);
                 if (pixels) UnityEngine.Object.DestroyImmediate(pixels);
             }
-            AssetDatabase.ImportAsset(destination, ImportAssetOptions.ForceSynchronousImport);
             var importer = (TextureImporter)AssetImporter.GetAtPath(destination);
-            importer.textureType = TextureImporterType.Sprite; importer.spriteImportMode = SpriteImportMode.Single;
-            importer.spritePixelsPerUnit = source.pixelsPerUnit; importer.spriteBorder = source.border;
-            importer.alphaIsTransparency = true; importer.mipmapEnabled = false; importer.SaveAndReimport();
+            importer.spritePixelsPerUnit = source.pixelsPerUnit; importer.SaveAndReimport();
             return AssetDatabase.LoadAssetAtPath<Sprite>(destination);
         }
         private static NovelUISkinImage CopyEntry(NovelUISkinImage source)
@@ -132,9 +136,17 @@ namespace Game.UI.Editor
         /// <summary>资产改名后仍保持已有小说皮肤的稳定页面键。</summary>
         internal static string SkinPageId(string name) => name == "EUIMainPage" ? "EUIMainPanel" : name;
 
-        public static string[] Prefabs() => AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/GameResource/Resources/UI" })
-            .Select(AssetDatabase.GUIDToAssetPath).Where(p => PAGES.Contains(SkinPageId(Path.GetFileNameWithoutExtension(p))))
-            .OrderBy(p => p, StringComparer.Ordinal).ToArray();
+        public static string[] Prefabs()
+        {
+            var rules = Ember.Resource.Editor.EmberArtRules.ReadSnapshot();
+            if (!rules.IsComplete) throw new InvalidOperationException("美术规则未通过检查。");
+            var paths = AssetDatabase.FindAssets("t:Prefab", rules.scanRoots.Where(AssetDatabase.IsValidFolder).ToArray())
+                .Select(AssetDatabase.GUIDToAssetPath).Where(p => PAGES.Contains(SkinPageId(Path.GetFileNameWithoutExtension(p))))
+                .OrderBy(p => p, StringComparer.Ordinal).ToArray();
+            if (paths.GroupBy(p => SkinPageId(Path.GetFileNameWithoutExtension(p)), StringComparer.Ordinal).Any(g => g.Count() > 1))
+                throw new InvalidOperationException("扫描根内小说皮肤页面名称重复，请明确归属。");
+            return paths;
+        }
 
         public static NovelUISkin[] Skins() => AssetDatabase.IsValidFolder(ROOT)
             ? AssetDatabase.FindAssets("t:NovelUISkin", new[] { ROOT }).Select(AssetDatabase.GUIDToAssetPath)
@@ -213,7 +225,7 @@ namespace Game.UI.Editor
                     entry.Sprite = CloneSprite(entry.Sprite, folder + "/Images"); entry.Pending = true;
                     skin.Images.Add(entry);
                 }
-                AssetDatabase.CreateAsset(skin, folder + "/Skin.asset"); AssetDatabase.SaveAssets();
+                AssetDatabase.CreateAsset(skin, folder + "/Skin.asset"); AssetDatabase.SaveAssetIfDirty(skin);
                 return skin;
             }
             catch
@@ -243,12 +255,8 @@ namespace Game.UI.Editor
                 foreach (var item in replacements)
                 {
                     string path = folder + "/" + Guid.NewGuid().ToString("N") + Path.GetExtension(item.File).ToLowerInvariant();
-                    paths.Add(path); File.Copy(item.File, path, false);
-                    AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
-                    var importer = AssetImporter.GetAtPath(path) as TextureImporter;
-                    if (!importer) throw new InvalidOperationException("图片无法导入：" + item.File);
-                    importer.textureType = TextureImporterType.Sprite; importer.spriteImportMode = SpriteImportMode.Single;
-                    importer.alphaIsTransparency = true; importer.mipmapEnabled = false; importer.SaveAndReimport();
+                    paths.Add(path);
+                    Ember.Resource.Editor.EmberArtImportService.Apply(Ember.Resource.Editor.EmberArtImportService.Preview(item.File, path, true, Vector4.zero));
                     var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
                     if (!sprite) throw new InvalidOperationException("图片无法生成 Sprite：" + item.File);
                     sprites.Add(sprite);
@@ -259,13 +267,13 @@ namespace Game.UI.Editor
                     var entry = skin.Images.Single(e => e.Key == replacements[i].Key);
                     entry.Sprite = sprites[i]; entry.Pending = false;
                 }
-                EditorUtility.SetDirty(skin); AssetDatabase.SaveAssets();
+                EditorUtility.SetDirty(skin); AssetDatabase.SaveAssetIfDirty(skin);
             }
             catch
             {
                 EditorJsonUtility.FromJsonOverwrite(before, skin); EditorUtility.SetDirty(skin);
                 foreach (string path in paths) AssetDatabase.DeleteAsset(path);
-                AssetDatabase.SaveAssets(); throw;
+                AssetDatabase.SaveAssetIfDirty(skin); throw;
             }
         }
 
@@ -290,7 +298,7 @@ namespace Game.UI.Editor
             }
             Undo.RecordObject(skin, "调整皮肤显示");
             entry.Color = color; entry.Type = type; entry.PreserveAspect = preserveAspect; entry.PixelsPerUnitMultiplier = pixelsPerUnitMultiplier;
-            EditorUtility.SetDirty(skin); AssetDatabase.SaveAssets();
+            EditorUtility.SetDirty(skin); AssetDatabase.SaveAssetIfDirty(skin);
         }
 
         public static void Assign(NarrativeStorySO story, NovelUISkin skin)
@@ -307,7 +315,7 @@ namespace Game.UI.Editor
             Undo.RecordObject(asset, "应用剧情皮肤");
             asset.Stories.RemoveAll(a => a == null || a.Story == story);
             asset.Stories.Add(new NovelUISkinAssignment { Story = story, Skin = skin });
-            EditorUtility.SetDirty(asset); AssetDatabase.SaveAssets();
+            EditorUtility.SetDirty(asset); AssetDatabase.SaveAssetIfDirty(asset);
         }
 
         public static string[] Validate(NovelUISkin skin)

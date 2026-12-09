@@ -196,7 +196,7 @@ namespace Ember.UI.Tests
         [TestCase(840, 360, 45f)]
         public void RenderPreview_EnterHoldExit_FullCoverageAndNoResidue(int width, int height, float angle)
         {
-            string output = System.IO.Path.GetFullPath(".utmp/ember-task-archives/20261124-transition-single-block-rotation/render");
+            string output = System.IO.Path.GetFullPath(".utmp/ember-test-evidence/transition-single-block/render");
             System.IO.Directory.CreateDirectory(output);
             var scene = UnityEditor.SceneManagement.EditorSceneManager.NewPreviewScene();
             var canvasObject = new GameObject("Single block render canvas", typeof(RectTransform), typeof(Canvas));

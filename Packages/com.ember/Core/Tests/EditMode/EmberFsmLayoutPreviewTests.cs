@@ -20,7 +20,7 @@ namespace Ember.Core.Fsm.Tests
                 .GetField("_positions", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(window));
         private EmberFsmBlueprintWindow IsolatedLayoutWindow(EmberFsmGraph graph)
         {
-            _blueprintScope ??= EmberFsmBlueprintAccess.Register(EmberFsmBlueprintAccess.CurrentTemplateId, () => true);
+            _blueprintScope ??= new EmberExtensionTestScope(EmberExtensionProject.FsmBlueprint);
             var window = ScriptableObject.CreateInstance<EmberFsmBlueprintWindow>();
             window.Show(); window.SetGraph(graph); return window;
         }

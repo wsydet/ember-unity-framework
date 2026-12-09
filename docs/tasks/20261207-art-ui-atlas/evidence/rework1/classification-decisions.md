@@ -1,0 +1,15 @@
+# AAT-001 归属与兼容决策
+
+Checkmark GUID b4e75c0da65a4fc41a0a5d86290b7aac，31×25，SHA256 0BB1A37755BB1C40E10F0742465D52BC9EDA2CAC963D4B838558A8FFA68029D2，与仓库docs/dev/ui-production-upgrade/evidence/S6/resource-validation.json的S4 EmberPilot.bui/psd_layer_38输出完全相同。S5 candidate-request.json明确将其应用于DynamicOptionRow；当前正式Runtime EUIDynamicOptionRowItem.prefab直接持该GUID。保原路径/地址/Importer，单独登记UIFoundationSelection组，生命周期是Runtime OptionRow选择控件的UI会话，不误标Sample或与无共同使用证据的图片强并。
+
+Progress GUID 689868554b75ffe41b86563ef4a1cce5，360×6，SHA256 B97F6E331FCA04CFCBFCED4B984E7183D943E51460A68F828BC9F9D4F3D03D6B，与同S6文件S4 EmberPilot.bui/psd_layer_35输出完全相同；S5 candidate-request/validation-request/candidate-verified等历史制作回执引用原路径。当前代码、源表/配置、BUI/Prefab/制作器精确扫描没有活动命中，历史回执不改写。不能据此认定没有外部/拼接/存档消费者，更不删除素材。现作为原制作族的独立固定图，保GUID、源字节和Importer迁至同模块StaticTexture，不收入Selection图集。
+
+完整迁移映射：
+
+- 旧Asset路径：Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Progress.png
+- 新Asset路径：Assets/GameResource/Resources/UI/Module/UIFoundation/StaticTexture/BuiPilot/Progress.png
+- 旧Resources地址：UI/Module/UIFoundation/Atlas/BuiPilot/Progress
+- 新Resources地址：UI/Module/UIFoundation/StaticTexture/BuiPilot/Progress
+- 当前维护端迁移op：5f86835490bc40d2b23b28e17baaaafc；Sprite子资源ID、GUID、PNG/meta原字节由迁移服务核验。旧消费项目不自动执行，外部制作请求、拆串地址、存档/服务器内容是升级人工项，须按实际来源更新。
+
+全候选反查另外发现source3d-2p5d两个独有SceneUI图：UI_Main_EventBubble_Finish_Light（86×96，GUID777a94c00b07afe41bceb6a276f54375）与UI_Main_Event_Build_Bubble（60×70，GUIDca0477f23d921024db616bf1bf92a53c）。后者由EUIBaseBubbleItem的UnityEngine.UI.Image直接引用，前者为同目录事件气泡状态图，保留而不以未命中删除。属于场景UI气泡制作族，不是SpriteRenderer世界美术；计划在source3d正式Assets登记独立SceneUI事件气泡组，使用现有UI scanRoot，避免增加重叠根，不改变outputRoot。仅经正式Load/Save/Bump维护，不直接改快照。

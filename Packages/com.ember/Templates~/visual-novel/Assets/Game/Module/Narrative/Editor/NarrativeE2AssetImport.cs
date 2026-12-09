@@ -13,9 +13,11 @@ namespace Game.Narrative.Editor
         #region 内部方法
         private void OnPreprocessTexture()
         {
-            if (assetPath != "Assets/GameResource/Resources/UI/Module/Narrative/DynamicTexture/LastLight/Portraits/lin_smile.png" &&
-                assetPath != "Assets/GameResource/Resources/UI/Module/Narrative/DynamicTexture/LastLight/Backgrounds/rooftop_night.png") return;
+            string root = Ember.Resource.Editor.EmberArtRules.ResolveUIRoot() + "/Module/Narrative/DynamicTexture/LastLight/";
+            if (assetPath != root + "Portraits/lin_smile.png" && assetPath != root + "Backgrounds/rooftop_night.png") return;
             var importer = (TextureImporter)assetImporter;
+            // Existing authored metadata is never reset by an import callback.
+            if (!importer.importSettingsMissing) return;
             importer.textureType = TextureImporterType.Sprite; importer.spriteImportMode = SpriteImportMode.Single;
             importer.alphaIsTransparency = true; importer.mipmapEnabled = false; importer.maxTextureSize = 2048;
         }

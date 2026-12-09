@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6e99800cc095f9a41b499a32d38dc5b7, type: 3}
+  m_Name: EmberArtResourceRules
+  m_EditorClassIdentifier: Ember.Resource.Editor::Ember.Resource.Editor.EmberArtResourceRules
+  schemaVersion: 1
+  outputRoot:
+    path: Assets/GameResource/Resources/UI
+    guid: 2d1b093971edaf1499c5cb9cc0615819
+  sampleRoot:
+    path: Assets/GameResource/Samples
+    guid: a1dda464e1e9b294897e648ef1f42332
+  scanRoots:
+  - path: Assets/GameResource/Resources/UI
+    guid: 2d1b093971edaf1499c5cb9cc0615819
+  - path: Assets/GameResource/Samples
+    guid: a1dda464e1e9b294897e648ef1f42332
+  atlasGroups:
+  - owner: base
+    group: Controls
+    lifetime: shared UI session
+    folder:
+      path: Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight
+      guid: 87124bd14b3c6f144911826a6332782b
+    atlasPath: 
+    sourceSizeWarning: 512
+    allowOversize: 0
+    delivery: 0
+  - owner: base
+    group: Navigation
+    lifetime: shared UI session
+    folder:
+      path: Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot
+      guid: c2e813084ea0b41419f107c2290a9fcd
+    atlasPath: 
+    sourceSizeWarning: 512
+    allowOversize: 0
+    delivery: 0
+  - owner: base
+    group: Settings
+    lifetime: settings page
+    folder:
+      path: Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings
+      guid: 51903f6ddf9b7034793a449b6932746f
+    atlasPath: 
+    sourceSizeWarning: 512
+    allowOversize: 0
+    delivery: 0
+  - owner: base
+    group: Backdrop
+    lifetime: shared UI session
+    folder:
+      path: Assets/GameResource/Resources/UI/Common/Atlas/Backdrop
+      guid: b10b134458c817f4fbe821a346feec60
+    atlasPath: 
+    sourceSizeWarning: 512
+    allowOversize: 0
+    delivery: 0
+  - owner: base
+    group: UIFoundationSelection
+    lifetime: Runtime option-row selection controls in a UIFoundation UI session
+    folder:
+      path: Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot
+      guid: 2c8ec8dee0874c24ca4f14088789cbda
+    atlasPath: 
+    sourceSizeWarning: 512
+    allowOversize: 0
+    delivery: 0
+  newAtlasMaxSize: 2048
+  newTextureMaxSize: 2048

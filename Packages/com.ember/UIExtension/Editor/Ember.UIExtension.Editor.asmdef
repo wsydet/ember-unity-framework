@@ -3,6 +3,8 @@
     "rootNamespace": "Ember.UIExtension.Editor",
     "references": [
         "Ember.Table.Runtime",
+        "Ember.Resource.Editor",
+        "Ember.Resource.Runtime",
         "Ember.Table.Editor",
         "Ember.Core.Runtime",
         "Ember.Core.Editor",

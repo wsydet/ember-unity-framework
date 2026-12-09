@@ -14,20 +14,12 @@ namespace Ember.UIExtension.Editor
     public static partial class EmberBuiService
     {
         #region 内部方法
-        private static void ImportImages(Input input,EmberBuiTargetEdit target)
+        private static void ImportImages(EmberBuiPlan plan, EmberBuiReceipt receipt, string receiptPath)
         {
-            foreach(var op in target.nodes.Where(n=>!string.IsNullOrEmpty(n.imagePath)&&n.operation!="preserve"))
+            foreach (var image in plan.imageImports)
             {
-                var resource=Get(input.nodes[op.nodeId],"resource");
-                if(!File.Exists(op.imagePath))
-                { Directory.CreateDirectory(Path.GetDirectoryName(op.imagePath)); File.Copy(ImageSource(input,resource),op.imagePath,false); }
-                AssetDatabase.ImportAsset(op.imagePath,ImportAssetOptions.ForceSynchronousImport);
-                var importer=(TextureImporter)AssetImporter.GetAtPath(op.imagePath);
-                importer.textureType=TextureImporterType.Sprite; importer.spriteImportMode=SpriteImportMode.Single;
-                importer.spritePixelsPerUnit=100; importer.mipmapEnabled=false; importer.alphaIsTransparency=true;
-                importer.textureCompression=TextureImporterCompression.Uncompressed; importer.filterMode=FilterMode.Bilinear;
-                importer.wrapMode=TextureWrapMode.Clamp; importer.npotScale=TextureImporterNPOTScale.None;
-                importer.maxTextureSize=4096; importer.spriteBorder=Border(resource); importer.SaveAndReimport();
+                Ember.Resource.Editor.EmberArtImportService.Apply(image);
+                receipt.imagesSaved.Add(image.path); Write(receiptPath, receipt);
             }
         }
         private static Vector4 Border(J resource)
@@ -85,19 +77,20 @@ namespace Ember.UIExtension.Editor
                     {
                         if(Get(node,"resource")==null)
                         {
-                            Require(S(Get(node,"source"),"resourceType")=="DynamicTexture" || S(Get(node,"resourceIntent"),"type")=="DynamicTexture" || node.ToJson().Contains("DynamicTexture"),"IMAGE_RESOURCE_UNRESOLVED");
-                            Require(transform.GetComponent<Image>(),"DYNAMIC_IMAGE_MISSING");
+                            Require(S(Get(node,"source"),"resourceType")=="DynamicTexture" || S(Get(node,"resourceIntent"),"type")=="DynamicTexture","IMAGE_RESOURCE_UNRESOLVED");
+                            Require(type=="RawImage"?transform.GetComponent<RawImage>():transform.GetComponent<Image>(),"DYNAMIC_IMAGE_MISSING");
                         }
                         else
                         {
-                            var sprite=SpriteFor(input,op,preview,temporary);
                             if(type=="RawImage")
                             {
                                 var raw=transform.GetComponent<RawImage>()??transform.gameObject.AddComponent<RawImage>();
-                                raw.texture=sprite.texture;raw.color=Color.white;raw.raycastTarget=false;
+                                raw.texture=preview?SpriteFor(input,op,true,temporary).texture:AssetDatabase.LoadAssetAtPath<Texture2D>(op.imagePath);
+                                raw.color=Color.white;raw.raycastTarget=false;
                             }
                             else
                             {
+                                var sprite=SpriteFor(input,op,preview,temporary);
                                 var image=transform.GetComponent<Image>()??transform.gameObject.AddComponent<EUIImageEx>();
                                 image.sprite=sprite;image.color=Color.white;
                                 if(image.type!=Image.Type.Filled)image.type=sprite.border==Vector4.zero?Image.Type.Simple:Image.Type.Sliced;

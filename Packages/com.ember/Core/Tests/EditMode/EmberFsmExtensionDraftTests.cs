@@ -13,6 +13,7 @@ namespace Ember.Core.Fsm.Tests
     {
         [UnityTest] public IEnumerator ExtensionDisablePreservesLayoutCandidateAndSerializableDraft()
         {
+            _blueprintScope ??= new EmberExtensionTestScope(EmberExtensionProject.FsmBlueprint);
             string path = EmberExtensionProject.ConfigurationPath;
             byte[] before = File.Exists(path) ? File.ReadAllBytes(path) : null;
             var config = EmberExtensionProject.CreateConfiguration(
@@ -24,7 +25,7 @@ namespace Ember.Core.Fsm.Tests
             {
                 // Establish this test's own access instead of borrowing the host template defaults.
                 File.WriteAllText(path, UnityEngine.JsonUtility.ToJson(config));
-                EmberConditionalMenu.Refresh();
+                EmberExtensionTestScope.Refresh();
                 AssetDatabase.CreateFolder("Assets", Path.GetFileName(folder));
                 AssetDatabase.CreateAsset(_graph, folder + "/Graph.asset");
                 foreach (var definition in _graph.Nodes.Select(n => n.Definition).Distinct()) AssetDatabase.AddObjectToAsset(definition, _graph);
@@ -33,12 +34,14 @@ namespace Ember.Core.Fsm.Tests
                 yield return null; window.PreviewLayout("all");
                 var candidate = typeof(EmberFsmBlueprintWindow).GetField("_layoutCandidate", flags).GetValue(window);
                 Assert.IsNotNull(candidate);
-                EmberExtensionProject.Save(new EmberExtensionProject.Configuration { enabled = System.Array.Empty<string>() });
+                yield return EmberExtensionTestScope.WaitForIdle();
+                EmberExtensionTestScope.Write(new EmberExtensionProject.Configuration { enabled = System.Array.Empty<string>() });
                 typeof(EmberFsmBlueprintWindow).GetMethod("RefreshTemplateAccess", flags).Invoke(window, null);
                 Assert.AreSame(candidate, typeof(EmberFsmBlueprintWindow).GetField("_layoutCandidate", flags).GetValue(window));
                 string draft = (string)typeof(EmberFsmBlueprintWindow).GetField("_extensionLayoutDraft", flags).GetValue(window);
                 Assert.IsNotEmpty(draft); Assert.IsFalse(window.ApplyLayoutPreview());
-                EmberExtensionProject.Save(config);
+                yield return EmberExtensionTestScope.WaitForIdle();
+                EmberExtensionTestScope.Write(config);
                 typeof(EmberFsmBlueprintWindow).GetMethod("RefreshTemplateAccess", flags).Invoke(window, null);
                 Assert.AreSame(candidate, typeof(EmberFsmBlueprintWindow).GetField("_layoutCandidate", flags).GetValue(window));
                 var restored = UnityEngine.ScriptableObject.CreateInstance<EmberFsmBlueprintWindow>();
@@ -56,7 +59,7 @@ namespace Ember.Core.Fsm.Tests
                 window?.Close();
                 if (AssetDatabase.IsValidFolder(folder)) AssetDatabase.DeleteAsset(folder);
                 if (before == null) File.Delete(path); else File.WriteAllBytes(path, before);
-                EmberConditionalMenu.Refresh();
+                EmberExtensionTestScope.Refresh();
             }
         }
     }

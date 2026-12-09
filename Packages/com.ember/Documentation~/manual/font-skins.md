@@ -81,7 +81,13 @@ Clear Dynamic Data On Build，避免 TMP 的全工程构建预处理清空包资
 
 创建项目库、或在字体皮肤窗口执行“保存配置并生成皮肤 / 字体枚举”，现在会调用
 `EmberWritableFonts.EnsureProjectFonts(catalog, outputFolder)`。默认输出：
-`Assets/GameResource/Resources/UI/Common/Fonts/EmberGenerated/<源GUID>/<源文件名>`。
+`Assets/GameResource/Resources/UI/Common/Fonts/EmberGenerated/<源文件名>`。
+文件名保留空格、扩展名和 ` SDF` 后缀，不再创建每源 GUID 子目录。
+生成副本的 `.meta` 通过 `AssetImporter.userData` 保存 `ember-font:<32位源GUID>`；
+CopyAsset 后覆盖源 userData，以 `WriteImportSettingsIfDirty` 持久化并由 Importer 读回验证，不进行整包重导。
+生成前扫描输出目录内 TMP_FontAsset，仅按源身份复用；多个同源副本会报告歧义，需人工决定保留对象，工具不任意选择或删除。
+同名被其他身份或未知身份占用时，改用 `<文件名去扩展名> (<源GUID前8位>).asset`；
+回退名仍被占用则抛出包含源路径、目标路径与身份的异常。无标记资产按未知身份处理，不按名称静默复用。
 同一源 GUID 在项目中共享一份资源；TTF 和许可证继续引用包内源，不重复复制。
 生成器复制字体及其 Atlas/材质子资源，递归重定向共享 fallback 和字重引用，保持皮肤/槽位 ID。
 Assets 中的字体若间接依赖包内共享 fallback 或字重，也会生成隔离副本；原 Assets 字体不被重写，循环引用按源身份复用。
@@ -90,6 +96,14 @@ Editor 动态缓存、构建清空及 Player 内存中的运行状态均由这�
 不额外手动销毁共享源材质/Atlas，不引入每帧刷新或第二套字体渲染器。
 
 已有工程定向迁移，先备份项目字体库与待迁移 Prefab：
+
+旧布局 `outputFolder/<源GUID>/<源文件名>` 在 GUID 能解析到真实源、文件名及源字体文件一致、
+副本材质/Atlas 确认为自有子资源时，通过 `AssetDatabase.MoveAsset` 迁到扁平目标并写身份标记。
+Catalog 已经引用旧生成副本时同样执行这一步，早于普通项目字体的直接返回；
+移动保留字体 GUID、材质/Atlas FileID 及 Prefab/Catalog 引用，不重写既有字库数据。
+同名冲突遵循上述短 GUID 回退；迁移后只删除已经验证为空的旧 GUID 目录。
+输出目录中的普通自有字体保持原位且不打标；无法确认来源的旧布局对象明确报告为人工处理项，不能猜测覆盖。
+再次执行不会重复移动、复制或写字体/meta。当前使用 userData 身份；没有证据表明导入覆盖该标记时，不引入 `.ember-fontmap.json`。
 
 ```csharp
 // Editor-only；先迁移库，再迁移指定目录内的固定字体/普通 TMP 引用。

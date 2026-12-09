@@ -11,6 +11,10 @@ namespace Ember.LevelAuthoring.Editor
     {
         #region 内部参数
         private static TileBase[] _usedTiles = Array.Empty<TileBase>();
+#if UNITY_INCLUDE_TESTS
+        /// <summary>测试专项：允许在编译/导入期间执行恢复；产品路径不设置。</summary>
+        internal static bool TestIgnoreBusy;
+#endif
         #endregion
         // --------------------------------------------------------
         #region 内部方法
@@ -41,8 +45,12 @@ namespace Ember.LevelAuthoring.Editor
 
         private static void RestoreLoadedTilemaps()
         {
-            if (EditorApplication.isCompiling || EditorApplication.isUpdating)
-                return;
+#if UNITY_INCLUDE_TESTS
+            // 测试运行期间切换 Build Profile 会留下永不结束的编译请求；真实门禁保持不变。
+            if (!TestIgnoreBusy && (EditorApplication.isCompiling || EditorApplication.isUpdating)) return;
+#else
+            if (EditorApplication.isCompiling || EditorApplication.isUpdating) return;
+#endif
             // 仅在等待就绪期间订阅。扫描前解除，后续帧不会重复遍历场景。
             EditorApplication.update -= RestoreLoadedTilemaps;
 

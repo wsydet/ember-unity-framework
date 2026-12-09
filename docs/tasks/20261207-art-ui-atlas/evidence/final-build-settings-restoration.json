@@ -1,0 +1,9 @@
+{
+  "path": "ProjectSettings/EditorBuildSettings.asset",
+  "restoredToInitialHeadBytes": true,
+  "sha256": "a0ae2f585f06b934fe3eb67ea9de3ebb11f8e8d5a42b1834f0687cde2fe11ac7",
+  "nativeScenesVerifiedRestoredBeforeDiskWrite": true,
+  "globalSaveUsed": false,
+  "dirtyCleared": false,
+  "reason": "Official template Load appended task-owned TopdownArena; exact unique diff removed after public API restored in-memory/global scene list"
+}

@@ -1,0 +1,253 @@
+{
+  "root": "G:/d.UnityProject/ember-unity-framework/Assets",
+  "missing": [
+    {
+      "path": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Checkmark.png",
+      "guid": "b4e75c0da65a4fc41a0a5d86290b7aac",
+      "consumers": [
+        {
+          "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Tables/ember_features.bytes",
+          "token": null,
+          "line": 0,
+          "review": "Binary/unreadable source: manual source-table and generator review required."
+        },
+        {
+          "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Tables/ember_feature_nodes.bytes",
+          "token": null,
+          "line": 0,
+          "review": "Binary/unreadable source: manual source-table and generator review required."
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUIDynamicOptionRowItem.prefab",
+          "token": "b4e75c0da65a4fc41a0a5d86290b7aac",
+          "line": 268,
+          "review": "Review actual loader/field; regenerate Catalog/Binding/table data through its owner service."
+        },
+        {
+          "path": "Assets/ThirdParty/Feel/MMFeedbacks/Demos/MMFeedbacksDemo/Lighting/LightingData.asset",
+          "token": null,
+          "line": 0,
+          "review": "Binary/unreadable source: manual source-table and generator review required."
+        },
+        {
+          "path": "Assets/ThirdParty/Feel/FeelDemosHDRP/Falcon/FalconHDRP/FeelFalconLightingData.asset",
+          "token": null,
+          "line": 0,
+          "review": "Binary/unreadable source: manual source-table and generator review required."
+        },
+        {
+          "path": "Assets/ThirdParty/Feel/MMTools/Demos/MMBezierLineRenderer/MMBezierLineRenderer/LightingData.asset",
+          "token": null,
+          "line": 0,
+          "review": "Binary/unreadable source: manual source-table and generator review required."
+        },
+        {
+          "path": "Assets/ThirdParty/Feel/MMTools/Demos/MMPrototypeTextures/MMPrototypeTexturesDemo/LightingData.asset",
+          "token": null,
+          "line": 0,
+          "review": "Binary/unreadable source: manual source-table and generator review required."
+        },
+        {
+          "path": "Assets/ThirdParty/Feel/FeelDemos/Tactical/Tactical/LightingData.asset",
+          "token": null,
+          "line": 0,
+          "review": "Binary/unreadable source: manual source-table and generator review required."
+        },
+        {
+          "path": "Assets/ThirdParty/Feel/FeelDemos/Blob/Lighting/LightingData.asset",
+          "token": null,
+          "line": 0,
+          "review": "Binary/unreadable source: manual source-table and generator review required."
+        },
+        {
+          "path": "Assets/ThirdParty/Feel/FeelDemos/Barbarians/Lighting/LightingData.asset",
+          "token": null,
+          "line": 0,
+          "review": "Binary/unreadable source: manual source-table and generator review required."
+        },
+        {
+          "path": "Assets/ThirdParty/Feel/MMTools/Demos/MMControls/MMControlsDemo/LightingData.asset",
+          "token": null,
+          "line": 0,
+          "review": "Binary/unreadable source: manual source-table and generator review required."
+        },
+        {
+          "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Tables/ember_feature_edges.bytes",
+          "token": null,
+          "line": 0,
+          "review": "Binary/unreadable source: manual source-table and generator review required."
+        },
+        {
+          "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Tables/ember_feature_parameters.bytes",
+          "token": null,
+          "line": 0,
+          "review": "Binary/unreadable source: manual source-table and generator review required."
+        },
+        {
+          "path": "Assets/ThirdParty/Feel/MMTools/Demos/MMTween/MMTweenPlotter/LightingData.asset",
+          "token": null,
+          "line": 0,
+          "review": "Binary/unreadable source: manual source-table and generator review required."
+        }
+      ]
+    },
+    {
+      "path": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Progress.png",
+      "guid": "689868554b75ffe41b86563ef4a1cce5",
+      "consumers": [
+        {
+          "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Tables/ember_features.bytes",
+          "token": null,
+          "line": 0,
+          "review": "Binary/unreadable source: manual source-table and generator review required."
+        },
+        {
+          "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Tables/ember_feature_nodes.bytes",
+          "token": null,
+          "line": 0,
+          "review": "Binary/unreadable source: manual source-table and generator review required."
+        },
+        {
+          "path": "Assets/ThirdParty/Feel/MMFeedbacks/Demos/MMFeedbacksDemo/Lighting/LightingData.asset",
+          "token": null,
+          "line": 0,
+          "review": "Binary/unreadable source: manual source-table and generator review required."
+        },
+        {
+          "path": "Assets/ThirdParty/Feel/FeelDemosHDRP/Falcon/FalconHDRP/FeelFalconLightingData.asset",
+          "token": null,
+          "line": 0,
+          "review": "Binary/unreadable source: manual source-table and generator review required."
+        },
+        {
+          "path": "Assets/ThirdParty/Feel/MMTools/Demos/MMBezierLineRenderer/MMBezierLineRenderer/LightingData.asset",
+          "token": null,
+          "line": 0,
+          "review": "Binary/unreadable source: manual source-table and generator review required."
+        },
+        {
+          "path": "Assets/ThirdParty/Feel/MMTools/Demos/MMPrototypeTextures/MMPrototypeTexturesDemo/LightingData.asset",
+          "token": null,
+          "line": 0,
+          "review": "Binary/unreadable source: manual source-table and generator review required."
+        },
+        {
+          "path": "Assets/ThirdParty/Feel/FeelDemos/Tactical/Tactical/LightingData.asset",
+          "token": null,
+          "line": 0,
+          "review": "Binary/unreadable source: manual source-table and generator review required."
+        },
+        {
+          "path": "Assets/ThirdParty/Feel/FeelDemos/Blob/Lighting/LightingData.asset",
+          "token": null,
+          "line": 0,
+          "review": "Binary/unreadable source: manual source-table and generator review required."
+        },
+        {
+          "path": "Assets/ThirdParty/Feel/FeelDemos/Barbarians/Lighting/LightingData.asset",
+          "token": null,
+          "line": 0,
+          "review": "Binary/unreadable source: manual source-table and generator review required."
+        },
+        {
+          "path": "Assets/ThirdParty/Feel/MMTools/Demos/MMControls/MMControlsDemo/LightingData.asset",
+          "token": null,
+          "line": 0,
+          "review": "Binary/unreadable source: manual source-table and generator review required."
+        },
+        {
+          "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Tables/ember_feature_edges.bytes",
+          "token": null,
+          "line": 0,
+          "review": "Binary/unreadable source: manual source-table and generator review required."
+        },
+        {
+          "path": "Assets/Game/Module/FeatureGateSkillFixture/Tests/Fixtures/Tables/ember_feature_parameters.bytes",
+          "token": null,
+          "line": 0,
+          "review": "Binary/unreadable source: manual source-table and generator review required."
+        },
+        {
+          "path": "Assets/ThirdParty/Feel/MMTools/Demos/MMTween/MMTweenPlotter/LightingData.asset",
+          "token": null,
+          "line": 0,
+          "review": "Binary/unreadable source: manual source-table and generator review required."
+        }
+      ]
+    }
+  ],
+  "preview": {
+    "schemaVersion": 1,
+    "scope": [
+      "Assets/GameResource/Resources/UI",
+      "Assets/GameResource/Samples"
+    ],
+    "fingerprint": "7b81bca4f98f778916bed304fd3728b3606ab1b1355d8089f11780e85a4f4c0d",
+    "mode": "update",
+    "pendingImports": [],
+    "allowedNewPaths": [],
+    "targets": [
+      {
+        "group": "base/Controls",
+        "folder": "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight",
+        "path": "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas",
+        "guid": "daa2ed02eb3b6004391a0e149863e3a2",
+        "members": [
+          "9ca62797a8a49a04192924281ef825b8:21300000",
+          "e774b82c37f7e7449bd995fbd5d64700:21300000"
+        ],
+        "retainedPackables": [
+          "87124bd14b3c6f144911826a6332782b:102900000"
+        ],
+        "invalidPackables": [],
+        "create": false
+      },
+      {
+        "group": "base/Navigation",
+        "folder": "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot",
+        "path": "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot/Ember_base_Navigation.spriteatlas",
+        "guid": "81fe34798f6268a4f829bec1134f8a47",
+        "members": [
+          "aec78816460aafa46b69bccb385caf83:21300000"
+        ],
+        "retainedPackables": [
+          "c2e813084ea0b41419f107c2290a9fcd:102900000"
+        ],
+        "invalidPackables": [],
+        "create": false
+      },
+      {
+        "group": "base/Settings",
+        "folder": "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings",
+        "path": "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas",
+        "guid": "dee90ee68bd31cb4a819ff5d9e9b4f31",
+        "members": [
+          "07f69c4b281f68548a44abe90b6c93fe:21300000",
+          "b67ffdff00f565a4db759a092f4ef067:21300000"
+        ],
+        "retainedPackables": [
+          "51903f6ddf9b7034793a449b6932746f:102900000"
+        ],
+        "invalidPackables": [],
+        "create": false
+      },
+      {
+        "group": "base/Backdrop",
+        "folder": "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop",
+        "path": "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop/Ember_base_Backdrop.spriteatlas",
+        "guid": "edc44c58638db6245869b4e00f5eef58",
+        "members": [
+          "bf91ea6c72ed3fe4fb6b4daf43c18731:21300000"
+        ],
+        "retainedPackables": [
+          "b10b134458c817f4fbe821a346feec60:102900000"
+        ],
+        "invalidPackables": [],
+        "create": false
+      }
+    ],
+    "issues": [],
+    "CanApply": true
+  },
+  "mvid": "ea8d23f4-f754-439e-b69f-c3d8c3ee21e2"
+}

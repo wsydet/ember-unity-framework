@@ -28,6 +28,18 @@ namespace Game.HiddenObject.Editor
         #endregion
         // --------------------------------------------------------
         #region 内部方法
+        private static TMP_FontAsset ResolveChineseFont()
+        {
+            var catalog = AssetDatabase.LoadAssetAtPath<EmberFontSkinCatalog>(
+                "Assets/GameResource/Resources/Config/FontSkins/EmberFontSkins.asset");
+            if (!catalog) throw new InvalidOperationException("缺少项目字体皮肤库，请先创建项目库。");
+            EmberWritableFonts.EnsureProjectFonts(catalog);
+            if (!catalog.TryGetFont(2, 1, out var font) || !font
+                || !AssetDatabase.GetAssetPath(font).StartsWith("Assets/", StringComparison.Ordinal))
+                throw new InvalidOperationException("项目字体库缺少钉钉皮肤的正文字体（皮肤 2 / 槽位 1）。");
+            return font;
+        }
+
         private static RectTransform Rect(string name,Transform parent,float x,float y,float w,float h)
         {
             var go=new GameObject(name,typeof(RectTransform));var rt=go.GetComponent<RectTransform>();rt.SetParent(parent,false);
@@ -177,7 +189,7 @@ namespace Game.HiddenObject.Editor
         public static object LayoutAndBind()
         {
             if(!HiddenObjectAuthoringWindow.Allowed)throw new InvalidOperationException("UI制作门禁未满足");
-            _font=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/GameResource/Resources/UI/Common/Fonts/EmberGenerated/a32ba8ab7d4aa814e8b5f0a267b29b42/DingTalk-JinBuTi SDF.asset");
+            _font=ResolveChineseFont();
             if(_font==null)throw new InvalidOperationException("缺少正式共享中文字体");
             foreach(var item in ITEMS)Layout("EUIHiddenObject"+item+"Item",true);
             foreach(var page in PAGES)Layout("EUIHiddenObject"+page+"Page",false);
@@ -189,7 +201,7 @@ namespace Game.HiddenObject.Editor
             const string path=COMMON+"EUISettingPage.prefab";var root=PrefabUtility.LoadPrefabContents(path);
             try
             {
-                _font=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/GameResource/Resources/UI/Common/Fonts/EmberGenerated/a32ba8ab7d4aa814e8b5f0a267b29b42/DingTalk-JinBuTi SDF.asset");
+                _font=ResolveChineseFont();
                 _root=root;var binding=root.GetComponent<EUIBinding>();_entries=EUIBindingEditorUtility.GetBindingSnapshot(binding).Entries;
                 root.GetComponent<CanvasScaler>().referenceResolution=new Vector2(1280,720);root.GetComponent<CanvasScaler>().matchWidthOrHeight=1;
                 var panel=root.transform.Find("Animator/EUISafeArea/Center/PanelBg");

@@ -26,6 +26,7 @@ namespace Ember.LevelAuthoring.Tests
         private static void QueueLifecycleRestore()
         {
             var type = typeof(EmberTerrainEditing).Assembly.GetType("Ember.LevelAuthoring.Editor.EmberTerrainCacheLifecycle", true);
+            type.GetField("TestIgnoreBusy", BindingFlags.NonPublic | BindingFlags.Static)?.SetValue(null, true);
             type.GetMethod("OnScriptsReloaded", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, null);
         }
         #endregion
@@ -95,6 +96,10 @@ namespace Ember.LevelAuthoring.Tests
                 QueueLifecycleRestore();
                 yield return null;
                 yield return null;
+                double deadline = UnityEditor.EditorApplication.timeSinceStartup + 15;
+                while ((_map.GetSprite(Vector3Int.zero) == null || _map.GetSprite(Vector3Int.right) == null)
+                    && UnityEditor.EditorApplication.timeSinceStartup < deadline)
+                    yield return null;
                 Assert.IsNotNull(_map.GetSprite(Vector3Int.zero), "规则格应自动恢复");
                 Assert.IsNotNull(_map.GetSprite(Vector3Int.right), "fallback 格应自动恢复");
                 CollectionAssert.AreEqual(ruleVertices, _map.GetSprite(Vector3Int.zero).vertices);

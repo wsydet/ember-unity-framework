@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using Ember.LevelAuthoring.Editor;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -34,7 +35,7 @@ namespace Ember.LevelAuthoring.Tests
         #region 内部方法
         private static string EvidencePath(string name)
         {
-            string folder = Path.GetFullPath("docs/dev/level-object-resolution-20261027/gui");
+            string folder = Path.GetFullPath(".utmp/ember-test-evidence/level-object-resolution/gui");
             Directory.CreateDirectory(folder); return Path.Combine(folder, name);
         }
 
@@ -44,6 +45,8 @@ namespace Ember.LevelAuthoring.Tests
 
         private void OpenGui()
         {
+            _levelAdapter = new LevelAdapter();
+            EmberLevelAdapters.Register(_levelAdapter);
             _guiSnapshots.Clear();
             // 仅设置临时窗口的已有页签/搜索，保证所选对象按钮在可见区域。
             _window.GetType().GetField("_category", INSTANCE).SetValue(_window, 3);

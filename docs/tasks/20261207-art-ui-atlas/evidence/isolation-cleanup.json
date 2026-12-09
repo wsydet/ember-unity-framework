@@ -1,0 +1,14 @@
+{
+  "task": "20261207-art-ui-atlas",
+  "root": "G:\\d.UnityProject\\ember-unity-framework\\.utmp\\ember-workflow\\20261207-art-ui-atlas\\validation-project",
+  "verifiedNoReparse": true,
+  "ownedProcess70276": "already_exited_verified_elevated_CIM",
+  "files": 16809,
+  "bytes": 1964943993.0,
+  "deleted": true,
+  "verifiedAbsent": true,
+  "utc": "2026-12-07T08:24:10.6457919Z",
+  "playerBuilt": false,
+  "playerRun": false,
+  "reason": "User canceled isolated/consumer verification and explicitly requested deletion"
+}

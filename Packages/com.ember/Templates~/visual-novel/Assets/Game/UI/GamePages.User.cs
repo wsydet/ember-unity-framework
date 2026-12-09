@@ -41,28 +41,28 @@ namespace Game.UI
         public static readonly EUIPageDef EUIAlertPage = new("Assets/GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUIAlertPage.prefab", UILayer.Popup, PageType.Popup);
 
         /// <summary>EUIBuiCandidateDynamicListPage 页面</summary>
-        public static readonly EUIPageDef EUIBuiCandidateDynamicListPage = new("Assets/GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUIBuiCandidateDynamicListPage.prefab", UILayer.Normal, PageType.MainPage);
+        public static readonly EUIPageDef EUIBuiCandidateDynamicListPage = new("Assets/GameResource/Samples/UIFoundation/BuiCandidates/Prefabs/EUIBuiCandidateDynamicListPage.prefab", UILayer.Normal, PageType.MainPage);
 
         /// <summary>EUIBuiCandidateMainPage 页面</summary>
-        public static readonly EUIPageDef EUIBuiCandidateMainPage = new("Assets/GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUIBuiCandidateMainPage.prefab", UILayer.Normal, PageType.MainPage);
+        public static readonly EUIPageDef EUIBuiCandidateMainPage = new("Assets/GameResource/Samples/UIFoundation/BuiCandidates/Prefabs/EUIBuiCandidateMainPage.prefab", UILayer.Normal, PageType.MainPage);
 
         /// <summary>EUIConfirmPage 页面</summary>
         public static readonly EUIPageDef EUIConfirmPage = new("Assets/GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUIConfirmPage.prefab", UILayer.Popup, PageType.Popup);
 
         /// <summary>EUIDynamicListPage 页面</summary>
-        public static readonly EUIPageDef EUIDynamicListPage = new("Assets/GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUIDynamicListPage.prefab", UILayer.Normal, PageType.MainPage);
+        public static readonly EUIPageDef EUIDynamicListPage = new("Assets/GameResource/Samples/UIFoundation/DynamicList/Prefabs/EUIDynamicListPage.prefab", UILayer.Normal, PageType.MainPage);
 
         /// <summary>EUIExpandedLibraryPage 页面</summary>
-        public static readonly EUIPageDef EUIExpandedLibraryPage = new("Assets/GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUIExpandedLibraryPage.prefab", UILayer.Normal, PageType.MainPage);
+        public static readonly EUIPageDef EUIExpandedLibraryPage = new("Assets/GameResource/Samples/UIFoundation/Expanded/Prefabs/EUIExpandedLibraryPage.prefab", UILayer.Normal, PageType.MainPage);
 
         /// <summary>EUILibraryPopupPage 页面</summary>
-        public static readonly EUIPageDef EUILibraryPopupPage = new("Assets/GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUILibraryPopupPage.prefab", UILayer.Popup, PageType.Popup);
+        public static readonly EUIPageDef EUILibraryPopupPage = new("Assets/GameResource/Samples/UIFoundation/Library/Prefabs/EUILibraryPopupPage.prefab", UILayer.Popup, PageType.Popup);
 
         /// <summary>EUILibraryPreviewPage 页面</summary>
-        public static readonly EUIPageDef EUILibraryPreviewPage = new("Assets/GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUILibraryPreviewPage.prefab", UILayer.Normal, PageType.MainPage);
+        public static readonly EUIPageDef EUILibraryPreviewPage = new("Assets/GameResource/Samples/UIFoundation/Library/Prefabs/EUILibraryPreviewPage.prefab", UILayer.Normal, PageType.MainPage);
 
         /// <summary>EUIOwnershipExamplePage 页面</summary>
-        public static readonly EUIPageDef EUIOwnershipExamplePage = new("Assets/GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUIOwnershipExamplePage.prefab", UILayer.TopMost, PageType.FreePage, freePageSortingOrder: 30000);
+        public static readonly EUIPageDef EUIOwnershipExamplePage = new("Assets/GameResource/Samples/UIFoundation/Ownership/Prefabs/EUIOwnershipExamplePage.prefab", UILayer.TopMost, PageType.FreePage, freePageSortingOrder: 30000);
 
         /// <summary>EUISoftGlassAlertPage 页面</summary>
         public static readonly EUIPageDef EUISoftGlassAlertPage = new("Assets/GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUISoftGlassAlertPage.prefab", UILayer.Popup, PageType.Popup);
@@ -74,10 +74,10 @@ namespace Game.UI
         public static readonly EUIPageDef EUISoftGlassGMPage = new("Assets/GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUISoftGlassGMPage.prefab", UILayer.TopMost, PageType.FreePage, freePageSortingOrder: 30000);
 
         /// <summary>EUISoftGlassShowcasePage 页面</summary>
-        public static readonly EUIPageDef EUISoftGlassShowcasePage = new("Assets/GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUISoftGlassShowcasePage.prefab", UILayer.Normal, PageType.MainPage);
+        public static readonly EUIPageDef EUISoftGlassShowcasePage = new("Assets/GameResource/Samples/UIFoundation/SoftGlass/Prefabs/EUISoftGlassShowcasePage.prefab", UILayer.Normal, PageType.MainPage);
 
         /// <summary>EUISoftGlassExtensionExamplePage 页面</summary>
-        public static readonly EUIPageDef EUISoftGlassExtensionExamplePage = new("Assets/GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUISoftGlassExtensionExamplePage.prefab", UILayer.Normal, PageType.MainPage);
+        public static readonly EUIPageDef EUISoftGlassExtensionExamplePage = new("Assets/GameResource/Samples/UIFoundation/SoftGlass/Prefabs/EUISoftGlassExtensionExamplePage.prefab", UILayer.Normal, PageType.MainPage);
 
     }
 }

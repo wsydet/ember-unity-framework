@@ -52,6 +52,8 @@ namespace Ember.UIExtension.Editor
                 }
                 foreach (var target in input.request.targets)
                     AnalyzeTarget(input, target, plan, plan.noChanges);
+                if (!plan.noChanges) AnalyzeAtlases(input, plan);
+                plan.artRulesFingerprint=Ember.Resource.Editor.EmberArtRules.ReadSnapshot().fingerprint;
                 plan.limitations.Add("ArialMT remains design identity. Existing fonts/materials/skin are retained; new static text uses the explicitly configured font. No Arial/TMP equivalence is claimed.");
                 plan.limitations.Add("No native Photoshop effects, mixed text runs, rotation, v4 adaptation, virtual/multi-template lists or arbitrary business-expression execution.");
                 plan.limitations.Add("Candidate creation does not migrate external consumers or delete the old asset. Existing object mappings and scoped nested-source replacement are explicit.");
@@ -72,9 +74,11 @@ namespace Ember.UIExtension.Editor
             CheckAccess(input.request); RequireIdle();
             if (plan.noChanges) return ReadReceipt(input.request);
             Preview(plan); // Validate all scoped edits before importing or saving any formal asset.
+            var atlasBoundary = plan.atlasPlan == null ? null : Ember.Resource.Editor.EmberAtlasService.PrepareImports(plan.atlasPlan);
             Require(!File.Exists(input.request.receiptPath), "RECEIPT_EXISTS: query/resume original operation");
             var receipt = new EmberBuiReceipt { requestPath = plan.requestPath, requestDigest = plan.requestDigest,
                 planDigest = plan.digest, status = "reserved", backupPath = ".utmp/EmberBui/" + plan.digest };
+            if (atlasBoundary != null) receipt.atlasOperationId = plan.digest + "-atlas";
             Directory.CreateDirectory(receipt.backupPath);
             foreach (var path in plan.writes.Where(File.Exists))
             {
@@ -84,6 +88,17 @@ namespace Ember.UIExtension.Editor
             Write(input.request.receiptPath, receipt);
             try
             {
+                receipt.status = "writing:images"; Write(input.request.receiptPath, receipt);
+                ImportImages(plan, receipt, input.request.receiptPath);
+                // No Prefab/code writes have happened yet. Only planned new images/meta may differ.
+                foreach (var state in plan.inputs) Require(StateMatches(state), "INPUT_CHANGED_DURING_IMPORT: " + state.path);
+                if (atlasBoundary != null)
+                {
+                    receipt.status = "writing:atlas"; Write(input.request.receiptPath, receipt);
+                    Ember.Resource.Editor.EmberAtlasService.ApplyImported(atlasBoundary, plan.packAtlases, receipt.atlasOperationId);
+                    CaptureAtlasReceipt(receipt);
+                    CaptureAfter(plan, receipt); Write(input.request.receiptPath, receipt);
+                }
                 foreach (var target in Ordered(input))
                 {
                     receipt.status = "writing:" + target.targetId; Write(input.request.receiptPath, receipt);
@@ -93,7 +108,6 @@ namespace Ember.UIExtension.Editor
                         Require(created.Success, "CREATE_FAILED: " + created.Error);
                         Require(created.PrefabPath == target.prefabPath, "CREATE_PATH_CHANGED");
                     }
-                    ImportImages(input, target);
                     var root = PrefabUtility.LoadPrefabContents(target.prefabPath);
                     try
                     {
@@ -114,6 +128,7 @@ namespace Ember.UIExtension.Editor
             catch (Exception e)
             {
                 receipt.error = e.ToString();
+                CaptureAtlasReceipt(receipt);
                 // A writing marker deliberately remains unknown; never replay a possibly saved mutation.
                 if (!receipt.status.StartsWith("writing:", StringComparison.Ordinal)) receipt.status = "partial";
                 CaptureAfter(plan, receipt);
@@ -138,6 +153,17 @@ namespace Ember.UIExtension.Editor
             receipt.status = "completed"; receipt.error = null;
             foreach (var state in receipt.after) state.sha256 = Hash(state.path);
             Write(request.receiptPath, receipt);
+            return receipt;
+        }
+
+        /// <summary>读取原请求及 Atlas 子操作回执；失败后先查询，不重新执行 Apply。</summary>
+        public static EmberBuiReceipt QueryReceipt(string requestPath)
+        {
+            SafePath(requestPath);
+            var request = JsonUtility.FromJson<EmberBuiRequest>(File.ReadAllText(requestPath));
+            var receipt = ReadReceipt(request);
+            Require(receipt != null && receipt.requestDigest == Hash(requestPath), "RECEIPT_REQUEST_CHANGED_OR_MISSING");
+            CaptureAtlasReceipt(receipt);
             return receipt;
         }
 
@@ -267,6 +293,18 @@ namespace Ember.UIExtension.Editor
         { SafePath(request.receiptPath); return File.Exists(request.receiptPath) ? JsonUtility.FromJson<EmberBuiReceipt>(File.ReadAllText(request.receiptPath)) : null; }
         private static void CaptureAfter(EmberBuiPlan plan, EmberBuiReceipt receipt)
         { receipt.after = plan.writes.Where(File.Exists).Select(p => new EmberBuiFileState { path = p, sha256 = Hash(p) }).ToList(); }
+        private static void CaptureAtlasReceipt(EmberBuiReceipt receipt)
+        {
+            if (string.IsNullOrEmpty(receipt.atlasOperationId)) return;
+            try
+            {
+                var child = Ember.Resource.Editor.EmberAtlasService.GetReceipt(receipt.atlasOperationId);
+                if (child == null) { receipt.atlasStatus = "not-started-or-unknown"; return; }
+                receipt.atlasStatus = child.status; receipt.atlasError = child.error;
+                receipt.atlasesSaved = child.saved.ToList(); receipt.atlasPacked = child.packed;
+            }
+            catch (Exception e) { receipt.atlasStatus = "receipt-unreadable"; receipt.atlasError = e.ToString(); }
+        }
         private static bool StateMatches(EmberBuiFileState state)
         {
             if(Hash(state.path)==state.sha256)return true;

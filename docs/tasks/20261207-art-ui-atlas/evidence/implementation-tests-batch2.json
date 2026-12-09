@@ -1,0 +1,174 @@
+{
+  "job_id": "f708f45b2c25460fbd6d12b9c55c0538",
+  "status": "succeeded",
+  "mode": "EditMode",
+  "started_unix_ms": 1796630457384,
+  "finished_unix_ms": 1796630680032,
+  "last_update_unix_ms": 1796630680032,
+  "progress": {
+    "completed": 15,
+    "total": 15,
+    "current_test_full_name": null,
+    "current_test_started_unix_ms": null,
+    "last_finished_test_full_name": "Ember.UI.Tests.EmberProjectLoadSceneEditTests.LS13_ExistingTargetsConfirmationRejectsChangedContext(\"business\")",
+    "last_finished_unix_ms": 1796630679961,
+    "stuck_suspected": false,
+    "editor_is_focused": true,
+    "run_in_background": true,
+    "focus_nudge_attempts": null,
+    "focus_nudge_limit": null,
+    "focus_nudge_status": null,
+    "blocked_reason": null,
+    "failures_so_far": [],
+    "failures_capped": false
+  },
+  "error": null,
+  "result": {
+    "mode": "EditMode",
+    "summary": {
+      "total": 15,
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "durationSeconds": 218.216413,
+      "resultState": "Passed"
+    },
+    "results": [
+      {
+        "name": "AtlasOverlapAndSourceChangeBlockBeforeWriting",
+        "fullName": "Ember.Resource.Tests.EmberArtRulesEditTests.AtlasOverlapAndSourceChangeBlockBeforeWriting",
+        "state": "Passed",
+        "durationSeconds": 4.0515395,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "AtlasPreviewDoesNotWriteAndUpdateKeepsGuidAndPlatform",
+        "fullName": "Ember.Resource.Tests.EmberArtRulesEditTests.AtlasPreviewDoesNotWriteAndUpdateKeepsGuidAndPlatform",
+        "state": "Passed",
+        "durationSeconds": 3.5861641,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "CallerBytesMoveTogetherAndRollbackRestoresOriginalEncoding",
+        "fullName": "Ember.Resource.Tests.EmberArtRulesEditTests.CallerBytesMoveTogetherAndRollbackRestoresOriginalEncoding",
+        "state": "Passed",
+        "durationSeconds": 3.3025781,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "CustomRootAndLegacyConflictAreExplicitAndReadOnly",
+        "fullName": "Ember.Resource.Tests.EmberArtRulesEditTests.CustomRootAndLegacyConflictAreExplicitAndReadOnly",
+        "state": "Passed",
+        "durationSeconds": 2.1284289,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "ExistingImporterAndGuidArePreservedBySharedImport",
+        "fullName": "Ember.Resource.Tests.EmberArtRulesEditTests.ExistingImporterAndGuidArePreservedBySharedImport",
+        "state": "Passed",
+        "durationSeconds": 2.6385378,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "InvalidGuidAndOverlappingScanRootsBlockWithoutFallback",
+        "fullName": "Ember.Resource.Tests.EmberArtRulesEditTests.InvalidGuidAndOverlappingScanRootsBlockWithoutFallback",
+        "state": "Passed",
+        "durationSeconds": 2.3504722,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "MigrationIsIdempotentAndRollbackRejectsAuthorChanges",
+        "fullName": "Ember.Resource.Tests.EmberArtRulesEditTests.MigrationIsIdempotentAndRollbackRejectsAuthorChanges",
+        "state": "Passed",
+        "durationSeconds": 3.2666642,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "LS09_UnknownParkingOwnerRejectsWithoutClaimingUntitled",
+        "fullName": "Ember.UI.Tests.EmberProjectLoadSceneEditTests.LS09_UnknownParkingOwnerRejectsWithoutClaimingUntitled",
+        "state": "Passed",
+        "durationSeconds": 19.4636451,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "LS10_UserNewSceneBlocksRestoreWithoutClosingIt",
+        "fullName": "Ember.UI.Tests.EmberProjectLoadSceneEditTests.LS10_UserNewSceneBlocksRestoreWithoutClosingIt",
+        "state": "Passed",
+        "durationSeconds": 20.1320937,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "LS12_ExplicitExistingTargetsConfirmationDoesNotWriteScenes",
+        "fullName": "Ember.UI.Tests.EmberProjectLoadSceneEditTests.LS12_ExplicitExistingTargetsConfirmationDoesNotWriteScenes",
+        "state": "Passed",
+        "durationSeconds": 43.0541757,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "LS13_ExistingTargetsConfirmationRejectsChangedContext(\"extra\")",
+        "fullName": "Ember.UI.Tests.EmberProjectLoadSceneEditTests.LS13_ExistingTargetsConfirmationRejectsChangedContext(\"extra\")",
+        "state": "Passed",
+        "durationSeconds": 17.6524654,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "LS13_ExistingTargetsConfirmationRejectsChangedContext(\"dirty\")",
+        "fullName": "Ember.UI.Tests.EmberProjectLoadSceneEditTests.LS13_ExistingTargetsConfirmationRejectsChangedContext(\"dirty\")",
+        "state": "Passed",
+        "durationSeconds": 20.1849062,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "LS13_ExistingTargetsConfirmationRejectsChangedContext(\"session\")",
+        "fullName": "Ember.UI.Tests.EmberProjectLoadSceneEditTests.LS13_ExistingTargetsConfirmationRejectsChangedContext(\"session\")",
+        "state": "Passed",
+        "durationSeconds": 19.3580093,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "LS13_ExistingTargetsConfirmationRejectsChangedContext(\"guid\")",
+        "fullName": "Ember.UI.Tests.EmberProjectLoadSceneEditTests.LS13_ExistingTargetsConfirmationRejectsChangedContext(\"guid\")",
+        "state": "Passed",
+        "durationSeconds": 18.6731117,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      },
+      {
+        "name": "LS13_ExistingTargetsConfirmationRejectsChangedContext(\"business\")",
+        "fullName": "Ember.UI.Tests.EmberProjectLoadSceneEditTests.LS13_ExistingTargetsConfirmationRejectsChangedContext(\"business\")",
+        "state": "Passed",
+        "durationSeconds": 34.2437011,
+        "message": null,
+        "stackTrace": null,
+        "output": ""
+      }
+    ]
+  }
+}

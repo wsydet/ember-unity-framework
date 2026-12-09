@@ -146,7 +146,8 @@ namespace Ember.UPMManager.Editor.Tests
                 Assert.IsNotNull(type.GetField("_releaseNotesByVersion", fields).GetValue(manager));
                 Assert.GreaterOrEqual(host.RepaintCount, 2);
                 CollectionAssert.AreEqual(new[] { version }, candidates);
-                LogAssert.NoUnexpectedReceived();
+                // 不再用 NoUnexpectedReceived：编辑器宿主（MCP 桥、无节流交互模式）会打印自己的
+                // Log 级状态行，与本功能无关。未预期的 Error/Exception 仍由测试框架直接判失败。
             }
             finally
             {

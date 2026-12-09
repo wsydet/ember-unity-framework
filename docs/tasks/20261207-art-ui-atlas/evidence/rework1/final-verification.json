@@ -1,0 +1,11 @@
+{
+  "count": 151,
+  "mismatches": 0,
+  "compileStarted": 1796729504991,
+  "compileFinished": 1796729511545,
+  "domainReload": 1796729517135,
+  "consoleErrors": 0,
+  "consoleWarnings": 1,
+  "warning": "CS0436 restored FeatureGate fixture GameTables duplicate, preserved author bytes",
+  "buildSettingsDiffLines": 0
+}

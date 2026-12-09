@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Ember.UPMManager.Editor;
+using Directory = Ember.UPMManager.Editor.EmberTemplateFileSystem.Directory;
 
 namespace Ember.Core.Editor
 {
@@ -11,12 +12,13 @@ namespace Ember.Core.Editor
     {
         #region 内部方法
         private static string[] PatchOutsidePaths(string projectRoot) => TemplateDirNames.Select(p => Path.Combine(projectRoot, "Assets", p) + ".meta")
-            .Concat(new[] { Path.Combine(projectRoot, "Assets/Ember.meta") }).ToArray();
+            .Concat(new[] { Path.Combine(projectRoot, "Assets/Ember.meta"),
+                Path.Combine(projectRoot, DeployedRecordsPath) + ".meta" }).ToArray();
         private static void ConfigurePatchProjection(EmberTemplateCommitOptions options,
             IReadOnlyList<TemplateTransactionTarget> targets, TemplatePatchPlan plan,
             TemplateInfo template, EmberAISkillInstaller.TemplatePreview skills)
         {
-            var expected = targets.Take(options.DataTargetCount)
+            var expected = targets
                 .Select(t => EmberTemplateRawTree.Capture(t.StagedPath)).ToArray();
             var sidecars = PatchOutsidePaths(plan.ProjectRoot);
             var outside = sidecars.Select(EmberTemplateRawTree.Capture).ToArray();
@@ -27,6 +29,21 @@ namespace Ember.Core.Editor
             {
                 source.Verify(plan.SourceAssets);
                 for (int i = 0; i < sidecars.Length; i++) outside[i].Verify(sidecars[i]);
+            }
+            void VerifyProjection()
+            {
+                var guids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                for (int i = 0; i < TemplateDirNames.Length; i++)
+                {
+                    string root = Path.Combine(plan.ProjectRoot, "Assets", TemplateDirNames[i]);
+                    projectedRoots[i].Verify(root);
+                    if (!Directory.Exists(root)) continue;
+                    if (!EmberTemplateInheritanceEngine.TryValidateTemplateAssets(root, out _, out string error))
+                        throw new InvalidDataException("Patch 最终数据投影校验失败：" + root + " " + error);
+                    foreach (string meta in Directory.GetFiles(root, "*.meta", SearchOption.AllDirectories))
+                        if (!guids.Add(ReadAssetGuid(meta)))
+                            throw new InvalidDataException("Patch 最终数据投影跨根 GUID 重复：" + meta);
+                }
             }
             options.ValidateOriginalData = (index, path) =>
             {
@@ -40,11 +57,21 @@ namespace Ember.Core.Editor
                 expected[index].Verify(path);
                 if (index != options.DataTargetCount - 1) return;
                 VerifyOutside();
-                for (int i = 0; i < TemplateDirNames.Length; i++)
-                    projectedRoots[i].Verify(Path.Combine(plan.ProjectRoot, "Assets", TemplateDirNames[i]));
-                if (!EmberTemplateInheritanceEngine.TryValidateTemplateAssets(
-                    Path.Combine(plan.ProjectRoot, "Assets"), out _, out string error))
-                    throw new InvalidDataException("Patch 最终数据投影校验失败：" + error);
+                VerifyProjection();
+            };
+            options.FinalValidation = () =>
+            {
+                VerifyOutside();
+                VerifyProjection();
+                for (int i = 0; i < targets.Count; i++) expected[i].Verify(targets[i].DestinationPath);
+                var record = ReadPatchDeploymentData(plan.ProjectRoot);
+                var active = ResolveActiveDeployment(record);
+                var baseline = UnityEngine.JsonUtility.FromJson<TemplateInfo>(
+                    Ember.UPMManager.Editor.EmberTemplateFileSystem.File.ReadAllText(
+                        Path.Combine(plan.ProjectRoot, DeploymentBaselinePath, "template.json")));
+                if (record.activeTemplateId != template.id || active.version != template.version || active.contentHash != template.contentHash
+                    || baseline.id != template.id || baseline.version != template.version || baseline.contentHash != template.contentHash)
+                    throw new InvalidDataException("Patch 部署记录/原稿基线身份不一致。");
                 EnsureStoredContentMatchesMetadata(template,
                     Path.Combine(plan.ProjectRoot, DeploymentBaselinePath, "Assets"), "Patch 最终基线");
             };

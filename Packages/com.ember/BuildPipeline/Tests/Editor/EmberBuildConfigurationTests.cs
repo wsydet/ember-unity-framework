@@ -101,9 +101,11 @@ namespace Ember.BuildPipeline.Editor.Tests
         [TestCase("{\"schemaVersion\":1,\"lastSuccessfulBuildNo\":\"9\"}")]
         public void IncompleteStateCannotSilentlyResetNumber(string text)
         {
-            string path = Path.Combine(EmberBuildStateStore.WorkRoot, "test-invalid-" + Guid.NewGuid().ToString("N") + ".json");
+            string root = Path.Combine(EmberBuildStateStore.WorkRoot, "test-invalid-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(root);
+            string path = Path.Combine(root, "state.json");
             try { File.WriteAllText(path, text); Assert.Throws<FormatException>(() => EmberBuildStateStore.LoadState(path)); Assert.That(File.ReadAllText(path), Is.EqualTo(text)); }
-            finally { File.Delete(path); }
+            finally { Directory.Delete(root, true); }
         }
     }
 }

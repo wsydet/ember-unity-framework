@@ -1,0 +1,11 @@
+{
+    "operationId": "2b038354eb5c4119a26244d4b72a9bc2",
+    "intent": "7d4d6de2642619421e4ca238d428547fbb470f7300a4ed24484f619f02e14045",
+    "status": "completed",
+    "error": "",
+    "saved": [
+        "Assets/GameResource/Resources/UI/Module/SceneUI/Atlas/EventBubbles/Ember_source3d-2p5d_SceneUIEventBubbles.spriteatlas"
+    ],
+    "packed": true,
+    "packRequested": true
+}

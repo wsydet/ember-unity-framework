@@ -1,0 +1,281 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"success\":true,\"message\":\"Test job status retrieved.\",\"error\":null,\"data\":{\"job_id\":\"ad52d9543b784f029992110ae0f3fb03\",\"status\":\"failed\",\"mode\":\"EditMode\",\"started_unix_ms\":1796730986209,\"finished_unix_ms\":1796731149595,\"last_update_unix_ms\":1796731149595,\"progress\":{\"completed\":24,\"total\":24,\"current_test_full_name\":null,\"current_test_started_unix_ms\":null,\"last_finished_test_full_name\":\"Ember.UI.Tests.EmberTemplateTransactionEditTests.CommitPreparedTargets_RollbackFailureShouldPreserveOriginalErrorAndBackups\",\"last_finished_unix_ms\":1796731149534,\"stuck_suspected\":false,\"editor_is_focused\":false,\"run_in_background\":true,\"focus_nudge_attempts\":null,\"focus_nudge_limit\":null,\"focus_nudge_status\":null,\"blocked_reason\":null,\"failures_so_far\":[{\"full_name\":\"Ember.UI.Tests.EmberTemplatePatchEditTests.PatchFinalAuxiliaryProjection_DetectsIncorrectPlacementAndRollsBack(\\\"record\\\")\",\"message\":\"  Expected string length 2127 but was 1715. Strings differ at index 399.\\r\\n  Expected: \\\"...\\\\\\\\EmberDeployedTemplates.json:ewogICAgImFjdGl2ZVRlbXBsYXRlS...\\\"\\r\\n  But was:  \\\"...\\\\\\\\EmberDeployedTemplates.json:e30=\\\\nF:\\\\\\\\Assets\\\\\\\\Game\\\\\\\\Local.txt...\\\"\\r\\n  ---------------------------------------------^\\r\\n\"},{\"full_name\":\"Ember.UI.Tests.EmberTemplatePatchEditTests.PatchFinalAuxiliaryProjection_DetectsIncorrectPlacementAndRollsBack(\\\"baseline\\\")\",\"message\":\"  Expected string length 2127 but was 1623. Strings differ at index 1620.\\r\\n  Expected: \\\"...plateBaseline~\\\\\\\\template.json:ewogICAgInNjaGVtYVZlcnNpb24iO...\\\"\\r\\n  But was:  \\\"...plateBaseline~\\\\\\\\template.json:e30=\\\"\\r\\n  ---------------------------------------------^\\r\\n\"}],\"failures_capped\":false},\"error\":null,\"result\":{\"mode\":\"EditMode\",\"summary\":{\"total\":24,\"passed\":22,\"failed\":2,\"skipped\":0,\"durationSeconds\":158.9444256,\"resultState\":\"Failed(Child)\"},\"results\":[{\"name\":\"PatchBusinessRootOrphanMeta_IsRejected(\\\"Game\\\")\",\"fullName\":\"Ember.UI.Tests.EmberTemplatePatchEditTests.PatchBusinessRootOrphanMeta_IsRejected(\\\"Game\\\")\",\"state\":\"Passed\",\"durationSeconds\":3.4873369,\"message\":null,\"stackTrace\":null,\"output\":\"\"},{\"name\":\"PatchBusinessRootOrphanMeta_IsRejected(\\\"Resources\\\")\",\"fullName\":\"Ember.UI.Tests.EmberTemplatePatchEditTests.PatchBusinessRootOrphanMeta_IsRejected(\\\"Resources\\\")\",\"state\":\"Passed\",\"durationSeconds\":3.4746447,\"message\":null,\"stackTrace\":null,\"output\":\"\"},{\"name\":\"PatchBusinessRootOrphanMeta_IsRejected(\\\"Ember/Editor\\\")\",\"fullName\":\"Ember.UI.Tests.EmberTemplatePatchEditTests.PatchBusinessRootOrphanMeta_IsRejected(\\\"Ember/Editor\\\")\",\"state\":\"Passed\",\"durationSeconds\":4.0351567,\"message\":null,\"stackTrace\":null,\"output\":\"\"},{\"name\":\"PatchBusinessRootOrphanMeta_IsRejected(\\\"Settings\\\")\",\"fullName\":\"Ember.UI.Tests.EmberTemplatePatchEditTests.PatchBusinessRootOrphanMeta_IsRejected(\\\"Settings\\\")\",\"state\":\"Passed\",\"durationSeconds\":3.4517111,\"message\":null,\"stackTrace\":null,\"output\":\"\"},{\"name\":\"PatchBusinessRootOrphanMeta_IsRejected(\\\"GameResource\\\")\",\"fullName\":\"Ember.UI.Tests.EmberTemplatePatchEditTests.PatchBusinessRootOrphanMeta_IsRejected(\\\"GameResource\\\")\",\"state\":\"Passed\",\"durationSeconds\":3.5471783,\"message\":null,\"stackTrace\":null,\"output\":\"\"},{\"name\":\"PatchCleanupFailure_ReturnsCommittedAndRetainsReceipt\",\"fullName\":\"Ember.UI.Tests.EmberTemplatePatchEditTests.PatchCleanupFailure_ReturnsCommittedAndRetainsReceipt\",\"state\":\"Passed\",\"durationSeconds\":7.0954695,\"message\":null,\"stackTrace\":null,\"output\":\"<color=#40D966><b>[EmberCore.Editor]</b></color> <color=#FFFFFF>模板已提交；事务备份清理失败，保留残留 [G:\\\\d.UnityProject\\\\ember-unity-framework\\\\Library\\\\EmberPatchTests-98606a7b713d4e75805975bb7ce8212b\\\\Project\\\\Temp\\\\EmberPatchApply-b1210b684e1741eb8dd1555ce462244a~\\\\Recovery~\\\\0\\\\0]：System.IO.IOException: cleanup-fault\\r\\n  at Ember.UI.Tests.EmberTemplatePatchEditTests+<>c.<PatchCleanupFailure_ReturnsCommittedAndRetainsReceipt>b__13_1 (Ember.Core.Editor.TemplateCommitPhase phase, System.Int32 logical, System.Int32 physical, System.String path) [0x0000f] in .\\\\Packages\\\\com.ember\\\\Tests\\\\EditMode\\\\EmberTemplatePatchCommitEditTests.cs:205 \\r\\n  at Ember.Core.Editor.EmberTemplateCommitPlanner.Hit (Ember.Core.Editor.TemplateCommitPhase phase, System.Int32 logical, System.Int32 physical, System.String path) [0x00022] in .\\\\Packages\\\\com.ember\\\\Core\\\\Editor\\\\EmberTemplateCommitPlanner.cs:380 \\r\\n  at Ember.Core.Editor.EmberTemplateTransaction.CommitPreparedTargetsCore (System.Collections.Generic.IReadOnlyList`1[T] targets, System.Action`1[T] faultInjector, Ember.Core.Editor.EmberTemplateCommitOptions options) [0x004e6] in .\\\\Packages\\\\com.ember\\\\Core\\\\Editor\\\\EmberTemplateTransaction.cs:317 </color>\\n<color=#888888><i>(at .\\\\Packages\\\\com.ember\\\\Core\\\\Editor\\\\EmberTemplateTransaction.cs:326)</i></color>\\r\\n<color=#40D966><b>[EmberCore.Editor]</b></color> <color=#FFFFFF>PreserveCommonDirectories logical=3, physical=4, commonDirectories=3, skippedRawFiles=3, dataFilesChanged=3, added=0, deleted=0, directoryNodes=0; </color>\\n<color=#888888><i>(at .\\\\Packages\\\\com.ember\\\\Core\\\\Editor\\\\EmberTemplateTransaction.cs:330)</i></color>\\r\\n\"},{\"name\":\"PatchDeploymentRecordMeta_DefaultWindowsCommitPreservesBytes(True)\",\"fullName\":\"Ember.UI.Tests.EmberTemplatePatchEditTests.PatchDeploymentRecordMeta_DefaultWindowsCommitPreservesBytes(True)\",\"state\":\"Passed\",\"durationSeconds\":7.5144805,\"message\":null,\"stackTrace\":null,\"output\":\"<color=#40D966><b>[EmberCore.Editor]</b></color> <color=#FFFFFF>PreserveCommonDirectories logical=3, physical=4, commonDirectories=3, skippedRawFiles=3, dataFilesChanged=3, added=0, deleted=0, directoryNodes=0; </color>\\n<color=#888888><i>(at .\\\\Packages\\\\com.ember\\\\Core\\\\Editor\\\\EmberTemplateTransaction.cs:330)</i></color>\\r\\n\"},{\"name\":\"PatchDeploymentRecordMeta_DefaultWindowsCommitPreservesBytes(False)\",\"fullName\":\"Ember.UI.Tests.EmberTemplatePatchEditTests.PatchDeploymentRecordMeta_DefaultWindowsCommitPreservesBytes(False)\",\"state\":\"Passed\",\"durationSeconds\":7.0855963,\"message\":null,\"stackTrace\":null,\"output\":\"<color=#40D966><b>[EmberCore.Editor]</b></color> <color=#FFFFFF>PreserveCommonDirectories logical=3, physical=4, commonDirectories=3, skippedRawFiles=3, dataFilesChanged=3, added=0, deleted=0, directoryNodes=0; </color>\\n<color=#888888><i>(at .\\\\Packages\\\\com.ember\\\\Core\\\\Editor\\\\EmberTemplateTransaction.cs:330)</i></color>\\r\\n\"},{\"name\":\"PatchFinalAuxiliaryProjection_DetectsIncorrectPlacementAndRollsBack(\\\"record\\\")\",\"fullName\":\"Ember.UI.Tests.EmberTemplatePatchEditTests.PatchFinalAuxiliaryProjection_DetectsIncorrectPlacementAndRollsBack(\\\"record\\\")\",\"state\":\"Failed\",\"durationSeconds\":7.8937986,\"message\":\"  Expected string length 2127 but was 1715. Strings differ at index 399.\\r\\n  Expected: \\\"...\\\\\\\\EmberDeployedTemplates.json:ewogICAgImFjdGl2ZVRlbXBsYXRlS...\\\"\\r\\n  But was:  \\\"...\\\\\\\\EmberDeployedTemplates.json:e30=\\\\nF:\\\\\\\\Assets\\\\\\\\Game\\\\\\\\Local.txt...\\\"\\r\\n  ---------------------------------------------^\\r\\n\",\"stackTrace\":\"at Ember.UI.Tests.EmberTemplatePatchEditTests.PatchFinalAuxiliaryProjection_DetectsIncorrectPlacementAndRollsBack (System.String kind) [0x00094] in .\\\\Packages\\\\com.ember\\\\Tests\\\\EditMode\\\\EmberTemplatePatchCommitEditTests.cs:93\\r\\n\",\"output\":\"Retained failed patch fixture: G:\\\\d.UnityProject\\\\ember-unity-framework\\\\Library\\\\EmberPatchTests-3ffb89bbc9e14ffca7c2a2929249090e\\r\\n\"},{\"name\":\"PatchFinalAuxiliaryProjection_DetectsIncorrectPlacementAndRollsBack(\\\"baseline\\\")\",\"fullName\":\"Ember.UI.Tests.EmberTemplatePatchEditTests.PatchFinalAuxiliaryProjection_DetectsIncorrectPlacementAndRollsBack(\\\"baseline\\\")\",\"state\":\"Failed\",\"durationSeconds\":7.2969383,\"message\":\"  Expected string length 2127 but was 1623. Strings differ at index 1620.\\r\\n  Expected: \\\"...plateBaseline~\\\\\\\\template.json:ewogICAgInNjaGVtYVZlcnNpb24iO...\\\"\\r\\n  But was:  \\\"...plateBaseline~\\\\\\\\template.json:e30=\\\"\\r\\n  ---------------------------------------------^\\r\\n\",\"stackTrace\":\"at Ember.UI.Tests.EmberTemplatePatchEditTests.PatchFinalAuxiliaryProjection_DetectsIncorrectPlacementAndRollsBack (System.String kind) [0x00094] in .\\\\Packages\\\\com.ember\\\\Tests\\\\EditMode\\\\EmberTemplatePatchCommitEditTests.cs:93\\r\\n\",\"output\":\"Retained failed patch fixture: G:\\\\d.UnityProject\\\\ember-unity-framework\\\\Library\\\\EmberPatchTests-bc60f93174ca4f25849931f19b124acd\\r\\n\"},{\"name\":\"PatchNineSkills_AuxiliaryFaultRollsBackBusinessBaselineRecordAndOwners(\\\"discovery\\\")\",\"fullName\":\"Ember.UI.Tests.EmberTemplatePatchEditTests.PatchNineSkills_AuxiliaryFaultRollsBackBusinessBaselineRecordAndOwners(\\\"discovery\\\")\",\"state\":\"Passed\",\"durationSeconds\":15.4925512,\"message\":null,\"stackTrace\":null,\"output\":\"<color=#40D966><b>[EmberCore.Editor]</b></color> <color=#a7f57a>模板技能已暂存；旧副本备份：G:\\\\d.UnityProject\\\\ember-unity-framework\\\\Library\\\\EmberPatchTests-f9e46270cf064ff8b7b0289cfec0f272\\\\Project\\\\.utmp\\\\ember-ai-skills\\\\77938fca41b942c981c7fb292dd6d217\\\\backup</color>\\n<color=#888888><i>(at .\\\\Packages\\\\com.ember\\\\Core\\\\Editor\\\\EmberProjectSetup.AISkills.cs:81)</i></color>\\r\\n<color=#40D966><b>[EmberCore.Editor]</b></color> <color=#a7f57a>模板技能已暂存；旧副本备份：G:\\\\d.UnityProject\\\\ember-unity-framework\\\\Library\\\\EmberPatchTests-f9e46270cf064ff8b7b0289cfec0f272\\\\Project\\\\.utmp\\\\ember-ai-skills\\\\a228969b6d6d4f7fb0dbcf9b5eec82fa\\\\backup</color>\\n<color=#888888><i>(at .\\\\Packages\\\\com.ember\\\\Core\\\\Editor\\\\EmberProjectSetup.AISkills.cs:81)</i></color>\\r\\n\"},{\"name\":\"PatchNineSkills_AuxiliaryFaultRollsBackBusinessBaselineRecordAndOwners(\\\"state\\\")\",\"fullName\":\"Ember.UI.Tests.EmberTemplatePatchEditTests.PatchNineSkills_AuxiliaryFaultRollsBackBusinessBaselineRecordAndOwners(\\\"state\\\")\",\"state\":\"Passed\",\"durationSeconds\":16.4302677,\"message\":null,\"stackTrace\":null,\"output\":\"<color=#40D966><b>[EmberCore.Editor]</b></color> <color=#a7f57a>模板技能已暂存；旧副本备份：G:\\\\d.UnityProject\\\\ember-unity-framework\\\\Library\\\\EmberPatchTests-b5b3fec12f9d4fbf82280a27af23e1e7\\\\Project\\\\.utmp\\\\ember-ai-skills\\\\f8b2ce79066a40009cc72c45b40e42d3\\\\backup</color>\\n<color=#888888><i>(at .\\\\Packages\\\\com.ember\\\\Core\\\\Editor\\\\EmberProjectSetup.AISkills.cs:81)</i></color>\\r\\n<color=#40D966><b>[EmberCore.Editor]</b></color> <color=#a7f57a>模板技能已暂存；旧副本备份：G:\\\\d.UnityProject\\\\ember-unity-framework\\\\Library\\\\EmberPatchTests-b5b3fec12f9d4fbf82280a27af23e1e7\\\\Project\\\\.utmp\\\\ember-ai-skills\\\\d3cbeb27299a46349da125b26ceb90b9\\\\backup</color>\\n<color=#888888><i>(at .\\\\Packages\\\\com.ember\\\\Core\\\\Editor\\\\EmberProjectSetup.AISkills.cs:81)</i></color>\\r\\n\"},{\"name\":\"PatchNineSkills_SuccessUsesOwnedStageAndOneConsistentIdentity\",\"fullName\":\"Ember.UI.Tests.EmberTemplatePatchEditTests.PatchNineSkills_SuccessUsesOwnedStageAndOneConsistentIdentity\",\"state\":\"Passed\",\"durationSeconds\":15.3871683,\"message\":null,\"stackTrace\":null,\"output\":\"<color=#40D966><b>[EmberCore.Editor]</b></color> <color=#a7f57a>模板技能已暂存；旧副本备份：G:\\\\d.UnityProject\\\\ember-unity-framework\\\\Library\\\\EmberPatchTests-8a247d79eb7f4d63a949e3b7795c97dd\\\\Project\\\\.utmp\\\\ember-ai-skills\\\\bc83fad1d6004ba3931de210b3a1e3ad\\\\backup</color>\\n<color=#888888><i>(at .\\\\Packages\\\\com.ember\\\\Core\\\\Editor\\\\EmberProjectSetup.AISkills.cs:81)</i></color>\\r\\n<color=#40D966><b>[EmberCore.Editor]</b></color> <color=#a7f57a>模板技能已暂存；旧副本备份：G:\\\\d.UnityProject\\\\ember-unity-framework\\\\Library\\\\EmberPatchTests-8a247d79eb7f4d63a949e3b7795c97dd\\\\Project\\\\.utmp\\\\ember-ai-skills\\\\07256c1ccd014a828934ecb4461f8c7c\\\\backup</color>\\n<color=#888888><i>(at .\\\\Packages\\\\com.ember\\\\Core\\\\Editor\\\\EmberProjectSetup.AISkills.cs:81)</i></color>\\r\\n<color=#40D966><b>[EmberCore.Editor]</b></color> <color=#FFFFFF>PreserveCommonDirectories logical=22, physical=32, commonDirectories=14, skippedRawFiles=25, dataFilesChanged=21, added=0, deleted=0, directoryNodes=0; </color>\\n<color=#888888><i>(at .\\\\Packages\\\\com.ember\\\\Core\\\\Editor\\\\EmberTemplateTransaction.cs:330)</i></color>\\r\\n\"},{\"name\":\"PatchProjectedGroupFault_RestoresOriginalBytesAndIdentity(\\\"data\\\")\",\"fullName\":\"Ember.UI.Tests.EmberTemplatePatchEditTests.PatchProjectedGroupFault_RestoresOriginalBytesAndIdentity(\\\"data\\\")\",\"state\":\"Passed\",\"durationSeconds\":7.3852906,\"message\":null,\"stackTrace\":null,\"output\":\"\"},{\"name\":\"PatchProjectedGroupFault_RestoresOriginalBytesAndIdentity(\\\"baseline\\\")\",\"fullName\":\"Ember.UI.Tests.EmberTemplatePatchEditTests.PatchProjectedGroupFault_RestoresOriginalBytesAndIdentity(\\\"baseline\\\")\",\"state\":\"Passed\",\"durationSeconds\":6.9710668,\"message\":null,\"stackTrace\":null,\"output\":\"\"},{\"name\":\"PatchProjectedGroupFault_RestoresOriginalBytesAndIdentity(\\\"record\\\")\",\"fullName\":\"Ember.UI.Tests.EmberTemplatePatchEditTests.PatchProjectedGroupFault_RestoresOriginalBytesAndIdentity(\\\"record\\\")\",\"state\":\"Passed\",\"durationSeconds\":7.4470529,\"message\":null,\"stackTrace\":null,\"output\":\"\"},{\"name\":\"PatchRawNewlineDrift_RejectsEvenWhenNormalizedHashIsSame(\\\"source\\\")\",\"fullName\":\"Ember.UI.Tests.EmberTemplatePatchEditTests.PatchRawNewlineDrift_RejectsEvenWhenNormalizedHashIsSame(\\\"source\\\")\",\"state\":\"Passed\",\"durationSeconds\":3.2889582,\"message\":null,\"stackTrace\":null,\"output\":\"\"},{\"name\":\"PatchRawNewlineDrift_RejectsEvenWhenNormalizedHashIsSame(\\\"project\\\")\",\"fullName\":\"Ember.UI.Tests.EmberTemplatePatchEditTests.PatchRawNewlineDrift_RejectsEvenWhenNormalizedHashIsSame(\\\"project\\\")\",\"state\":\"Passed\",\"durationSeconds\":3.417961,\"message\":null,\"stackTrace\":null,\"output\":\"\"},{\"name\":\"PatchRawNewlineDrift_RejectsEvenWhenNormalizedHashIsSame(\\\"baseline\\\")\",\"fullName\":\"Ember.UI.Tests.EmberTemplatePatchEditTests.PatchRawNewlineDrift_RejectsEvenWhenNormalizedHashIsSame(\\\"baseline\\\")\",\"state\":\"Passed\",\"durationSeconds\":3.4670468,\"message\":null,\"stackTrace\":null,\"output\":\"\"},{\"name\":\"PatchRawNewlineDrift_RejectsEvenWhenNormalizedHashIsSame(\\\"rootMeta\\\")\",\"fullName\":\"Ember.UI.Tests.EmberTemplatePatchEditTests.PatchRawNewlineDrift_RejectsEvenWhenNormalizedHashIsSame(\\\"rootMeta\\\")\",\"state\":\"Passed\",\"durationSeconds\":3.7807282,\"message\":null,\"stackTrace\":null,\"output\":\"\"},{\"name\":\"PatchRollbackOSRefusal_RetainsOwnedStageAndRecoveryReceipt\",\"fullName\":\"Ember.UI.Tests.EmberTemplatePatchEditTests.PatchRollbackOSRefusal_RetainsOwnedStageAndRecoveryReceipt\",\"state\":\"Passed\",\"durationSeconds\":7.092185,\"message\":null,\"stackTrace\":null,\"output\":\"\"},{\"name\":\"PatchUnchangedFileMutatedDuringCommit_FinalProjectionRejectsIt\",\"fullName\":\"Ember.UI.Tests.EmberTemplatePatchEditTests.PatchUnchangedFileMutatedDuringCommit_FinalProjectionRejectsIt\",\"state\":\"Passed\",\"durationSeconds\":7.0394133,\"message\":null,\"stackTrace\":null,\"output\":\"\"},{\"name\":\"CommitPreparedTargets_AllTargetsShouldReplaceTogether\",\"fullName\":\"Ember.UI.Tests.EmberTemplateTransactionEditTests.CommitPreparedTargets_AllTargetsShouldReplaceTogether\",\"state\":\"Passed\",\"durationSeconds\":3.1755367,\"message\":null,\"stackTrace\":null,\"output\":\"\"},{\"name\":\"CommitPreparedTargets_RollbackFailureShouldPreserveOriginalErrorAndBackups\",\"fullName\":\"Ember.UI.Tests.EmberTemplateTransactionEditTests.CommitPreparedTargets_RollbackFailureShouldPreserveOriginalErrorAndBackups\",\"state\":\"Passed\",\"durationSeconds\":3.2000532,\"message\":null,\"stackTrace\":null,\"output\":\"\"}]}},\"hint\":null}"
+    }
+  ],
+  "structuredContent": {
+    "result": {
+      "success": true,
+      "message": "Test job status retrieved.",
+      "error": null,
+      "data": {
+        "job_id": "ad52d9543b784f029992110ae0f3fb03",
+        "status": "failed",
+        "mode": "EditMode",
+        "started_unix_ms": 1796730986209,
+        "finished_unix_ms": 1796731149595,
+        "last_update_unix_ms": 1796731149595,
+        "progress": {
+          "completed": 24,
+          "total": 24,
+          "current_test_full_name": null,
+          "current_test_started_unix_ms": null,
+          "last_finished_test_full_name": "Ember.UI.Tests.EmberTemplateTransactionEditTests.CommitPreparedTargets_RollbackFailureShouldPreserveOriginalErrorAndBackups",
+          "last_finished_unix_ms": 1796731149534,
+          "stuck_suspected": false,
+          "editor_is_focused": false,
+          "run_in_background": true,
+          "focus_nudge_attempts": null,
+          "focus_nudge_limit": null,
+          "focus_nudge_status": null,
+          "blocked_reason": null,
+          "failures_so_far": [
+            {
+              "full_name": "Ember.UI.Tests.EmberTemplatePatchEditTests.PatchFinalAuxiliaryProjection_DetectsIncorrectPlacementAndRollsBack(\"record\")",
+              "message": "  Expected string length 2127 but was 1715. Strings differ at index 399.\r\n  Expected: \"...\\\\EmberDeployedTemplates.json:ewogICAgImFjdGl2ZVRlbXBsYXRlS...\"\r\n  But was:  \"...\\\\EmberDeployedTemplates.json:e30=\\nF:\\\\Assets\\\\Game\\\\Local.txt...\"\r\n  ---------------------------------------------^\r\n"
+            },
+            {
+              "full_name": "Ember.UI.Tests.EmberTemplatePatchEditTests.PatchFinalAuxiliaryProjection_DetectsIncorrectPlacementAndRollsBack(\"baseline\")",
+              "message": "  Expected string length 2127 but was 1623. Strings differ at index 1620.\r\n  Expected: \"...plateBaseline~\\\\template.json:ewogICAgInNjaGVtYVZlcnNpb24iO...\"\r\n  But was:  \"...plateBaseline~\\\\template.json:e30=\"\r\n  ---------------------------------------------^\r\n"
+            }
+          ],
+          "failures_capped": false
+        },
+        "error": null,
+        "result": {
+          "mode": "EditMode",
+          "summary": {
+            "total": 24,
+            "passed": 22,
+            "failed": 2,
+            "skipped": 0,
+            "durationSeconds": 158.9444256,
+            "resultState": "Failed(Child)"
+          },
+          "results": [
+            {
+              "name": "PatchBusinessRootOrphanMeta_IsRejected(\"Game\")",
+              "fullName": "Ember.UI.Tests.EmberTemplatePatchEditTests.PatchBusinessRootOrphanMeta_IsRejected(\"Game\")",
+              "state": "Passed",
+              "durationSeconds": 3.4873369,
+              "message": null,
+              "stackTrace": null,
+              "output": ""
+            },
+            {
+              "name": "PatchBusinessRootOrphanMeta_IsRejected(\"Resources\")",
+              "fullName": "Ember.UI.Tests.EmberTemplatePatchEditTests.PatchBusinessRootOrphanMeta_IsRejected(\"Resources\")",
+              "state": "Passed",
+              "durationSeconds": 3.4746447,
+              "message": null,
+              "stackTrace": null,
+              "output": ""
+            },
+            {
+              "name": "PatchBusinessRootOrphanMeta_IsRejected(\"Ember/Editor\")",
+              "fullName": "Ember.UI.Tests.EmberTemplatePatchEditTests.PatchBusinessRootOrphanMeta_IsRejected(\"Ember/Editor\")",
+              "state": "Passed",
+              "durationSeconds": 4.0351567,
+              "message": null,
+              "stackTrace": null,
+              "output": ""
+            },
+            {
+              "name": "PatchBusinessRootOrphanMeta_IsRejected(\"Settings\")",
+              "fullName": "Ember.UI.Tests.EmberTemplatePatchEditTests.PatchBusinessRootOrphanMeta_IsRejected(\"Settings\")",
+              "state": "Passed",
+              "durationSeconds": 3.4517111,
+              "message": null,
+              "stackTrace": null,
+              "output": ""
+            },
+            {
+              "name": "PatchBusinessRootOrphanMeta_IsRejected(\"GameResource\")",
+              "fullName": "Ember.UI.Tests.EmberTemplatePatchEditTests.PatchBusinessRootOrphanMeta_IsRejected(\"GameResource\")",
+              "state": "Passed",
+              "durationSeconds": 3.5471783,
+              "message": null,
+              "stackTrace": null,
+              "output": ""
+            },
+            {
+              "name": "PatchCleanupFailure_ReturnsCommittedAndRetainsReceipt",
+              "fullName": "Ember.UI.Tests.EmberTemplatePatchEditTests.PatchCleanupFailure_ReturnsCommittedAndRetainsReceipt",
+              "state": "Passed",
+              "durationSeconds": 7.0954695,
+              "message": null,
+              "stackTrace": null,
+              "output": "<color=#40D966><b>[EmberCore.Editor]</b></color> <color=#FFFFFF>模板已提交；事务备份清理失败，保留残留 [G:\\d.UnityProject\\ember-unity-framework\\Library\\EmberPatchTests-98606a7b713d4e75805975bb7ce8212b\\Project\\Temp\\EmberPatchApply-b1210b684e1741eb8dd1555ce462244a~\\Recovery~\\0\\0]：System.IO.IOException: cleanup-fault\r\n  at Ember.UI.Tests.EmberTemplatePatchEditTests+<>c.<PatchCleanupFailure_ReturnsCommittedAndRetainsReceipt>b__13_1 (Ember.Core.Editor.TemplateCommitPhase phase, System.Int32 logical, System.Int32 physical, System.String path) [0x0000f] in .\\Packages\\com.ember\\Tests\\EditMode\\EmberTemplatePatchCommitEditTests.cs:205 \r\n  at Ember.Core.Editor.EmberTemplateCommitPlanner.Hit (Ember.Core.Editor.TemplateCommitPhase phase, System.Int32 logical, System.Int32 physical, System.String path) [0x00022] in .\\Packages\\com.ember\\Core\\Editor\\EmberTemplateCommitPlanner.cs:380 \r\n  at Ember.Core.Editor.EmberTemplateTransaction.CommitPreparedTargetsCore (System.Collections.Generic.IReadOnlyList`1[T] targets, System.Action`1[T] faultInjector, Ember.Core.Editor.EmberTemplateCommitOptions options) [0x004e6] in .\\Packages\\com.ember\\Core\\Editor\\EmberTemplateTransaction.cs:317 </color>\n<color=#888888><i>(at .\\Packages\\com.ember\\Core\\Editor\\EmberTemplateTransaction.cs:326)</i></color>\r\n<color=#40D966><b>[EmberCore.Editor]</b></color> <color=#FFFFFF>PreserveCommonDirectories logical=3, physical=4, commonDirectories=3, skippedRawFiles=3, dataFilesChanged=3, added=0, deleted=0, directoryNodes=0; </color>\n<color=#888888><i>(at .\\Packages\\com.ember\\Core\\Editor\\EmberTemplateTransaction.cs:330)</i></color>\r\n"
+            },
+            {
+              "name": "PatchDeploymentRecordMeta_DefaultWindowsCommitPreservesBytes(True)",
+              "fullName": "Ember.UI.Tests.EmberTemplatePatchEditTests.PatchDeploymentRecordMeta_DefaultWindowsCommitPreservesBytes(True)",
+              "state": "Passed",
+              "durationSeconds": 7.5144805,
+              "message": null,
+              "stackTrace": null,
+              "output": "<color=#40D966><b>[EmberCore.Editor]</b></color> <color=#FFFFFF>PreserveCommonDirectories logical=3, physical=4, commonDirectories=3, skippedRawFiles=3, dataFilesChanged=3, added=0, deleted=0, directoryNodes=0; </color>\n<color=#888888><i>(at .\\Packages\\com.ember\\Core\\Editor\\EmberTemplateTransaction.cs:330)</i></color>\r\n"
+            },
+            {
+              "name": "PatchDeploymentRecordMeta_DefaultWindowsCommitPreservesBytes(False)",
+              "fullName": "Ember.UI.Tests.EmberTemplatePatchEditTests.PatchDeploymentRecordMeta_DefaultWindowsCommitPreservesBytes(False)",
+              "state": "Passed",
+              "durationSeconds": 7.0855963,
+              "message": null,
+              "stackTrace": null,
+              "output": "<color=#40D966><b>[EmberCore.Editor]</b></color> <color=#FFFFFF>PreserveCommonDirectories logical=3, physical=4, commonDirectories=3, skippedRawFiles=3, dataFilesChanged=3, added=0, deleted=0, directoryNodes=0; </color>\n<color=#888888><i>(at .\\Packages\\com.ember\\Core\\Editor\\EmberTemplateTransaction.cs:330)</i></color>\r\n"
+            },
+            {
+              "name": "PatchFinalAuxiliaryProjection_DetectsIncorrectPlacementAndRollsBack(\"record\")",
+              "fullName": "Ember.UI.Tests.EmberTemplatePatchEditTests.PatchFinalAuxiliaryProjection_DetectsIncorrectPlacementAndRollsBack(\"record\")",
+              "state": "Failed",
+              "durationSeconds": 7.8937986,
+              "message": "  Expected string length 2127 but was 1715. Strings differ at index 399.\r\n  Expected: \"...\\\\EmberDeployedTemplates.json:ewogICAgImFjdGl2ZVRlbXBsYXRlS...\"\r\n  But was:  \"...\\\\EmberDeployedTemplates.json:e30=\\nF:\\\\Assets\\\\Game\\\\Local.txt...\"\r\n  ---------------------------------------------^\r\n",
+              "stackTrace": "at Ember.UI.Tests.EmberTemplatePatchEditTests.PatchFinalAuxiliaryProjection_DetectsIncorrectPlacementAndRollsBack (System.String kind) [0x00094] in .\\Packages\\com.ember\\Tests\\EditMode\\EmberTemplatePatchCommitEditTests.cs:93\r\n",
+              "output": "Retained failed patch fixture: G:\\d.UnityProject\\ember-unity-framework\\Library\\EmberPatchTests-3ffb89bbc9e14ffca7c2a2929249090e\r\n"
+            },
+            {
+              "name": "PatchFinalAuxiliaryProjection_DetectsIncorrectPlacementAndRollsBack(\"baseline\")",
+              "fullName": "Ember.UI.Tests.EmberTemplatePatchEditTests.PatchFinalAuxiliaryProjection_DetectsIncorrectPlacementAndRollsBack(\"baseline\")",
+              "state": "Failed",
+              "durationSeconds": 7.2969383,
+              "message": "  Expected string length 2127 but was 1623. Strings differ at index 1620.\r\n  Expected: \"...plateBaseline~\\\\template.json:ewogICAgInNjaGVtYVZlcnNpb24iO...\"\r\n  But was:  \"...plateBaseline~\\\\template.json:e30=\"\r\n  ---------------------------------------------^\r\n",
+              "stackTrace": "at Ember.UI.Tests.EmberTemplatePatchEditTests.PatchFinalAuxiliaryProjection_DetectsIncorrectPlacementAndRollsBack (System.String kind) [0x00094] in .\\Packages\\com.ember\\Tests\\EditMode\\EmberTemplatePatchCommitEditTests.cs:93\r\n",
+              "output": "Retained failed patch fixture: G:\\d.UnityProject\\ember-unity-framework\\Library\\EmberPatchTests-bc60f93174ca4f25849931f19b124acd\r\n"
+            },
+            {
+              "name": "PatchNineSkills_AuxiliaryFaultRollsBackBusinessBaselineRecordAndOwners(\"discovery\")",
+              "fullName": "Ember.UI.Tests.EmberTemplatePatchEditTests.PatchNineSkills_AuxiliaryFaultRollsBackBusinessBaselineRecordAndOwners(\"discovery\")",
+              "state": "Passed",
+              "durationSeconds": 15.4925512,
+              "message": null,
+              "stackTrace": null,
+              "output": "<color=#40D966><b>[EmberCore.Editor]</b></color> <color=#a7f57a>模板技能已暂存；旧副本备份：G:\\d.UnityProject\\ember-unity-framework\\Library\\EmberPatchTests-f9e46270cf064ff8b7b0289cfec0f272\\Project\\.utmp\\ember-ai-skills\\77938fca41b942c981c7fb292dd6d217\\backup</color>\n<color=#888888><i>(at .\\Packages\\com.ember\\Core\\Editor\\EmberProjectSetup.AISkills.cs:81)</i></color>\r\n<color=#40D966><b>[EmberCore.Editor]</b></color> <color=#a7f57a>模板技能已暂存；旧副本备份：G:\\d.UnityProject\\ember-unity-framework\\Library\\EmberPatchTests-f9e46270cf064ff8b7b0289cfec0f272\\Project\\.utmp\\ember-ai-skills\\a228969b6d6d4f7fb0dbcf9b5eec82fa\\backup</color>\n<color=#888888><i>(at .\\Packages\\com.ember\\Core\\Editor\\EmberProjectSetup.AISkills.cs:81)</i></color>\r\n"
+            },
+            {
+              "name": "PatchNineSkills_AuxiliaryFaultRollsBackBusinessBaselineRecordAndOwners(\"state\")",
+              "fullName": "Ember.UI.Tests.EmberTemplatePatchEditTests.PatchNineSkills_AuxiliaryFaultRollsBackBusinessBaselineRecordAndOwners(\"state\")",
+              "state": "Passed",
+              "durationSeconds": 16.4302677,
+              "message": null,
+              "stackTrace": null,
+              "output": "<color=#40D966><b>[EmberCore.Editor]</b></color> <color=#a7f57a>模板技能已暂存；旧副本备份：G:\\d.UnityProject\\ember-unity-framework\\Library\\EmberPatchTests-b5b3fec12f9d4fbf82280a27af23e1e7\\Project\\.utmp\\ember-ai-skills\\f8b2ce79066a40009cc72c45b40e42d3\\backup</color>\n<color=#888888><i>(at .\\Packages\\com.ember\\Core\\Editor\\EmberProjectSetup.AISkills.cs:81)</i></color>\r\n<color=#40D966><b>[EmberCore.Editor]</b></color> <color=#a7f57a>模板技能已暂存；旧副本备份：G:\\d.UnityProject\\ember-unity-framework\\Library\\EmberPatchTests-b5b3fec12f9d4fbf82280a27af23e1e7\\Project\\.utmp\\ember-ai-skills\\d3cbeb27299a46349da125b26ceb90b9\\backup</color>\n<color=#888888><i>(at .\\Packages\\com.ember\\Core\\Editor\\EmberProjectSetup.AISkills.cs:81)</i></color>\r\n"
+            },
+            {
+              "name": "PatchNineSkills_SuccessUsesOwnedStageAndOneConsistentIdentity",
+              "fullName": "Ember.UI.Tests.EmberTemplatePatchEditTests.PatchNineSkills_SuccessUsesOwnedStageAndOneConsistentIdentity",
+              "state": "Passed",
+              "durationSeconds": 15.3871683,
+              "message": null,
+              "stackTrace": null,
+              "output": "<color=#40D966><b>[EmberCore.Editor]</b></color> <color=#a7f57a>模板技能已暂存；旧副本备份：G:\\d.UnityProject\\ember-unity-framework\\Library\\EmberPatchTests-8a247d79eb7f4d63a949e3b7795c97dd\\Project\\.utmp\\ember-ai-skills\\bc83fad1d6004ba3931de210b3a1e3ad\\backup</color>\n<color=#888888><i>(at .\\Packages\\com.ember\\Core\\Editor\\EmberProjectSetup.AISkills.cs:81)</i></color>\r\n<color=#40D966><b>[EmberCore.Editor]</b></color> <color=#a7f57a>模板技能已暂存；旧副本备份：G:\\d.UnityProject\\ember-unity-framework\\Library\\EmberPatchTests-8a247d79eb7f4d63a949e3b7795c97dd\\Project\\.utmp\\ember-ai-skills\\07256c1ccd014a828934ecb4461f8c7c\\backup</color>\n<color=#888888><i>(at .\\Packages\\com.ember\\Core\\Editor\\EmberProjectSetup.AISkills.cs:81)</i></color>\r\n<color=#40D966><b>[EmberCore.Editor]</b></color> <color=#FFFFFF>PreserveCommonDirectories logical=22, physical=32, commonDirectories=14, skippedRawFiles=25, dataFilesChanged=21, added=0, deleted=0, directoryNodes=0; </color>\n<color=#888888><i>(at .\\Packages\\com.ember\\Core\\Editor\\EmberTemplateTransaction.cs:330)</i></color>\r\n"
+            },
+            {
+              "name": "PatchProjectedGroupFault_RestoresOriginalBytesAndIdentity(\"data\")",
+              "fullName": "Ember.UI.Tests.EmberTemplatePatchEditTests.PatchProjectedGroupFault_RestoresOriginalBytesAndIdentity(\"data\")",
+              "state": "Passed",
+              "durationSeconds": 7.3852906,
+              "message": null,
+              "stackTrace": null,
+              "output": ""
+            },
+            {
+              "name": "PatchProjectedGroupFault_RestoresOriginalBytesAndIdentity(\"baseline\")",
+              "fullName": "Ember.UI.Tests.EmberTemplatePatchEditTests.PatchProjectedGroupFault_RestoresOriginalBytesAndIdentity(\"baseline\")",
+              "state": "Passed",
+              "durationSeconds": 6.9710668,
+              "message": null,
+              "stackTrace": null,
+              "output": ""
+            },
+            {
+              "name": "PatchProjectedGroupFault_RestoresOriginalBytesAndIdentity(\"record\")",
+              "fullName": "Ember.UI.Tests.EmberTemplatePatchEditTests.PatchProjectedGroupFault_RestoresOriginalBytesAndIdentity(\"record\")",
+              "state": "Passed",
+              "durationSeconds": 7.4470529,
+              "message": null,
+              "stackTrace": null,
+              "output": ""
+            },
+            {
+              "name": "PatchRawNewlineDrift_RejectsEvenWhenNormalizedHashIsSame(\"source\")",
+              "fullName": "Ember.UI.Tests.EmberTemplatePatchEditTests.PatchRawNewlineDrift_RejectsEvenWhenNormalizedHashIsSame(\"source\")",
+              "state": "Passed",
+              "durationSeconds": 3.2889582,
+              "message": null,
+              "stackTrace": null,
+              "output": ""
+            },
+            {
+              "name": "PatchRawNewlineDrift_RejectsEvenWhenNormalizedHashIsSame(\"project\")",
+              "fullName": "Ember.UI.Tests.EmberTemplatePatchEditTests.PatchRawNewlineDrift_RejectsEvenWhenNormalizedHashIsSame(\"project\")",
+              "state": "Passed",
+              "durationSeconds": 3.417961,
+              "message": null,
+              "stackTrace": null,
+              "output": ""
+            },
+            {
+              "name": "PatchRawNewlineDrift_RejectsEvenWhenNormalizedHashIsSame(\"baseline\")",
+              "fullName": "Ember.UI.Tests.EmberTemplatePatchEditTests.PatchRawNewlineDrift_RejectsEvenWhenNormalizedHashIsSame(\"baseline\")",
+              "state": "Passed",
+              "durationSeconds": 3.4670468,
+              "message": null,
+              "stackTrace": null,
+              "output": ""
+            },
+            {
+              "name": "PatchRawNewlineDrift_RejectsEvenWhenNormalizedHashIsSame(\"rootMeta\")",
+              "fullName": "Ember.UI.Tests.EmberTemplatePatchEditTests.PatchRawNewlineDrift_RejectsEvenWhenNormalizedHashIsSame(\"rootMeta\")",
+              "state": "Passed",
+              "durationSeconds": 3.7807282,
+              "message": null,
+              "stackTrace": null,
+              "output": ""
+            },
+            {
+              "name": "PatchRollbackOSRefusal_RetainsOwnedStageAndRecoveryReceipt",
+              "fullName": "Ember.UI.Tests.EmberTemplatePatchEditTests.PatchRollbackOSRefusal_RetainsOwnedStageAndRecoveryReceipt",
+              "state": "Passed",
+              "durationSeconds": 7.092185,
+              "message": null,
+              "stackTrace": null,
+              "output": ""
+            },
+            {
+              "name": "PatchUnchangedFileMutatedDuringCommit_FinalProjectionRejectsIt",
+              "fullName": "Ember.UI.Tests.EmberTemplatePatchEditTests.PatchUnchangedFileMutatedDuringCommit_FinalProjectionRejectsIt",
+              "state": "Passed",
+              "durationSeconds": 7.0394133,
+              "message": null,
+              "stackTrace": null,
+              "output": ""
+            },
+            {
+              "name": "CommitPreparedTargets_AllTargetsShouldReplaceTogether",
+              "fullName": "Ember.UI.Tests.EmberTemplateTransactionEditTests.CommitPreparedTargets_AllTargetsShouldReplaceTogether",
+              "state": "Passed",
+              "durationSeconds": 3.1755367,
+              "message": null,
+              "stackTrace": null,
+              "output": ""
+            },
+            {
+              "name": "CommitPreparedTargets_RollbackFailureShouldPreserveOriginalErrorAndBackups",
+              "fullName": "Ember.UI.Tests.EmberTemplateTransactionEditTests.CommitPreparedTargets_RollbackFailureShouldPreserveOriginalErrorAndBackups",
+              "state": "Passed",
+              "durationSeconds": 3.2000532,
+              "message": null,
+              "stackTrace": null,
+              "output": ""
+            }
+          ]
+        }
+      },
+      "hint": null
+    }
+  },
+  "isError": false
+}

@@ -17,6 +17,8 @@ description: 按 Ember UI 规范审查或整理消费项目的 UI 命名、代�
 
 从生成配置确定代码根和资源根，不硬编码某个项目的 UI 根。扫描范围内 Page/Item、骨架、公共库、变体与嵌套 Prefab，核对名称、Binding 角色、类名、ClassPath、实际脚本路径和页面注册。推荐名称不是批量重命名历史资产的依据；明确的问题修正，兼容名称保留并说明。
 
+若实际包具有公共美术服务，先读 `Documentation~/resource/art-and-atlas.md`，通过 `EmberArtRules.ReadSnapshot` 及 `EmberArtRulesMigration.Preview` 检查规则。读取旧规则不初始化asset；旧字段冲突、失效GUID或范围歧义先阻断。`EmberArtAudit.InspectConsumers` 只给候选，不证明拼接地址无消费者。资产迁移用 `EmberArtMigrationService.Preview/Apply`，已确认普通调用方字节同批提交，保留operationId/receipt；回退先PreviewRollback，作者改动不得覆盖。Binding/Catalog/表产物仍由正式服务生成。新预览对已完成GUID应no_change。图集检查与仅重打使用同一 `EmberAtlasService`，不重建有效图集，不默认整工程打包。
+
 逐项记录：原路径、GUID、目标路径、类别、实际用途、固定引用/动态选择、消费者、动态地址及修改位置、导入参数、来源和验证方法。图片尺寸从真实文件或导入资产读取。按使用方式分类：
 
 - Prefab 固定引用且适合集合打包的小图放 Atlas。

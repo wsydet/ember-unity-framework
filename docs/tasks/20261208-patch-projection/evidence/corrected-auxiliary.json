@@ -1,0 +1,74 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"success\":true,\"message\":\"Test job status retrieved.\",\"error\":null,\"data\":{\"job_id\":\"42baad67a6dd4cb2924dcae34812985f\",\"status\":\"succeeded\",\"mode\":\"EditMode\",\"started_unix_ms\":1796731205157,\"finished_unix_ms\":1796731224476,\"last_update_unix_ms\":1796731224476,\"progress\":{\"completed\":2,\"total\":2,\"current_test_full_name\":null,\"current_test_started_unix_ms\":null,\"last_finished_test_full_name\":\"Ember.UI.Tests.EmberTemplatePatchEditTests.PatchFinalAuxiliaryProjection_DetectsIncorrectPlacementAndRetainsRecovery(\\\"baseline\\\")\",\"last_finished_unix_ms\":1796731224425,\"stuck_suspected\":false,\"editor_is_focused\":false,\"run_in_background\":true,\"focus_nudge_attempts\":null,\"focus_nudge_limit\":null,\"focus_nudge_status\":null,\"blocked_reason\":null,\"failures_so_far\":[],\"failures_capped\":false},\"error\":null,\"result\":{\"mode\":\"EditMode\",\"summary\":{\"total\":2,\"passed\":2,\"failed\":0,\"skipped\":0,\"durationSeconds\":14.8483802,\"resultState\":\"Passed\"},\"results\":[{\"name\":\"PatchFinalAuxiliaryProjection_DetectsIncorrectPlacementAndRetainsRecovery(\\\"record\\\")\",\"fullName\":\"Ember.UI.Tests.EmberTemplatePatchEditTests.PatchFinalAuxiliaryProjection_DetectsIncorrectPlacementAndRetainsRecovery(\\\"record\\\")\",\"state\":\"Passed\",\"durationSeconds\":7.1206254,\"message\":null,\"stackTrace\":null,\"output\":\"\"},{\"name\":\"PatchFinalAuxiliaryProjection_DetectsIncorrectPlacementAndRetainsRecovery(\\\"baseline\\\")\",\"fullName\":\"Ember.UI.Tests.EmberTemplatePatchEditTests.PatchFinalAuxiliaryProjection_DetectsIncorrectPlacementAndRetainsRecovery(\\\"baseline\\\")\",\"state\":\"Passed\",\"durationSeconds\":7.3781327,\"message\":null,\"stackTrace\":null,\"output\":\"\"}]}},\"hint\":null}"
+    }
+  ],
+  "structuredContent": {
+    "result": {
+      "success": true,
+      "message": "Test job status retrieved.",
+      "error": null,
+      "data": {
+        "job_id": "42baad67a6dd4cb2924dcae34812985f",
+        "status": "succeeded",
+        "mode": "EditMode",
+        "started_unix_ms": 1796731205157,
+        "finished_unix_ms": 1796731224476,
+        "last_update_unix_ms": 1796731224476,
+        "progress": {
+          "completed": 2,
+          "total": 2,
+          "current_test_full_name": null,
+          "current_test_started_unix_ms": null,
+          "last_finished_test_full_name": "Ember.UI.Tests.EmberTemplatePatchEditTests.PatchFinalAuxiliaryProjection_DetectsIncorrectPlacementAndRetainsRecovery(\"baseline\")",
+          "last_finished_unix_ms": 1796731224425,
+          "stuck_suspected": false,
+          "editor_is_focused": false,
+          "run_in_background": true,
+          "focus_nudge_attempts": null,
+          "focus_nudge_limit": null,
+          "focus_nudge_status": null,
+          "blocked_reason": null,
+          "failures_so_far": [],
+          "failures_capped": false
+        },
+        "error": null,
+        "result": {
+          "mode": "EditMode",
+          "summary": {
+            "total": 2,
+            "passed": 2,
+            "failed": 0,
+            "skipped": 0,
+            "durationSeconds": 14.8483802,
+            "resultState": "Passed"
+          },
+          "results": [
+            {
+              "name": "PatchFinalAuxiliaryProjection_DetectsIncorrectPlacementAndRetainsRecovery(\"record\")",
+              "fullName": "Ember.UI.Tests.EmberTemplatePatchEditTests.PatchFinalAuxiliaryProjection_DetectsIncorrectPlacementAndRetainsRecovery(\"record\")",
+              "state": "Passed",
+              "durationSeconds": 7.1206254,
+              "message": null,
+              "stackTrace": null,
+              "output": ""
+            },
+            {
+              "name": "PatchFinalAuxiliaryProjection_DetectsIncorrectPlacementAndRetainsRecovery(\"baseline\")",
+              "fullName": "Ember.UI.Tests.EmberTemplatePatchEditTests.PatchFinalAuxiliaryProjection_DetectsIncorrectPlacementAndRetainsRecovery(\"baseline\")",
+              "state": "Passed",
+              "durationSeconds": 7.3781327,
+              "message": null,
+              "stackTrace": null,
+              "output": ""
+            }
+          ]
+        }
+      },
+      "hint": null
+    }
+  },
+  "isError": false
+}

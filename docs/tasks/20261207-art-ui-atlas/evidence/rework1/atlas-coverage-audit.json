@@ -1,0 +1,1034 @@
+{
+  "observedAt": "2026-12-08T11:22:06.619Z",
+  "templates": [
+    {
+      "id": "base",
+      "version": "0.13.6",
+      "groups": [
+        {
+          "owner": "base",
+          "group": "Controls",
+          "folder": "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight",
+          "declared": "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight",
+          "guid": "87124bd14b3c6f144911826a6332782b"
+        },
+        {
+          "owner": "base",
+          "group": "Navigation",
+          "folder": "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot",
+          "declared": "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot",
+          "guid": "c2e813084ea0b41419f107c2290a9fcd"
+        },
+        {
+          "owner": "base",
+          "group": "Settings",
+          "folder": "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings",
+          "declared": "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings",
+          "guid": "51903f6ddf9b7034793a449b6932746f"
+        },
+        {
+          "owner": "base",
+          "group": "Backdrop",
+          "folder": "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop",
+          "declared": "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop",
+          "guid": "b10b134458c817f4fbe821a346feec60"
+        },
+        {
+          "owner": "base",
+          "group": "UIFoundationSelection",
+          "folder": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot",
+          "declared": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot",
+          "guid": "2c8ec8dee0874c24ca4f14088789cbda"
+        }
+      ],
+      "candidates": [
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop/OverlayGradient.png",
+          "guid": "bf91ea6c72ed3fe4fb6b4daf43c18731",
+          "sprite": true,
+          "groups": [
+            "base/Backdrop"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop/Ember_base_Backdrop.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot/Surface.png",
+          "guid": "aec78816460aafa46b69bccb385caf83",
+          "sprite": true,
+          "groups": [
+            "base/Navigation"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot/Ember_base_Navigation.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/CloseBackground.png",
+          "guid": "b67ffdff00f565a4db759a092f4ef067",
+          "sprite": true,
+          "groups": [
+            "base/Settings"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Surface.png",
+          "guid": "07f69c4b281f68548a44abe90b6c93fe",
+          "sprite": true,
+          "groups": [
+            "base/Settings"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/RoundedSurface.png",
+          "guid": "e774b82c37f7e7449bd995fbd5d64700",
+          "sprite": true,
+          "groups": [
+            "base/Controls"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/RoundedSurfaceHiDPI.png",
+          "guid": "9ca62797a8a49a04192924281ef825b8",
+          "sprite": true,
+          "groups": [
+            "base/Controls"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Checkmark.png",
+          "guid": "b4e75c0da65a4fc41a0a5d86290b7aac",
+          "sprite": true,
+          "groups": [
+            "base/UIFoundationSelection"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Ember_base_UIFoundationSelection.spriteatlas"
+          ]
+        }
+      ],
+      "unassigned": [],
+      "multipleGroups": [],
+      "missingAtlasCoverage": [],
+      "multipleAtlasCoverage": [],
+      "nonSprite": []
+    },
+    {
+      "id": "hidden-object",
+      "version": "0.1.4",
+      "groups": [
+        {
+          "owner": "base",
+          "group": "Controls",
+          "folder": "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight",
+          "declared": "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight",
+          "guid": "87124bd14b3c6f144911826a6332782b"
+        },
+        {
+          "owner": "base",
+          "group": "Navigation",
+          "folder": "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot",
+          "declared": "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot",
+          "guid": "c2e813084ea0b41419f107c2290a9fcd"
+        },
+        {
+          "owner": "base",
+          "group": "Settings",
+          "folder": "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings",
+          "declared": "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings",
+          "guid": "51903f6ddf9b7034793a449b6932746f"
+        },
+        {
+          "owner": "base",
+          "group": "Backdrop",
+          "folder": "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop",
+          "declared": "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop",
+          "guid": "b10b134458c817f4fbe821a346feec60"
+        },
+        {
+          "owner": "base",
+          "group": "UIFoundationSelection",
+          "folder": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot",
+          "declared": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot",
+          "guid": "2c8ec8dee0874c24ca4f14088789cbda"
+        }
+      ],
+      "candidates": [
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop/OverlayGradient.png",
+          "guid": "bf91ea6c72ed3fe4fb6b4daf43c18731",
+          "sprite": true,
+          "groups": [
+            "base/Backdrop"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop/Ember_base_Backdrop.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot/Surface.png",
+          "guid": "aec78816460aafa46b69bccb385caf83",
+          "sprite": true,
+          "groups": [
+            "base/Navigation"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot/Ember_base_Navigation.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/CloseBackground.png",
+          "guid": "b67ffdff00f565a4db759a092f4ef067",
+          "sprite": true,
+          "groups": [
+            "base/Settings"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Surface.png",
+          "guid": "07f69c4b281f68548a44abe90b6c93fe",
+          "sprite": true,
+          "groups": [
+            "base/Settings"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/RoundedSurface.png",
+          "guid": "e774b82c37f7e7449bd995fbd5d64700",
+          "sprite": true,
+          "groups": [
+            "base/Controls"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/RoundedSurfaceHiDPI.png",
+          "guid": "9ca62797a8a49a04192924281ef825b8",
+          "sprite": true,
+          "groups": [
+            "base/Controls"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Checkmark.png",
+          "guid": "b4e75c0da65a4fc41a0a5d86290b7aac",
+          "sprite": true,
+          "groups": [
+            "base/UIFoundationSelection"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Ember_base_UIFoundationSelection.spriteatlas"
+          ]
+        }
+      ],
+      "unassigned": [],
+      "multipleGroups": [],
+      "missingAtlasCoverage": [],
+      "multipleAtlasCoverage": [],
+      "nonSprite": []
+    },
+    {
+      "id": "lane-defense-2d",
+      "version": "0.2.5",
+      "groups": [
+        {
+          "owner": "base",
+          "group": "Controls",
+          "folder": "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight",
+          "declared": "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight",
+          "guid": "87124bd14b3c6f144911826a6332782b"
+        },
+        {
+          "owner": "base",
+          "group": "Navigation",
+          "folder": "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot",
+          "declared": "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot",
+          "guid": "c2e813084ea0b41419f107c2290a9fcd"
+        },
+        {
+          "owner": "base",
+          "group": "Settings",
+          "folder": "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings",
+          "declared": "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings",
+          "guid": "51903f6ddf9b7034793a449b6932746f"
+        },
+        {
+          "owner": "base",
+          "group": "Backdrop",
+          "folder": "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop",
+          "declared": "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop",
+          "guid": "b10b134458c817f4fbe821a346feec60"
+        },
+        {
+          "owner": "base",
+          "group": "UIFoundationSelection",
+          "folder": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot",
+          "declared": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot",
+          "guid": "2c8ec8dee0874c24ca4f14088789cbda"
+        }
+      ],
+      "candidates": [
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop/OverlayGradient.png",
+          "guid": "bf91ea6c72ed3fe4fb6b4daf43c18731",
+          "sprite": true,
+          "groups": [
+            "base/Backdrop"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop/Ember_base_Backdrop.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot/Surface.png",
+          "guid": "aec78816460aafa46b69bccb385caf83",
+          "sprite": true,
+          "groups": [
+            "base/Navigation"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot/Ember_base_Navigation.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/CloseBackground.png",
+          "guid": "b67ffdff00f565a4db759a092f4ef067",
+          "sprite": true,
+          "groups": [
+            "base/Settings"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Surface.png",
+          "guid": "07f69c4b281f68548a44abe90b6c93fe",
+          "sprite": true,
+          "groups": [
+            "base/Settings"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/RoundedSurface.png",
+          "guid": "e774b82c37f7e7449bd995fbd5d64700",
+          "sprite": true,
+          "groups": [
+            "base/Controls"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/RoundedSurfaceHiDPI.png",
+          "guid": "9ca62797a8a49a04192924281ef825b8",
+          "sprite": true,
+          "groups": [
+            "base/Controls"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Checkmark.png",
+          "guid": "b4e75c0da65a4fc41a0a5d86290b7aac",
+          "sprite": true,
+          "groups": [
+            "base/UIFoundationSelection"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Ember_base_UIFoundationSelection.spriteatlas"
+          ]
+        }
+      ],
+      "unassigned": [],
+      "multipleGroups": [],
+      "missingAtlasCoverage": [],
+      "multipleAtlasCoverage": [],
+      "nonSprite": []
+    },
+    {
+      "id": "platformer-2d",
+      "version": "0.14.5",
+      "groups": [
+        {
+          "owner": "base",
+          "group": "Controls",
+          "folder": "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight",
+          "declared": "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight",
+          "guid": "87124bd14b3c6f144911826a6332782b"
+        },
+        {
+          "owner": "base",
+          "group": "Navigation",
+          "folder": "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot",
+          "declared": "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot",
+          "guid": "c2e813084ea0b41419f107c2290a9fcd"
+        },
+        {
+          "owner": "base",
+          "group": "Settings",
+          "folder": "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings",
+          "declared": "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings",
+          "guid": "51903f6ddf9b7034793a449b6932746f"
+        },
+        {
+          "owner": "base",
+          "group": "Backdrop",
+          "folder": "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop",
+          "declared": "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop",
+          "guid": "b10b134458c817f4fbe821a346feec60"
+        },
+        {
+          "owner": "base",
+          "group": "UIFoundationSelection",
+          "folder": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot",
+          "declared": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot",
+          "guid": "2c8ec8dee0874c24ca4f14088789cbda"
+        }
+      ],
+      "candidates": [
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop/OverlayGradient.png",
+          "guid": "bf91ea6c72ed3fe4fb6b4daf43c18731",
+          "sprite": true,
+          "groups": [
+            "base/Backdrop"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop/Ember_base_Backdrop.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot/Surface.png",
+          "guid": "aec78816460aafa46b69bccb385caf83",
+          "sprite": true,
+          "groups": [
+            "base/Navigation"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot/Ember_base_Navigation.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/CloseBackground.png",
+          "guid": "b67ffdff00f565a4db759a092f4ef067",
+          "sprite": true,
+          "groups": [
+            "base/Settings"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Surface.png",
+          "guid": "07f69c4b281f68548a44abe90b6c93fe",
+          "sprite": true,
+          "groups": [
+            "base/Settings"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/RoundedSurface.png",
+          "guid": "e774b82c37f7e7449bd995fbd5d64700",
+          "sprite": true,
+          "groups": [
+            "base/Controls"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/RoundedSurfaceHiDPI.png",
+          "guid": "9ca62797a8a49a04192924281ef825b8",
+          "sprite": true,
+          "groups": [
+            "base/Controls"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Checkmark.png",
+          "guid": "b4e75c0da65a4fc41a0a5d86290b7aac",
+          "sprite": true,
+          "groups": [
+            "base/UIFoundationSelection"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Ember_base_UIFoundationSelection.spriteatlas"
+          ]
+        }
+      ],
+      "unassigned": [],
+      "multipleGroups": [],
+      "missingAtlasCoverage": [],
+      "multipleAtlasCoverage": [],
+      "nonSprite": []
+    },
+    {
+      "id": "source3d-2p5d",
+      "version": "0.7.7",
+      "groups": [
+        {
+          "owner": "base",
+          "group": "Controls",
+          "folder": "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight",
+          "declared": "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight",
+          "guid": "87124bd14b3c6f144911826a6332782b"
+        },
+        {
+          "owner": "base",
+          "group": "Navigation",
+          "folder": "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot",
+          "declared": "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot",
+          "guid": "c2e813084ea0b41419f107c2290a9fcd"
+        },
+        {
+          "owner": "base",
+          "group": "Settings",
+          "folder": "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings",
+          "declared": "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings",
+          "guid": "51903f6ddf9b7034793a449b6932746f"
+        },
+        {
+          "owner": "base",
+          "group": "Backdrop",
+          "folder": "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop",
+          "declared": "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop",
+          "guid": "b10b134458c817f4fbe821a346feec60"
+        },
+        {
+          "owner": "base",
+          "group": "UIFoundationSelection",
+          "folder": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot",
+          "declared": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot",
+          "guid": "2c8ec8dee0874c24ca4f14088789cbda"
+        },
+        {
+          "owner": "source3d-2p5d",
+          "group": "SceneUIEventBubbles",
+          "folder": "Assets/GameResource/Resources/UI/Module/SceneUI/Atlas/EventBubbles",
+          "declared": "Assets/GameResource/Resources/UI/Module/SceneUI/Atlas/EventBubbles",
+          "guid": "a9d3cd2a54bbea148bfca5bfbc07e1c8"
+        }
+      ],
+      "candidates": [
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop/OverlayGradient.png",
+          "guid": "bf91ea6c72ed3fe4fb6b4daf43c18731",
+          "sprite": true,
+          "groups": [
+            "base/Backdrop"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop/Ember_base_Backdrop.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot/Surface.png",
+          "guid": "aec78816460aafa46b69bccb385caf83",
+          "sprite": true,
+          "groups": [
+            "base/Navigation"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot/Ember_base_Navigation.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/CloseBackground.png",
+          "guid": "b67ffdff00f565a4db759a092f4ef067",
+          "sprite": true,
+          "groups": [
+            "base/Settings"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Surface.png",
+          "guid": "07f69c4b281f68548a44abe90b6c93fe",
+          "sprite": true,
+          "groups": [
+            "base/Settings"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/RoundedSurface.png",
+          "guid": "e774b82c37f7e7449bd995fbd5d64700",
+          "sprite": true,
+          "groups": [
+            "base/Controls"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/RoundedSurfaceHiDPI.png",
+          "guid": "9ca62797a8a49a04192924281ef825b8",
+          "sprite": true,
+          "groups": [
+            "base/Controls"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Module/SceneUI/Atlas/EventBubbles/UI_Main_EventBubble_Finish_Light.png",
+          "guid": "777a94c00b07afe41bceb6a276f54375",
+          "sprite": true,
+          "groups": [
+            "source3d-2p5d/SceneUIEventBubbles"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Module/SceneUI/Atlas/EventBubbles/Ember_source3d-2p5d_SceneUIEventBubbles.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Module/SceneUI/Atlas/EventBubbles/UI_Main_Event_Build_Bubble.png",
+          "guid": "ca0477f23d921024db616bf1bf92a53c",
+          "sprite": true,
+          "groups": [
+            "source3d-2p5d/SceneUIEventBubbles"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Module/SceneUI/Atlas/EventBubbles/Ember_source3d-2p5d_SceneUIEventBubbles.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Checkmark.png",
+          "guid": "b4e75c0da65a4fc41a0a5d86290b7aac",
+          "sprite": true,
+          "groups": [
+            "base/UIFoundationSelection"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Ember_base_UIFoundationSelection.spriteatlas"
+          ]
+        }
+      ],
+      "unassigned": [],
+      "multipleGroups": [],
+      "missingAtlasCoverage": [],
+      "multipleAtlasCoverage": [],
+      "nonSprite": []
+    },
+    {
+      "id": "topdown-2d",
+      "version": "0.2.5",
+      "groups": [
+        {
+          "owner": "base",
+          "group": "Controls",
+          "folder": "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight",
+          "declared": "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight",
+          "guid": "87124bd14b3c6f144911826a6332782b"
+        },
+        {
+          "owner": "base",
+          "group": "Navigation",
+          "folder": "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot",
+          "declared": "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot",
+          "guid": "c2e813084ea0b41419f107c2290a9fcd"
+        },
+        {
+          "owner": "base",
+          "group": "Settings",
+          "folder": "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings",
+          "declared": "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings",
+          "guid": "51903f6ddf9b7034793a449b6932746f"
+        },
+        {
+          "owner": "base",
+          "group": "Backdrop",
+          "folder": "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop",
+          "declared": "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop",
+          "guid": "b10b134458c817f4fbe821a346feec60"
+        },
+        {
+          "owner": "base",
+          "group": "UIFoundationSelection",
+          "folder": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot",
+          "declared": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot",
+          "guid": "2c8ec8dee0874c24ca4f14088789cbda"
+        }
+      ],
+      "candidates": [
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop/OverlayGradient.png",
+          "guid": "bf91ea6c72ed3fe4fb6b4daf43c18731",
+          "sprite": true,
+          "groups": [
+            "base/Backdrop"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop/Ember_base_Backdrop.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot/Surface.png",
+          "guid": "aec78816460aafa46b69bccb385caf83",
+          "sprite": true,
+          "groups": [
+            "base/Navigation"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot/Ember_base_Navigation.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/CloseBackground.png",
+          "guid": "b67ffdff00f565a4db759a092f4ef067",
+          "sprite": true,
+          "groups": [
+            "base/Settings"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Surface.png",
+          "guid": "07f69c4b281f68548a44abe90b6c93fe",
+          "sprite": true,
+          "groups": [
+            "base/Settings"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/RoundedSurface.png",
+          "guid": "e774b82c37f7e7449bd995fbd5d64700",
+          "sprite": true,
+          "groups": [
+            "base/Controls"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/RoundedSurfaceHiDPI.png",
+          "guid": "9ca62797a8a49a04192924281ef825b8",
+          "sprite": true,
+          "groups": [
+            "base/Controls"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Checkmark.png",
+          "guid": "b4e75c0da65a4fc41a0a5d86290b7aac",
+          "sprite": true,
+          "groups": [
+            "base/UIFoundationSelection"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Ember_base_UIFoundationSelection.spriteatlas"
+          ]
+        }
+      ],
+      "unassigned": [],
+      "multipleGroups": [],
+      "missingAtlasCoverage": [],
+      "multipleAtlasCoverage": [],
+      "nonSprite": []
+    },
+    {
+      "id": "ui-game",
+      "version": "0.3.7",
+      "groups": [
+        {
+          "owner": "base",
+          "group": "Controls",
+          "folder": "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight",
+          "declared": "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight",
+          "guid": "87124bd14b3c6f144911826a6332782b"
+        },
+        {
+          "owner": "base",
+          "group": "Navigation",
+          "folder": "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot",
+          "declared": "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot",
+          "guid": "c2e813084ea0b41419f107c2290a9fcd"
+        },
+        {
+          "owner": "base",
+          "group": "Settings",
+          "folder": "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings",
+          "declared": "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings",
+          "guid": "51903f6ddf9b7034793a449b6932746f"
+        },
+        {
+          "owner": "base",
+          "group": "Backdrop",
+          "folder": "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop",
+          "declared": "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop",
+          "guid": "b10b134458c817f4fbe821a346feec60"
+        },
+        {
+          "owner": "base",
+          "group": "UIFoundationSelection",
+          "folder": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot",
+          "declared": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot",
+          "guid": "2c8ec8dee0874c24ca4f14088789cbda"
+        }
+      ],
+      "candidates": [
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop/OverlayGradient.png",
+          "guid": "bf91ea6c72ed3fe4fb6b4daf43c18731",
+          "sprite": true,
+          "groups": [
+            "base/Backdrop"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop/Ember_base_Backdrop.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot/Surface.png",
+          "guid": "aec78816460aafa46b69bccb385caf83",
+          "sprite": true,
+          "groups": [
+            "base/Navigation"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot/Ember_base_Navigation.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/CloseBackground.png",
+          "guid": "b67ffdff00f565a4db759a092f4ef067",
+          "sprite": true,
+          "groups": [
+            "base/Settings"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Surface.png",
+          "guid": "07f69c4b281f68548a44abe90b6c93fe",
+          "sprite": true,
+          "groups": [
+            "base/Settings"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/RoundedSurface.png",
+          "guid": "e774b82c37f7e7449bd995fbd5d64700",
+          "sprite": true,
+          "groups": [
+            "base/Controls"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/RoundedSurfaceHiDPI.png",
+          "guid": "9ca62797a8a49a04192924281ef825b8",
+          "sprite": true,
+          "groups": [
+            "base/Controls"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Checkmark.png",
+          "guid": "b4e75c0da65a4fc41a0a5d86290b7aac",
+          "sprite": true,
+          "groups": [
+            "base/UIFoundationSelection"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Ember_base_UIFoundationSelection.spriteatlas"
+          ]
+        }
+      ],
+      "unassigned": [],
+      "multipleGroups": [],
+      "missingAtlasCoverage": [],
+      "multipleAtlasCoverage": [],
+      "nonSprite": []
+    },
+    {
+      "id": "visual-novel",
+      "version": "0.23.5",
+      "groups": [
+        {
+          "owner": "base",
+          "group": "Controls",
+          "folder": "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight",
+          "declared": "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight",
+          "guid": "87124bd14b3c6f144911826a6332782b"
+        },
+        {
+          "owner": "base",
+          "group": "Navigation",
+          "folder": "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot",
+          "declared": "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot",
+          "guid": "c2e813084ea0b41419f107c2290a9fcd"
+        },
+        {
+          "owner": "base",
+          "group": "Settings",
+          "folder": "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings",
+          "declared": "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings",
+          "guid": "51903f6ddf9b7034793a449b6932746f"
+        },
+        {
+          "owner": "base",
+          "group": "Backdrop",
+          "folder": "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop",
+          "declared": "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop",
+          "guid": "b10b134458c817f4fbe821a346feec60"
+        },
+        {
+          "owner": "base",
+          "group": "UIFoundationSelection",
+          "folder": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot",
+          "declared": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot",
+          "guid": "2c8ec8dee0874c24ca4f14088789cbda"
+        }
+      ],
+      "candidates": [
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop/OverlayGradient.png",
+          "guid": "bf91ea6c72ed3fe4fb6b4daf43c18731",
+          "sprite": true,
+          "groups": [
+            "base/Backdrop"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop/Ember_base_Backdrop.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot/Surface.png",
+          "guid": "aec78816460aafa46b69bccb385caf83",
+          "sprite": true,
+          "groups": [
+            "base/Navigation"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot/Ember_base_Navigation.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/CloseBackground.png",
+          "guid": "b67ffdff00f565a4db759a092f4ef067",
+          "sprite": true,
+          "groups": [
+            "base/Settings"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Surface.png",
+          "guid": "07f69c4b281f68548a44abe90b6c93fe",
+          "sprite": true,
+          "groups": [
+            "base/Settings"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/RoundedSurface.png",
+          "guid": "e774b82c37f7e7449bd995fbd5d64700",
+          "sprite": true,
+          "groups": [
+            "base/Controls"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/RoundedSurfaceHiDPI.png",
+          "guid": "9ca62797a8a49a04192924281ef825b8",
+          "sprite": true,
+          "groups": [
+            "base/Controls"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas"
+          ]
+        },
+        {
+          "path": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Checkmark.png",
+          "guid": "b4e75c0da65a4fc41a0a5d86290b7aac",
+          "sprite": true,
+          "groups": [
+            "base/UIFoundationSelection"
+          ],
+          "atlases": [
+            "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Ember_base_UIFoundationSelection.spriteatlas"
+          ]
+        }
+      ],
+      "unassigned": [],
+      "multipleGroups": [],
+      "missingAtlasCoverage": [],
+      "multipleAtlasCoverage": [],
+      "nonSprite": []
+    }
+  ]
+}

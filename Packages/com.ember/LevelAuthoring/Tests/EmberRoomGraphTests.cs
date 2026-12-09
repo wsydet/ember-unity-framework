@@ -38,6 +38,7 @@ namespace Ember.LevelAuthoring.Tests
             { if (fail) yield return new EmberLevelDiagnostic("test.product", "injected product validation", EmberLevelSeverity.Error); }
         }
         private string _configPath, _config, _folder;
+        private EmberExtensionTestScope _extensions;
         private Adapter _adapter;
         private EmberRoomGraphTestAsset _asset;
         private IDisposable _registration;
@@ -45,10 +46,11 @@ namespace Ember.LevelAuthoring.Tests
         private static EmberRoomGraphNode Node(string id, Vector2 position = default) => new(id, id, position, new Vector2(270, 270),
             new[] { new EmberRoomGraphPort("in", new Vector2(0, .5f), Vector2.left, worldAnchor: Vector2.zero), new EmberRoomGraphPort("out", new Vector2(1, .5f), Vector2.right, worldAnchor: Vector2.zero) });
         private static EmberRoomGraphConnection Edge(string from = "a", string to = "b") => new(from, "out", to, "in");
-        [SetUp] public void Setup()
+        [UnitySetUp] public IEnumerator Setup()
         {
+            yield return EmberExtensionTestScope.WaitForIdle();
             _configPath = EmberExtensionProject.ConfigurationPath; _config = File.Exists(_configPath) ? File.ReadAllText(_configPath) : null;
-            EmberExtensionProject.Save(new EmberExtensionProject.Configuration { enabled = new[] { EmberExtensionProject.RoomGraph, EmberExtensionProject.FsmBlueprint, EmberExtensionProject.LevelTrial } });
+            _extensions = new EmberExtensionTestScope(EmberExtensionProject.RoomGraph, EmberExtensionProject.FsmBlueprint, EmberExtensionProject.LevelTrial);
             _folder = "Assets/__EmberRoomGraphTest_" + Guid.NewGuid().ToString("N"); AssetDatabase.CreateFolder("Assets", Path.GetFileName(_folder));
             _asset = ScriptableObject.CreateInstance<EmberRoomGraphTestAsset>(); AssetDatabase.CreateAsset(_asset, _folder + "/ExistingGraph.asset");
             _adapter = new Adapter(); _module = true;
@@ -59,8 +61,7 @@ namespace Ember.LevelAuthoring.Tests
         {
             _registration?.Dispose(); Undo.ClearAll();
             if (_folder != null) AssetDatabase.DeleteAsset(_folder);
-            if (_config == null) File.Delete(_configPath); else File.WriteAllText(_configPath, _config);
-            EmberConditionalMenu.Refresh();
+            _extensions?.Dispose(); _extensions = null;
         }
         [Test] public void ArbitraryPortsValidateWithoutTwelveSlotRestriction()
         { Assert.IsEmpty(EmberRoomGraphRules.Validate(new EmberRoomGraphSnapshot(new[] { Node("a"), Node("b") }, new[] { Edge() }, true, true))); Assert.AreEqual(12, EmberRoomGraphRules.TwelveSlotPreset().Length); }
@@ -100,7 +101,7 @@ namespace Ember.LevelAuthoring.Tests
             _adapter.fail = false; _asset.rooms[0].authoredWorldOrigin = Vector2.one;
             Assert.Throws<InvalidOperationException>(() => EmberRoomGraphService.ApplyLayout(_adapter.Id, _asset, EmberRoomGraphRules.Arrange(_adapter.Read(_asset)), revision));
         }
-        [Test] public void DisabledExtensionBlocksPublicApisAndOldWindowPreservesAssetAndDraft()
+        [UnityTest] public IEnumerator DisabledExtensionBlocksPublicApisAndOldWindowPreservesAssetAndDraft()
         {
             var window = ScriptableObject.CreateInstance<EmberRoomGraphWindow>();
             try
@@ -108,7 +109,8 @@ namespace Ember.LevelAuthoring.Tests
                 window.SetGraph(_asset, _adapter.Id); window.Arrange();
                 var fields = BindingFlags.NonPublic | BindingFlags.Instance;
                 var draft = EditorJsonUtility.ToJson(window);
-                EmberExtensionProject.Save(new EmberExtensionProject.Configuration { enabled = Array.Empty<string>() });
+                yield return EmberExtensionTestScope.WaitForIdle();
+                EmberExtensionTestScope.Write(new EmberExtensionProject.Configuration { enabled = Array.Empty<string>() });
                 Assert.IsFalse(window.HasAccess); Assert.IsFalse(EmberFsmBlueprintAccess.IsAvailable);
                 Assert.Throws<InvalidOperationException>(() => window.ApplyLayout());
                 Assert.Throws<InvalidOperationException>(() => EmberRoomGraphService.Read(_adapter.Id, _asset));
@@ -138,12 +140,13 @@ namespace Ember.LevelAuthoring.Tests
             public void RemoveConnection(UnityEngine.Object g, EmberRoomGraphConnection e) { }
             public IEnumerable<EmberLevelDiagnostic> Validate(UnityEngine.Object g) => Array.Empty<EmberLevelDiagnostic>();
         }
-        [Test] public void FormalConfigurationActuallyAddsAndRemovesMenusAndGuardsAuthoringApis()
+        [UnityTest] public IEnumerator FormalConfigurationActuallyAddsAndRemovesMenusAndGuardsAuthoringApis()
         {
+            yield return EmberExtensionTestScope.WaitForIdle();
             bool Exists(string path) => (bool)typeof(EditorApplication).Assembly.GetType("UnityEditor.Menu").GetMethod("MenuItemExists", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, new object[] { path });
             EmberConditionalMenu.Refresh();
             Assert.IsTrue(Exists(EmberRoomGraphService.MenuPath)); Assert.IsTrue(Exists(EmberFsmBlueprintAccess.MenuPath)); Assert.IsTrue(Exists("Ember/Level/2D 关卡工作台"));
-            EmberExtensionProject.Save(new EmberExtensionProject.Configuration { enabled = Array.Empty<string>() });
+            EmberExtensionTestScope.Write(new EmberExtensionProject.Configuration { enabled = Array.Empty<string>() });
             Assert.IsFalse(Exists(EmberRoomGraphService.MenuPath)); Assert.IsFalse(Exists(EmberFsmBlueprintAccess.MenuPath)); Assert.IsFalse(Exists("Ember/Level/2D 关卡工作台"));
             Assert.IsNull(EmberLevelAdapters.Get("topdown.level"));
             Assert.Throws<InvalidOperationException>(() => EmberLevelAssetService.Upsert<EmberRoomGraphTestAsset>(_folder + "/Rejected.asset", _ => { }));
@@ -157,6 +160,7 @@ namespace Ember.LevelAuthoring.Tests
         {
             string invalid = "{\"schemaVersion\":99,\"enabled\":[\"unknown.id\"]}";
             File.WriteAllText(_configPath, invalid);
+            EmberExtensionTestScope.Refresh();
             Assert.IsFalse(EmberExtensionProject.IsEnabled(EmberExtensionProject.RoomGraph));
             Assert.Throws<InvalidDataException>(() => EmberExtensionProject.Load());
             Assert.AreEqual(invalid, File.ReadAllText(_configPath));
@@ -187,8 +191,9 @@ namespace Ember.LevelAuthoring.Tests
             }
             finally { window.Close(); }
         }
-        [Test] public void DisabledExtensionKeepsOwnedTrialStopAndCleanupAvailable()
+        [UnityTest] public IEnumerator DisabledExtensionKeepsOwnedTrialStopAndCleanupAvailable()
         {
+            yield return EmberExtensionTestScope.WaitForIdle();
             Assert.IsFalse(EmberLevelTrialSession.Active, "不覆盖用户实际试玩会话。");
             var adapter = new CleanupAdapter();
             EmberLevelAdapters.Register(adapter, EmberFsmBlueprintAccess.CurrentTemplateId ?? "", () => true);
@@ -201,7 +206,7 @@ namespace Ember.LevelAuthoring.Tests
             try
             {
                 field.SetValue(null, state);
-                EmberExtensionProject.Save(new EmberExtensionProject.Configuration { enabled = Array.Empty<string>() });
+                EmberExtensionTestScope.Write(new EmberExtensionProject.Configuration { enabled = Array.Empty<string>() });
                 Assert.IsNull(EmberLevelAdapters.Get(adapter.Id));
                 type.GetMethod("Tick", flags).Invoke(null, null);
                 Assert.AreEqual(1, adapter.stopped, "条件失效自动停止，但不丢掉拥有的清理适配器。");
@@ -229,15 +234,16 @@ namespace Ember.LevelAuthoring.Tests
             public void BeginTrial(EmberLevelTrialRequest request) => throw new NotSupportedException();
             public void StopTrial() => stopped++;
         }
-        [Test] public void ExplicitProjectObservationScopeStillRequiresExtensionAndModule()
+        [UnityTest] public IEnumerator ExplicitProjectObservationScopeStillRequiresExtensionAndModule()
         {
+            yield return EmberExtensionTestScope.WaitForIdle();
             int calls = 0; bool module = true;
             EmberFsmObservationSources.Register("test.project-scope", () => { calls++; return Array.Empty<EmberFsmObservedInstance>(); }, ownerTemplateId: "", enabled: () => module);
             try
             {
                 EmberFsmObservationSources.Read(null); Assert.AreEqual(1, calls);
                 module = false; EmberFsmObservationSources.Read(null); Assert.AreEqual(1, calls);
-                module = true; EmberExtensionProject.Save(new EmberExtensionProject.Configuration { enabled = Array.Empty<string>() });
+                module = true; EmberExtensionTestScope.Write(new EmberExtensionProject.Configuration { enabled = Array.Empty<string>() });
                 EmberFsmObservationSources.Read(null); Assert.AreEqual(1, calls);
             }
             finally { EmberFsmObservationSources.Remove("test.project-scope"); }

@@ -182,7 +182,7 @@ namespace Ember.Core.Editor
                 || PrefabPath != null || Epoch != result.parkedEpoch || Context(result.projectRoot) != result.parkedContext)
                 throw new InvalidOperationException("scene_context_changed:停车归属/现场不可证，保留当前内容。");
         }
-        internal static void PlanRestore(EmberOperationResult parent, EmberOperationResult result, List<string> blockers, List<EmberOperationDifference> changes)
+        internal static void PlanRestore(EmberOperationResult parent, EmberOperationResult result, List<string> blockers, List<EmberOperationDifference> changes, string policy = "restore_parked")
         {
             result.parentOperationId = parent.operationId; result.scenePlan = Capture(result.projectRoot); result.prefabPath = PrefabPath;
             result.sceneEpoch = Epoch;
@@ -194,7 +194,9 @@ namespace Ember.Core.Editor
             if (EmberProjectDirtyAssets.BlockingForSceneOnly()) blockers.Add("scene_author_content_dirty");
             try
             {
-                if (parent.sceneStatus == "restore_failed" || parent.sceneStatus == "scene_prepare_failed")
+                if (policy == "confirm_existing_targets") ValidateExistingTargets(parent);
+                else if (policy != "restore_parked") throw new InvalidOperationException("unknown_scene_restore_policy");
+                else if (parent.sceneStatus == "restore_failed" || parent.sceneStatus == "scene_prepare_failed")
                 {
                     if (Session != parent.sceneSession || Context(result.projectRoot) != parent.restoreContext)
                         throw new InvalidOperationException("scene_context_changed");
@@ -212,7 +214,35 @@ namespace Ember.Core.Editor
             }
             catch (Exception error) { blockers.Add(error.Message); }
             result.sceneStatus = "restore_planned";
-            changes.Add(new EmberOperationDifference { path = "@scene_restore:" + parent.operationId, kind = "scene_restore_only" });
+            changes.Add(new EmberOperationDifference { path = "@scene_restore:" + parent.operationId, kind = policy == "confirm_existing_targets" ? "scene_confirm_existing_targets_only" : "scene_restore_only" });
+        }
+
+        private static void ValidateExistingTargets(EmberOperationResult parent)
+        {
+            if (parent.action != "load" || !parent.filesCommitted || parent.compileStatus != "completed_observed"
+                || new[] { "interrupted_unknown", "recovery_required", "failed_rolled_back", "blocked_by_compile" }.Contains(parent.status))
+                throw new InvalidOperationException("scene_confirm_parent_not_ready");
+            if (Session != parent.sceneSession) throw new InvalidOperationException("scene_confirm_session_changed");
+            if (Find(parent.parkingHandle).IsValid()) throw new InvalidOperationException("scene_confirm_parking_still_exists:使用默认恢复流程。");
+            CheckTargetSetup(parent.targetScenes);
+            var current = Capture(parent.projectRoot);
+            if (PrefabPath != null || current.Any(s => s.dirty || !s.valid || string.IsNullOrEmpty(s.path)) || EmberProjectDirtyAssets.BlockingForSceneOnly())
+                throw new InvalidOperationException("scene_confirm_author_content");
+            if (!SameSetup(parent.targetScenes, current)) throw new InvalidOperationException("scene_confirm_setup_mismatch");
+            if (current.Where((s, i) => s.raw != parent.targetScenes[i].raw || s.meta != parent.targetScenes[i].meta || s.guid != parent.targetScenes[i].guid).Any())
+                throw new InvalidOperationException("scene_confirm_target_bytes_or_guid_changed");
+            if (BusinessState(parent.projectRoot) != parent.loadedBusinessFingerprint) throw new InvalidOperationException("scene_business_changed");
+        }
+
+        /// <summary>显式确认精确目标已被外部恢复；不调用任何场景打开、关闭、排序、激活或保存API。</summary>
+        internal static void ConfirmExistingTargets(EmberOperationResult parent)
+        {
+            ValidateExistingTargets(parent);
+            parent.actualScenes = Capture(parent.projectRoot);
+            parent.dirtyAfterOpen = Array.Empty<string>();
+            parent.sceneStatus = "completed";
+            SessionState.EraseString("Ember.LoadScenes.Owner." + parent.operationId);
+            Event(parent, "scene_targets_confirmed_existing");
         }
         internal static void Restore(EmberOperationResult parent)
         {

@@ -1,0 +1,168 @@
+{
+  "live": {
+    "roots": [
+      "Assets/GameResource/Resources/UI",
+      "Assets/GameResource/Samples"
+    ],
+    "previewFiles": 364,
+    "unchanged": true,
+    "preview": {
+      "schemaVersion": 1,
+      "scope": [
+        "Assets/GameResource/Resources/UI",
+        "Assets/GameResource/Samples"
+      ],
+      "fingerprint": "17413f11bc8ee5d9e0c2818c30cd76e8bc7f865e737497e3c926097931cc5848",
+      "mode": "update",
+      "pendingImports": [],
+      "allowedNewPaths": [],
+      "targets": [
+        {
+          "group": "base/Controls",
+          "folder": "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight",
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/Ember_base_Controls.spriteatlas",
+          "guid": "daa2ed02eb3b6004391a0e149863e3a2",
+          "members": [
+            "9ca62797a8a49a04192924281ef825b8:21300000",
+            "e774b82c37f7e7449bd995fbd5d64700:21300000"
+          ],
+          "retainedPackables": [
+            "87124bd14b3c6f144911826a6332782b:102900000"
+          ],
+          "invalidPackables": [],
+          "create": false
+        },
+        {
+          "group": "base/Navigation",
+          "folder": "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot",
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/BuiPilot/Ember_base_Navigation.spriteatlas",
+          "guid": "81fe34798f6268a4f829bec1134f8a47",
+          "members": [
+            "aec78816460aafa46b69bccb385caf83:21300000"
+          ],
+          "retainedPackables": [
+            "c2e813084ea0b41419f107c2290a9fcd:102900000"
+          ],
+          "invalidPackables": [],
+          "create": false
+        },
+        {
+          "group": "base/Settings",
+          "folder": "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings",
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/BuiSettings/Ember_base_Settings.spriteatlas",
+          "guid": "dee90ee68bd31cb4a819ff5d9e9b4f31",
+          "members": [
+            "07f69c4b281f68548a44abe90b6c93fe:21300000",
+            "b67ffdff00f565a4db759a092f4ef067:21300000"
+          ],
+          "retainedPackables": [
+            "51903f6ddf9b7034793a449b6932746f:102900000"
+          ],
+          "invalidPackables": [],
+          "create": false
+        },
+        {
+          "group": "base/Backdrop",
+          "folder": "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop",
+          "path": "Assets/GameResource/Resources/UI/Common/Atlas/Backdrop/Ember_base_Backdrop.spriteatlas",
+          "guid": "edc44c58638db6245869b4e00f5eef58",
+          "members": [
+            "bf91ea6c72ed3fe4fb6b4daf43c18731:21300000"
+          ],
+          "retainedPackables": [
+            "b10b134458c817f4fbe821a346feec60:102900000"
+          ],
+          "invalidPackables": [],
+          "create": false
+        },
+        {
+          "group": "base/UIFoundationSelection",
+          "folder": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot",
+          "path": "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Ember_base_UIFoundationSelection.spriteatlas",
+          "guid": "a9ac9b24510bc09478977bbdc05f8761",
+          "members": [
+            "b4e75c0da65a4fc41a0a5d86290b7aac:21300000"
+          ],
+          "retainedPackables": [
+            "2c8ec8dee0874c24ca4f14088789cbda:102900000"
+          ],
+          "invalidPackables": [],
+          "create": false
+        }
+      ],
+      "issues": [],
+      "CanApply": true
+    },
+    "hashes": [
+      {
+        "id": "base",
+        "hash": "76054a1d41f84890a72fa222447b8b43"
+      },
+      {
+        "id": "hidden-object",
+        "hash": "8ebfeb1bbe721172000cf69faf128eae"
+      },
+      {
+        "id": "lane-defense-2d",
+        "hash": "7a487bc0c733c3497d25289b96dc2349"
+      },
+      {
+        "id": "platformer-2d",
+        "hash": "69603150f446ac5eb2cb9f9f507c8f40"
+      },
+      {
+        "id": "source3d-2p5d",
+        "hash": "898ba553aa4aadc1117a241d5714c86c"
+      },
+      {
+        "id": "topdown-2d",
+        "hash": "cb1f2ab8ed330714fd272315258acc8d"
+      },
+      {
+        "id": "ui-game",
+        "hash": "d43550f15f718fd8abc771bbe6daa8df"
+      },
+      {
+        "id": "visual-novel",
+        "hash": "9c71780e44e179d59d547c8c558e79f9"
+      }
+    ],
+    "graph": [],
+    "mvid": "2910871e-9b33-4c35-8ac8-9d3533e2c0a4",
+    "scene": "Assets/Game/Scenes/FrameworkScene.unity"
+  },
+  "receipts": {
+    "selectionLoaded": true,
+    "selectionSpriteCount": 1,
+    "selectionReceipt": {
+      "operationId": "4221477d0cb0498d8b600f3d9e6cf06d",
+      "intent": "b1da7af6c1f53334aa8629a7ee6c57d5ff206b3bb169404f8a2a2858b5dbe906",
+      "status": "completed",
+      "error": "",
+      "saved": [
+        "Assets/GameResource/Resources/UI/Module/UIFoundation/Atlas/BuiPilot/Ember_base_UIFoundationSelection.spriteatlas"
+      ],
+      "packed": true,
+      "packRequested": true
+    },
+    "sceneUIReceipt": {
+      "operationId": "2b038354eb5c4119a26244d4b72a9bc2",
+      "intent": "7d4d6de2642619421e4ca238d428547fbb470f7300a4ed24484f619f02e14045",
+      "status": "completed",
+      "error": "",
+      "saved": [
+        "Assets/GameResource/Resources/UI/Module/SceneUI/Atlas/EventBubbles/Ember_source3d-2p5d_SceneUIEventBubbles.spriteatlas"
+      ],
+      "packed": true,
+      "packRequested": true
+    }
+  },
+  "state": {
+    "status": "fulfilled",
+    "value": "{\"server\":\"unityMCP\",\"uri\":\"mcpforunity://editor/state\",\"contents\":[{\"uri\":\"mcpforunity://editor/state\",\"mimeType\":\"text/plain\",\"text\":\"{\\\"success\\\":true,\\\"message\\\":\\\"Retrieved editor state.\\\",\\\"error\\\":null,\\\"data\\\":{\\\"schema_version\\\":\\\"unity-mcp/editor_state@2\\\",\\\"observed_at_unix_ms\\\":1796729925949,\\\"sequence\\\":3,\\\"unity\\\":{\\\"instance_id\\\":\\\"ember-unity-framework@dfae45d36eab59e6\\\",\\\"unity_version\\\":\\\"6000.5.4f1\\\",\\\"project_id\\\":null,\\\"platform\\\":\\\"WindowsEditor\\\",\\\"is_batch_mode\\\":false},\\\"editor\\\":{\\\"is_focused\\\":false,\\\"play_mode\\\":{\\\"is_playing\\\":false,\\\"is_paused\\\":false,\\\"is_changing\\\":false},\\\"active_scene\\\":{\\\"path\\\":\\\"Assets/Game/Scenes/FrameworkScene.unity\\\",\\\"guid\\\":\\\"30fc7ce87c922d343a7920d067a6930e\\\",\\\"name\\\":\\\"FrameworkScene\\\"}},\\\"activity\\\":{\\\"phase\\\":\\\"idle\\\",\\\"since_unix_ms\\\":1796729531542,\\\"reasons\\\":[\\\"tick\\\"]},\\\"compilation\\\":{\\\"is_compiling\\\":false,\\\"is_domain_reload_pending\\\":false,\\\"last_compile_started_unix_ms\\\":1796729504991,\\\"last_compile_finished_unix_ms\\\":1796729511545,\\\"last_domain_reload_before_unix_ms\\\":null,\\\"last_domain_reload_after_unix_ms\\\":1796729517135},\\\"assets\\\":{\\\"is_updating\\\":false,\\\"external_changes_dirty\\\":false,\\\"external_changes_last_seen_unix_ms\\\":null,\\\"external_changes_dirty_since_unix_ms\\\":null,\\\"external_changes_last_cleared_unix_ms\\\":1796729055132,\\\"refresh\\\":{\\\"is_refresh_in_progress\\\":false,\\\"last_refresh_requested_unix_ms\\\":null,\\\"last_refresh_finished_unix_ms\\\":null}},\\\"tests\\\":{\\\"is_running\\\":false,\\\"mode\\\":null,\\\"current_job_id\\\":null,\\\"started_unix_ms\\\":null,\\\"started_by\\\":\\\"unknown\\\",\\\"last_run\\\":null},\\\"transport\\\":{\\\"unity_bridge_connected\\\":null,\\\"last_message_unix_ms\\\":null},\\\"settings\\\":{\\\"batch_execute_max_commands\\\":25},\\\"advice\\\":{\\\"ready_for_tools\\\":true,\\\"blocking_reasons\\\":[],\\\"recommended_retry_after_ms\\\":0,\\\"recommended_next_action\\\":\\\"none\\\"},\\\"staleness\\\":{\\\"age_ms\\\":408,\\\"is_stale\\\":false}},\\\"hint\\\":null}\"}]}"
+  },
+  "customTools": {
+    "status": "fulfilled",
+    "value": "{\"server\":\"unityMCP\",\"uri\":\"mcpforunity://custom-tools\",\"contents\":[{\"uri\":\"mcpforunity://custom-tools\",\"mimeType\":\"text/plain\",\"text\":\"{\\\"success\\\":true,\\\"message\\\":\\\"Custom tools retrieved successfully.\\\",\\\"error\\\":null,\\\"data\\\":{\\\"project_id\\\":\\\"dfae45d36eab59e6\\\",\\\"tool_count\\\":36,\\\"tools\\\":[{\\\"name\\\":\\\"manage_animation\\\",\\\"description\\\":\\\"Tool: manage_animation\\\",\\\"structured_output\\\":true,\\\"requires_polling\\\":false,\\\"poll_action\\\":\\\"status\\\",\\\"max_poll_seconds\\\":0,\\\"parameters\\\":[]},{\\\"name\\\":\\\"generate_audio\\\",\\\"description\\\":\\\"Tool: generate_audio\\\",\\\"structured_output\\\":true,\\\"requires_polling\\\":true,\\\"poll_action\\\":\\\"status\\\",\\\"max_poll_seconds\\\":600,\\\"parameters\\\":[]},{\\\"name\\\":\\\"generate_image\\\",\\\"description\\\":\\\"Tool: generate_image\\\",\\\"structured_output\\\":true,\\\"requires_polling\\\":true,\\\"poll_action\\\":\\\"status\\\",\\\"max_poll_seconds\\\":300,\\\"parameters\\\":[]},{\\\"name\\\":\\\"generate_model\\\",\\\"description\\\":\\\"Tool: generate_model\\\",\\\"structured_output\\\":true,\\\"requires_polling\\\":true,\\\"poll_action\\\":\\\"status\\\",\\\"max_poll_seconds\\\":300,\\\"parameters\\\":[]},{\\\"name\\\":\\\"import_model\\\",\\\"description\\\":\\\"Tool: import_model\\\",\\\"structured_output\\\":true,\\\"requires_polling\\\":true,\\\"poll_action\\\":\\\"status\\\",\\\"max_poll_seconds\\\":300,\\\"parameters\\\":[]},{\\\"name\\\":\\\"import_model_file\\\",\\\"description\\\":\\\"Tool: import_model_file\\\",\\\"structured_output\\\":true,\\\"requires_polling\\\":false,\\\"poll_action\\\":\\\"status\\\",\\\"max_poll_seconds\\\":0,\\\"parameters\\\":[]},{\\\"name\\\":\\\"batch_execute\\\",\\\"description\\\":\\\"Tool: batch_execute\\\",\\\"structured_output\\\":true,\\\"requires_polling\\\":false,\\\"poll_action\\\":\\\"status\\\",\\\"max_poll_seconds\\\":0,\\\"parameters\\\":[]},{\\\"name\\\":\\\"blender_bridge\\\",\\\"description\\\":\\\"Bridge to a running Blender with the BlenderMCP addon: status, scene/object info, viewport screenshot, run Python in Blender, import a model (export → import → place → normalize), check the blender-mcp checkout for updates, and sync its addon into Blender.\\\",\\\"structured_output\\\":true,\\\"requires_polling\\\":false,\\\"poll_action\\\":\\\"status\\\",\\\"max_poll_seconds\\\":0,\\\"parameters\\\":[]},{\\\"name\\\":\\\"manage_camera\\\",\\\"description\\\":\\\"Tool: manage_camera\\\",\\\"structured_output\\\":true,\\\"requires_polling\\\":false,\\\"poll_action\\\":\\\"status\\\",\\\"max_poll_seconds\\\":0,\\\"parameters\\\":[]},{\\\"name\\\":\\\"execute_code\\\",\\\"description\\\":\\\"Tool: execute_code\\\",\\\"structured_output\\\":true,\\\"requires_polling\\\":false,\\\"poll_action\\\":\\\"status\\\",\\\"max_poll_seconds\\\":0,\\\"parameters\\\":[]},{\\\"name\\\":\\\"execute_menu_item\\\",\\\"description\\\":\\\"Tool: execute_menu_item\\\",\\\"structured_output\\\":true,\\\"requires_polling\\\":false,\\\"poll_action\\\":\\\"status\\\",\\\"max_poll_seconds\\\":0,\\\"parameters\\\":[]},{\\\"name\\\":\\\"find_gameobjects\\\",\\\"description\\\":\\\"Tool: find_gameobjects\\\",\\\"structured_output\\\":true,\\\"requires_polling\\\":false,\\\"poll_action\\\":\\\"status\\\",\\\"max_poll_seconds\\\":0,\\\"parameters\\\":[]},{\\\"name\\\":\\\"manage_gameobject\\\",\\\"description\\\":\\\"Tool: manage_gameobject\\\",\\\"structured_output\\\":true,\\\"requires_polling\\\":false,\\\"poll_action\\\":\\\"status\\\",\\\"max_poll_seconds\\\":0,\\\"parameters\\\":[]},{\\\"name\\\":\\\"get_test_job\\\",\\\"description\\\":\\\"Tool: get_test_job\\\",\\\"structured_output\\\":true,\\\"requires_polling\\\":false,\\\"poll_action\\\":\\\"status\\\",\\\"max_poll_seconds\\\":0,\\\"parameters\\\":[]},{\\\"name\\\":\\\"manage_graphics\\\",\\\"description\\\":\\\"Tool: manage_graphics\\\",\\\"structured_output\\\":true,\\\"requires_polling\\\":false,\\\"poll_action\\\":\\\"status\\\",\\\"max_poll_seconds\\\":0,\\\"parameters\\\":[]},{\\\"name\\\":\\\"manage_asset\\\",\\\"description\\\":\\\"Tool: manage_asset\\\",\\\"structured_output\\\":true,\\\"requires_polling\\\":false,\\\"poll_action\\\":\\\"status\\\",\\\"max_poll_seconds\\\":0,\\\"parameters\\\":[]},{\\\"name\\\":\\\"manage_build\\\",\\\"description\\\":\\\"Tool: manage_build\\\",\\\"structured_output\\\":true,\\\"requires_polling\\\":true,\\\"poll_action\\\":\\\"status\\\",\\\"max_poll_seconds\\\":1800,\\\"parameters\\\":[]},{\\\"name\\\":\\\"manage_components\\\",\\\"description\\\":\\\"Tool: manage_components\\\",\\\"structured_output\\\":true,\\\"requires_polling\\\":false,\\\"poll_action\\\":\\\"status\\\",\\\"max_poll_seconds\\\":0,\\\"parameters\\\":[]},{\\\"name\\\":\\\"manage_editor\\\",\\\"description\\\":\\\"Tool: manage_editor\\\",\\\"structured_output\\\":true,\\\"requires_polling\\\":false,\\\"poll_action\\\":\\\"status\\\",\\\"max_poll_seconds\\\":0,\\\"parameters\\\":[]},{\\\"name\\\":\\\"manage_material\\\",\\\"description\\\":\\\"Tool: manage_material\\\",\\\"structured_output\\\":true,\\\"requires_polling\\\":false,\\\"poll_action\\\":\\\"status\\\",\\\"max_poll_seconds\\\":0,\\\"parameters\\\":[]},{\\\"name\\\":\\\"manage_packages\\\",\\\"description\\\":\\\"Tool: manage_packages\\\",\\\"structured_output\\\":true,\\\"requires_polling\\\":true,\\\"poll_action\\\":\\\"status\\\",\\\"max_poll_seconds\\\":0,\\\"parameters\\\":[]},{\\\"name\\\":\\\"manage_scene\\\",\\\"description\\\":\\\"Tool: manage_scene\\\",\\\"structured_output\\\":true,\\\"requires_polling\\\":false,\\\"poll_action\\\":\\\"status\\\",\\\"max_poll_seconds\\\":0,\\\"parameters\\\":[]},{\\\"name\\\":\\\"manage_script\\\",\\\"description\\\":\\\"Tool: manage_script\\\",\\\"structured_output\\\":true,\\\"requires_polling\\\":false,\\\"poll_action\\\":\\\"status\\\",\\\"max_poll_seconds\\\":0,\\\"parameters\\\":[]},{\\\"name\\\":\\\"manage_scriptable_object\\\",\\\"description\\\":\\\"Tool: manage_scriptable_object\\\",\\\"structured_output\\\":true,\\\"requires_polling\\\":false,\\\"poll_action\\\":\\\"status\\\",\\\"max_poll_seconds\\\":0,\\\"parameters\\\":[]},{\\\"name\\\":\\\"manage_shader\\\",\\\"description\\\":\\\"Tool: manage_shader\\\",\\\"structured_output\\\":true,\\\"requires_polling\\\":false,\\\"poll_action\\\":\\\"status\\\",\\\"max_poll_seconds\\\":0,\\\"parameters\\\":[]},{\\\"name\\\":\\\"manage_texture\\\",\\\"description\\\":\\\"Tool: manage_texture\\\",\\\"structured_output\\\":true,\\\"requires_polling\\\":false,\\\"poll_action\\\":\\\"status\\\",\\\"max_poll_seconds\\\":0,\\\"parameters\\\":[]},{\\\"name\\\":\\\"manage_ui\\\",\\\"description\\\":\\\"Tool: manage_ui\\\",\\\"structured_output\\\":true,\\\"requires_polling\\\":false,\\\"poll_action\\\":\\\"status\\\",\\\"max_poll_seconds\\\":0,\\\"parameters\\\":[]},{\\\"name\\\":\\\"manage_physics\\\",\\\"description\\\":\\\"Tool: manage_physics\\\",\\\"structured_output\\\":true,\\\"requires_polling\\\":false,\\\"poll_action\\\":\\\"status\\\",\\\"max_poll_seconds\\\":0,\\\"parameters\\\":[]},{\\\"name\\\":\\\"manage_prefabs\\\",\\\"description\\\":\\\"Tool: manage_prefabs\\\",\\\"structured_output\\\":true,\\\"requires_polling\\\":false,\\\"poll_action\\\":\\\"status\\\",\\\"max_poll_seconds\\\":0,\\\"parameters\\\":[]},{\\\"name\\\":\\\"manage_probuilder\\\",\\\"description\\\":\\\"Tool: manage_probuilder\\\",\\\"structured_output\\\":true,\\\"requires_polling\\\":false,\\\"poll_action\\\":\\\"status\\\",\\\"max_poll_seconds\\\":0,\\\"parameters\\\":[]},{\\\"name\\\":\\\"manage_profiler\\\",\\\"description\\\":\\\"Tool: manage_profiler\\\",\\\"structured_output\\\":true,\\\"requires_polling\\\":false,\\\"poll_action\\\":\\\"status\\\",\\\"max_poll_seconds\\\":0,\\\"parameters\\\":[]},{\\\"name\\\":\\\"read_console\\\",\\\"description\\\":\\\"Tool: read_console\\\",\\\"structured_output\\\":true,\\\"requires_polling\\\":false,\\\"poll_action\\\":\\\"status\\\",\\\"max_poll_seconds\\\":0,\\\"parameters\\\":[]},{\\\"name\\\":\\\"refresh_unity\\\",\\\"description\\\":\\\"Tool: refresh_unity\\\",\\\"structured_output\\\":true,\\\"requires_polling\\\":false,\\\"poll_action\\\":\\\"status\\\",\\\"max_poll_seconds\\\":0,\\\"parameters\\\":[]},{\\\"name\\\":\\\"run_tests\\\",\\\"description\\\":\\\"Tool: run_tests\\\",\\\"structured_output\\\":true,\\\"requires_polling\\\":false,\\\"poll_action\\\":\\\"status\\\",\\\"max_poll_seconds\\\":0,\\\"parameters\\\":[]},{\\\"name\\\":\\\"unity_reflect\\\",\\\"description\\\":\\\"Tool: unity_reflect\\\",\\\"structured_output\\\":true,\\\"requires_polling\\\":false,\\\"poll_action\\\":\\\"status\\\",\\\"max_poll_seconds\\\":0,\\\"parameters\\\":[]},{\\\"name\\\":\\\"manage_vfx\\\",\\\"description\\\":\\\"Tool: manage_vfx\\\",\\\"structured_output\\\":true,\\\"requires_polling\\\":false,\\\"poll_action\\\":\\\"status\\\",\\\"max_poll_seconds\\\":0,\\\"parameters\\\":[]}]},\\\"hint\\\":null}\"}]}"
+  }
+}

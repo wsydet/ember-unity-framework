@@ -1,0 +1,79 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"success\":true,\"message\":\"Test job status retrieved.\",\"error\":null,\"data\":{\"job_id\":\"fb68bd9dcd5a496788771bf3fd315d37\",\"status\":\"failed\",\"mode\":\"EditMode\",\"started_unix_ms\":1796730872676,\"finished_unix_ms\":1796730892482,\"last_update_unix_ms\":1796730892482,\"progress\":{\"completed\":2,\"total\":2,\"current_test_full_name\":null,\"current_test_started_unix_ms\":null,\"last_finished_test_full_name\":\"Ember.UI.Tests.EmberTemplatePatchEditTests.PatchDeploymentRecordMeta_DefaultWindowsCommitPreservesBytes(False)\",\"last_finished_unix_ms\":1796730892425,\"stuck_suspected\":false,\"editor_is_focused\":false,\"run_in_background\":true,\"focus_nudge_attempts\":null,\"focus_nudge_limit\":null,\"focus_nudge_status\":null,\"blocked_reason\":null,\"failures_so_far\":[{\"full_name\":\"Ember.UI.Tests.EmberTemplatePatchEditTests.PatchDeploymentRecordMeta_DefaultWindowsCommitPreservesBytes(True)\",\"message\":\"System.IO.InvalidDataException : Patch 最终数据投影校验失败：存在孤立 .meta：Editor/EmberDeployedTemplates.json.meta\"}],\"failures_capped\":false},\"error\":null,\"result\":{\"mode\":\"EditMode\",\"summary\":{\"total\":2,\"passed\":1,\"failed\":1,\"skipped\":0,\"durationSeconds\":15.3540663,\"resultState\":\"Failed(Child)\"},\"results\":[{\"name\":\"PatchDeploymentRecordMeta_DefaultWindowsCommitPreservesBytes(True)\",\"fullName\":\"Ember.UI.Tests.EmberTemplatePatchEditTests.PatchDeploymentRecordMeta_DefaultWindowsCommitPreservesBytes(True)\",\"state\":\"Failed:Error\",\"durationSeconds\":7.3458353,\"message\":\"System.IO.InvalidDataException : Patch 最终数据投影校验失败：存在孤立 .meta：Editor/EmberDeployedTemplates.json.meta\",\"stackTrace\":\"  at Ember.Core.Editor.EmberProjectSetup+<>c__DisplayClass49_0.<ConfigurePatchProjection>b__4 (System.Int32 index, System.String path) [0x000bb] in .\\\\Packages\\\\com.ember\\\\Core\\\\Editor\\\\EmberProjectSetup.PatchCommit.cs:50 \\r\\n  at Ember.Core.Editor.EmberTemplateCommitPlanner.VerifyGroup (System.Int32 index) [0x0005a] in .\\\\Packages\\\\com.ember\\\\Core\\\\Editor\\\\EmberTemplateCommitPlanner.cs:421 \\r\\n  at Ember.Core.Editor.EmberTemplateTransaction.CommitPreparedTargetsCore (System.Collections.Generic.IReadOnlyList`1[T] targets, System.Action`1[T] faultInjector, Ember.Core.Editor.EmberTemplateCommitOptions options) [0x004c1] in .\\\\Packages\\\\com.ember\\\\Core\\\\Editor\\\\EmberTemplateTransaction.cs:309 \\r\\n  at Ember.Core.Editor.EmberTemplateTransaction.CommitPreparedTargets (System.Collections.Generic.IReadOnlyList`1[T] targets, System.Action`1[T] faultInjector, Ember.Core.Editor.EmberTemplateCommitOptions options) [0x00024] in .\\\\Packages\\\\com.ember\\\\Core\\\\Editor\\\\EmberTemplateTransaction.cs:191 \\r\\n  at Ember.Core.Editor.EmberProjectSetup+<>c__DisplayClass44_0.<CommitTemplatePatch>b__0 (System.String stage) [0x005e0] in .\\\\Packages\\\\com.ember\\\\Core\\\\Editor\\\\EmberProjectSetup.Patch.cs:363 \\r\\n  at Ember.Core.Editor.EmberTemplateTemporaryDirectory.Run[T] (System.String projectRoot, System.String operation, System.Func`2[T,TResult] action, System.Boolean committedOnSuccess, Ember.Core.Editor.EmberTemplateTemporaryDirectory+TestHooks hooks, System.Func`1[TResult] retainStage) [0x00172] in .\\\\Packages\\\\com.ember\\\\Core\\\\Editor\\\\EmberTemplateTemporaryDirectory.cs:59 \\r\\n  at Ember.Core.Editor.EmberProjectSetup.CommitTemplatePatch (Ember.Core.Editor.TemplatePatchPlan plan, Ember.Core.Editor.TemplateInfo template, System.Collections.Generic.IDictionary`2[TKey,TValue] resolutions, System.Boolean confirmSkills, System.Action`1[T] faultInjector, Ember.Core.Editor.EmberTemplateTemporaryDirectory+TestHooks scopeHooksForTest, System.Action`1[T] configureCommitForTest, System.Boolean defaultCommitForTest) [0x00057] in .\\\\Packages\\\\com.ember\\\\Core\\\\Editor\\\\EmberProjectSetup.Patch.cs:293 \\r\\n  at Ember.UI.Tests.EmberTemplatePatchEditTests.PatchDeploymentRecordMeta_DefaultWindowsCommitPreservesBytes (System.Boolean withMeta) [0x00034] in .\\\\Packages\\\\com.ember\\\\Tests\\\\EditMode\\\\EmberTemplatePatchCommitEditTests.cs:58 \\r\\n  at (wrapper managed-to-native) System.Reflection.RuntimeMethodInfo.InternalInvoke(System.Reflection.RuntimeMethodInfo,object,object[],System.Exception&)\\r\\n  at System.Reflection.RuntimeMethodInfo.Invoke (System.Object obj, System.Reflection.BindingFlags invokeAttr, System.Reflection.Binder binder, System.Object[] parameters, System.Globalization.CultureInfo culture) [0x0006a] in <816f70bc2a9c4332b0bd119906a8d40e>:0 \",\"output\":\"Retained failed patch fixture: G:\\\\d.UnityProject\\\\ember-unity-framework\\\\Library\\\\EmberPatchTests-18a75e46f4f145528950bb1b06f7d492\\r\\n\"},{\"name\":\"PatchDeploymentRecordMeta_DefaultWindowsCommitPreservesBytes(False)\",\"fullName\":\"Ember.UI.Tests.EmberTemplatePatchEditTests.PatchDeploymentRecordMeta_DefaultWindowsCommitPreservesBytes(False)\",\"state\":\"Passed\",\"durationSeconds\":7.6245622,\"message\":null,\"stackTrace\":null,\"output\":\"<color=#40D966><b>[EmberCore.Editor]</b></color> <color=#FFFFFF>PreserveCommonDirectories logical=3, physical=4, commonDirectories=3, skippedRawFiles=3, dataFilesChanged=3, added=0, deleted=0, directoryNodes=0; </color>\\n<color=#888888><i>(at .\\\\Packages\\\\com.ember\\\\Core\\\\Editor\\\\EmberTemplateTransaction.cs:330)</i></color>\\r\\n\"}]}},\"hint\":null}"
+    }
+  ],
+  "structuredContent": {
+    "result": {
+      "success": true,
+      "message": "Test job status retrieved.",
+      "error": null,
+      "data": {
+        "job_id": "fb68bd9dcd5a496788771bf3fd315d37",
+        "status": "failed",
+        "mode": "EditMode",
+        "started_unix_ms": 1796730872676,
+        "finished_unix_ms": 1796730892482,
+        "last_update_unix_ms": 1796730892482,
+        "progress": {
+          "completed": 2,
+          "total": 2,
+          "current_test_full_name": null,
+          "current_test_started_unix_ms": null,
+          "last_finished_test_full_name": "Ember.UI.Tests.EmberTemplatePatchEditTests.PatchDeploymentRecordMeta_DefaultWindowsCommitPreservesBytes(False)",
+          "last_finished_unix_ms": 1796730892425,
+          "stuck_suspected": false,
+          "editor_is_focused": false,
+          "run_in_background": true,
+          "focus_nudge_attempts": null,
+          "focus_nudge_limit": null,
+          "focus_nudge_status": null,
+          "blocked_reason": null,
+          "failures_so_far": [
+            {
+              "full_name": "Ember.UI.Tests.EmberTemplatePatchEditTests.PatchDeploymentRecordMeta_DefaultWindowsCommitPreservesBytes(True)",
+              "message": "System.IO.InvalidDataException : Patch 最终数据投影校验失败：存在孤立 .meta：Editor/EmberDeployedTemplates.json.meta"
+            }
+          ],
+          "failures_capped": false
+        },
+        "error": null,
+        "result": {
+          "mode": "EditMode",
+          "summary": {
+            "total": 2,
+            "passed": 1,
+            "failed": 1,
+            "skipped": 0,
+            "durationSeconds": 15.3540663,
+            "resultState": "Failed(Child)"
+          },
+          "results": [
+            {
+              "name": "PatchDeploymentRecordMeta_DefaultWindowsCommitPreservesBytes(True)",
+              "fullName": "Ember.UI.Tests.EmberTemplatePatchEditTests.PatchDeploymentRecordMeta_DefaultWindowsCommitPreservesBytes(True)",
+              "state": "Failed:Error",
+              "durationSeconds": 7.3458353,
+              "message": "System.IO.InvalidDataException : Patch 最终数据投影校验失败：存在孤立 .meta：Editor/EmberDeployedTemplates.json.meta",
+              "stackTrace": "  at Ember.Core.Editor.EmberProjectSetup+<>c__DisplayClass49_0.<ConfigurePatchProjection>b__4 (System.Int32 index, System.String path) [0x000bb] in .\\Packages\\com.ember\\Core\\Editor\\EmberProjectSetup.PatchCommit.cs:50 \r\n  at Ember.Core.Editor.EmberTemplateCommitPlanner.VerifyGroup (System.Int32 index) [0x0005a] in .\\Packages\\com.ember\\Core\\Editor\\EmberTemplateCommitPlanner.cs:421 \r\n  at Ember.Core.Editor.EmberTemplateTransaction.CommitPreparedTargetsCore (System.Collections.Generic.IReadOnlyList`1[T] targets, System.Action`1[T] faultInjector, Ember.Core.Editor.EmberTemplateCommitOptions options) [0x004c1] in .\\Packages\\com.ember\\Core\\Editor\\EmberTemplateTransaction.cs:309 \r\n  at Ember.Core.Editor.EmberTemplateTransaction.CommitPreparedTargets (System.Collections.Generic.IReadOnlyList`1[T] targets, System.Action`1[T] faultInjector, Ember.Core.Editor.EmberTemplateCommitOptions options) [0x00024] in .\\Packages\\com.ember\\Core\\Editor\\EmberTemplateTransaction.cs:191 \r\n  at Ember.Core.Editor.EmberProjectSetup+<>c__DisplayClass44_0.<CommitTemplatePatch>b__0 (System.String stage) [0x005e0] in .\\Packages\\com.ember\\Core\\Editor\\EmberProjectSetup.Patch.cs:363 \r\n  at Ember.Core.Editor.EmberTemplateTemporaryDirectory.Run[T] (System.String projectRoot, System.String operation, System.Func`2[T,TResult] action, System.Boolean committedOnSuccess, Ember.Core.Editor.EmberTemplateTemporaryDirectory+TestHooks hooks, System.Func`1[TResult] retainStage) [0x00172] in .\\Packages\\com.ember\\Core\\Editor\\EmberTemplateTemporaryDirectory.cs:59 \r\n  at Ember.Core.Editor.EmberProjectSetup.CommitTemplatePatch (Ember.Core.Editor.TemplatePatchPlan plan, Ember.Core.Editor.TemplateInfo template, System.Collections.Generic.IDictionary`2[TKey,TValue] resolutions, System.Boolean confirmSkills, System.Action`1[T] faultInjector, Ember.Core.Editor.EmberTemplateTemporaryDirectory+TestHooks scopeHooksForTest, System.Action`1[T] configureCommitForTest, System.Boolean defaultCommitForTest) [0x00057] in .\\Packages\\com.ember\\Core\\Editor\\EmberProjectSetup.Patch.cs:293 \r\n  at Ember.UI.Tests.EmberTemplatePatchEditTests.PatchDeploymentRecordMeta_DefaultWindowsCommitPreservesBytes (System.Boolean withMeta) [0x00034] in .\\Packages\\com.ember\\Tests\\EditMode\\EmberTemplatePatchCommitEditTests.cs:58 \r\n  at (wrapper managed-to-native) System.Reflection.RuntimeMethodInfo.InternalInvoke(System.Reflection.RuntimeMethodInfo,object,object[],System.Exception&)\r\n  at System.Reflection.RuntimeMethodInfo.Invoke (System.Object obj, System.Reflection.BindingFlags invokeAttr, System.Reflection.Binder binder, System.Object[] parameters, System.Globalization.CultureInfo culture) [0x0006a] in <816f70bc2a9c4332b0bd119906a8d40e>:0 ",
+              "output": "Retained failed patch fixture: G:\\d.UnityProject\\ember-unity-framework\\Library\\EmberPatchTests-18a75e46f4f145528950bb1b06f7d492\r\n"
+            },
+            {
+              "name": "PatchDeploymentRecordMeta_DefaultWindowsCommitPreservesBytes(False)",
+              "fullName": "Ember.UI.Tests.EmberTemplatePatchEditTests.PatchDeploymentRecordMeta_DefaultWindowsCommitPreservesBytes(False)",
+              "state": "Passed",
+              "durationSeconds": 7.6245622,
+              "message": null,
+              "stackTrace": null,
+              "output": "<color=#40D966><b>[EmberCore.Editor]</b></color> <color=#FFFFFF>PreserveCommonDirectories logical=3, physical=4, commonDirectories=3, skippedRawFiles=3, dataFilesChanged=3, added=0, deleted=0, directoryNodes=0; </color>\n<color=#888888><i>(at .\\Packages\\com.ember\\Core\\Editor\\EmberTemplateTransaction.cs:330)</i></color>\r\n"
+            }
+          ]
+        }
+      },
+      "hint": null
+    }
+  },
+  "isError": false
+}

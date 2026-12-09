@@ -23,6 +23,7 @@
 | parameters.scenePolicy | Load为restore_existing_paths（默认）或open_target_setup |
 | parameters.sceneSetup | open_target_setup的有序`{path,loaded,active}`数组；至少一个loaded、唯一且loaded的active |
 | parameters.parentOperationId | scene_restore绑定原Load ID；新恢复动作使用独立operationId/token |
+| parameters.sceneRestorePolicy | scene_restore默认restore_parked；具名确认外部已经恢复的精确目标使用confirm_existing_targets，只核验，不开关/排序/激活/保存scene |
 | operationId / previewToken | Apply必填；ID为N格式GUID，token来自服务预览 |
 | authorization | 已有用户授权来源source、具名actions/targetIds/paths及backupSkillIds数组；paths逐一列出允许的预览增改删路径，不接受全局force |
 
@@ -46,7 +47,9 @@ Load文件committed后保持停车，分列sceneStatus与导入/编译；本轮�
 
 停车失败/完整文件回滚时，仅在原文件与现场仍可核、无新增dirty/用户scene时允许scene-only恢复原setup。文件Recovery/未知提交禁止打开混合基线场景。commit后导入/编译或重开失败保留新文件；仅重试scene child。重开回调造成dirty时记录dirtyAfterOpen，不Save或清dirty；新用户scene/dirty使恢复过期，不被原setup覆盖。跨domain可用SessionState与native handle/事件世代核归属；进程重启后不可证明停车身份则needs_decision，不按空路径或名字认领。
 
-服务不调用DisplayDialog、全局SaveAssets或未保存场景确认。受影响dirty场景、PrefabStage、persistent资产列入blockers；具名作者持久化是独立前置步骤，完成后重新Preview。导入字体/Texture2D dirty不自动保存。仅在字体主资产clean、纹理为其非主子资产，且本动作完全不写其后备文件时，结果才逐对象列入readOnlyDirtyObjects；Save与Windows共同目录Load还须目标字体文件及meta原始字节完全一致。未知作者资产不享有该例外。描述绑定GlobalObjectId、dirty计数和纹理imageContentsHash；不保存、不清dirty、不强制重导入。scene_restore只恢复场景并另核冻结业务字节。原GUI对话仍保留，GUI和服务共用操作门禁与正式事务；已accepted的操作阻止GUI或另会话进入写步骤。
+用户明确已在同一Editor会话手动恢复目标时，可以具名请求`scene_restore`的`sceneRestorePolicy=confirm_existing_targets`。此分支要求原Load已提交且观察到本轮编译完成、原停车scene已不存在、当前有序path/loaded/active与目标精确相同，逐scene的GUID及scene/meta原字节、业务身份/冻结业务指纹一致，无Untitled、额外scene、PrefabStage或作者dirty。Preview/Apply/排队执行均复核现场和指纹；失败保留现场。成功仅记录`scene_targets_confirmed_existing`和父子回执，通过原Gate收束，不调用scene打开/关闭/排序/激活/保存API，也不声称由服务重开。默认restore_parked不自动采用此分支，换进程或不明现场不被接管。
+
+服务不调用DisplayDialog、全局SaveAssets或未保存场景确认。受影响dirty场景、PrefabStage、persistent资产列入blockers；具名作者持久化是独立前置步骤，完成后重新Preview。导入字体/Texture2D dirty不自动保存。仅在字体主资产clean、纹理为其非主子资产，且本动作完全不写其后备文件时，结果才逐对象列入readOnlyDirtyObjects；Save与Windows共同目录Load还须目标字体文件及meta原始字节完全一致。bump/parent_sync仅写模板快照或metadata，允许同一受限导入字体子纹理保持只读；字体主资产dirty或其他作者资产仍阻断。未知作者资产不享有该例外。描述绑定GlobalObjectId、dirty计数、纹理imageContentsHash及后备文件/meta原始字节指纹；不保存、不清dirty、不强制重导入。scene_restore只恢复场景并另核冻结业务字节。原GUI对话仍保留，GUI和服务共用操作门禁与正式事务；已accepted的操作阻止GUI或另会话进入写步骤。
 
 Apply持久化accepted后排入Editor主线程的一次性update回调并请求PlayerLoop更新，返回operationId。相同ID/相同参数查询原状态；相同ID/不同参数operation_id_conflict。排队/活动任务不会由第二次Apply重建。结果journal在 `.utmp/ember-project-operations/operations`：首记录为`<operationId>.json`，随后在`History~/<operationId>/`追加十位有序的不可变JSON修订；每份先同卷临时写入并flush，再rename到全新路径。不会replace或删除读者持有的旧记录，也不因此重放正式事务。所有读取、门禁与跨domain查询均从首记录校验schema/工程/ID再消费最新修订；未知schema/归属/修订名保留并拒绝。该journal仅记录小型结果，不是业务文件提交器或崩溃恢复引擎。
 

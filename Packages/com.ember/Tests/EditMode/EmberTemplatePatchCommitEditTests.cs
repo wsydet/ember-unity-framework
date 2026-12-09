@@ -47,6 +47,62 @@ namespace Ember.UI.Tests
         #endregion
 
         #region 外部方法
+        [TestCase(true)]
+        [TestCase(false)]
+        public void PatchDeploymentRecordMeta_DefaultWindowsCommitPreservesBytes(bool withMeta)
+        {
+            if (Application.platform != RuntimePlatform.WindowsEditor) Assert.Ignore("Windows projection");
+            string meta = Meta(false);
+            if (withMeta) Write(_project, RecordPath + ".meta", meta);
+            var metaRaw = EmberTemplateRawTree.Capture(Path.Combine(_project, RecordPath + ".meta"));
+            var next = ChangedPatch();
+            EmberProjectSetup.CommitTemplatePatch(Plan(next), next, null);
+            metaRaw.Verify(Path.Combine(_project, RecordPath + ".meta"));
+            Assert.AreEqual("new", Read("Assets/Game/Shared.txt"));
+            Assert.AreEqual(next.contentHash, Record().contentHash);
+            if (withMeta) Assert.AreEqual(meta, Read(RecordPath + ".meta"));
+            else Assert.IsFalse(File.Exists(Path.Combine(_project, RecordPath + ".meta")));
+        }
+
+        [TestCase("Game")][TestCase("Resources")][TestCase("Ember/Editor")]
+        [TestCase("Settings")][TestCase("GameResource")]
+        public void PatchBusinessRootOrphanMeta_IsRejected(string root)
+        {
+            Write(_project, "Assets/" + root + "/Orphan.txt.meta", Meta(false));
+            var next = ChangedPatch(); string before = Fingerprint();
+            var error = PatchFailure(() => EmberProjectSetup.CommitTemplatePatch(Plan(next), next, null));
+            StringAssert.Contains("孤立", error.ToString());
+            Assert.AreEqual(before, Fingerprint());
+        }
+
+        [TestCase("record")][TestCase("baseline")]
+        public void PatchFinalAuxiliaryProjection_DetectsIncorrectPlacementAndRetainsRecovery(string kind)
+        {
+            if (Application.platform != RuntimePlatform.WindowsEditor) Assert.Ignore("Windows projection");
+            Write(_project, RecordPath + ".meta", Meta(false));
+            string relative = kind == "record" ? RecordPath : EmberProjectSetup.DeploymentBaselinePath + "/template.json";
+            byte[] original = File.ReadAllBytes(Path.Combine(_project, relative));
+            var next = ChangedPatch(); var plan = Plan(next); bool hit = false;
+            EmberTemplateCommitOptions options = null;
+            var error = PatchFailure(() => EmberProjectSetup.CommitTemplatePatch(plan, next, null, configureCommitForTest: o =>
+            {
+                options = o;
+                var validate = o.FinalValidation;
+                o.FinalValidation = () =>
+                {
+                    hit = true;
+                    Write(_project, relative, "{}");
+                    validate();
+                };
+            }));
+            Assert.IsTrue(hit); StringAssert.Contains("原始字节", error.ToString());
+            // 外部改写的新内容不能由回滚静默删除；旧原稿必须保存在 Recovery。
+            Assert.IsTrue(options.RetainStage);
+            Assert.IsTrue(File.Exists(options.RecoveryReceiptPath));
+            Assert.IsTrue(Directory.GetFiles(Path.Combine(options.StageRoot, "Recovery~"), "*", SearchOption.AllDirectories)
+                .Any(p => File.ReadAllBytes(p).SequenceEqual(original)));
+        }
+
         [Test]
         public void PatchCommonBaselineDirectory_NoDeleteHandleRemainsInPlace()
         {
@@ -86,6 +142,7 @@ namespace Ember.UI.Tests
         public void PatchProjectedGroupFault_RestoresOriginalBytesAndIdentity(string group)
         {
             if (Application.platform != RuntimePlatform.WindowsEditor) Assert.Ignore("Windows opt-in");
+            Write(_project, RecordPath + ".meta", Meta(false));
             var next = ChangedPatch(); var plan = Plan(next); string before = Fingerprint();
             EmberTemplateCommitOptions options = null;
             PatchFailure(() => EmberProjectSetup.CommitTemplatePatch(plan, next, null, configureCommitForTest: o =>
@@ -104,6 +161,9 @@ namespace Ember.UI.Tests
         public void PatchRollbackOSRefusal_RetainsOwnedStageAndRecoveryReceipt()
         {
             if (Application.platform != RuntimePlatform.WindowsEditor) Assert.Ignore("Windows recovery");
+            Write(_project, RecordPath + ".meta", Meta(false));
+            var oldRecord = EmberTemplateRawTree.Capture(Path.Combine(_project, RecordPath));
+            var oldMeta = EmberTemplateRawTree.Capture(Path.Combine(_project, RecordPath + ".meta"));
             var next = ChangedPatch(); var plan = Plan(next);
             SafeFileHandle held = null; EmberTemplateCommitOptions options = null;
             try
@@ -121,6 +181,8 @@ namespace Ember.UI.Tests
                 Assert.IsTrue(Directory.GetFiles(options.StageRoot, "commit-recovery-*.json").Any());
                 StringAssert.Contains("AggregateException", error.ToString());
                 Assert.IsNotNull(error.Data["EmberRecoveryReceipt"]);
+                oldRecord.Verify(Path.Combine(_project, RecordPath));
+                oldMeta.Verify(Path.Combine(_project, RecordPath + ".meta"));
             }
             finally { held?.Dispose(); }
         }

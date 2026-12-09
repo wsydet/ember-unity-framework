@@ -93,6 +93,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5125723773030290250, guid: 5e4b71f8e6544a946b786276c47abf5c, type: 3}
+      propertyPath: delivery
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5125723773030290250, guid: 5e4b71f8e6544a946b786276c47abf5c, type: 3}
       propertyPath: className
       value: EUIDynamicListItem
       objectReference: {fileID: 0}
@@ -103,6 +107,14 @@ PrefabInstance:
     - target: {fileID: 5125723773030290250, guid: 5e4b71f8e6544a946b786276c47abf5c, type: 3}
       propertyPath: codePathMode
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5125723773030290250, guid: 5e4b71f8e6544a946b786276c47abf5c, type: 3}
+      propertyPath: deliveryGroup
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 5125723773030290250, guid: 5e4b71f8e6544a946b786276c47abf5c, type: 3}
+      propertyPath: deliveryOwner
+      value: base
       objectReference: {fileID: 0}
     - target: {fileID: 5125723773030290250, guid: 5e4b71f8e6544a946b786276c47abf5c, type: 3}
       propertyPath: bindings.Array.size

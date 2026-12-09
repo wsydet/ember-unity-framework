@@ -790,61 +790,6 @@ MonoBehaviour:
       Required: 1
       Properties:
       - m_Interactable
-  - Id: ember.softglass.extensionexampleitem
-    Family: SoftGlass
-    Category: Component
-    Prefab: {fileID: 3621251067033666881, guid: 4fe620d1280b46b46806bbbd63a1460c, type: 3}
-    AutoMatch: 0
-    Aliases: []
-    RequiredRoles:
-    - text
-    - surface
-    - control
-    AllowedOverrides:
-    - root.position
-    - root.size
-    - slot.text
-    - slot.tint
-    - slot.radius
-    ReferenceSize: {x: 320, y: 80}
-    Slots:
-    - Id: slot-0
-      Role: text
-      ComponentType: Ember.UIExtension.TMPEx
-      State: default
-      Target: {fileID: 3361180458656676066, guid: 4fe620d1280b46b46806bbbd63a1460c, type: 3}
-      Required: 1
-      Properties:
-      - m_text
-      - m_fontColor
-      - m_fontSize
-    - Id: slot-1
-      Role: text
-      ComponentType: Ember.UIExtension.TMPEx
-      State: default
-      Target: {fileID: 815602302734486524, guid: 4fe620d1280b46b46806bbbd63a1460c, type: 3}
-      Required: 1
-      Properties:
-      - m_text
-      - m_fontColor
-      - m_fontSize
-    - Id: slot-2
-      Role: surface
-      ComponentType: Ember.UIExtension.EUIGlassImage
-      State: default
-      Target: {fileID: 6050912475882408101, guid: 4fe620d1280b46b46806bbbd63a1460c, type: 3}
-      Required: 1
-      Properties:
-      - m_Color
-      - _radius
-    - Id: slot-3
-      Role: control
-      ComponentType: Ember.UIExtension.EUIButtonEx
-      State: normal / pressed / selected / disabled
-      Target: {fileID: 3644680231801733868, guid: 4fe620d1280b46b46806bbbd63a1460c, type: 3}
-      Required: 1
-      Properties:
-      - m_Interactable
   - Id: ember.softglass.gmentryitem
     Family: SoftGlass
     Category: Component
@@ -861,7 +806,7 @@ MonoBehaviour:
     - slot.text
     - slot.tint
     - slot.radius
-    ReferenceSize: {x: 64, y: 64}
+    ReferenceSize: {x: 76, y: 76}
     Slots:
     - Id: slot-0
       Role: text
@@ -921,7 +866,7 @@ MonoBehaviour:
       Role: text
       ComponentType: Ember.UIExtension.TMPEx
       State: default
-      Target: {fileID: 7509251928931944063, guid: 8ad3905634c277945a34ca91834b14e2, type: 3}
+      Target: {fileID: 1001368202290143035, guid: 8ad3905634c277945a34ca91834b14e2, type: 3}
       Required: 1
       Properties:
       - m_text
@@ -931,7 +876,7 @@ MonoBehaviour:
       Role: text
       ComponentType: Ember.UIExtension.TMPEx
       State: default
-      Target: {fileID: 671677378994169616, guid: 8ad3905634c277945a34ca91834b14e2, type: 3}
+      Target: {fileID: 5190695986889086483, guid: 8ad3905634c277945a34ca91834b14e2, type: 3}
       Required: 1
       Properties:
       - m_text
@@ -941,7 +886,7 @@ MonoBehaviour:
       Role: text
       ComponentType: Ember.UIExtension.TMPEx
       State: default
-      Target: {fileID: 8689617034189800378, guid: 8ad3905634c277945a34ca91834b14e2, type: 3}
+      Target: {fileID: 1987268428859765748, guid: 8ad3905634c277945a34ca91834b14e2, type: 3}
       Required: 1
       Properties:
       - m_text
@@ -951,7 +896,7 @@ MonoBehaviour:
       Role: text
       ComponentType: Ember.UIExtension.TMPEx
       State: default
-      Target: {fileID: 8294342579069270798, guid: 8ad3905634c277945a34ca91834b14e2, type: 3}
+      Target: {fileID: 7759800546161038613, guid: 8ad3905634c277945a34ca91834b14e2, type: 3}
       Required: 1
       Properties:
       - m_text
@@ -961,7 +906,7 @@ MonoBehaviour:
       Role: text
       ComponentType: Ember.UIExtension.TMPEx
       State: default
-      Target: {fileID: 1775301726583280655, guid: 8ad3905634c277945a34ca91834b14e2, type: 3}
+      Target: {fileID: 5619056584967734254, guid: 8ad3905634c277945a34ca91834b14e2, type: 3}
       Required: 1
       Properties:
       - m_text
@@ -986,6 +931,7 @@ MonoBehaviour:
     - text
     - surface
     - control
+    - icon
     AllowedOverrides:
     - root.position
     - root.size
@@ -998,7 +944,7 @@ MonoBehaviour:
       Role: text
       ComponentType: Ember.UIExtension.TMPEx
       State: default
-      Target: {fileID: 2577840979647649676, guid: 26e2480bb19da8a48ad69f2dacef929a, type: 3}
+      Target: {fileID: 7685960748065255409, guid: 26e2480bb19da8a48ad69f2dacef929a, type: 3}
       Required: 1
       Properties:
       - m_text
@@ -1008,47 +954,44 @@ MonoBehaviour:
       Role: text
       ComponentType: Ember.UIExtension.TMPEx
       State: default
-      Target: {fileID: 460853917577710697, guid: 26e2480bb19da8a48ad69f2dacef929a, type: 3}
+      Target: {fileID: 1721336562677010918, guid: 26e2480bb19da8a48ad69f2dacef929a, type: 3}
       Required: 1
       Properties:
       - m_text
       - m_fontColor
       - m_fontSize
     - Id: slot-2
-      Role: text
-      ComponentType: Ember.UIExtension.TMPEx
+      Role: surface
+      ComponentType: Ember.UIExtension.EUIGlassImage
       State: default
-      Target: {fileID: 1206455513671927984, guid: 26e2480bb19da8a48ad69f2dacef929a, type: 3}
+      Target: {fileID: 7993309492757592600, guid: 26e2480bb19da8a48ad69f2dacef929a, type: 3}
       Required: 1
       Properties:
-      - m_text
-      - m_fontColor
-      - m_fontSize
+      - m_Color
+      - _radius
     - Id: slot-3
-      Role: text
-      ComponentType: Ember.UIExtension.TMPEx
+      Role: surface
+      ComponentType: Ember.UIExtension.EUIGlassImage
       State: default
-      Target: {fileID: 7190036100180783218, guid: 26e2480bb19da8a48ad69f2dacef929a, type: 3}
+      Target: {fileID: 4587127186499695811, guid: 26e2480bb19da8a48ad69f2dacef929a, type: 3}
       Required: 1
       Properties:
-      - m_text
-      - m_fontColor
-      - m_fontSize
+      - m_Color
+      - _radius
     - Id: slot-4
-      Role: text
-      ComponentType: Ember.UIExtension.TMPEx
+      Role: surface
+      ComponentType: Ember.UIExtension.EUIGlassImage
       State: default
-      Target: {fileID: 1864464419280434777, guid: 26e2480bb19da8a48ad69f2dacef929a, type: 3}
+      Target: {fileID: 2515613759069845854, guid: 26e2480bb19da8a48ad69f2dacef929a, type: 3}
       Required: 1
       Properties:
-      - m_text
-      - m_fontColor
-      - m_fontSize
+      - m_Color
+      - _radius
     - Id: slot-5
       Role: surface
       ComponentType: Ember.UIExtension.EUIGlassImage
       State: default
-      Target: {fileID: 924003826388236141, guid: 26e2480bb19da8a48ad69f2dacef929a, type: 3}
+      Target: {fileID: 6755507949982718165, guid: 26e2480bb19da8a48ad69f2dacef929a, type: 3}
       Required: 1
       Properties:
       - m_Color
@@ -1057,89 +1000,53 @@ MonoBehaviour:
       Role: surface
       ComponentType: Ember.UIExtension.EUIGlassImage
       State: default
-      Target: {fileID: 7925461946108414223, guid: 26e2480bb19da8a48ad69f2dacef929a, type: 3}
+      Target: {fileID: 7003523641569504185, guid: 26e2480bb19da8a48ad69f2dacef929a, type: 3}
       Required: 1
       Properties:
       - m_Color
       - _radius
     - Id: slot-7
-      Role: surface
-      ComponentType: Ember.UIExtension.EUIGlassImage
-      State: default
-      Target: {fileID: 5410188172612899663, guid: 26e2480bb19da8a48ad69f2dacef929a, type: 3}
-      Required: 1
-      Properties:
-      - m_Color
-      - _radius
-    - Id: slot-8
-      Role: surface
-      ComponentType: Ember.UIExtension.EUIGlassImage
-      State: default
-      Target: {fileID: 9220082005074158878, guid: 26e2480bb19da8a48ad69f2dacef929a, type: 3}
-      Required: 1
-      Properties:
-      - m_Color
-      - _radius
-    - Id: slot-9
-      Role: surface
-      ComponentType: Ember.UIExtension.EUIGlassImage
-      State: default
-      Target: {fileID: 3767519875955858220, guid: 26e2480bb19da8a48ad69f2dacef929a, type: 3}
-      Required: 1
-      Properties:
-      - m_Color
-      - _radius
-    - Id: slot-10
-      Role: surface
-      ComponentType: Ember.UIExtension.EUIGlassImage
-      State: default
-      Target: {fileID: 6529436805664031107, guid: 26e2480bb19da8a48ad69f2dacef929a, type: 3}
-      Required: 1
-      Properties:
-      - m_Color
-      - _radius
-    - Id: slot-11
-      Role: surface
-      ComponentType: Ember.UIExtension.EUIGlassImage
-      State: default
-      Target: {fileID: 7380512738175857391, guid: 26e2480bb19da8a48ad69f2dacef929a, type: 3}
-      Required: 1
-      Properties:
-      - m_Color
-      - _radius
-    - Id: slot-12
-      Role: surface
-      ComponentType: Ember.UIExtension.EUIGlassImage
-      State: default
-      Target: {fileID: 2095561707493240029, guid: 26e2480bb19da8a48ad69f2dacef929a, type: 3}
-      Required: 1
-      Properties:
-      - m_Color
-      - _radius
-    - Id: slot-13
       Role: control
       ComponentType: Ember.UIExtension.EUIToggleEx
       State: normal / pressed / selected / disabled
-      Target: {fileID: 7576200555564275963, guid: 26e2480bb19da8a48ad69f2dacef929a, type: 3}
+      Target: {fileID: 6497212365346531838, guid: 26e2480bb19da8a48ad69f2dacef929a, type: 3}
       Required: 1
       Properties:
       - m_Interactable
-    - Id: slot-14
-      Role: control
-      ComponentType: UnityEngine.UI.Slider
-      State: normal / pressed / selected / disabled
-      Target: {fileID: 6973193724937650232, guid: 26e2480bb19da8a48ad69f2dacef929a, type: 3}
-      Required: 1
-      Properties:
-      - m_Interactable
-    - Id: slot-15
+    - Id: slot-8
       Role: control
       ComponentType: Ember.UIExtension.EUIButtonEx
       State: normal / pressed / selected / disabled
-      Target: {fileID: 3745699634921752477, guid: 26e2480bb19da8a48ad69f2dacef929a, type: 3}
+      Target: {fileID: 81103716871156674, guid: 26e2480bb19da8a48ad69f2dacef929a, type: 3}
       Required: 1
       Properties:
       - m_Interactable
+    - Id: slot-9
+      Role: control
+      ComponentType: UnityEngine.UI.Slider
+      State: normal / pressed / selected / disabled
+      Target: {fileID: 7464883651212155246, guid: 26e2480bb19da8a48ad69f2dacef929a, type: 3}
+      Required: 1
+      Properties:
+      - m_Interactable
+    - Id: slot-10
+      Role: icon
+      ComponentType: Ember.UIExtension.EUIControlGlyph
+      State: default
+      Target: {fileID: 2779900324698078314, guid: 26e2480bb19da8a48ad69f2dacef929a, type: 3}
+      Required: 1
+      Properties:
+      - _key
+      - m_Color
+    - Id: slot-11
+      Role: icon
+      ComponentType: Ember.UIExtension.EUIControlGlyph
+      State: default
+      Target: {fileID: 1415322467199425299, guid: 26e2480bb19da8a48ad69f2dacef929a, type: 3}
+      Required: 1
+      Properties:
+      - _key
+      - m_Color
   - Id: ember.softglass.gmactionitem
     Family: SoftGlass
     Category: Component
@@ -1163,7 +1070,7 @@ MonoBehaviour:
       Role: text
       ComponentType: Ember.UIExtension.TMPEx
       State: default
-      Target: {fileID: 4979116881303805057, guid: 2d6f3c559cb9a5f448d0a5c941ab06d3, type: 3}
+      Target: {fileID: 5564416845742957623, guid: 2d6f3c559cb9a5f448d0a5c941ab06d3, type: 3}
       Required: 1
       Properties:
       - m_text
@@ -1173,34 +1080,44 @@ MonoBehaviour:
       Role: text
       ComponentType: Ember.UIExtension.TMPEx
       State: default
-      Target: {fileID: 7846440462088906644, guid: 2d6f3c559cb9a5f448d0a5c941ab06d3, type: 3}
+      Target: {fileID: 3762937768944680007, guid: 2d6f3c559cb9a5f448d0a5c941ab06d3, type: 3}
       Required: 1
       Properties:
       - m_text
       - m_fontColor
       - m_fontSize
     - Id: slot-2
+      Role: text
+      ComponentType: Ember.UIExtension.TMPEx
+      State: default
+      Target: {fileID: 8816736151364246654, guid: 2d6f3c559cb9a5f448d0a5c941ab06d3, type: 3}
+      Required: 1
+      Properties:
+      - m_text
+      - m_fontColor
+      - m_fontSize
+    - Id: slot-3
       Role: surface
       ComponentType: Ember.UIExtension.EUIGlassImage
       State: default
-      Target: {fileID: 1963862869076602147, guid: 2d6f3c559cb9a5f448d0a5c941ab06d3, type: 3}
+      Target: {fileID: 8593000674025378473, guid: 2d6f3c559cb9a5f448d0a5c941ab06d3, type: 3}
       Required: 1
       Properties:
       - m_Color
       - _radius
-    - Id: slot-3
+    - Id: slot-4
       Role: control
       ComponentType: Ember.UIExtension.EUIButtonEx
       State: normal / pressed / selected / disabled
-      Target: {fileID: 2770720513397187133, guid: 2d6f3c559cb9a5f448d0a5c941ab06d3, type: 3}
+      Target: {fileID: 7585241461903248167, guid: 2d6f3c559cb9a5f448d0a5c941ab06d3, type: 3}
       Required: 1
       Properties:
       - m_Interactable
-    - Id: slot-4
+    - Id: slot-5
       Role: icon
       ComponentType: Ember.UIExtension.EUIControlGlyph
       State: default
-      Target: {fileID: 6792534231714049837, guid: 2d6f3c559cb9a5f448d0a5c941ab06d3, type: 3}
+      Target: {fileID: 3811345297283900386, guid: 2d6f3c559cb9a5f448d0a5c941ab06d3, type: 3}
       Required: 1
       Properties:
       - _key
@@ -1346,6 +1263,7 @@ MonoBehaviour:
     - text
     - surface
     - control
+    - icon
     AllowedOverrides:
     - root.position
     - root.size
@@ -1358,7 +1276,7 @@ MonoBehaviour:
       Role: text
       ComponentType: Ember.UIExtension.TMPEx
       State: default
-      Target: {fileID: 8364421216566939945, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
+      Target: {fileID: 2495220827756995120, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
       Required: 1
       Properties:
       - m_text
@@ -1368,7 +1286,7 @@ MonoBehaviour:
       Role: text
       ComponentType: Ember.UIExtension.TMPEx
       State: default
-      Target: {fileID: 5022392755327197772, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
+      Target: {fileID: 7046543544842880761, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
       Required: 1
       Properties:
       - m_text
@@ -1378,7 +1296,7 @@ MonoBehaviour:
       Role: text
       ComponentType: Ember.UIExtension.TMPEx
       State: default
-      Target: {fileID: 5430807526789208885, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
+      Target: {fileID: 3988982605973136831, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
       Required: 1
       Properties:
       - m_text
@@ -1388,7 +1306,7 @@ MonoBehaviour:
       Role: text
       ComponentType: Ember.UIExtension.TMPEx
       State: default
-      Target: {fileID: 3042856096654096986, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
+      Target: {fileID: 1943901045157712090, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
       Required: 1
       Properties:
       - m_text
@@ -1398,7 +1316,7 @@ MonoBehaviour:
       Role: text
       ComponentType: Ember.UIExtension.TMPEx
       State: default
-      Target: {fileID: 6629187449689939696, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
+      Target: {fileID: 6851807778358630898, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
       Required: 1
       Properties:
       - m_text
@@ -1408,7 +1326,7 @@ MonoBehaviour:
       Role: text
       ComponentType: Ember.UIExtension.TMPEx
       State: default
-      Target: {fileID: 5797063846317008452, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
+      Target: {fileID: 904025864852356117, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
       Required: 1
       Properties:
       - m_text
@@ -1418,7 +1336,7 @@ MonoBehaviour:
       Role: text
       ComponentType: Ember.UIExtension.TMPEx
       State: default
-      Target: {fileID: 4308539634566842693, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
+      Target: {fileID: 8984634919545035508, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
       Required: 1
       Properties:
       - m_text
@@ -1428,7 +1346,7 @@ MonoBehaviour:
       Role: text
       ComponentType: Ember.UIExtension.TMPEx
       State: default
-      Target: {fileID: 6659172710808168324, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
+      Target: {fileID: 6549758408345553935, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
       Required: 1
       Properties:
       - m_text
@@ -1438,7 +1356,7 @@ MonoBehaviour:
       Role: text
       ComponentType: Ember.UIExtension.TMPEx
       State: default
-      Target: {fileID: 8775614380582960225, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
+      Target: {fileID: 1881480414613546544, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
       Required: 1
       Properties:
       - m_text
@@ -1448,7 +1366,7 @@ MonoBehaviour:
       Role: text
       ComponentType: Ember.UIExtension.TMPEx
       State: default
-      Target: {fileID: 8003536587744868536, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
+      Target: {fileID: 7445913188209661991, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
       Required: 1
       Properties:
       - m_text
@@ -1458,7 +1376,7 @@ MonoBehaviour:
       Role: text
       ComponentType: Ember.UIExtension.TMPEx
       State: default
-      Target: {fileID: 2045853898113499258, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
+      Target: {fileID: 9166576608192963513, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
       Required: 1
       Properties:
       - m_text
@@ -1468,7 +1386,7 @@ MonoBehaviour:
       Role: text
       ComponentType: Ember.UIExtension.TMPEx
       State: default
-      Target: {fileID: 7382418453454734929, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
+      Target: {fileID: 174593657571425307, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
       Required: 1
       Properties:
       - m_text
@@ -1478,7 +1396,7 @@ MonoBehaviour:
       Role: text
       ComponentType: Ember.UIExtension.TMPEx
       State: default
-      Target: {fileID: 3149887251209561066, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
+      Target: {fileID: 6062279436345785819, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
       Required: 1
       Properties:
       - m_text
@@ -1488,7 +1406,7 @@ MonoBehaviour:
       Role: text
       ComponentType: Ember.UIExtension.TMPEx
       State: default
-      Target: {fileID: 5117492814750071731, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
+      Target: {fileID: 4109099232975750793, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
       Required: 1
       Properties:
       - m_text
@@ -1498,7 +1416,7 @@ MonoBehaviour:
       Role: text
       ComponentType: Ember.UIExtension.TMPEx
       State: default
-      Target: {fileID: 5865284418901595032, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
+      Target: {fileID: 1593819710716404701, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
       Required: 1
       Properties:
       - m_text
@@ -1508,7 +1426,7 @@ MonoBehaviour:
       Role: text
       ComponentType: Ember.UIExtension.TMPEx
       State: default
-      Target: {fileID: 7267550813687630583, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
+      Target: {fileID: 1088634132196036, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
       Required: 1
       Properties:
       - m_text
@@ -1518,47 +1436,44 @@ MonoBehaviour:
       Role: text
       ComponentType: Ember.UIExtension.TMPEx
       State: default
-      Target: {fileID: 6546754018406114165, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
+      Target: {fileID: 929993552841328364, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
       Required: 1
       Properties:
       - m_text
       - m_fontColor
       - m_fontSize
     - Id: slot-17
-      Role: text
-      ComponentType: Ember.UIExtension.TMPEx
+      Role: surface
+      ComponentType: Ember.UIExtension.EUIGlassImage
       State: default
-      Target: {fileID: 1766616862085338276, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
+      Target: {fileID: 8604937233074816695, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
       Required: 1
       Properties:
-      - m_text
-      - m_fontColor
-      - m_fontSize
+      - m_Color
+      - _radius
     - Id: slot-18
-      Role: text
-      ComponentType: Ember.UIExtension.TMPEx
+      Role: surface
+      ComponentType: Ember.UIExtension.EUIGlassImage
       State: default
-      Target: {fileID: 4439193224747507874, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
+      Target: {fileID: 584802482767502270, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
       Required: 1
       Properties:
-      - m_text
-      - m_fontColor
-      - m_fontSize
+      - m_Color
+      - _radius
     - Id: slot-19
-      Role: text
-      ComponentType: Ember.UIExtension.TMPEx
+      Role: surface
+      ComponentType: Ember.UIExtension.EUIGlassImage
       State: default
-      Target: {fileID: 81621785754901335, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
+      Target: {fileID: 5640258437065452851, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
       Required: 1
       Properties:
-      - m_text
-      - m_fontColor
-      - m_fontSize
+      - m_Color
+      - _radius
     - Id: slot-20
       Role: surface
       ComponentType: Ember.UIExtension.EUIGlassImage
       State: default
-      Target: {fileID: 7612943463767867133, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
+      Target: {fileID: 3400740387952125869, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
       Required: 1
       Properties:
       - m_Color
@@ -1567,7 +1482,7 @@ MonoBehaviour:
       Role: surface
       ComponentType: Ember.UIExtension.EUIGlassImage
       State: default
-      Target: {fileID: 1965387505945097478, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
+      Target: {fileID: 2187527045329826777, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
       Required: 1
       Properties:
       - m_Color
@@ -1576,7 +1491,7 @@ MonoBehaviour:
       Role: surface
       ComponentType: Ember.UIExtension.EUIGlassImage
       State: default
-      Target: {fileID: 8322316138908026725, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
+      Target: {fileID: 5701248426339646722, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
       Required: 1
       Properties:
       - m_Color
@@ -1585,7 +1500,7 @@ MonoBehaviour:
       Role: surface
       ComponentType: Ember.UIExtension.EUIGlassImage
       State: default
-      Target: {fileID: 1319716717794883847, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
+      Target: {fileID: 5935490877141168287, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
       Required: 1
       Properties:
       - m_Color
@@ -1594,7 +1509,7 @@ MonoBehaviour:
       Role: surface
       ComponentType: Ember.UIExtension.EUIGlassImage
       State: default
-      Target: {fileID: 3798979251965354823, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
+      Target: {fileID: 3275869910654210324, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
       Required: 1
       Properties:
       - m_Color
@@ -1603,7 +1518,7 @@ MonoBehaviour:
       Role: surface
       ComponentType: Ember.UIExtension.EUIGlassImage
       State: default
-      Target: {fileID: 24832750268667158, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
+      Target: {fileID: 1263219317033378424, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
       Required: 1
       Properties:
       - m_Color
@@ -1612,7 +1527,7 @@ MonoBehaviour:
       Role: surface
       ComponentType: Ember.UIExtension.EUIGlassImage
       State: default
-      Target: {fileID: 5468669189201292068, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
+      Target: {fileID: 696746222082216206, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
       Required: 1
       Properties:
       - m_Color
@@ -1621,7 +1536,7 @@ MonoBehaviour:
       Role: surface
       ComponentType: Ember.UIExtension.EUIGlassImage
       State: default
-      Target: {fileID: 2680009929360847243, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
+      Target: {fileID: 5634650466634317651, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
       Required: 1
       Properties:
       - m_Color
@@ -1630,7 +1545,7 @@ MonoBehaviour:
       Role: surface
       ComponentType: Ember.UIExtension.EUIGlassImage
       State: default
-      Target: {fileID: 1855676292655104743, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
+      Target: {fileID: 5482881054981372816, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
       Required: 1
       Properties:
       - m_Color
@@ -1639,96 +1554,102 @@ MonoBehaviour:
       Role: surface
       ComponentType: Ember.UIExtension.EUIGlassImage
       State: default
-      Target: {fileID: 7113603561278037205, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
+      Target: {fileID: 4763637133714923879, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
       Required: 1
       Properties:
       - m_Color
       - _radius
     - Id: slot-30
-      Role: surface
-      ComponentType: Ember.UIExtension.EUIGlassImage
-      State: default
-      Target: {fileID: 6731814758883239987, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
+      Role: control
+      ComponentType: Ember.UIExtension.EUIButtonEx
+      State: normal / pressed / selected / disabled
+      Target: {fileID: 2913426436824955812, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
       Required: 1
       Properties:
-      - m_Color
-      - _radius
+      - m_Interactable
     - Id: slot-31
-      Role: surface
-      ComponentType: Ember.UIExtension.EUIGlassImage
-      State: default
-      Target: {fileID: 3214814827905072853, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
+      Role: control
+      ComponentType: Ember.UIExtension.EUIButtonEx
+      State: normal / pressed / selected / disabled
+      Target: {fileID: 7612035399287833661, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
       Required: 1
       Properties:
-      - m_Color
-      - _radius
+      - m_Interactable
     - Id: slot-32
-      Role: surface
-      ComponentType: Ember.UIExtension.EUIGlassImage
-      State: default
-      Target: {fileID: 753629257972262037, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
+      Role: control
+      ComponentType: Ember.UIExtension.EUIToggleEx
+      State: normal / pressed / selected / disabled
+      Target: {fileID: 3070580675680804927, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
       Required: 1
       Properties:
-      - m_Color
-      - _radius
+      - m_Interactable
     - Id: slot-33
-      Role: surface
-      ComponentType: Ember.UIExtension.EUIGlassImage
-      State: default
-      Target: {fileID: 4509786650052727492, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
+      Role: control
+      ComponentType: Ember.UIExtension.EUIButtonEx
+      State: normal / pressed / selected / disabled
+      Target: {fileID: 8184865186049620483, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
       Required: 1
       Properties:
-      - m_Color
-      - _radius
+      - m_Interactable
     - Id: slot-34
-      Role: surface
-      ComponentType: Ember.UIExtension.EUIGlassImage
-      State: default
-      Target: {fileID: 8442384486712814838, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
+      Role: control
+      ComponentType: UnityEngine.UI.Slider
+      State: normal / pressed / selected / disabled
+      Target: {fileID: 1670484454327210159, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
       Required: 1
       Properties:
-      - m_Color
-      - _radius
+      - m_Interactable
     - Id: slot-35
       Role: control
       ComponentType: Ember.UIExtension.EUIButtonEx
       State: normal / pressed / selected / disabled
-      Target: {fileID: 2924269121783369543, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
+      Target: {fileID: 6764455438227351038, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
       Required: 1
       Properties:
       - m_Interactable
     - Id: slot-36
       Role: control
-      ComponentType: Ember.UIExtension.EUIToggleEx
+      ComponentType: Ember.UIExtension.EUIButtonEx
       State: normal / pressed / selected / disabled
-      Target: {fileID: 1623658412462270707, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
+      Target: {fileID: 8264399478886792012, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
       Required: 1
       Properties:
       - m_Interactable
     - Id: slot-37
       Role: control
-      ComponentType: UnityEngine.UI.Slider
+      ComponentType: Ember.UIExtension.EUIButtonEx
       State: normal / pressed / selected / disabled
-      Target: {fileID: 2263538499363909680, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
+      Target: {fileID: 6477011567957065632, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
       Required: 1
       Properties:
       - m_Interactable
     - Id: slot-38
-      Role: control
-      ComponentType: Ember.UIExtension.EUIButtonEx
-      State: normal / pressed / selected / disabled
-      Target: {fileID: 5500886369640626069, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
+      Role: icon
+      ComponentType: Ember.UIExtension.EUIControlGlyph
+      State: default
+      Target: {fileID: 3524712890022404567, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
       Required: 1
       Properties:
-      - m_Interactable
+      - _key
+      - m_Color
     - Id: slot-39
-      Role: control
-      ComponentType: Ember.UIExtension.EUIToggleEx
-      State: normal / pressed / selected / disabled
-      Target: {fileID: 2901909052367646497, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
+      Role: icon
+      ComponentType: Ember.UIExtension.EUIControlGlyph
+      State: default
+      Target: {fileID: 6206638126886843819, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
       Required: 1
       Properties:
-      - m_Interactable
+      - _key
+      - m_Color
+    - Id: slot-40
+      Role: icon
+      ComponentType: Ember.UIExtension.EUIControlGlyph
+      State: default
+      Target: {fileID: 7138879044450144978, guid: 2917b7c2ba74daf4ca511dfc6b67d83a, type: 3}
+      Required: 1
+      Properties:
+      - _key
+      - m_Color
   - Id: ember.softglass.alertpage
     Family: SoftGlass
     Category: Page
@@ -1985,630 +1906,6 @@ MonoBehaviour:
       Required: 1
       Properties:
       - m_Interactable
-  - Id: ember.softglass.showcasepage
-    Family: SoftGlass
-    Category: Page
-    Prefab: {fileID: 6149426019949756978, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-    AutoMatch: 0
-    Aliases: []
-    RequiredRoles:
-    - text
-    - surface
-    - control
-    AllowedOverrides:
-    - root.position
-    - root.size
-    - slot.text
-    - slot.tint
-    - slot.radius
-    ReferenceSize: {x: 0, y: 0}
-    Slots:
-    - Id: slot-0
-      Role: text
-      ComponentType: Ember.UIExtension.TMPEx
-      State: default
-      Target: {fileID: 167358296552331170, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_text
-      - m_fontColor
-      - m_fontSize
-    - Id: slot-1
-      Role: text
-      ComponentType: Ember.UIExtension.TMPEx
-      State: default
-      Target: {fileID: 7453511728749754811, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_text
-      - m_fontColor
-      - m_fontSize
-    - Id: slot-2
-      Role: text
-      ComponentType: Ember.UIExtension.TMPEx
-      State: default
-      Target: {fileID: 4793210191080049317, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_text
-      - m_fontColor
-      - m_fontSize
-    - Id: slot-3
-      Role: text
-      ComponentType: Ember.UIExtension.TMPEx
-      State: default
-      Target: {fileID: 8746230229349273381, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_text
-      - m_fontColor
-      - m_fontSize
-    - Id: slot-4
-      Role: text
-      ComponentType: Ember.UIExtension.TMPEx
-      State: default
-      Target: {fileID: 6670970302780439611, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_text
-      - m_fontColor
-      - m_fontSize
-    - Id: slot-5
-      Role: text
-      ComponentType: Ember.UIExtension.TMPEx
-      State: default
-      Target: {fileID: 1843349031959135159, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_text
-      - m_fontColor
-      - m_fontSize
-    - Id: slot-6
-      Role: text
-      ComponentType: Ember.UIExtension.TMPEx
-      State: default
-      Target: {fileID: 440527588495202495, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_text
-      - m_fontColor
-      - m_fontSize
-    - Id: slot-7
-      Role: text
-      ComponentType: Ember.UIExtension.TMPEx
-      State: default
-      Target: {fileID: 6273303222520978872, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_text
-      - m_fontColor
-      - m_fontSize
-    - Id: slot-8
-      Role: text
-      ComponentType: Ember.UIExtension.TMPEx
-      State: default
-      Target: {fileID: 3537315209308902537, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_text
-      - m_fontColor
-      - m_fontSize
-    - Id: slot-9
-      Role: text
-      ComponentType: Ember.UIExtension.TMPEx
-      State: default
-      Target: {fileID: 8440936595547315014, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_text
-      - m_fontColor
-      - m_fontSize
-    - Id: slot-10
-      Role: text
-      ComponentType: Ember.UIExtension.TMPEx
-      State: default
-      Target: {fileID: 8369566442823991997, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_text
-      - m_fontColor
-      - m_fontSize
-    - Id: slot-11
-      Role: text
-      ComponentType: Ember.UIExtension.TMPEx
-      State: default
-      Target: {fileID: 6090421394421874945, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_text
-      - m_fontColor
-      - m_fontSize
-    - Id: slot-12
-      Role: text
-      ComponentType: Ember.UIExtension.TMPEx
-      State: default
-      Target: {fileID: 3647304948404193328, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_text
-      - m_fontColor
-      - m_fontSize
-    - Id: slot-13
-      Role: text
-      ComponentType: Ember.UIExtension.TMPEx
-      State: default
-      Target: {fileID: 8552053026979366911, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_text
-      - m_fontColor
-      - m_fontSize
-    - Id: slot-14
-      Role: text
-      ComponentType: Ember.UIExtension.TMPEx
-      State: default
-      Target: {fileID: 8623383538476277252, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_text
-      - m_fontColor
-      - m_fontSize
-    - Id: slot-15
-      Role: text
-      ComponentType: Ember.UIExtension.TMPEx
-      State: default
-      Target: {fileID: 1705849886090153379, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_text
-      - m_fontColor
-      - m_fontSize
-    - Id: slot-16
-      Role: text
-      ComponentType: Ember.UIExtension.TMPEx
-      State: default
-      Target: {fileID: 9129898685121332277, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_text
-      - m_fontColor
-      - m_fontSize
-    - Id: slot-17
-      Role: text
-      ComponentType: Ember.UIExtension.TMPEx
-      State: default
-      Target: {fileID: 4528709777827323984, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_text
-      - m_fontColor
-      - m_fontSize
-    - Id: slot-18
-      Role: text
-      ComponentType: Ember.UIExtension.TMPEx
-      State: default
-      Target: {fileID: 6034691389154192902, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_text
-      - m_fontColor
-      - m_fontSize
-    - Id: slot-19
-      Role: text
-      ComponentType: Ember.UIExtension.TMPEx
-      State: default
-      Target: {fileID: 1505067588765294795, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_text
-      - m_fontColor
-      - m_fontSize
-    - Id: slot-20
-      Role: text
-      ComponentType: Ember.UIExtension.TMPEx
-      State: default
-      Target: {fileID: 9204395113889883533, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_text
-      - m_fontColor
-      - m_fontSize
-    - Id: slot-21
-      Role: surface
-      ComponentType: Ember.UIExtension.EUIGlassImage
-      State: default
-      Target: {fileID: 1885977359821195772, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_Color
-      - _radius
-    - Id: slot-22
-      Role: surface
-      ComponentType: Ember.UIExtension.EUIGlassImage
-      State: default
-      Target: {fileID: 305326725601034082, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_Color
-      - _radius
-    - Id: slot-23
-      Role: surface
-      ComponentType: Ember.UIExtension.EUIGlassImage
-      State: default
-      Target: {fileID: 8218305958213191377, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_Color
-      - _radius
-    - Id: slot-24
-      Role: surface
-      ComponentType: Ember.UIExtension.EUIGlassImage
-      State: default
-      Target: {fileID: 6117424746862845073, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_Color
-      - _radius
-    - Id: slot-25
-      Role: surface
-      ComponentType: Ember.UIExtension.EUIGlassImage
-      State: default
-      Target: {fileID: 6919186696509041344, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_Color
-      - _radius
-    - Id: slot-26
-      Role: surface
-      ComponentType: Ember.UIExtension.EUIGlassImage
-      State: default
-      Target: {fileID: 3150627764843812082, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_Color
-      - _radius
-    - Id: slot-27
-      Role: surface
-      ComponentType: Ember.UIExtension.EUIGlassImage
-      State: default
-      Target: {fileID: 5429077625544311004, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_Color
-      - _radius
-    - Id: slot-28
-      Role: surface
-      ComponentType: Ember.UIExtension.EUIGlassImage
-      State: default
-      Target: {fileID: 640725548888508737, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_Color
-      - _radius
-    - Id: slot-29
-      Role: surface
-      ComponentType: Ember.UIExtension.EUIGlassImage
-      State: default
-      Target: {fileID: 6420576027453310973, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_Color
-      - _radius
-    - Id: slot-30
-      Role: surface
-      ComponentType: Ember.UIExtension.EUIGlassImage
-      State: default
-      Target: {fileID: 1692500762044136365, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_Color
-      - _radius
-    - Id: slot-31
-      Role: surface
-      ComponentType: Ember.UIExtension.EUIGlassImage
-      State: default
-      Target: {fileID: 6525911673422207812, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_Color
-      - _radius
-    - Id: slot-32
-      Role: surface
-      ComponentType: Ember.UIExtension.EUIGlassImage
-      State: default
-      Target: {fileID: 1510462411833763604, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_Color
-      - _radius
-    - Id: slot-33
-      Role: surface
-      ComponentType: Ember.UIExtension.EUIGlassImage
-      State: default
-      Target: {fileID: 4714410658560515813, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_Color
-      - _radius
-    - Id: slot-34
-      Role: surface
-      ComponentType: Ember.UIExtension.EUIGlassImage
-      State: default
-      Target: {fileID: 8383914526083236254, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_Color
-      - _radius
-    - Id: slot-35
-      Role: surface
-      ComponentType: Ember.UIExtension.EUIGlassImage
-      State: default
-      Target: {fileID: 1845507261278562101, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_Color
-      - _radius
-    - Id: slot-36
-      Role: surface
-      ComponentType: Ember.UIExtension.EUIGlassImage
-      State: default
-      Target: {fileID: 2696932728093889625, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_Color
-      - _radius
-    - Id: slot-37
-      Role: surface
-      ComponentType: Ember.UIExtension.EUIGlassImage
-      State: default
-      Target: {fileID: 8101533521405980642, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_Color
-      - _radius
-    - Id: slot-38
-      Role: surface
-      ComponentType: Ember.UIExtension.EUIGlassImage
-      State: default
-      Target: {fileID: 9032718780703184232, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_Color
-      - _radius
-    - Id: slot-39
-      Role: control
-      ComponentType: Ember.UIExtension.EUIButtonEx
-      State: normal / pressed / selected / disabled
-      Target: {fileID: 8881661280391218101, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_Interactable
-    - Id: slot-40
-      Role: control
-      ComponentType: Ember.UIExtension.EUIButtonEx
-      State: normal / pressed / selected / disabled
-      Target: {fileID: 7300639011746149675, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_Interactable
-    - Id: slot-41
-      Role: control
-      ComponentType: Ember.UIExtension.EUIToggleEx
-      State: normal / pressed / selected / disabled
-      Target: {fileID: 8562959569296004901, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_Interactable
-    - Id: slot-42
-      Role: control
-      ComponentType: UnityEngine.UI.Slider
-      State: normal / pressed / selected / disabled
-      Target: {fileID: 5656241407905180642, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_Interactable
-    - Id: slot-43
-      Role: control
-      ComponentType: TMPro.TMP_InputField
-      State: normal / pressed / selected / disabled
-      Target: {fileID: 7773555736563146245, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_Interactable
-    - Id: slot-44
-      Role: control
-      ComponentType: Ember.UIExtension.EUIButtonEx
-      State: normal / pressed / selected / disabled
-      Target: {fileID: 602432775669128184, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_Interactable
-    - Id: slot-45
-      Role: control
-      ComponentType: TMPro.TMP_InputField
-      State: normal / pressed / selected / disabled
-      Target: {fileID: 7524373924244767420, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_Interactable
-    - Id: slot-46
-      Role: control
-      ComponentType: Ember.UIExtension.EUIButtonEx
-      State: normal / pressed / selected / disabled
-      Target: {fileID: 853010589798500161, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_Interactable
-    - Id: slot-47
-      Role: control
-      ComponentType: Ember.UIExtension.EUIButtonEx
-      State: normal / pressed / selected / disabled
-      Target: {fileID: 7338318301422684572, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_Interactable
-    - Id: slot-48
-      Role: control
-      ComponentType: UnityEngine.UI.Slider
-      State: normal / pressed / selected / disabled
-      Target: {fileID: 2577314091844150926, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_Interactable
-    - Id: slot-49
-      Role: control
-      ComponentType: Ember.UIExtension.EUIButtonEx
-      State: normal / pressed / selected / disabled
-      Target: {fileID: 2049694164768628872, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_Interactable
-    - Id: slot-50
-      Role: control
-      ComponentType: Ember.UIExtension.EUIButtonEx
-      State: normal / pressed / selected / disabled
-      Target: {fileID: 191573668355472525, guid: fdb31c710b6be9e45b3abdb67629f10b, type: 3}
-      Required: 1
-      Properties:
-      - m_Interactable
-  - Id: ember.softglass.extensionexamplepage
-    Family: SoftGlass
-    Category: Page
-    Prefab: {fileID: 8496270305991608681, guid: e4cf6babadae4f2469e9bee5410e5f9e, type: 3}
-    AutoMatch: 0
-    Aliases: []
-    RequiredRoles:
-    - text
-    - surface
-    - control
-    AllowedOverrides:
-    - root.position
-    - root.size
-    - slot.text
-    - slot.tint
-    - slot.radius
-    ReferenceSize: {x: 0, y: 0}
-    Slots:
-    - Id: slot-0
-      Role: text
-      ComponentType: Ember.UIExtension.TMPEx
-      State: default
-      Target: {fileID: 2517347368238996828, guid: e4cf6babadae4f2469e9bee5410e5f9e, type: 3}
-      Required: 1
-      Properties:
-      - m_text
-      - m_fontColor
-      - m_fontSize
-    - Id: slot-1
-      Role: text
-      ComponentType: Ember.UIExtension.TMPEx
-      State: default
-      Target: {fileID: 9001781063913212630, guid: e4cf6babadae4f2469e9bee5410e5f9e, type: 3}
-      Required: 1
-      Properties:
-      - m_text
-      - m_fontColor
-      - m_fontSize
-    - Id: slot-2
-      Role: text
-      ComponentType: Ember.UIExtension.TMPEx
-      State: default
-      Target: {fileID: 6419905490690472392, guid: e4cf6babadae4f2469e9bee5410e5f9e, type: 3}
-      Required: 1
-      Properties:
-      - m_text
-      - m_fontColor
-      - m_fontSize
-    - Id: slot-3
-      Role: text
-      ComponentType: Ember.UIExtension.TMPEx
-      State: default
-      Target: {fileID: 652065182505632580, guid: e4cf6babadae4f2469e9bee5410e5f9e, type: 3}
-      Required: 1
-      Properties:
-      - m_text
-      - m_fontColor
-      - m_fontSize
-    - Id: slot-4
-      Role: text
-      ComponentType: Ember.UIExtension.TMPEx
-      State: default
-      Target: {fileID: 1674476437594429972, guid: e4cf6babadae4f2469e9bee5410e5f9e, type: 3}
-      Required: 1
-      Properties:
-      - m_text
-      - m_fontColor
-      - m_fontSize
-    - Id: slot-5
-      Role: text
-      ComponentType: Ember.UIExtension.TMPEx
-      State: default
-      Target: {fileID: 4371590995161763899, guid: e4cf6babadae4f2469e9bee5410e5f9e, type: 3}
-      Required: 1
-      Properties:
-      - m_text
-      - m_fontColor
-      - m_fontSize
-    - Id: slot-6
-      Role: surface
-      ComponentType: Ember.UIExtension.EUIGlassImage
-      State: default
-      Target: {fileID: 121780984334449297, guid: e4cf6babadae4f2469e9bee5410e5f9e, type: 3}
-      Required: 1
-      Properties:
-      - m_Color
-      - _radius
-    - Id: slot-7
-      Role: surface
-      ComponentType: Ember.UIExtension.EUIGlassImage
-      State: default
-      Target: {fileID: 6902909091136262146, guid: e4cf6babadae4f2469e9bee5410e5f9e, type: 3}
-      Required: 1
-      Properties:
-      - m_Color
-      - _radius
-    - Id: slot-8
-      Role: surface
-      ComponentType: Ember.UIExtension.EUIGlassImage
-      State: default
-      Target: {fileID: 4314527420387495224, guid: e4cf6babadae4f2469e9bee5410e5f9e, type: 3}
-      Required: 1
-      Properties:
-      - m_Color
-      - _radius
-    - Id: slot-9
-      Role: surface
-      ComponentType: Ember.UIExtension.EUIGlassImage
-      State: default
-      Target: {fileID: 8805213780945985525, guid: e4cf6babadae4f2469e9bee5410e5f9e, type: 3}
-      Required: 1
-      Properties:
-      - m_Color
-      - _radius
-    - Id: slot-10
-      Role: control
-      ComponentType: Ember.UIExtension.EUIButtonEx
-      State: normal / pressed / selected / disabled
-      Target: {fileID: 6979751089868107992, guid: e4cf6babadae4f2469e9bee5410e5f9e, type: 3}
-      Required: 1
-      Properties:
-      - m_Interactable
-    - Id: slot-11
-      Role: control
-      ComponentType: Ember.UIExtension.EUIButtonEx
-      State: normal / pressed / selected / disabled
-      Target: {fileID: 5573968477702432751, guid: e4cf6babadae4f2469e9bee5410e5f9e, type: 3}
-      Required: 1
-      Properties:
-      - m_Interactable
-    - Id: slot-12
-      Role: control
-      ComponentType: Ember.UIExtension.EUIButtonEx
-      State: normal / pressed / selected / disabled
-      Target: {fileID: 3355326541959394755, guid: e4cf6babadae4f2469e9bee5410e5f9e, type: 3}
-      Required: 1
-      Properties:
-      - m_Interactable
   - Id: ember.softglass.gmpage
     Family: SoftGlass
     Category: Page
@@ -2619,6 +1916,7 @@ MonoBehaviour:
     - text
     - surface
     - control
+    - icon
     AllowedOverrides:
     - root.position
     - root.size
@@ -2631,7 +1929,7 @@ MonoBehaviour:
       Role: text
       ComponentType: Ember.UIExtension.TMPEx
       State: default
-      Target: {fileID: 5806584330755734778, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Target: {fileID: 1315782442344035274, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
       Required: 1
       Properties:
       - m_text
@@ -2641,7 +1939,7 @@ MonoBehaviour:
       Role: text
       ComponentType: Ember.UIExtension.TMPEx
       State: default
-      Target: {fileID: 3039627582947047179, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Target: {fileID: 5488722554085179166, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
       Required: 1
       Properties:
       - m_text
@@ -2651,7 +1949,7 @@ MonoBehaviour:
       Role: text
       ComponentType: Ember.UIExtension.TMPEx
       State: default
-      Target: {fileID: 4908092327177095991, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Target: {fileID: 632488321817541666, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
       Required: 1
       Properties:
       - m_text
@@ -2661,7 +1959,7 @@ MonoBehaviour:
       Role: text
       ComponentType: Ember.UIExtension.TMPEx
       State: default
-      Target: {fileID: 8483216723095681106, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Target: {fileID: 8249680027009333203, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
       Required: 1
       Properties:
       - m_text
@@ -2671,7 +1969,7 @@ MonoBehaviour:
       Role: text
       ComponentType: Ember.UIExtension.TMPEx
       State: default
-      Target: {fileID: 8887701702628163883, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Target: {fileID: 8741807269563119796, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
       Required: 1
       Properties:
       - m_text
@@ -2681,7 +1979,7 @@ MonoBehaviour:
       Role: text
       ComponentType: Ember.UIExtension.TMPEx
       State: default
-      Target: {fileID: 1887864005443346500, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Target: {fileID: 4196149234771074173, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
       Required: 1
       Properties:
       - m_text
@@ -2691,7 +1989,7 @@ MonoBehaviour:
       Role: text
       ComponentType: Ember.UIExtension.TMPEx
       State: default
-      Target: {fileID: 7779675803834352878, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Target: {fileID: 7830171995124645691, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
       Required: 1
       Properties:
       - m_text
@@ -2701,7 +1999,7 @@ MonoBehaviour:
       Role: text
       ComponentType: Ember.UIExtension.TMPEx
       State: default
-      Target: {fileID: 6951906266406763610, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Target: {fileID: 4687106785205733982, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
       Required: 1
       Properties:
       - m_text
@@ -2711,7 +2009,7 @@ MonoBehaviour:
       Role: text
       ComponentType: Ember.UIExtension.TMPEx
       State: default
-      Target: {fileID: 847361486514606939, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Target: {fileID: 353373850734625654, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
       Required: 1
       Properties:
       - m_text
@@ -2721,7 +2019,7 @@ MonoBehaviour:
       Role: text
       ComponentType: Ember.UIExtension.TMPEx
       State: default
-      Target: {fileID: 7810171375753280922, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Target: {fileID: 6303442720508225169, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
       Required: 1
       Properties:
       - m_text
@@ -2731,7 +2029,7 @@ MonoBehaviour:
       Role: text
       ComponentType: Ember.UIExtension.TMPEx
       State: default
-      Target: {fileID: 5314337688901674623, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Target: {fileID: 2836767081438724208, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
       Required: 1
       Properties:
       - m_text
@@ -2741,7 +2039,7 @@ MonoBehaviour:
       Role: text
       ComponentType: Ember.UIExtension.TMPEx
       State: default
-      Target: {fileID: 6853116540760318630, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Target: {fileID: 77836540611434123, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
       Required: 1
       Properties:
       - m_text
@@ -2751,7 +2049,7 @@ MonoBehaviour:
       Role: text
       ComponentType: Ember.UIExtension.TMPEx
       State: default
-      Target: {fileID: 3201279196804930148, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Target: {fileID: 4750647854882962612, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
       Required: 1
       Properties:
       - m_text
@@ -2761,7 +2059,7 @@ MonoBehaviour:
       Role: text
       ComponentType: Ember.UIExtension.TMPEx
       State: default
-      Target: {fileID: 6231558327008353359, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Target: {fileID: 4369863700547502755, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
       Required: 1
       Properties:
       - m_text
@@ -2771,7 +2069,7 @@ MonoBehaviour:
       Role: text
       ComponentType: Ember.UIExtension.TMPEx
       State: default
-      Target: {fileID: 1999539909464963572, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Target: {fileID: 2650321797192300861, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
       Required: 1
       Properties:
       - m_text
@@ -2781,7 +2079,7 @@ MonoBehaviour:
       Role: text
       ComponentType: Ember.UIExtension.TMPEx
       State: default
-      Target: {fileID: 8578675223309197741, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Target: {fileID: 6457499390770980511, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
       Required: 1
       Properties:
       - m_text
@@ -2791,7 +2089,7 @@ MonoBehaviour:
       Role: text
       ComponentType: Ember.UIExtension.TMPEx
       State: default
-      Target: {fileID: 7020199406758775174, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Target: {fileID: 1139523392969090911, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
       Required: 1
       Properties:
       - m_text
@@ -2801,7 +2099,7 @@ MonoBehaviour:
       Role: text
       ComponentType: Ember.UIExtension.TMPEx
       State: default
-      Target: {fileID: 6112204679833407721, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Target: {fileID: 7131342813596851213, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
       Required: 1
       Properties:
       - m_text
@@ -2811,7 +2109,7 @@ MonoBehaviour:
       Role: text
       ComponentType: Ember.UIExtension.TMPEx
       State: default
-      Target: {fileID: 7697726157599652203, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Target: {fileID: 5615865518002305369, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
       Required: 1
       Properties:
       - m_text
@@ -2821,7 +2119,7 @@ MonoBehaviour:
       Role: text
       ComponentType: Ember.UIExtension.TMPEx
       State: default
-      Target: {fileID: 2922035288862576314, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Target: {fileID: 6625414494679822400, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
       Required: 1
       Properties:
       - m_text
@@ -2831,27 +2129,26 @@ MonoBehaviour:
       Role: text
       ComponentType: Ember.UIExtension.TMPEx
       State: default
-      Target: {fileID: 977916120682330812, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Target: {fileID: 6276308482079775848, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
       Required: 1
       Properties:
       - m_text
       - m_fontColor
       - m_fontSize
     - Id: slot-21
-      Role: text
-      ComponentType: Ember.UIExtension.TMPEx
+      Role: surface
+      ComponentType: Ember.UIExtension.EUIGlassImage
       State: default
-      Target: {fileID: 3542245642474225993, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Target: {fileID: 1246994820435082734, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
       Required: 1
       Properties:
-      - m_text
-      - m_fontColor
-      - m_fontSize
+      - m_Color
+      - _radius
     - Id: slot-22
       Role: surface
       ComponentType: Ember.UIExtension.EUIGlassImage
       State: default
-      Target: {fileID: 441935521148027738, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Target: {fileID: 6805008769712964482, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
       Required: 1
       Properties:
       - m_Color
@@ -2860,7 +2157,7 @@ MonoBehaviour:
       Role: surface
       ComponentType: Ember.UIExtension.EUIGlassImage
       State: default
-      Target: {fileID: 5249970308409689869, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Target: {fileID: 3214177777290124339, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
       Required: 1
       Properties:
       - m_Color
@@ -2869,7 +2166,7 @@ MonoBehaviour:
       Role: surface
       ComponentType: Ember.UIExtension.EUIGlassImage
       State: default
-      Target: {fileID: 6462652884344595683, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Target: {fileID: 6047296052933919034, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
       Required: 1
       Properties:
       - m_Color
@@ -2878,7 +2175,7 @@ MonoBehaviour:
       Role: surface
       ComponentType: Ember.UIExtension.EUIGlassImage
       State: default
-      Target: {fileID: 3120742435959451416, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Target: {fileID: 1564952837225428919, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
       Required: 1
       Properties:
       - m_Color
@@ -2887,7 +2184,7 @@ MonoBehaviour:
       Role: surface
       ComponentType: Ember.UIExtension.EUIGlassImage
       State: default
-      Target: {fileID: 4861531753558154619, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Target: {fileID: 8412783646311054633, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
       Required: 1
       Properties:
       - m_Color
@@ -2896,7 +2193,7 @@ MonoBehaviour:
       Role: surface
       ComponentType: Ember.UIExtension.EUIGlassImage
       State: default
-      Target: {fileID: 2475287014682813209, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Target: {fileID: 5019900858101508445, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
       Required: 1
       Properties:
       - m_Color
@@ -2905,7 +2202,7 @@ MonoBehaviour:
       Role: surface
       ComponentType: Ember.UIExtension.EUIGlassImage
       State: default
-      Target: {fileID: 338263311147202905, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Target: {fileID: 1508435698566997894, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
       Required: 1
       Properties:
       - m_Color
@@ -2914,7 +2211,7 @@ MonoBehaviour:
       Role: surface
       ComponentType: Ember.UIExtension.EUIGlassImage
       State: default
-      Target: {fileID: 3481659031231123208, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Target: {fileID: 697764353112418843, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
       Required: 1
       Properties:
       - m_Color
@@ -2923,7 +2220,7 @@ MonoBehaviour:
       Role: surface
       ComponentType: Ember.UIExtension.EUIGlassImage
       State: default
-      Target: {fileID: 8930060367631479098, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Target: {fileID: 8541031793540680592, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
       Required: 1
       Properties:
       - m_Color
@@ -2932,7 +2229,7 @@ MonoBehaviour:
       Role: surface
       ComponentType: Ember.UIExtension.EUIGlassImage
       State: default
-      Target: {fileID: 1529009340270390165, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Target: {fileID: 5365535639776246012, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
       Required: 1
       Properties:
       - m_Color
@@ -2941,7 +2238,7 @@ MonoBehaviour:
       Role: surface
       ComponentType: Ember.UIExtension.EUIGlassImage
       State: default
-      Target: {fileID: 3011149969925265657, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Target: {fileID: 5934261641040251786, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
       Required: 1
       Properties:
       - m_Color
@@ -2950,7 +2247,7 @@ MonoBehaviour:
       Role: surface
       ComponentType: Ember.UIExtension.EUIGlassImage
       State: default
-      Target: {fileID: 5958815979263674059, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Target: {fileID: 1568274961906935255, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
       Required: 1
       Properties:
       - m_Color
@@ -2959,7 +2256,7 @@ MonoBehaviour:
       Role: surface
       ComponentType: Ember.UIExtension.EUIGlassImage
       State: default
-      Target: {fileID: 7882806689353118253, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Target: {fileID: 1722334658970132756, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
       Required: 1
       Properties:
       - m_Color
@@ -2968,59 +2265,56 @@ MonoBehaviour:
       Role: surface
       ComponentType: Ember.UIExtension.EUIGlassImage
       State: default
-      Target: {fileID: 2059339363894961355, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Target: {fileID: 1867370699343018979, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
       Required: 1
       Properties:
       - m_Color
       - _radius
     - Id: slot-36
-      Role: surface
-      ComponentType: Ember.UIExtension.EUIGlassImage
-      State: default
-      Target: {fileID: 4214246517621898891, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Role: control
+      ComponentType: Ember.UIExtension.EUIButtonEx
+      State: normal / pressed / selected / disabled
+      Target: {fileID: 7409890716564745290, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
       Required: 1
       Properties:
-      - m_Color
-      - _radius
+      - m_Interactable
     - Id: slot-37
-      Role: surface
-      ComponentType: Ember.UIExtension.EUIGlassImage
-      State: default
-      Target: {fileID: 1052879280107784410, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Role: control
+      ComponentType: Ember.UIExtension.EUIButtonEx
+      State: normal / pressed / selected / disabled
+      Target: {fileID: 5342286011519500319, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
       Required: 1
       Properties:
-      - m_Color
-      - _radius
+      - m_Interactable
     - Id: slot-38
-      Role: surface
-      ComponentType: Ember.UIExtension.EUIGlassImage
-      State: default
-      Target: {fileID: 4981034814846645992, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Role: control
+      ComponentType: Ember.UIExtension.EUIButtonEx
+      State: normal / pressed / selected / disabled
+      Target: {fileID: 8331514804876271904, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
       Required: 1
       Properties:
-      - m_Color
-      - _radius
+      - m_Interactable
     - Id: slot-39
       Role: control
       ComponentType: Ember.UIExtension.EUIButtonEx
       State: normal / pressed / selected / disabled
-      Target: {fileID: 1329038780134817991, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Target: {fileID: 3626115301824798393, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
       Required: 1
       Properties:
       - m_Interactable
     - Id: slot-40
       Role: control
-      ComponentType: Ember.UIExtension.EUIButtonEx
+      ComponentType: Ember.UIExtension.EUIToggleEx
       State: normal / pressed / selected / disabled
-      Target: {fileID: 1773424800749458777, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Target: {fileID: 8173199486840093371, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
       Required: 1
       Properties:
       - m_Interactable
     - Id: slot-41
       Role: control
-      ComponentType: Ember.UIExtension.EUIToggleEx
+      ComponentType: Ember.UIExtension.EUIButtonEx
       State: normal / pressed / selected / disabled
-      Target: {fileID: 2774511529488544493, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Target: {fileID: 3055576895687155847, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
       Required: 1
       Properties:
       - m_Interactable
@@ -3028,7 +2322,7 @@ MonoBehaviour:
       Role: control
       ComponentType: UnityEngine.UI.Slider
       State: normal / pressed / selected / disabled
-      Target: {fileID: 3413969816275462702, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Target: {fileID: 5539196337424976427, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
       Required: 1
       Properties:
       - m_Interactable
@@ -3036,15 +2330,50 @@ MonoBehaviour:
       Role: control
       ComponentType: Ember.UIExtension.EUIButtonEx
       State: normal / pressed / selected / disabled
-      Target: {fileID: 8961736863227784587, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Target: {fileID: 437342962706300794, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
       Required: 1
       Properties:
       - m_Interactable
     - Id: slot-44
       Role: control
-      ComponentType: Ember.UIExtension.EUIToggleEx
+      ComponentType: Ember.UIExtension.EUIButtonEx
       State: normal / pressed / selected / disabled
-      Target: {fileID: 1750996286835635519, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Target: {fileID: 2972629673392497096, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
       Required: 1
       Properties:
       - m_Interactable
+    - Id: slot-45
+      Role: control
+      ComponentType: Ember.UIExtension.EUIButtonEx
+      State: normal / pressed / selected / disabled
+      Target: {fileID: 149492686671127844, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Required: 1
+      Properties:
+      - m_Interactable
+    - Id: slot-46
+      Role: icon
+      ComponentType: Ember.UIExtension.EUIControlGlyph
+      State: default
+      Target: {fileID: 7717945767685962579, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Required: 1
+      Properties:
+      - _key
+      - m_Color
+    - Id: slot-47
+      Role: icon
+      ComponentType: Ember.UIExtension.EUIControlGlyph
+      State: default
+      Target: {fileID: 996286195440578351, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Required: 1
+      Properties:
+      - _key
+      - m_Color
+    - Id: slot-48
+      Role: icon
+      ComponentType: Ember.UIExtension.EUIControlGlyph
+      State: default
+      Target: {fileID: 4099271615593728086, guid: e420b347aa489e140a22e07af74e7f0c, type: 3}
+      Required: 1
+      Properties:
+      - _key
+      - m_Color

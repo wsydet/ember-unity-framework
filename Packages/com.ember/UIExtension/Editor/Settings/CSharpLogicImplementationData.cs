@@ -86,7 +86,7 @@ namespace Ember.UIExtension.Editor
         public override string CodeFileExtension => ".cs";
 
         /// <summary>UI 资源根目录（完整 Assets 路径，与逻辑代码目录分离）</summary>
-        public string UIResourceRoot => uiResourceRoot;
+        public string UIResourceRoot => Ember.Resource.Editor.EmberArtRules.ResolveUIRoot(uiResourceRoot);
 
         private static readonly HashSet<string> CSharpKeywords = new HashSet<string>(StringComparer.Ordinal)
         {
@@ -330,9 +330,9 @@ namespace Ember.UIExtension.Editor
                 return false;
             }
 
-            var root = string.IsNullOrWhiteSpace(uiResourceRoot)
-                ? "Assets/GameResource/Resources/UI"
-                : uiResourceRoot.Trim().Replace('\\', '/').TrimEnd('/');
+            string root;
+            try { root = Ember.Resource.Editor.EmberArtRules.ResolveUIRoot(uiResourceRoot); }
+            catch (InvalidOperationException exception) { error = exception.Message; return false; }
             if (!TryResolveAssetsPath(root, "UI 资源根目录", out root, out _, out error))
                 return false;
 
@@ -357,8 +357,15 @@ namespace Ember.UIExtension.Editor
                     out var categoryPath, out error))
                 return false;
 
-            return TryResolveAssetsPath($"{root}/{categoryPath}/Prefabs/{prefabName}.prefab",
-                "预制体输出路径", out prefabPath, out _, out error);
+            try
+            {
+                var module = categoryPath.StartsWith("Module/", StringComparison.Ordinal) ? categoryPath.Substring(7).Split('/')[0] : "Common";
+                var output = Ember.Resource.Editor.EmberArtRules.ResolvePrefabOutput(binding.Delivery, binding.DeliveryOwner, module,
+                    binding.DeliveryGroup, prefabName, categoryPath, uiResourceRoot);
+                return TryResolveAssetsPath(output, "预制体输出路径", out prefabPath, out _, out error);
+            }
+            catch (InvalidOperationException exception) { error = exception.Message; return false; }
+            catch (ArgumentException exception) { error = exception.Message; return false; }
         }
 
         /// <summary>
@@ -626,7 +633,7 @@ namespace Ember.UIExtension.Editor
         }
 
         /// <summary>无弹窗地追加或同步 EUIPageDef 条目。</summary>
-        internal bool TryGenerateOrUpdatePageDefinition(EUIBinding binding, bool frameworkMode,
+        public bool TryGenerateOrUpdatePageDefinition(EUIBinding binding, bool frameworkMode,
             out string error)
         {
             error = null;

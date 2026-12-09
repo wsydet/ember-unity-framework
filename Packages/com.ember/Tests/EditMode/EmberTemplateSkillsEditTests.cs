@@ -217,7 +217,15 @@ namespace Ember.UI.Tests
         }
 
         [TearDown]
-        public void TearDown() { if (Directory.Exists(_root)) Directory.Delete(_root, true); }
+        public void TearDown()
+        {
+            if (TestContext.CurrentContext.Result.Outcome.Status == NUnit.Framework.Interfaces.TestStatus.Failed)
+            {
+                TestContext.Out.WriteLine("保留失败Skill事务夹具：" + _root);
+                return;
+            }
+            if (Directory.Exists(_root)) Directory.Delete(_root, true);
+        }
 
         [Test]
         public void AllTemplateSkillSources_HaveValidEncodingAndFrontmatter()
@@ -578,8 +586,21 @@ namespace Ember.UI.Tests
             var old = Info(); Commit(old, Preview(old));
             string before = TreeFingerprint(_project);
             Source(body: "next"); var next = Info(version: "1.1.0");
-            Assert.Throws<IOException>(() => EmberProjectSetup.CommitTemplateSkillUpdate(Independent(next, old), false,
+            var error = Assert.Throws<IOException>(() => EmberProjectSetup.CommitTemplateSkillUpdate(Independent(next, old), false,
                 i => { if (i == fault) throw new IOException("injected"); }));
+            if (error.Message != "injected")
+            {
+                var pending = new System.Collections.Generic.Stack<Exception>(); pending.Push(error);
+                while (pending.Count > 0)
+                {
+                    var current = pending.Pop();
+                    TestContext.Out.WriteLine(current.GetType().FullName + " HResult=" + current.HResult + ": " + current.Message);
+                    foreach (System.Collections.DictionaryEntry data in current.Data) TestContext.Out.WriteLine(data.Key + "=" + data.Value);
+                    if (current is AggregateException aggregate) foreach (var inner in aggregate.InnerExceptions) pending.Push(inner);
+                    else if (current.InnerException != null) pending.Push(current.InnerException);
+                }
+            }
+            Assert.AreEqual("injected", error.Message, error.ToString());
             Assert.AreEqual(before, TreeFingerprint(_project));
         }
 

@@ -14,15 +14,15 @@ namespace Game.Narrative.Editor
         #region 内部方法
         protected override IEnumerable<EmberImageSource> BuiltinSources()
         {
-            const string root = "Assets/GameResource/Resources/UI/Module/Narrative/DynamicTexture/";
+            string root = Ember.Resource.Editor.EmberArtRules.ResolveUIRoot() + "/Module/Narrative/DynamicTexture/";
             yield return new EmberImageSource
             {
                 Label = "角色立绘", TableId = "novel_portraits", GroupColumns = new[] { "characterId" },
-                ImportFolder = root + "Portraits"
+                Sprite = true, ImportFolder = root + "Portraits"
             };
             yield return new EmberImageSource
             {
-                Label = "场景背景", TableId = "novel_backgrounds", ImportFolder = root + "Backgrounds"
+                Label = "场景背景", TableId = "novel_backgrounds", Sprite = true, ImportFolder = root + "Backgrounds"
             };
             yield return new EmberImageSource
             {

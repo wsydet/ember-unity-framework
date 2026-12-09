@@ -22,6 +22,9 @@ namespace Ember.UIExtension.Editor
     public sealed class EUICreationRequest
     {
         public EUIBinding.CodePathMode CodePathMode = EUIBinding.CodePathMode.Business;
+        public Ember.Resource.EmberArtDelivery Delivery;
+        public string DeliveryOwner;
+        public string DeliveryGroup;
         public string PrefabName = "NewPage";
         public string PageName = "NewPage";
         public string ClassPath = "Module/Page";
@@ -256,9 +259,16 @@ namespace Ember.UIExtension.Editor
                     out error))
                 return FailPlan(plan, result, error);
 
-            plan.PrefabDirectory = $"{uiResourceRoot}/{categoryPath}/Prefabs";
-            plan.PrefabPath = $"{plan.PrefabDirectory}/{normalized.PrefabName}.prefab";
-            if (normalized.CodePathMode == EUIBinding.CodePathMode.Business)
+            try
+            {
+                string module = categoryPath.StartsWith("Module/", StringComparison.Ordinal) ? categoryPath.Substring(7).Split('/')[0] : "Common";
+                plan.PrefabPath = Ember.Resource.Editor.EmberArtRules.ResolvePrefabOutput(normalized.Delivery, normalized.DeliveryOwner,
+                    module, normalized.DeliveryGroup, normalized.PrefabName, categoryPath, uiResourceRoot);
+                plan.PrefabDirectory = Path.GetDirectoryName(plan.PrefabPath).Replace('\\', '/');
+            }
+            catch (Exception exception) when (exception is ArgumentException || exception is InvalidOperationException)
+            { return FailPlan(plan, result, exception.Message); }
+            if (normalized.CodePathMode == EUIBinding.CodePathMode.Business && normalized.Delivery != Ember.Resource.EmberArtDelivery.Sample)
             {
                 plan.ModuleDirectory = $"{uiResourceRoot}/{categoryPath}";
                 if (!AssetDatabase.IsValidFolder(plan.ModuleDirectory))
