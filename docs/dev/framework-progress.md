@@ -1,6 +1,6 @@
 # Ember Framework 当前状态与后续工作
 
-当前源码版本为 Ember **0.30.3**，修复页面过渡层 Animator 解析不确定（优先选择带 CanvasGroup 的 Animator），解决多个 Animator 页面内容层射线未恢复、整页控件不可点的问题。模板内容与版本沿用 visual-novel **0.23.6**，第三方依赖与公共技能 bundle 不变。详见 [0.30.3 发布说明](release-0.30.3.md)。正式发布身份以origin/main与annotated v0.30.3 peeled commit一致为准，准备候选不等于已推送。
+当前源码版本为 Ember **0.30.4**，把全部八个正式模板的项目可写字体副本从 `<源GUID>/<字体>.asset` 迁移为扁平 `EmberGenerated/<字体>.asset`，身份改由 `Importer.userData = ember-font:<源GUID>` 承载（base 0.13.7、ui-game 0.3.8、hidden-object 0.1.6、lane-defense-2d 0.2.6、platformer-2d 0.14.6、source3d-2p5d 0.7.8、topdown-2d 0.2.6、visual-novel 0.23.7）；补上 0.30.0 遗留的“其余模板旧布局字库未批量迁移”。运行时代码、第三方依赖与公共技能 bundle 不变。详见 [0.30.4 发布说明](release-0.30.4.md)。正式发布身份以origin/main与annotated v0.30.4 peeled commit一致为准，准备候选不等于已推送。
 
 > 2026-10-15：框架 **0.19.2** 文档补丁：模板保存与 Bump 必须通过项目中心，禁止直接修改快照及 metadata 代替正式操作。模板、运行时代码、公共技能及依赖不变。见[0.19.2 发布说明](release-0.19.2.md)。
 

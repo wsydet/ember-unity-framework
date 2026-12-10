@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.30.4] - 2026-12-11
+
+- 八个正式模板的项目可写字体副本统一迁移为扁平布局 `EmberGenerated/<字体>.asset`，身份改由 `Importer.userData = ember-font:<源GUID>` 承载；字体 GUID 不变，皮肤库、Prefab 与场景引用无需改动。
+- 模板版本：base 0.13.7、ui-game 0.3.8、hidden-object 0.1.6、lane-defense-2d 0.2.6、platformer-2d 0.14.6、source3d-2p5d 0.7.8、topdown-2d 0.2.6、visual-novel 0.23.7，全部重新封存并同步父基线；兼容声明仍为 0.30.0。
+- 补上 0.30.0 遗留的“其余模板旧布局字库未批量迁移”：此前从这些模板部署的消费项目仍是 `<源GUID>/<字体>.asset`，现在模板随包交付即为扁平布局。
+- 迁移走项目中心正式流程（加载 → 项目 Assets 生成 → 保存 → Bump patch，派生模板父同步）；目录与皮肤库的既有 GUID 分歧按 KeepChild 保留，仅旧字体路径按 AcceptParent 丢弃 TMP 重序列化字节差异。
+- 本轮无运行时代码、第三方依赖与技能 bundle 变更；`EmberWritableFontsTests` 13/13 通过，遗留 GUID 目录扫描为 0，Console error 0。
+- 已部署的消费项目不会被自动改写，仍需执行一次字体生成入口或补丁部署才会懒迁移。
+
 ## [0.30.3] - 2026-12-10
 
 - 页面过渡层 Animator 解析改为优先选择带 CanvasGroup 的 Animator，修复多个 Animator 页面内容层射线未恢复。
