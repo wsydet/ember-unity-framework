@@ -950,6 +950,9 @@ MonoBehaviour:
   deletionProtected: 0
   baseBindingUUID: 
   codePathMode: 1
+  delivery: 0
+  deliveryOwner: 
+  deliveryGroup: 
   classPath: Module/NovelSave
   className: EUINovelSavePage
   prefabName: EUINovelSavePage
@@ -974,8 +977,8 @@ MonoBehaviour:
   useTransitionBlock: 0
   useAnimator: 0
   useCustomTransition: 0
-  fadeInTime: 0
-  fadeOutTime: 0
+  fadeInTime: 0.18
+  fadeOutTime: 0.15
   selfWidgetType: 0
   selfWidgetClassName: 
   _pageSettings:
@@ -1724,6 +1727,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 4727473905047817716}
     m_Modifications:
+    - target: {fileID: 2308928092494689690, guid: ee4d91ed9bbe7844083943af8bd22448, type: 3}
+      propertyPath: fadeInTime
+      value: 0.18
+      objectReference: {fileID: 0}
+    - target: {fileID: 2308928092494689690, guid: ee4d91ed9bbe7844083943af8bd22448, type: 3}
+      propertyPath: fadeOutTime
+      value: 0.15
+      objectReference: {fileID: 0}
+    - target: {fileID: 2308928092494689690, guid: ee4d91ed9bbe7844083943af8bd22448, type: 3}
+      propertyPath: usePresetFade
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 3519888479239498501, guid: ee4d91ed9bbe7844083943af8bd22448, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5

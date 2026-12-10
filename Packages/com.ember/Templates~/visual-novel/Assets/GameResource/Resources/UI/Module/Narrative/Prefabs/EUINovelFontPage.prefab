@@ -480,6 +480,9 @@ MonoBehaviour:
   deletionProtected: 0
   baseBindingUUID: 
   codePathMode: 1
+  delivery: 0
+  deliveryOwner: 
+  deliveryGroup: 
   classPath: Module/Narrative
   className: EUINovelFontPage
   prefabName: EUINovelFontPage
@@ -504,8 +507,8 @@ MonoBehaviour:
   useTransitionBlock: 0
   useAnimator: 0
   useCustomTransition: 0
-  fadeInTime: 0
-  fadeOutTime: 0
+  fadeInTime: 0.18
+  fadeOutTime: 0.15
   selfWidgetType: 0
   selfWidgetClassName: 
   _pageSettings:

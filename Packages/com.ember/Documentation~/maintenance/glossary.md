@@ -55,7 +55,7 @@
 | 增量验证 | 仅运行新增或直接受影响的用例；不默认为全量测试 |
 | 人工验收 | 用户或明确记录的人工输入现场；代码检查/自动测试不替代 |
 
-框架 Wiki 导航：[架构与模板](repository-architecture.md)、[可组合扩展与迁移](../manual/composable-extensions.md)、[模板 Skill](template-ai-skills.md)、[目录和隔离](business-directory-layout.md)、[编译与重连](unity-validation.md)、[Loading会话](../ui/loading-sessions.md)。这些公共定义可供所有项目阅读，实际工具、Skill 和专属文档入口仍由项目中心的正式启用声明决定。
+框架 Wiki 导航：[架构与模板](repository-architecture.md)、[可组合扩展与迁移](../manual/composable-extensions.md)、[模板 Skill](template-ai-skills.md)、[目录和隔离](business-directory-layout.md)、[时间源](../core/time.md)、[编译与重连](unity-validation.md)、[Loading会话](../ui/loading-sessions.md)。这些公共定义可供所有项目阅读，实际工具、Skill 和专属文档入口仍由项目中心的正式启用声明决定。
 
 ## 维护约定
 

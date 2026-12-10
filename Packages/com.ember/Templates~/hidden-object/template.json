@@ -4,7 +4,7 @@
     "displayName": "寻物游戏",
     "description": "继承 UI 游戏的横屏寻物模板：整体可完成随机生成、两种任务队列、二维物品与拖动、三道具、章节进度及可视化制作中心。两章三关中性示例，消费端扩展正式内容。",
     "version": "0.1.6",
-    "frameworkVersion": "0.30.0",
+    "frameworkVersion": "0.31.0",
     "channel": "preview",
     "order": 99,
     "parentId": "ui-game",

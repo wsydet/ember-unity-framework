@@ -97,7 +97,7 @@ namespace Game.Narrative
                 Session.SetReadMode(NarrativeReadMode.Manual);
             if (input.IsPressed("Novel/Menu") && Session.Snapshot.PauseReasons.Count == 0) MenuRequested?.Invoke();
             }
-            Session?.Tick(Time.unscaledDeltaTime, Time.frameCount);
+            Session?.Tick(Time.deltaTime, Time.frameCount);
             if (Session?.RestoreReady == true && Session.Snapshot.State == NarrativeState.Faulted)
             {
                 string message = Session.Snapshot.Error?.ToString();

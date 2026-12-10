@@ -9,30 +9,33 @@ namespace Ember.Core
     /// 提供四种时间值，由 <see cref="EmberUpdateManager"/> 每帧自动驱动更新：
     ///
     /// <list type="bullet">
-    ///   <item><see cref="DeltaTime"/> — 当前帧间隔（受 <see cref="TimeScale"/> 和 <see cref="IsPaused"/> 影响）</item>
+    ///   <item><see cref="DeltaTime"/> — 逻辑时间（<c>unscaledDeltaTime × TimeScale</c>，受 <see cref="TimeScale"/> 和 <see cref="IsPaused"/> 影响）</item>
     ///   <item><see cref="UnscaledDeltaTime"/> — 当前帧间隔（不受任何缩放/暂停影响）</item>
-    ///   <item><see cref="Time"/> — 累计游戏运行时间（受 <see cref="TimeScale"/> 和 <see cref="IsPaused"/> 影响）</item>
+    ///   <item><see cref="Time"/> — 累计逻辑运行时间（受 <see cref="TimeScale"/> 和 <see cref="IsPaused"/> 影响）</item>
     ///   <item><see cref="UnscaledTime"/> — 累计真实运行时间（不受任何缩放/暂停影响）</item>
     /// </list>
     ///
+    /// <b>时间源分工：</b>
+    /// - 世界时间（普通玩法、演出、粒子、动画、过场）用 <c>Time.deltaTime</c>；GM 慢放和顿帧都压 <c>Time.timeScale</c>，因此都生效。
+    /// - 需要单独暂停/慢放、且不受世界暂停与顿帧影响的逻辑（UI 计时、引导延时等）用 <see cref="DeltaTime"/>；
+    ///   它基于 <c>unscaledDeltaTime</c> 而不是 <c>Time.deltaTime</c>，所以和 Unity 的 timeScale 互不干扰。
+    /// - 需要真实耗时的（超时、下载、进度、UI 动画兜底）用 <see cref="UnscaledDeltaTime"/>。
+    ///
     /// <b>与 burner GameTime 的关键区别：</b>
     /// - 无需手动 Tick()，由 EmberUpdateManager 自动驱动
-    /// - 语义清晰：Time = scaled，UnscaledTime = 真实时间（burner 的 CurTime 语义混乱）
+    /// - 语义清晰：Time = 逻辑时间，UnscaledTime = 真实时间（burner 的 CurTime 语义混乱）
     /// - TimeScale 独立于 UnityEngine.Time.timeScale，互不干扰
-    /// - 内置 Pause/Resume，暂停只冻结 scaled 时间
+    /// - 内置 Pause/Resume，暂停只冻结逻辑时间
     ///
     /// <b>使用示例：</b>
     /// <code>
-    /// // 在任意 IEmberUpdate 实现中
-    /// void Update() {
-    ///     float dt = EmberTimeManager.Instance.DeltaTime;
-    ///     transform.Translate(Vector3.forward * speed * dt);
-    /// }
+    /// // 普通玩法/演出用世界时间
+    /// void Update() { transform.Translate(Vector3.forward * speed * Time.deltaTime); }
     ///
-    /// // 慢动作
-    /// EmberTimeManager.Instance.TimeScale = 0.5f;
+    /// // 需要不受世界暂停/顿帧影响的逻辑计时
+    /// float dt = EmberTimeManager.Instance.DeltaTime;
     ///
-    /// // 暂停游戏逻辑（UI 动画继续用 UnscaledDeltaTime）
+    /// // 暂停逻辑（UI 动画继续用 UnscaledDeltaTime）
     /// EmberTimeManager.Instance.Pause();
     /// </code>
     /// </summary>
@@ -59,7 +62,7 @@ namespace Ember.Core
         /// <summary>独立时间缩放（不影响 UnityEngine.Time.timeScale）</summary>
         private float _timeScale = 1f;
 
-        /// <summary>是否暂停（冻结 scaled 时间）</summary>
+        /// <summary>是否暂停（冻结逻辑时间，不影响世界时间）</summary>
         private bool _isPaused;
 
         #endregion
@@ -94,8 +97,9 @@ namespace Ember.Core
 
         void IEmberUpdate.Update()
         {
-            // 快照本帧的原始 deltaTime（Unity 在帧开始时已计算好）
-            float rawDelta = UnityEngine.Time.deltaTime;
+            // 逻辑时间以真实时间为基准，再叠自己的 TimeScale/Pause：
+            // 这样它既不受 UnityEngine.Time.timeScale（GM 慢放、顿帧、世界暂停）影响，
+            // 又能通过 EmberTimeManager.TimeScale 单独控制，不会和 Unity 的缩放相乘。
             float rawUnscaledDelta = UnityEngine.Time.unscaledDeltaTime;
 
             _unscaledDeltaTime = rawUnscaledDelta;
@@ -104,11 +108,11 @@ namespace Ember.Core
             if (_isPaused)
             {
                 _deltaTime = 0f;
-                // _time 不累积 —— 暂停期间 scaled 时间冻结
+                // _time 不累积 —— 暂停期间逻辑时间冻结
             }
             else
             {
-                _deltaTime = rawDelta * _timeScale;
+                _deltaTime = rawUnscaledDelta * _timeScale;
                 _time += _deltaTime;
             }
         }
@@ -120,8 +124,9 @@ namespace Ember.Core
         #region 外部方法
 
         /// <summary>
-        /// 当前帧的 scaled deltaTime。
-        /// = UnityEngine.Time.deltaTime 《《》》 TimeScale，暂停时为 0。
+        /// 当前帧的逻辑 deltaTime。
+        /// = UnityEngine.Time.unscaledDeltaTime 《《》》 TimeScale，暂停时为 0。
+        /// 不受 UnityEngine.Time.timeScale 影响（GM 慢放、顿帧、世界暂停都不会改变它）。
         /// 首帧之前默认为 1/60。
         /// </summary>
         [NoGC]
@@ -136,8 +141,8 @@ namespace Ember.Core
         public float UnscaledDeltaTime => _unscaledDeltaTime;
 
         /// <summary>
-        /// 累计 scaled 游戏运行时间。
-        /// 受 <see cref="TimeScale"/> 影响，暂停时冻结。
+        /// 累计逻辑运行时间。
+        /// 受 <see cref="TimeScale"/> 影响，暂停时冻结；不受 UnityEngine.Time.timeScale 影响。
         /// </summary>
         [NoGC]
         public float Time => _time;
@@ -150,7 +155,7 @@ namespace Ember.Core
         public float UnscaledTime => _unscaledTime;
 
         /// <summary>
-        /// 独立时间缩放系数。默认 1。
+        /// 逻辑时间缩放系数。默认 1。
         /// 只影响 <see cref="DeltaTime"/> 和 <see cref="Time"/>，
         /// 不影响 UnityEngine.Time.timeScale 和 <see cref="UnscaledDeltaTime"/> / <see cref="UnscaledTime"/>。
         ///
@@ -167,13 +172,14 @@ namespace Ember.Core
         /// <summary>
         /// 是否处于暂停状态。
         /// 暂停期间 <see cref="DeltaTime"/> 始终为 0，<see cref="Time"/> 冻结。
-        /// <see cref="UnscaledDeltaTime"/> 和 <see cref="UnscaledTime"/> 不受影响。
+        /// <see cref="UnscaledDeltaTime"/> 和 <see cref="UnscaledTime"/> 不受影响，
+        /// 世界时间（<c>UnityEngine.Time.deltaTime</c>）也不受影响。
         /// </summary>
         [NoGC]
         public bool IsPaused => _isPaused;
 
         /// <summary>
-        /// 暂停 scaled 时间。可安全重复调用。
+        /// 暂停逻辑时间（不影响世界时间）。可安全重复调用。
         /// </summary>
         public void Pause()
         {
@@ -184,7 +190,7 @@ namespace Ember.Core
         }
 
         /// <summary>
-        /// 恢复 scaled 时间。可安全重复调用。
+        /// 恢复逻辑时间。可安全重复调用。
         /// </summary>
         public void Resume()
         {

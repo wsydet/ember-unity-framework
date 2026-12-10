@@ -207,7 +207,7 @@ namespace Ember.UIRendering
             return layer > 0 || (layer == 0 && canvas.sortingOrder >= boundary.CurrentSortingOrder);
         }
 
-        private sealed class SharedLease : IEUIBackdropLease
+        private sealed class SharedLease : IEUIBackdropLease, IEUIBackdropBlurControl
         {
             private BackdropLease _source;
             public SharedLease(BackdropLease source) { _source = source; }
@@ -217,12 +217,13 @@ namespace Ember.UIRendering
             public int Generation => _source?.Generation ?? -1;
             public int TextureVersion => _source?.TextureVersion ?? 0;
             public string Diagnostic => _source?.Diagnostic ?? "Disposed";
+            public float BlurScale { get => _source != null ? _source.BlurScale : 1f; set { if (_source != null) _source.BlurScale = value; } }
             public void Invalidate() => _source?.Invalidate();
             public void Freeze() => _source?.Freeze();
             public void Dispose() { var source = _source; _source = null; if (source != null && !source.IsDisposed) source.Owner.Release(source); }
         }
 
-        internal sealed class BackdropLease : IEUIBackdropLease
+        internal sealed class BackdropLease : IEUIBackdropLease, IEUIBackdropBlurControl
         {
             public readonly EUIBackdropCameraHost Owner;
             public readonly EUIBackdropRequest Request;
@@ -235,6 +236,8 @@ namespace Ember.UIRendering
             public Texture Texture => Output?.rt;
             public bool IsReady { get; private set; }
             public bool IsDisposed { get; private set; }
+            /// <summary>模糊强度倍率；淡入淡出期间由遮罩逐帧下调，0 表示只保留降采样柔化。</summary>
+            public float BlurScale { get; set; } = 1f;
             public int Generation => Request.Generation;
             public int TextureVersion { get; private set; }
             public string Diagnostic => DiagnosticMessage;
@@ -262,7 +265,8 @@ namespace Ember.UIRendering
                 {
                     float radius = Request.Settings ? Request.Settings.BlurRadiusDU : 16;
                     float scale = Request.Foreground ? Request.Foreground.scaleFactor : 1;
-                    BlurMaterial.SetFloat("_Radius", radius * scale / downsample / (4 * Mathf.Sqrt(Iterations)));
+                    BlurMaterial.SetFloat("_Radius",
+                        radius * scale / downsample / (4 * Mathf.Sqrt(Iterations)) * Mathf.Clamp01(BlurScale));
                 }
             }
 

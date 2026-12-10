@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.31.0] - 2026-12-11
+
+- 弹窗毛玻璃遮罩改为随面板过渡淡入淡出：透明度走遮罩自身 `CanvasGroup`（玻璃面 tint 与 shader 混合比例保持恒定），模糊强度经新增的可选接口 `IEUIBackdropBlurControl.BlurScale` 从 0 拉起并逐帧重抓，修掉打开/关闭时「清晰画面直接叠一张糊图」的硬切；时长取 `EUIManager.PopupMaskFadeDuration`（默认 0.18 秒）与页面过渡时长的较大者，置 0 恢复即时显隐，无动画页面同帧硬切。
+- 遮罩淡变跟随 `Time.timeScale`（GM 慢放可观察），遮罩刷新与重新显示保留当前不透明度；`FullScreenPopup` 冻结抓屏的行为不变。
+- 时间源收口：`EmberTimeManager.DeltaTime` 改由 `unscaledDeltaTime 《×》 TimeScale` 计算，逻辑时钟真正独立于 `UnityEngine.Time.timeScale`（GM 双写不再平方、顿帧不冻结逻辑计时）；`EmberTimerManager` 的 `useLogicTime` 语义随之生效。旧行为（基于 `Time.deltaTime`）不再保留。
+- 新增编码规范「时间源约定」：世界时间 `Time.deltaTime`（GM/顿帧/暂停）、逻辑时间 `EmberTimeManager.DeltaTime`（独立计时）、真实时间 unscaled；配套 Wiki 页 `Documentation~/core/time.md`。
+- 模板：visual-novel **0.23.9**——阅读设置/阅读菜单/历史/存档四个弹窗接入 0.18s 渐入、0.15s 渐出（与毛玻璃同程），阅读推进、逐字与演出改用世界时间，GM 时间面板文案与模板文档同步。其余模板内容版本不变。
+- 八模板框架兼容声明统一为 **0.31.0**（仅声明，内容与封存 hash 不变）：base 0.13.7、ui-game 0.3.8、hidden-object 0.1.6、lane-defense-2d 0.2.6、platformer-2d 0.14.6、source3d-2p5d 0.7.8、topdown-2d 0.2.6、visual-novel 0.23.9。
+- 第三方依赖与公共技能 bundle 不变。
+- 验证：相关 EditMode 16/16 通过；遮罩与时间源 Play 探针数值符合预期；Console error 0。未跑全量套件，消费项目升级与 Player 构建待项目作者安排。
+
 ## [0.30.4] - 2026-12-11
 
 - 八个正式模板的项目可写字体副本统一迁移为扁平布局 `EmberGenerated/<字体>.asset`，身份改由 `Importer.userData = ember-font:<源GUID>` 承载；字体 GUID 不变，皮肤库、Prefab 与场景引用无需改动。

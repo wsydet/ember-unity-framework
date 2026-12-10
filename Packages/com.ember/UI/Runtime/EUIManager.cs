@@ -47,6 +47,16 @@ namespace Ember.UI
         public static Color PopupMaskColor { get; set; } = new Color(0f, 0f, 0f, 0.5f);
         public static EUIMaskEffect PopupMaskEffect { get; set; } = EUIMaskEffect.Blur;
 
+        /// <summary>
+        /// Popup 遮罩的淡入/淡出时长（秒，0 表示不淡入淡出、恢复即时显隐）。
+        /// 实际时长取本值与页面进入/退出过渡时长的较大者，让毛玻璃和面板动画一起收束，
+        /// 并藏掉抓屏就绪前那一帧纯色兜底。建议 0.15~0.2 秒。
+        /// <para>只对真正会播动画的页面生效：预设渐入要求时长 &gt; 0，Animator / Custom / 方块过渡按自身动画。
+        /// 页面没有打开/关闭动画时遮罩与面板同帧硬切，不会出现「面板先到、模糊后补」的错位。
+        /// 淡变使用受 <c>Time.timeScale</c> 影响的时间，GM 慢放可观察；完全暂停时退回真实时间。</para>
+        /// </summary>
+        public static float PopupMaskFadeDuration { get; set; } = 0.18f;
+
         private readonly Queue<ShowRequest> _showQueue = new();
         private readonly List<ShowPresentation> _presentations = new();
         private bool _isProcessingQueue;
@@ -523,6 +533,8 @@ namespace Ember.UI
                 case PageType.FullScreenPopup:
                     pageToResume = _context.RemovePopup(page);
                     hidePopupMask = true;
+                    // 遮罩随退出过渡一起淡出；过渡完成（或页面无退出动画）时才真正回池。
+                    FadePopupMask(page, enter: false);
                     break;
                 case PageType.TopMost:
                     _context.RemoveTopMost(page);
@@ -1192,7 +1204,7 @@ namespace Ember.UI
         /// <summary>页面创建扩展点。uiextension 包在此 Hook 中配置 Logic 层。</summary>
         public static Action<EUIPage> OnPageCreated;
 
-        private void ShowBgMaskForPopup(EUIPage popup)
+        private void ShowBgMaskForPopup(EUIPage popup, float startAlpha = 1f)
         {
             var logic = popup.Logic;
 
@@ -1216,8 +1228,34 @@ namespace Ember.UI
                 EUIBackdrop.ResolveEffect(popup.MaskEffectOverride, PopupMaskEffect),
                 popup.BackdropSettingsOverride ? popup.BackdropSettingsOverride : EUIBackdrop.DefaultSettings);
 
-            if (mask != null)
-                _activeMasks[popup] = mask;
+            if (mask == null) return;
+            _activeMasks[popup] = mask;
+            // 打开前先占位为透明：抓屏就绪前那一帧只有纯色兜底，先显示会闪一下。
+            if (startAlpha < 1f && mask.TryGetComponent<EUIBackdropMaskSession>(out var session))
+                session.SetAlpha(startAlpha);
+        }
+
+        /// <summary>按页面过渡时长淡入/淡出当前 Popup 遮罩；页面本身不播动画时同帧硬切，避免面板先出现、模糊后补上的错位。</summary>
+        private void FadePopupMask(EUIPage page, bool enter)
+        {
+            if (page == null) return;
+            if (!_activeMasks.TryGetValue(page, out var mask) || !mask) return;
+            if (!mask.TryGetComponent<EUIBackdropMaskSession>(out var session)) return;
+            bool animated = enter ? page.HasAnimatedOpen : page.HasAnimatedClose;
+            float pageTime = enter ? page.TransitionInTime : page.TransitionOutTime;
+            float duration = animated ? Mathf.Max(Mathf.Max(0f, PopupMaskFadeDuration), pageTime) : 0f;
+            session.FadeAsync(enter ? 1f : 0f, duration).Forget();
+        }
+
+        /// <summary>重挂当前 Popup 遮罩并保留其现有不透明度，避免刷新/重新显示把淡入中的遮罩顶回满强度。</summary>
+        private void ReshowBgMaskForPopup(EUIPage page)
+        {
+            float alpha = 1f;
+            if (_activeMasks.TryGetValue(page, out var mask) && mask &&
+                mask.TryGetComponent<EUIBackdropMaskSession>(out var session))
+                alpha = session.Alpha;
+            HideBgMaskForPopup(page, false);
+            ShowBgMaskForPopup(page, alpha);
         }
 
         private void HideBgMaskForPopup(EUIPage popup, bool refreshInput = true)
@@ -1244,7 +1282,7 @@ namespace Ember.UI
                 bool visible = page.GameObject.activeInHierarchy && page.State != PageState.ViewHidden && !page.RenderingCovered;
                 if (mask.activeSelf == visible) continue;
                 if (!visible) mask.SetActive(false);
-                else { HideBgMaskForPopup(page, false); ShowBgMaskForPopup(page); }
+                else ReshowBgMaskForPopup(page);
             }
         }
 
@@ -1261,7 +1299,7 @@ namespace Ember.UI
             }
             if (page.IsDisposed || _closeRequestedPages.Contains(page)) return false;
             HideBgMaskForPopup(page, false);
-            ShowBgMaskForPopup(page);
+            ShowBgMaskForPopup(page, 0f);
             if (_modalInput) _modalInput.Refresh();
             EUIBackdropMaskSession session = null;
             if (_activeMasks.TryGetValue(page, out var mask) && mask) session = mask.GetComponent<EUIBackdropMaskSession>();
@@ -1277,14 +1315,17 @@ namespace Ember.UI
                 lease?.Freeze();
                 _context.CommitFullScreenPopup(page);
             }
-            return !page.IsDisposed && !_closeRequestedPages.Contains(page);
+            if (page.IsDisposed || _closeRequestedPages.Contains(page)) return false;
+            // 面板动画紧接着在本帧 PlayShow 启动，遮罩从这里开始同程淡入。
+            FadePopupMask(page, enter: true);
+            return true;
         }
 
         /// <summary>显式刷新已打开 Popup 的配置；全局配置只影响后续展示。</summary>
         public void RefreshBackdrop(EUIPage page)
         {
             if (page == null || page.IsDisposed) return;
-            HideBgMaskForPopup(page, false); ShowBgMaskForPopup(page);
+            ReshowBgMaskForPopup(page);
             if (_modalInput) _modalInput.Refresh();
             EUIBackdrop.MarkOrderDirty();
         }

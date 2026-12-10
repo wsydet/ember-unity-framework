@@ -1,6 +1,6 @@
 # Ember Framework 当前状态与后续工作
 
-当前源码版本为 Ember **0.30.4**，把全部八个正式模板的项目可写字体副本从 `<源GUID>/<字体>.asset` 迁移为扁平 `EmberGenerated/<字体>.asset`，身份改由 `Importer.userData = ember-font:<源GUID>` 承载（base 0.13.7、ui-game 0.3.8、hidden-object 0.1.6、lane-defense-2d 0.2.6、platformer-2d 0.14.6、source3d-2p5d 0.7.8、topdown-2d 0.2.6、visual-novel 0.23.7）；补上 0.30.0 遗留的“其余模板旧布局字库未批量迁移”。运行时代码、第三方依赖与公共技能 bundle 不变。详见 [0.30.4 发布说明](release-0.30.4.md)。正式发布身份以origin/main与annotated v0.30.4 peeled commit一致为准，准备候选不等于已推送。
+当前源码版本为 Ember **0.31.0**，弹窗毛玻璃遮罩改为随面板过渡淡入淡出（透明度走遮罩 `CanvasGroup`、模糊强度从 0 由 `IEUIBackdropBlurControl` 拉起，新增 `EUIManager.PopupMaskFadeDuration`）；时间源收口为世界时间 `Time.deltaTime`、逻辑时间 `EmberTimeManager.DeltaTime`（改为基于 `unscaledDeltaTime`，不再与 Unity timeScale 相乘）、真实时间 unscaled，并写入编码规范与 `Documentation~/core/time.md`。visual-novel 升到 0.23.9（四个阅读弹窗 0.18s/0.15s 过渡、叙事改走世界时间），八个模板兼容声明统一为 0.31.0，其余内容版本与封存 hash 不变（base 0.13.7、ui-game 0.3.8、hidden-object 0.1.6、lane-defense-2d 0.2.6、platformer-2d 0.14.6、source3d-2p5d 0.7.8、topdown-2d 0.2.6、visual-novel 0.23.9）。第三方依赖与公共技能 bundle 不变。详见 [0.31.0 发布说明](release-0.31.0.md)。正式发布身份以origin/main与annotated v0.31.0 peeled commit一致为准，准备候选不等于已推送。
 
 > 2026-10-15：框架 **0.19.2** 文档补丁：模板保存与 Bump 必须通过项目中心，禁止直接修改快照及 metadata 代替正式操作。模板、运行时代码、公共技能及依赖不变。见[0.19.2 发布说明](release-0.19.2.md)。
 

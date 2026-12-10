@@ -1616,6 +1616,8 @@ void ClosePage(EUIPage page, object returnValue = null);
 - Popup 遮罩默认点击后执行 `EUIManager.ClosePage`。如果弹窗本身由状态机 `Push/Pop` 管理，应关闭 `clickMaskToClose`，再由按钮执行状态机 `Pop`，避免只关页面而未退出状态。
 - `FullScreenPopup` 沿用 Popup 栈和遮罩，并在打开时隐藏下层；普通 Popup 保留下层渲染，由遮罩拦截交互。
 - 全局遮罩兜底色可通过 `EUIManager.PopupMaskColor` 设置；默认 Loading 定义可通过 `EUIManager.DefaultLoadingPageDef` 设置。
+- 毛玻璃遮罩（`EUIMaskEffect.Blur`）在弹窗打开时从透明占位淡入、关闭时随退出过渡淡出，时长取 `EUIManager.PopupMaskFadeDuration`（默认 0.18 秒）与页面进入/退出过渡时长的较大者；置 0 即恢复即时显隐。仅对真正播动画的页面生效（预设渐入需时长 > 0，Animator/Custom/方块过渡按自身动画），无动画页面遮罩与面板同帧硬切；淡变跟随 `Time.timeScale`，GM 慢放可观察。遮罩刷新与重新显示保留当前不透明度。
+- 遮罩淡变分两条独立通道：透明度走遮罩自身的 `CanvasGroup`（玻璃面 tint 与 shader 混合比例保持恒定，不会出现「模糊拖到后半段才突然出现」），模糊强度走可选接口 `IEUIBackdropBlurControl`（`BlurScale` 0~1，随淡变从 0 拉起并逐帧重抓屏）。未实现该接口的自定义 provider 只做透明度渐变，不影响可用性。
 
 ### EUIPageDef / PageType / UILayer
 

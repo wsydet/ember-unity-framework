@@ -125,6 +125,15 @@ namespace Ember.UI
         private float _transitionInTime;
         private float _transitionOutTime;
 
+        /// <summary>进入过渡时长（秒）。Animator / Custom / 方块过渡不读取该值，调用方应与默认时长取较大者。</summary>
+        internal float TransitionInTime => _transitionInTime;
+        /// <summary>退出过渡时长（秒）。</summary>
+        internal float TransitionOutTime => _transitionOutTime;
+        /// <summary>打开时是否真的会播动画（预设渐入需时长 &gt; 0）。无动画的弹窗应与遮罩同帧硬切，不能单独淡入。</summary>
+        internal bool HasAnimatedOpen => _useTransitionBlock || _useAnimator || _useCustomTransition || (_usePresetFade && _transitionInTime > 0f);
+        /// <summary>关闭时是否真的会播动画。</summary>
+        internal bool HasAnimatedClose => _useTransitionBlock || _useAnimator || _useCustomTransition || (_usePresetFade && _transitionOutTime > 0f);
+
         /// <summary>是否存在需要 await 的过渡阶段。</summary>
         private bool HasTransition => _usePresetFade || _useTransitionBlock || _useAnimator || _useCustomTransition;
         private bool ShouldBlockRaycasts => _pageDef?.PageType != PageType.Background;

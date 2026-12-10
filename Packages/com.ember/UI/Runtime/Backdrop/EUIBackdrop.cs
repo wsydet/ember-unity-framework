@@ -44,6 +44,17 @@ namespace Ember.UI
         void Freeze();
     }
 
+    /// <summary>
+    /// 可选能力：淡入淡出时把模糊强度从 0 拉到目标倍率。
+    /// 只按 alpha 叠一张已经糊好的图会让人看到「清晰→模糊」的硬切，逐帧降强度才是真正的虚化过渡。
+    /// 项目后端可不实现；未实现时遮罩只做透明度渐变。
+    /// </summary>
+    public interface IEUIBackdropBlurControl
+    {
+        /// <summary>模糊强度倍率（0~1）。0 表示不做额外扩散，只保留降采样本身的柔化。</summary>
+        float BlurScale { get; set; }
+    }
+
     public interface IEUIBackdropProvider
     {
         IEUIBackdropLease Acquire(in EUIBackdropRequest request);

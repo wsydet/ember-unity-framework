@@ -120,6 +120,8 @@ EUIManager.Instance.ShowSubPage(GamePages.SomeTab, parentPage, args);
 - 自定义点击行为：override `OnClickMask`，需要关闭时调用 `base.OnClickMask()`。
 - **弹窗 prefab 内不制作额外全屏黑底**，避免与框架遮罩叠加。
 - 运行时 `EmberBgMask` 是挂在 `UI Root` 下、与弹窗关联的独立 Canvas；它继承所属弹窗的 Layer，排序固定在弹窗正下方，并自带 `GraphicRaycaster` 接收点击。
+- 毛玻璃遮罩随面板动画淡入淡出：打开时先透明占位，抓屏就绪后与页面过渡同程淡入；关闭时随退出过渡淡出。时长取 `EUIManager.PopupMaskFadeDuration`（默认 0.18 秒）与页面过渡时长的较大者，置 0 则恢复即时显隐。**页面没有打开/关闭动画时（`fadeInTime` 为 0 且未启用 Animator/Custom）遮罩与面板同帧硬切**，不会出现「面板先到、模糊后补」的错位；淡变跟随 `Time.timeScale`，可在 GM 中心慢放观察。
+- 遮罩淡入是「逐渐虚化」而不是「叠一层已经糊好的图」：透明度走遮罩 `CanvasGroup`，模糊强度由 `IEUIBackdropBlurControl.BlurScale` 从 0 同步拉起，所以打开/关闭时不会看到画面从清晰突变为模糊。
 
 ## 6. SubPage 规则
 

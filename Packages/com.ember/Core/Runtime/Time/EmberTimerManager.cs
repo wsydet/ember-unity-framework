@@ -9,10 +9,11 @@ namespace Ember.Core
     ///
     /// 核心设计：
     /// - <b>int-ID 登记表</b>：每个定时器返回唯一 int ID（永不返回 0，0 视为无效），用 Cancel(id) 取消
-    /// - <b>时间源来自 EmberTimeManager</b>：逻辑时间（受 TimeScale/Pause 影响）或真实时间（不受影响），由 useLogicTime 参数选择
+    /// - <b>时间源来自 EmberTimeManager</b>：默认逻辑时间（<c>unscaledDeltaTime × TimeScale</c>，可用 EmberTimeManager.Pause 单独冻结，
+    ///   不受世界时间 <c>Time.timeScale</c> 与顿帧影响）；<c>useLogicTime: false</c> 时走真实时间
     /// - <b>由 EmberUpdateManager 自动驱动</b>：无需挂 MonoBehaviour、无需手动 Tick，按 IEmberUpdate 每帧统一驱动
-    /// - <b>delta 累加而非 UniTask.Delay</b>：能正确响应 EmberTimeManager 独立于 UnityEngine.Time.timeScale 的
-    ///   TimeScale/Pause（UniTask.Delay 只能感知 Unity 的 timeScale，无法感知框架的独立时间）
+    /// - <b>delta 累加而非 UniTask.Delay</b>：逻辑时间源独立于 UnityEngine.Time.timeScale
+    ///   （UniTask.Delay 只能感知 Unity 的 timeScale，无法感知框架的逻辑时钟）
     ///
     /// 参考 burner 的 <c>TimerManage</c>，把单一 AddTimer 语义化为 Delay / Interval / Schedule 三个入口。
     ///

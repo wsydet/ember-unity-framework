@@ -147,6 +147,23 @@ public class ExampleManager : MonoBehaviour
 - `编辑器面板参数`：仅放置 Inspector 可见的序列化字段（`[SerializeField]`、`[SerializeReference]`、`public` 字段）
 - `内部参数`：放置 `private` 非序列化字段、`const`、`static`、`readonly`、属性、事件
 
+### 时间源约定
+
+写任何按帧推进的逻辑前先确定它属于哪一类时间，不要随手混用：
+
+| 用途 | 使用 | 说明 |
+| --- | --- | --- |
+| 世界时间：普通玩法、演出、粒子、动画、过场、UI 过渡 | `Time.deltaTime` | GM 慢放与顿帧都通过 `Time.timeScale` 生效，所有“游戏内正在发生的事”默认走这里 |
+| 逻辑时间：需要单独暂停/慢放、且不受世界暂停与顿帧影响（UI 计时、引导延时等） | `EmberTimeManager.Instance.DeltaTime` | `unscaledDeltaTime × TimeScale`，用 `EmberTimeManager.Pause()/TimeScale` 控制，与 `Time.timeScale` 互不干扰 |
+| 真实耗时：超时、下载、进度、UI 动画兜底、需要真实秒数的等待 | `Time.unscaledDeltaTime` / `EmberTimeManager.UnscaledDeltaTime` | 不受任何缩放、暂停或顿帧影响 |
+
+规则：
+- **顿帧/打击停顿**：临时压 `Time.timeScale`，恢复必须走统一的所有权 helper（参考平台模板的暂停提供者），禁止业务各处自行记旧值、互相覆盖。
+- **暂停游戏逻辑但保留 UI 动画**：优先 `EmberTimeManager.Pause()`，不要为了暂停逻辑去改 `Time.timeScale`（那会连 UI、粒子和引擎动画一起停）。
+- 会话/模态暂停（弹窗、设置、存档）用业务暂停租约，不要用全局 `Time.timeScale` 代替。
+- 音频（BGM 分段、Voice）默认用 `Time.unscaledDeltaTime`：慢放或顿帧不应改变音乐与语音的播放节奏。
+- 新增按帧推进的系统时，在上表里选一类并在实现处注释所选时间源，避免再次出现“同一功能一半吃世界时间、一半吃真实时间”。
+
 ### 程序集划分
 
 - 框架层每个模块有独立的 `.asmdef`，模块间通过引用链接
