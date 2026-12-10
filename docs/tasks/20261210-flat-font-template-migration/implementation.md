@@ -48,6 +48,8 @@
 
 ## 未完成 / 边界
 
-- 未提交、未发布新框架 tag、未做消费项目升级：模板内容随 `com.ember` 交付，消费端要拿到新布局必须先发布新版本，**这需要单独授权**。
-- 消费端 `Call-Me-Heartless` 的既有 GUID 布局由用户自行迁移（本任务明确排除）。
-- `docs/dev/release-0.30.0.md` 中“其余模板的旧布局字库未批量迁移”的表述在本轮之后已过时，需在下一次发布说明中更新。
+- 已按用户单独授权完成框架发布：版本 **0.30.4**，提交 `63c1f0561`，annotated tag `v0.30.4`（peeled commit 与提交一致），`origin/main` 已核对。
+- 发布资料：`docs/dev/release-0.30.4.md`、`Packages/com.ember/CHANGELOG.md`、`Dependencies~/release-0.30.4.json` 与 `manifest-0.30.4.json`；版本指针同步至 README、`framework-progress.md`、`upm-migration-plan.md`。
+- 发布前检查：`check-shared-binaries.py --revision : --checkout`、`check-shared-font-config.py --revision :`、`build-ai-skill-bundle.ps1 -Check`（14 技能 / 38 文件）全部通过。
+- 消费端 `Call-Me-Heartless` 的既有 GUID 布局仍由用户自行迁移（本任务明确排除）；升级到 v0.30.4 后跑一次字体生成入口或补丁部署即可懒迁移。
+- `docs/dev/release-0.30.0.md` 属历史发布文件，按维护约定保持不可变；其“其余模板旧布局字库未批量迁移”的表述已由 0.30.4 发布说明覆盖。

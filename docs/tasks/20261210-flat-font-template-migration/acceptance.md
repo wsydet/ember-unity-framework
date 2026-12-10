@@ -30,7 +30,8 @@
 
 ## 限制与未覆盖
 
+- 已发布 **0.30.4**：提交 `63c1f0561`、annotated tag `v0.30.4`，`origin/main` 与 tag peeled commit 均为该提交（`git ls-remote` 已核）。
 - 未做消费端 `Call-Me-Heartless` 验证：按用户要求由其在消费端自行迁移与验收。
-- 未提交、未发布 tag、未升级消费项目；模板内容要到达消费端必须发布新框架版本（需另行授权）。
 - hidden-object 的 `parent_sync` 曾返回 `committed_postprocess_failed`（Editor 元数据在构建期间变化）；复跑预览为 `no_change`，确认文件已提交且幂等，未重放事务。
 - `scene_restore` 曾因 Unity 自动生成的 15 个空目录 meta 触发 `scene_business_changed`；已按用户明确授权做一次性临时隔离，事后原样恢复并重新启用 AutoRefresh。
+- 未验证：完整 EditMode/PlayMode 全量、消费项目实机表现、Player 构建；Unity 进程内的 `GetFrameworkVersion()` 在发布前仍读到 0.30.3 缓存值（PackageInfo 缓存需下次域重载刷新，不影响 package.json 与发布元数据）。
