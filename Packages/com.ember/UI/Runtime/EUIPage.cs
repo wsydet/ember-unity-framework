@@ -93,6 +93,8 @@ namespace Ember.UI
         private readonly Canvas _canvas;
         private readonly RectTransform _rectTransform;
         private Animator _animator;
+        private CanvasGroup _animatorCanvasGroup;
+        private bool _animatorResolved;
         private bool _disposed;
         private bool _modalInputBlocked;
         private bool _interactionEnabled;
@@ -251,34 +253,63 @@ namespace Ember.UI
         }
 
         /// <summary>
-        /// 统一 Animator 获取：优先根节点，再查找子节点，结果可复用。
+        /// 统一解析“过渡层 Animator”，结果按页面实例缓存（不复用到其它页面）。
+        /// <para>确定性规则：按层级顺序（自身优先、深度优先，与 GetComponentInChildren 一致）
+        /// 取第一个自身 GameObject 挂有 CanvasGroup 的 Animator；按钮动画等无关 Animator
+        /// 不会因为恰好排在前面而顶替过渡层。</para>
+        /// <para>没有任何 Animator 带 CanvasGroup 时保留旧语义：优先根节点自身的 Animator，
+        /// 否则层级中第一个 Animator，过渡显隐回退根 CanvasGroup，并输出一次排查警告。</para>
         /// </summary>
         private Animator ResolveAnimator()
         {
-            if (_animator != null) return _animator;
+            if (_animatorResolved) return _animator;
 
-            _animator = _gameObject.GetComponent<Animator>();
-            if (_animator == null)
-                _animator = _gameObject.GetComponentInChildren<Animator>(true);
+            _animatorResolved = true;
+            _animator = null;
+            _animatorCanvasGroup = null;
+
+            using var pool = UnityEngine.Pool.ListPool<Animator>.Get(out var animators);
+            _gameObject.GetComponentsInChildren(true, animators);
+
+            // GetComponentsInChildren 先自身、再按层级深度优先，和 GetComponentInChildren 顺序一致。
+            for (int i = 0; i < animators.Count; i++)
+            {
+                var candidate = animators[i];
+                if (candidate == null) continue;
+
+                var candidateGroup = candidate.GetComponent<CanvasGroup>();
+                if (candidateGroup == null) continue;
+
+                _animator = candidate;
+                _animatorCanvasGroup = candidateGroup;
+                return _animator;
+            }
+
+            if (animators.Count > 0)
+                _animator = animators[0];
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (animators.Count > 0)
+            {
+                EmberDebug.LogWarning(TAG,
+                    $"页面 '{Name}' 找到 {animators.Count} 个 Animator，但没有一个带 CanvasGroup，过渡将回退根 CanvasGroup。");
+            }
+#endif
 
             return _animator;
         }
 
         /// <summary>
-        /// 非方块过渡时，若 Animator 节点携带 CanvasGroup，优先用它控制过渡显隐；
-        /// 否则回退到页面根 CanvasGroup。
+        /// 非方块过渡时，若过渡层 Animator 携带 CanvasGroup，优先用它控制过渡显隐；
+        /// 没有可用的 Animator CanvasGroup 时回退到页面根 CanvasGroup。
         /// </summary>
         private CanvasGroup GetTransitionCanvasGroup()
         {
             if (_usePresetFade || _useAnimator)
             {
-                var animator = ResolveAnimator();
-                if (animator != null)
-                {
-                    var animatorGroup = animator.GetComponent<CanvasGroup>();
-                    if (animatorGroup != null)
-                        return animatorGroup;
-                }
+                ResolveAnimator();
+                if (_animatorCanvasGroup != null)
+                    return _animatorCanvasGroup;
             }
 
             return _canvasGroup;
@@ -842,7 +873,8 @@ namespace Ember.UI
             var shouldBlockRaycasts = ShouldBlockRaycasts;
             _canvasGroup.blocksRaycasts = shouldBlockRaycasts;
             SetInteractionEnabled(false);
-            var animatorGroup = ResolveAnimator()?.GetComponent<CanvasGroup>();
+            ResolveAnimator();
+            var animatorGroup = _animatorCanvasGroup;
             if (animatorGroup != null)
             {
                 animatorGroup.blocksRaycasts = shouldBlockRaycasts;
@@ -956,7 +988,8 @@ namespace Ember.UI
             // Animator 容器承载页面全部视觉内容，但方块、Custom 与 None 模式不会把它
             // 选为 transitionGroup。无论当前由哪种通道负责表现，打开完成后都必须恢复
             // 该子组的交互；根 CanvasGroup 仍负责暂停、关闭和退出阶段的页面总闸。
-            var animatorGroup = ResolveAnimator()?.GetComponent<CanvasGroup>();
+            ResolveAnimator();
+            var animatorGroup = _animatorCanvasGroup;
             if (animatorGroup != null)
             {
                 animatorGroup.blocksRaycasts = shouldBlockRaycasts;

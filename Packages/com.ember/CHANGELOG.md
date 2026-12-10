@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.30.3] - 2026-12-10
+
+- 页面过渡层 Animator 解析改为优先选择带 CanvasGroup 的 Animator，修复多个 Animator 页面内容层射线未恢复。
+- `EUIPage.ResolveAnimator` 按层级顺序（自身优先、深度优先）取第一个自身 GameObject 挂有 CanvasGroup 的 Animator，按钮动画等无关 Animator 不再因排在内容容器之前而顶替过渡层；`GetTransitionCanvasGroup`、`PrepareShowTransition`、`CompleteShow` 共用同一份按页面实例缓存的解析结果。
+- 没有任何 Animator 带 CanvasGroup 时保持旧语义：优先根 Animator、否则层级首个 Animator，过渡显隐回退根 CanvasGroup，并在编辑器/开发日志输出一次明确 Warning 便于排查。
+- 新增 `EUIPageAnimatorResolutionTests`：覆盖内容容器位于无关 Animator 之前/之后的 CompleteShow 恢复、仅无 CanvasGroup Animator 的回退，以及转场目标返回内容容器组；不新增 prefab 约定，公开 API 与既有页面表现不变。
+- 本轮只改框架运行时与测试，模板内容、模板版本、第三方依赖与技能 bundle 不变。
+
 ## [0.30.2] - 2026-12-10
 
 - 修复无人值守测试在进入 Play Mode 时被 Unity 原生“保存场景”确认永久阻塞：`FrameworkSceneBootstrapper.SaveAndCleanScenes` 识别到 Test Runner 正在运行（反射读取 `TestRunnerApi.IsRunActive`）时不再弹确认、不保存也不关闭场景；从编辑器正常进入 Play 仍保留原确认与 FrameworkScene 清理。
