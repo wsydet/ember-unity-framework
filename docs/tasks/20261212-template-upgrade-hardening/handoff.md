@@ -2,15 +2,15 @@
 
 ## 身份、阶段与有效资料
 
-- 记录修订 / 更新日期 / 时区：修订 4 / 2026-12-12 / Asia/Shanghai（修订 4 = 0.32.0 发布候选准备完成；设计仍为修订 2）
+- 记录修订 / 更新日期 / 时区：修订 5 / 2026-12-12 / Asia/Shanghai（修订 5 = 0.32.0 已提交并发布；设计仍为修订 2）
 - 入口对话定位 / 临时目录所有者：框架仓库主对话（lead）；`docs/tasks/20261212-template-upgrade-hardening/` 归本任务
 - 执行模式 / 选择来源：简化模式；用户 2026-12-12 选择（设计与实施在同一对话内完成，自检不等同独立验收）
 - 验收安排：**框架侧自检**（Unity 编译/域重载 + 相关 EditMode 用例）。用户 2026-12-12 明确：**不做消费端检验**，只需升级框架本身；不要求 Windward 回滚或重演
 - 正式记录：本目录 `design.md`（有效方案 = 修订 2）、`implementation.md`（0.32-A / 0.32-B / 0.32-C 实施记录已完成）、`release-preparation.md`（0.32.0 发布候选准备 P1）
 - 完整证据包：暂无；本轮 shell 无法写 `.utmp/`，证据以 job id + 本目录记录承载
-- 项目 / 当前阶段 / 下一阶段：框架仓库；**0.32 三个切片与 0.32.0 发布候选准备均已完成 → 停在提交/tag/push 之前，等用户逐项授权**；0.33（未授权，需用户新指令）
-- 本轮目标与范围：0.32.0 发布候选（版本 + 文档 + 八模板兼容声明 + 框架侧自检），不做提交与发布
-- 当前状态：**0.32.0 候选就绪**：`package.json` = 0.32.0；CHANGELOG / `docs/dev/release-0.32.0.md` / `Dependencies~` 两份声明已就位；八模板兼容声明 = 0.32.0（内容版本与封存 hash 不变，无 `seal-manifest.json`）；`GetCompatibleTemplates()` = 8；相关 EditMode 56/56；编译/域重载通过、Console error 0。**未提交、未打 tag、未推送、未升级任何消费项目**
+- 项目 / 当前阶段 / 下一阶段：框架仓库；**0.32 三个切片、0.32.0 发布候选与发布均已完成（origin/main 与 annotated `v0.32.0` peeled 一致）→ 下一步 0.33 或消费端升级，均需用户新指令**
+- 本轮目标与范围：0.32.0 发布候选（版本 + 文档 + 八模板兼容声明 + 框架侧自检）与用户授权的提交/打 tag/推送
+- 当前状态：**0.32.0 已发布**：发布提交 `71433068c`，tag 对象 `e89c82d9` peeled 到同一提交，`main` 与 `origin/main` 同步；`package.json` 0.32.0；八模板声明 0.32.0（内容与封存 hash 不变，无 `seal-manifest.json`）；`GetCompatibleTemplates()` = 8；相关 EditMode 56/56；编译/域重载通过、Console error 0。发布前检查（空白、共享二进制、字体配置、技能 bundle）全部通过。**未做任何消费项目升级**
 - 有效需求：`design.md` §1（R01–R13 / AC01–AC13）
 - 有效方案：`design.md` 修订 2（§9.1 为 0.32 范围；§5.1/5.2/5.4.2/5.6/5.10/5.11 为实现细节）
 - 实施 / 验收 / 证据索引：`implementation.md` + `release-preparation.md`（0.32.0 候选）+ 测试 job `8f69020ce29c4a32baed4241352f31bf`（本轮相关 EditMode 56/56）、`d7edfc60a52141cb834d4062c6f45e96`（Patch+SyncPlan 全量 100/100）、`614af3b5c2c44583aed180241d81fc54`（首轮全量 93/100，暴露长路径缺陷）、`4176afc6059143be8ddcef5af84a3915`（长路径 7/7 复验）、`031f0344abfa495093dfb385b488b552`（C 新增）、`1e0dc6ff90774c2ca811026b10c2d011`（C 定向 56/56）、`1d7ba39185a14b15b6400771b0340aee`（B）、`cb01db7841f64951bbe3b3b856493da0`（A）、`c9880075f6394262a63748b3884d58d1`（补丁定向）
@@ -70,7 +70,7 @@
 
 ## 发布候选准备结论（0.32.0，2026-12-12）
 
-详见 `release-preparation.md`：包版本 0.32.0；CHANGELOG / `docs/dev/release-0.32.0.md` / `Dependencies~/release-0.32.0.json` + `manifest-0.32.0.json` / 当前版本指针已就位；八模板兼容声明经项目中心正式入口同步到 0.32.0（内容版本与封存 hash 不变，`Templates~` 下无 `seal-manifest.json`）；`GetCompatibleTemplates()` = 8；相关 EditMode 56/56（job `8f69020ce29c4a32baed4241352f31bf`）；编译/域重载通过、Console error 0。与 0.31.0 的依赖声明差异只有版本字段与模板声明，`bundleSourceCommit` 不变。**未提交、未打 tag、未推送、未升级消费项目。**
+详见 `release-preparation.md`：包版本 0.32.0；CHANGELOG / `docs/dev/release-0.32.0.md` / `Dependencies~/release-0.32.0.json` + `manifest-0.32.0.json` / 当前版本指针已就位；八模板兼容声明经项目中心正式入口同步到 0.32.0（内容版本与封存 hash 不变，`Templates~` 下无 `seal-manifest.json`）；`GetCompatibleTemplates()` = 8；相关 EditMode 56/56（job `8f69020ce29c4a32baed4241352f31bf`）；编译/域重载通过、Console error 0。与 0.31.0 的依赖声明差异只有版本字段与模板声明，`bundleSourceCommit` 不变。**已按用户授权提交（4 个分组提交）并发布：提交 `71433068c`、annotated `v0.32.0`（tag 对象 `e89c82d9`）、origin/main 与 peeled tag 一致；未升级任何消费项目。**
 
 ## 验证与验收证据
 
@@ -81,7 +81,7 @@
 | 代码 / 编译 / 测试（0.32-B） | `AssetDatabase.Refresh` + `refresh_unity(compile=request)` + 域重载 + 定向用例 | 通过：11/11（新增）+ 13/13（A 既有）+ 13/13（补丁定向）+ 4/4（部署路径）；Console 0 error |
 | 代码 / 编译 / 测试（0.32-C） | `AssetDatabase.Refresh` + `refresh_unity(compile=request)` + 域重载 + 反射确认新 API + 定向用例 | 通过：13/13（新增）+ 56/56（定向回归：A 13 / B 11 / Metadata 19 / 补丁 10 / 开发端同步 3）；Console 0 error |
 | 消费端 | 用户明确不执行 | 不适用（记录用户决定） |
-| 0.32.0 发布候选 | 版本 + 文档 + 八模板声明 + 框架侧自检（详见 `release-preparation.md`） | 通过：`GetFrameworkVersion()`=0.32.0、`GetCompatibleTemplates()`=8、八模板实际 hash==封存值、相关 EditMode 56/56（job `8f69020ce29c4a32baed4241352f31bf`）、编译/域重载通过、Console 0 error；**未提交/未打 tag/未推送** |
+| 0.32.0 发布候选 | 版本 + 文档 + 八模板声明 + 框架侧自检（详见 `release-preparation.md`） | 通过：`GetFrameworkVersion()`=0.32.0、`GetCompatibleTemplates()`=8、八模板实际 hash==封存值、相关 EditMode 56/56（job `8f69020ce29c4a32baed4241352f31bf`）、编译/域重载通过、Console 0 error；已提交并发布（`71433068c` / `v0.32.0`） |
 
 Unity 编译：0.32-C 已通过（框架实例 `ember-unity-framework@dfae45d36eab59e6`；`execute_code` 反射解析 `TemplateSealCheck`/`EmberTemplateOwnership`/`ValidateSealStructureChange`/`ReadSeal`/`CommitVersionMetadata`/`DescribeTemplatePatchStaleness` 等新 API）。
 
@@ -89,9 +89,9 @@ Unity 编译：0.32-C 已通过（框架实例 `ember-unity-framework@dfae45d36e
 
 ## 授权与下一步
 
-- 已有授权：方案设计；把建议并入文档；`docs/tasks/20261212-template-upgrade-hardening/` 的建立与更新；用户 2026-12-12 明确授权的 0.32-A、0.32-B 与 0.32-C 框架代码实施与框架侧自检；0.32.0 发布候选准备与自检（含版本号、发布文档、依赖声明、八模板兼容声明，均留在工作区）
-- 尚未授权（须在本对话内逐项确认）：Git 提交（分组提交并排除 11 个他人资产改动）、annotated tag `v0.32.0`、push 到 origin/main、任何消费项目升级；0.33 实施
-- 发布候选当前停在：工作区改动就绪，**未提交**；提交前还需按 `release-preparation.md` 的「提交分组建议」逐路径暂存，并对 HEAD 跑共享二进制 / 字体配置 / 技能 bundle `-Check` 与 `git diff --cached --check`
+- 已有授权：方案设计；把建议并入文档；`docs/tasks/20261212-template-upgrade-hardening/` 的建立与更新；用户 2026-12-12 明确授权的 0.32-A、0.32-B 与 0.32-C 框架代码实施与框架侧自检；0.32.0 发布候选准备；用户 2026-12-12 明确授权的「提交并且发布新的框架版本」——已执行 4 个分组提交、annotated `v0.32.0` 与 origin/main 原子推送
+- 尚未授权：任何消费项目升级、0.33 实施
+- 发布身份：提交 `71433068c`；tag 对象 `e89c82d9`，peeled `71433068c`；push 2026-12-12T01:33:40.348Z 完成，`git ls-remote` 2026-12-12T01:33:43.570Z 核验 main 与 peeled tag 一致
 - 下一阶段任务（顺序执行，互不合并）：
 
 | 切片 | 范围 | 关键产物 | 退出条件 |

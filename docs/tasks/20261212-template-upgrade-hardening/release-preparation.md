@@ -1,6 +1,6 @@
 # 0.32.0 发布候选准备（P1）
 
-2026-12-12（Asia/Shanghai）。用户授权「准备 0.32.0 发布候选（准备与自检）」；随后于 2026-12-12 明确授权「提交并且发布新的框架版本」，本轮据此完成本地提交，并准备 annotated `v0.32.0` 与 origin/main 推送。
+2026-12-12（Asia/Shanghai）。用户授权「准备 0.32.0 发布候选（准备与自检）」；随后于 2026-12-12 明确授权「提交并且发布新的框架版本」，本轮据此完成本地分组提交、annotated `v0.32.0` 与 origin/main 的原子推送。**已发布**，身份见文末「发布身份」。
 
 ## 提交执行记录（2026-12-12，用户已授权）
 
@@ -9,6 +9,7 @@
 | 1 | `5cfc0eb31` | `feat(template): make the template upgrade chain diagnosable (0.32-A/B/C)` —— 5 新 Editor 文件 + 9 改 + 3 新测试 + 同步计划断言 + 根 `.gitattributes` | 26 |
 | 2 | `31c79ec57` | `chore(template): declare framework 0.32.0 for eight templates` —— 8 个 `template.json`（声明 only） | 8 |
 | 3 | `fdfcb2d04` | `chore(release): Ember 0.32.0 package version and release declarations` —— package/CHANGELOG/README/依赖声明/发布说明/指针/API 参考 | 10 |
+| 4 | `71433068c` | `docs(task): record the 0.32 template-upgrade hardening and 0.32.0 candidate` —— 本目录四份记录；**annotated `v0.32.0` 指向此提交** | 4 |
 
 逐路径暂存，未使用 `git add -A`；11 个他人资产改动（场景、8 字体 `.asset`、2 个 `EUISoftGlass*` Prefab）保持未暂存、未提交。`git status` 在提交后只剩这 11 个他人改动。
 
@@ -117,9 +118,8 @@
 
 ## 未完成 / 待授权
 
-- 已提交（见上表）；annotated `v0.32.0` 与 origin/main 推送在本文件提交后执行，结果见文末「发布身份」。
-- 发布前还需：共享二进制 / 字体配置 / 技能 bundle 的 `-Check` 三件套（提交后对 HEAD 跑）、`git diff --cached --check`、逐路径暂存复核。
-- 消费端验收由用户另行安排（本任务已明确不做）。
+- 已提交并已发布（见上表与文末「发布身份」）；发布前检查全部通过（`git diff 074b886a5..HEAD --check` 退出 0、共享二进制、字体配置、技能 bundle `-Check` 均 PASS）。
+- 消费端验收由用户另行安排（本任务已明确不做）；0.33 需用户新指令。
 
 ## 时间账本（UTC）
 
@@ -129,6 +129,23 @@
 | 相关测试 | 00:36:19.686 | 00:43:10.742 | job `8f69020ce29c4a32baed4241352f31bf`，402.2s |
 | 编译 / 域重载 | 00:45:1x | 00:45:26.104 | 单次 `refresh_unity`，未重复提交 |
 | 文档与记录 | 00:43Z | 00:47Z | 本文件、CHANGELOG、发布说明、指针、API 参考 |
-| push / 远端核验 | — | — | 未执行（未授权） |
+| 提交（4 个分组提交） | 2026-12-12T01:27Z | 2026-12-12T01:32Z | 逐路径暂存；`--check` 修掉 design.md 两处行尾空白后 amend 文档提交 |
+| 发布前检查（三件套） | 2026-12-12T01:30Z | 2026-12-12T01:33Z | 共享二进制 / 字体配置 / 技能 bundle 全部 PASS |
+| push | 2026-12-12T01:33:30.210Z | 2026-12-12T01:33:40.348Z | `git push --atomic origin HEAD:refs/heads/main refs/tags/v0.32.0`，退出 0 |
+| 远端核验 | 2026-12-12T01:33:41Z | 2026-12-12T01:33:43.570Z | `git ls-remote` 核 main 与 tag peeled |
 
-逻辑文件字节：release 13963 B、manifest 3581 B、8 个 `template.json` 合计 +568 B；网络传输字节 unknown（未推送）。
+逻辑文件字节：release 13963 B、manifest 3581 B、8 个 `template.json` 合计 +568 B；网络传输字节 unknown（未采集工具传输统计）。
+
+## 发布身份（2026-12-12）
+
+| 项目 | 值 |
+| --- | --- |
+| 发布提交 | `71433068c85aaab58f06d0697152d12964cc020a` |
+| 提交序列（v0.31.0..v0.32.0） | `5cfc0eb31` → `31c79ec57` → `fdfcb2d04` → `71433068c` |
+| annotated tag | `v0.32.0`（tag 对象 `e89c82d98e4a13134bfc40fc3ce62ec8199eb9b4`，peeled = `71433068c85aaab58f06d0697152d12964cc020a`） |
+| tag 说明 | `Ember 0.32.0: diagnosable template upgrade chain, baselines, receipts, seal checks` |
+| 推送 | `git push --atomic origin HEAD:refs/heads/main refs/tags/v0.32.0`，2026-12-12T01:33:40.348Z 完成，退出 0；`074b886a5..71433068c HEAD -> main`，`* [new tag] v0.32.0` |
+| 远端核验 | 2026-12-12T01:33:43.570Z：`refs/heads/main = 71433068c85aaab58f06d0697152d12964cc020a`；`refs/tags/v0.32.0 = e89c82d9…`；`refs/tags/v0.32.0^{} = 71433068c85aaab58f06d0697152d12964cc020a` |
+| 工作区 | 提交后仅剩 11 个他人资产改动（未暂存、未提交、未回滚） |
+
+发布准备与自检的完整证据、偏差与模板核对表见上文；发布后的消费端升级不在本版范围内。

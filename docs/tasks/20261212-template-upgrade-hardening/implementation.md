@@ -283,4 +283,4 @@
 
 # 0.32.0 发布候选准备（2026-12-12）
 
-实施完成后的候选准备与框架侧自检记录独立成文：见 [release-preparation.md](release-preparation.md)。要点：`package.json` 0.32.0；CHANGELOG / `docs/dev/release-0.32.0.md` / `Dependencies~/release-0.32.0.json` + `manifest-0.32.0.json` / 当前版本指针；八模板兼容声明 0.32.0（内容版本与封存 hash 不变，未生成 `seal-manifest.json`）；`GetCompatibleTemplates()` = 8；相关 EditMode 56/56（job `8f69020ce29c4a32baed4241352f31bf`）；编译/域重载通过、Console error 0。**未提交、未打 tag、未推送。**
+实施完成后的候选准备与框架侧自检记录独立成文：见 [release-preparation.md](release-preparation.md)。要点：`package.json` 0.32.0；CHANGELOG / `docs/dev/release-0.32.0.md` / `Dependencies~/release-0.32.0.json` + `manifest-0.32.0.json` / 当前版本指针；八模板兼容声明 0.32.0（内容版本与封存 hash 不变，未生成 `seal-manifest.json`）；`GetCompatibleTemplates()` = 8；相关 EditMode 56/56（job `8f69020ce29c4a32baed4241352f31bf`）；编译/域重载通过、Console error 0。**已按用户 2026-12-12 授权提交并发布：提交 `71433068c`、annotated `v0.32.0`，origin/main 与 peeled tag 一致；未升级任何消费项目。**
