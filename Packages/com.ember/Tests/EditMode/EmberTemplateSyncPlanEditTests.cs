@@ -110,7 +110,7 @@ namespace Ember.UI.Tests
         }
 
         [Test]
-        public void ThreeWayClassification_GuidMismatchShouldBeRedConflict()
+        public void ThreeWayClassification_GuidMismatchWithSameContentIsIdentityDrift()
         {
             var paths = CreateThreeWayDirectories();
             WriteOptionalAsset(paths.OldParent, "same", DEFAULT_GUID);
@@ -123,8 +123,10 @@ namespace Ember.UI.Tests
                 paths.CurrentChild);
 
             Assert.AreEqual(1, changes.Count);
-            Assert.AreEqual(TemplateChangeKind.ConflictGuidMismatch, changes[0].Kind);
-            Assert.IsTrue(changes[0].IsConflict);
+            // 0.32：内容一致、仅 .meta GUID 不同 → 自动保留本地，不再要求手选。
+            Assert.AreEqual(TemplateChangeKind.IdentityDrift, changes[0].Kind);
+            Assert.IsFalse(changes[0].IsConflict);
+            Assert.AreEqual(TemplateConflictChoice.KeepChild, changes[0].RecommendedChoice);
         }
 
         [Test]

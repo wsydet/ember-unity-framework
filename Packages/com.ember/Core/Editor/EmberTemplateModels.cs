@@ -26,6 +26,33 @@ namespace Ember.Core.Editor
         public string contentHash;
         public string versionedContentHash;
 
+        /// <summary>声明的结构迁移（数据部分）；0.32 只读取与校验，执行体注册表随 0.33 启用。</summary>
+        public List<TemplateMigrationDeclaration> migrations = new();
+
+        /// <summary>项目可再生成的文件（glob）；缺省按 EmberGenerated 约定兜底。</summary>
+        public List<string> generatedFiles = new();
+
+        /// <summary>模板只提供初始值、之后归项目的文件（glob）；缺省按内置约定兜底。</summary>
+        public List<string> seededFiles = new();
+
+        #endregion
+    }
+
+    /// <summary>模板声明的单条结构迁移；只描述"哪个版本引入了哪种迁移"，不含执行体。</summary>
+    [Serializable]
+    public sealed class TemplateMigrationDeclaration
+    {
+        #region 编辑器面板参数
+
+        /// <summary>迁移 id（如 ember.font-layout-flat）；执行体在 0.33 的注册表中按 id@version 解析。</summary>
+        public string id;
+
+        /// <summary>迁移执行体版本；必须为正数才能被识别。</summary>
+        public int version;
+
+        /// <summary>该迁移首次生效的模板版本（x.y.z），必须落在本次封存的版本区间内。</summary>
+        public string introducedIn;
+
         #endregion
     }
 
@@ -148,7 +175,24 @@ namespace Ember.Core.Editor
         ConflictParentModificationChildDeletion,
         ConflictGuidMismatch,
         ConflictPathTypeChanged,
-        AutoMergeScene
+        AutoMergeScene,
+
+        /// <summary>内容一致、仅 .meta GUID 不同。0.32 一律自动保留本地，不写业务文件。</summary>
+        IdentityDrift,
+
+        /// <summary>generatedFiles 声明或 EmberGenerated 约定范围：项目生成物权威，自动保留本地。</summary>
+        KeepChildGenerated,
+
+        /// <summary>seededFiles 声明或内置约定范围：自动保留本地、不提示、不阻断。</summary>
+        KeepChildSeeded
+    }
+
+    /// <summary>文件所有权三分类；None 表示普通模板文件。</summary>
+    public enum TemplateFileOwnership
+    {
+        None,
+        Generated,
+        Seeded
     }
 
     /// <summary>冲突文件单元的人工选择。</summary>
@@ -435,6 +479,236 @@ namespace Ember.Core.Editor
             TemplateId = templateId;
             Status = status;
             Message = message;
+        }
+
+        #endregion
+    }
+
+    /// <summary>封存前结构变化检查结果（只读）。Blocked 为真时封存被拒绝，且不写入任何文件。</summary>
+    public sealed class TemplateSealCheck
+    {
+        #region 内部参数
+
+        public string TemplateId { get; }
+        public string FromVersion { get; }
+        public string ToVersion { get; }
+
+        /// <summary>上一份 seal-manifest 记录的版本；首次封存或清单不可用时为空。</summary>
+        public string PreviousSealVersion { get; }
+
+        /// <summary>是否与上一份封存清单做了对比；首次封存为 false（只生成、不对比）。</summary>
+        public bool HasComparison { get; }
+
+        /// <summary>本次封存是否只递增补丁位（同 major.minor、build 增大）。</summary>
+        public bool PatchLevel { get; }
+
+        public int AddedPaths { get; }
+        public int RemovedPaths { get; }
+        public int GuidChanges { get; }
+
+        /// <summary>路径集合或 GUID 变化的总数；内容变化不计入。</summary>
+        public int StructuralChanges => AddedPaths + RemovedPaths + GuidChanges;
+
+        /// <summary>template.json 中存在覆盖本次版本的迁移声明。</summary>
+        public bool MigrationDeclared { get; }
+
+        /// <summary>结构变化且无迁移声明时阻断封存（EMB-2113）。</summary>
+        public bool Blocked { get; }
+
+        public string Message { get; }
+
+        /// <summary>前若干个结构变化样本（新增/删除/GUID 变化），便于定位。</summary>
+        public IReadOnlyList<string> Samples { get; }
+
+        #endregion
+
+        // --------------------------------------------------------
+
+        #region 外部方法
+
+        internal TemplateSealCheck(
+            string templateId,
+            string fromVersion,
+            string toVersion,
+            string previousSealVersion,
+            bool hasComparison,
+            bool patchLevel,
+            int addedPaths,
+            int removedPaths,
+            int guidChanges,
+            bool migrationDeclared,
+            bool blocked,
+            string message,
+            List<string> samples)
+        {
+            TemplateId = templateId;
+            FromVersion = fromVersion;
+            ToVersion = toVersion;
+            PreviousSealVersion = previousSealVersion;
+            HasComparison = hasComparison;
+            PatchLevel = patchLevel;
+            AddedPaths = addedPaths;
+            RemovedPaths = removedPaths;
+            GuidChanges = guidChanges;
+            MigrationDeclared = migrationDeclared;
+            Blocked = blocked;
+            Message = message;
+            Samples = (samples ?? new List<string>()).AsReadOnly();
+        }
+
+        #endregion
+    }
+
+    /// <summary>
+    /// 文件所有权判定：优先使用 template.json 声明，缺失时按约定兜底
+    /// （EmberGenerated 路径 → 生成物；三个内置配置 → 种子文件）。只做判定，不写盘。
+    /// </summary>
+    public static class EmberTemplateOwnership
+    {
+        #region 内部参数
+
+        private const string GeneratedSegment = "EmberGenerated";
+
+        /// <summary>约定兜底的种子文件：模板只提供初始值，升级一律保留本地。</summary>
+        private static readonly string[] ConventionalSeededNames =
+        {
+            "EmberSceneMapping.asset", "EmberDebugConfig.asset", "EmberPerformanceConfig.asset"
+        };
+
+        #endregion
+
+        // --------------------------------------------------------
+
+        #region 内部方法
+
+        private static string Normalize(string relativePath)
+        {
+            string path = (relativePath ?? string.Empty).Replace('\\', '/').Trim();
+            while (path.StartsWith("./", StringComparison.Ordinal)) path = path.Substring(2);
+            if (path.EndsWith(".meta", StringComparison.OrdinalIgnoreCase))
+                path = path.Substring(0, path.Length - ".meta".Length);
+            return path;
+        }
+
+        private static string FileName(string path)
+        {
+            int index = path.LastIndexOf('/');
+            return index < 0 ? path : path.Substring(index + 1);
+        }
+
+        private static bool MatchesPattern(string pattern, string path)
+        {
+            if (pattern.IndexOf('*') < 0 && pattern.IndexOf('?') < 0)
+                return string.Equals(pattern.TrimEnd('/'), path, StringComparison.OrdinalIgnoreCase);
+
+            var regex = new System.Text.StringBuilder("^");
+            for (int i = 0; i < pattern.Length; i++)
+            {
+                char current = pattern[i];
+                if (current == '*')
+                {
+                    // "**/" 允许零层目录，"**" 跨目录，"*" 不跨目录。
+                    if (i + 2 < pattern.Length && pattern[i + 1] == '*' && pattern[i + 2] == '/')
+                    {
+                        regex.Append("(?:.*/)?");
+                        i += 2;
+                    }
+                    else if (i + 1 < pattern.Length && pattern[i + 1] == '*')
+                    {
+                        regex.Append(".*");
+                        i++;
+                    }
+                    else
+                    {
+                        regex.Append("[^/]*");
+                    }
+                }
+                else if (current == '?')
+                {
+                    regex.Append("[^/]");
+                }
+                else
+                {
+                    regex.Append(System.Text.RegularExpressions.Regex.Escape(current.ToString()));
+                }
+            }
+            regex.Append('$');
+            return System.Text.RegularExpressions.Regex.IsMatch(
+                path, regex.ToString(),
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase
+                | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+        }
+
+        private static bool MatchesAny(IReadOnlyList<string> patterns, string path)
+        {
+            if (patterns == null) return false;
+            foreach (string declared in patterns)
+            {
+                if (string.IsNullOrWhiteSpace(declared)) continue;
+                if (MatchesPattern(declared.Replace('\\', '/').Trim(), path)) return true;
+            }
+            return false;
+        }
+
+        #endregion
+
+        // --------------------------------------------------------
+
+        #region 外部方法
+
+        /// <summary>判定一个（相对受管根的）资产路径的所有权；.meta 与其资产同类。</summary>
+        public static TemplateFileOwnership Classify(TemplateInfo template, string relativePath)
+        {
+            string path = Normalize(relativePath);
+            if (path.Length == 0) return TemplateFileOwnership.None;
+
+            if (template != null && MatchesAny(template.generatedFiles, path))
+                return TemplateFileOwnership.Generated;
+            if (template != null && MatchesAny(template.seededFiles, path))
+                return TemplateFileOwnership.Seeded;
+
+            // 约定兜底：已发布模板不回头改 template.json 也能获得同等能力。
+            if (path.IndexOf('/' + GeneratedSegment + '/', StringComparison.OrdinalIgnoreCase) >= 0
+                || path.Equals(GeneratedSegment, StringComparison.OrdinalIgnoreCase))
+                return TemplateFileOwnership.Generated;
+
+            string name = FileName(path);
+            foreach (string candidate in ConventionalSeededNames)
+                if (string.Equals(name, candidate, StringComparison.OrdinalIgnoreCase))
+                    return TemplateFileOwnership.Seeded;
+            return TemplateFileOwnership.None;
+        }
+
+        /// <summary>变更单元的稳定理由码，供回执、日志与 UI 追加说明。</summary>
+        public static string ReasonCode(TemplateChangeKind kind)
+        {
+            switch (kind)
+            {
+                case TemplateChangeKind.IdentityDrift: return "IdentityDrift";
+                case TemplateChangeKind.KeepChildGenerated: return "GeneratedKept";
+                case TemplateChangeKind.KeepChildSeeded: return "SeededKept";
+                case TemplateChangeKind.KeepChildModification: return "LocalOnly";
+                case TemplateChangeKind.AdoptParentModification:
+                case TemplateChangeKind.AdoptParentAddition: return "TemplateOnly";
+                case TemplateChangeKind.ConflictConcurrentModification:
+                case TemplateChangeKind.ConflictConcurrentAddition: return "BothModified";
+                case TemplateChangeKind.ConflictParentDeletionChildModification: return "DeleteVsEdit";
+                case TemplateChangeKind.ConflictParentModificationChildDeletion: return "EditVsDelete";
+                case TemplateChangeKind.ConflictPathTypeChanged: return "PathType";
+                case TemplateChangeKind.ConflictGuidMismatch: return "GuidMismatch";
+                default: return kind.ToString();
+            }
+        }
+
+        /// <summary>所有权的中文说明，用于面板与回执。</summary>
+        public static string Describe(TemplateFileOwnership ownership)
+        {
+            switch (ownership)
+            {
+                case TemplateFileOwnership.Generated: return "项目生成物";
+                case TemplateFileOwnership.Seeded: return "模板种子";
+                default: return "模板文件";
+            }
         }
 
         #endregion

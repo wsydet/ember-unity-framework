@@ -776,6 +776,45 @@ namespace Ember.Core.Editor
             EmberDebug.LogInit(TAG, $"模板 [{templateId}] 版本已更新为 v{info.version}。");
         }
 
+        /// <summary>只读：预览下一次封存（补丁位/次版/主版）的结构变化检查，不改模板、不写盘。</summary>
+        public static TemplateSealCheck InspectTemplateSealStructure(string templateId, int field)
+        {
+            if (field < 0 || field > 2) throw new ArgumentOutOfRangeException(nameof(field));
+            var packagePath = GetResolvedPath(PACKAGE)
+                ?? throw new InvalidOperationException($"包 [{PACKAGE}] 未安装。");
+            var info = ReadTemplateJson(packagePath, templateId)
+                ?? throw new InvalidOperationException($"模板 [{templateId}] 不存在或元数据损坏。");
+            var updated = EmberTemplateInheritanceEngine.BuildBumpedMetadata(info, field);
+            string templateRoot = Path.Combine(packagePath, "Templates~", templateId);
+            return EmberTemplateInheritanceEngine.ValidateSealStructureChange(
+                info,
+                updated,
+                templateRoot,
+                Path.Combine(templateRoot, "Assets"));
+        }
+
+        /// <summary>
+        /// 封存结构闸门：补丁位出现路径/身份变化且无覆盖本版本的迁移声明时拒绝封存（EMB-2113）。
+        /// 首次封存只生成清单；内容变化放行。Bump 与显式设置版本共用此闸门。
+        /// </summary>
+        internal static TemplateSealCheck EnsureTemplateSealStructure(
+            string packagePath,
+            TemplateInfo original,
+            TemplateInfo updated)
+        {
+            if (original == null) throw new ArgumentNullException(nameof(original));
+            if (updated == null) throw new ArgumentNullException(nameof(updated));
+            string templateRoot = Path.Combine(packagePath, "Templates~", updated.id);
+            var check = EmberTemplateInheritanceEngine.ValidateSealStructureChange(
+                original,
+                updated,
+                templateRoot,
+                Path.Combine(templateRoot, "Assets"));
+            if (check.Blocked)
+                throw new InvalidDataException(check.Message);
+            return check;
+        }
+
         /// <summary>把模板版本设为指定值（用于误操作回退/人工对齐，格式 x.y.z）。</summary>
         public static void SetTemplateVersion(string templateId, string version)
         {
@@ -1137,13 +1176,22 @@ namespace Ember.Core.Editor
             };
         }
 
-        private static void CommitVersionMetadata(
+        /// <summary>
+        /// 提交版本封存：结构闸门 → 写 template.json 与 seal-manifest.json（同一事务）。
+        /// 结构检查被拒绝时两份文件都不写；调用方已先行校验模板内容与 metadata 一致。
+        /// </summary>
+        internal static void CommitVersionMetadata(
             string packagePath,
             TemplateInfo original,
             TemplateInfo updated)
         {
+            // 先过结构闸门：被拒绝时不暂存、不写 template.json，也不动 seal-manifest。
+            var sealCheck = EnsureTemplateSealStructure(packagePath, original, updated);
             var templatesRoot = Path.Combine(packagePath, "Templates~");
             var templateRoot = Path.Combine(templatesRoot, updated.id);
+            var sealManifest = EmberTemplateBaseline.Capture(
+                Path.Combine(templateRoot, "Assets"),
+                updated);
             var stageRoot = Path.Combine(
                 templatesRoot,
                 $".{updated.id}.version-staging-{Guid.NewGuid():N}~");
@@ -1151,11 +1199,16 @@ namespace Ember.Core.Editor
             {
                 var stagedMetadata = Path.Combine(stageRoot, "template.json");
                 EmberTemplateTransaction.WriteTemplateJson(stagedMetadata, updated);
+                var stagedSeal = Path.Combine(stageRoot, EmberTemplateBaseline.SealManifestFileName);
+                EmberTemplateBaseline.WriteSealFile(stagedSeal, sealManifest);
                 var targets = new List<TemplateTransactionTarget>
                 {
                     new TemplateTransactionTarget(
                         stagedMetadata,
-                        Path.Combine(templateRoot, "template.json"))
+                        Path.Combine(templateRoot, "template.json")),
+                    new TemplateTransactionTarget(
+                        stagedSeal,
+                        EmberTemplateBaseline.SealManifestPath(templateRoot))
                 };
 
                 var editing = GetEditingTemplate();
@@ -1178,6 +1231,8 @@ namespace Ember.Core.Editor
                 }
 
                 EmberTemplateTransaction.CommitPreparedTargets(targets);
+                if (!string.IsNullOrEmpty(sealCheck.Message))
+                    EmberDebug.LogInit(TAG, sealCheck.Message);
             }
             finally
             {
@@ -1195,27 +1250,36 @@ namespace Ember.Core.Editor
             return v;
         }
 
-        /// <summary>写操作前确认 metadata 已初始化，且模板存储没有绕过模板编辑器发生变化。</summary>
+        /// <summary>写操作前确认 metadata 已初始化，且内容没有绕过模板编辑器发生变化；失败时带诊断码与首个差异。</summary>
         private static void EnsureStoredContentMatchesMetadata(
             TemplateInfo info,
             string assetsPath,
-            string operation)
+            string operation,
+            EmberTemplateArtifactKind artifact = EmberTemplateArtifactKind.Auto)
         {
             if (info.schemaVersion != EmberTemplateInheritanceEngine.CurrentSchemaVersion)
             {
-                throw new InvalidOperationException(
-                    $"模板 [{info.id}] 尚未初始化继承元数据，不能执行{operation}。请先运行一次性 metadata 初始化。");
+                throw new InvalidOperationException(EmberTemplateDiagnostics.Build(
+                    EmberTemplateDiagnosticCodes.SchemaVersionMismatch,
+                    $"模板 [{info.id}] 尚未初始化继承元数据（schemaVersion {info.schemaVersion}，"
+                    + $"期望 {EmberTemplateInheritanceEngine.CurrentSchemaVersion}），不能执行{operation}。请先运行一次性 metadata 初始化。"));
             }
 
             if (string.IsNullOrEmpty(info.contentHash))
-                throw new InvalidOperationException($"模板 [{info.id}] 缺少 contentHash，不能执行{operation}。");
+                throw new InvalidOperationException(EmberTemplateDiagnostics.Build(
+                    EmberTemplateDiagnosticCodes.TemplateContentMismatch,
+                    $"模板 [{info.id}] 缺少 contentHash，不能执行{operation}。"));
 
-            var liveHash = EmberTemplateInheritanceEngine.ComputeTemplateContentHash(assetsPath);
-            if (!string.Equals(liveHash, info.contentHash, StringComparison.Ordinal))
-            {
-                throw new InvalidOperationException(
-                    $"模板 [{info.id}] 的磁盘内容与 metadata 不一致，不能执行{operation}。请先检查未记录的模板内容变更。");
-            }
+            var diagnosis = DiagnoseTree(
+                info.id,
+                info.version,
+                assetsPath,
+                info.contentHash,
+                ResolveArtifact(artifact, assetsPath));
+            if (diagnosis.ok) return;
+
+            throw EmberTemplateDiagnostics.Attach(new InvalidOperationException(
+                diagnosis.message + $"（操作：{operation}）"), diagnosis);
         }
 
         /// <summary>
@@ -1645,7 +1709,8 @@ namespace Ember.Core.Editor
             path.Equals(root + ".meta", StringComparison.OrdinalIgnoreCase)
             || path.StartsWith(root + "/", StringComparison.OrdinalIgnoreCase);
 
-        private static string ReadAssetGuid(string metaPath)
+        /// <summary>读取 .meta 首行声明的 GUID；供基线清单与 GUID 冲突检查共用。</summary>
+        internal static string ReadAssetGuid(string metaPath)
         {
             foreach (var line in File.ReadLines(metaPath))
             {

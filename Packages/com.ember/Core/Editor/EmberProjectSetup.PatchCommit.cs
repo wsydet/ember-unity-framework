@@ -73,7 +73,13 @@ namespace Ember.Core.Editor
                     || baseline.id != template.id || baseline.version != template.version || baseline.contentHash != template.contentHash)
                     throw new InvalidDataException("Patch 部署记录/原稿基线身份不一致。");
                 EnsureStoredContentMatchesMetadata(template,
-                    Path.Combine(plan.ProjectRoot, DeploymentBaselinePath, "Assets"), "Patch 最终基线");
+                    Path.Combine(plan.ProjectRoot, DeploymentBaselinePath, "Assets"), "Patch 最终基线",
+                    EmberTemplateArtifactKind.DeploymentBaseline);
+                var manifest = EmberTemplateBaseline.Read(
+                    Path.Combine(plan.ProjectRoot, DeploymentBaselinePath), active);
+                if (!manifest.Fresh || !string.Equals(manifest.Manifest.treeHash, template.contentHash, StringComparison.Ordinal))
+                    throw new InvalidDataException("Patch 最终基线清单不可用（" + manifest.Status + "）："
+                        + (manifest.Error ?? "treeHash 与部署记录不一致") + "。");
             };
         }
         #endregion

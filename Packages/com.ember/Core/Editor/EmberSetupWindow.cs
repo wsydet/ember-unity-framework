@@ -100,7 +100,8 @@ namespace Ember.Core.Editor
 
         private void OnProjectChanged()
         {
-            _context?.Invalidate();
+            // 只有真实项目文件变化才推进失效令牌；聚焦与进出播放模式走 Invalidate（只重绘）。
+            _context?.NotifyProjectChanged();
         }
 
         private void OnFocus()
@@ -110,7 +111,7 @@ namespace Ember.Core.Editor
 
         private void OnPlayModeChanged(PlayModeStateChange state)
         {
-            OnProjectChanged();
+            _context?.Invalidate();
         }
 
         private void OnInspectorUpdate()
@@ -213,6 +214,10 @@ namespace Ember.Core.Editor
 
         internal bool IsBusy { get; set; }
         internal int Revision { get; private set; }
+
+        /// <summary>只在真实项目文件变化时递增；预览计划用它判断是否失效。</summary>
+        internal int ProjectChangeToken { get; private set; }
+
         internal bool OperationsBlocked => IsBusy
             || EditorApplication.isCompiling
             || EditorApplication.isUpdating
@@ -238,6 +243,13 @@ namespace Ember.Core.Editor
         {
             Revision++;
             Repaint();
+        }
+
+        /// <summary>真实项目文件变化：递增失效令牌并重绘。聚焦/播放模式切换不得调用。</summary>
+        internal void NotifyProjectChanged()
+        {
+            ProjectChangeToken++;
+            Invalidate();
         }
 
         #endregion

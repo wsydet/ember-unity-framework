@@ -87,6 +87,11 @@ namespace Ember.Core.Editor
         private string _syncPlanTemplateId;
         private int _syncBumpIndex;
         private string _lastResult;
+
+        /// <summary>补丁位封存结构检查的缓存：按模板身份 + 内容 hash 命中，避免每帧重扫模板树。</summary>
+        private string _sealCheckKey;
+        private TemplateSealCheck _sealCheck;
+        private string _sealCheckError;
         private readonly EmberTemplatePreviewPanel _previewPanel;
         private EmberProjectValidationReport _comparison;
         private int _comparisonRevision;
@@ -644,14 +649,41 @@ namespace Ember.Core.Editor
         private void DrawVersionSection(TemplateInfo selected)
         {
             GUILayout.Space(6);
+            var sealCheck = GetPatchSealCheck(selected);
+            bool patchBlocked = sealCheck != null && sealCheck.Blocked;
             EditorGUILayout.BeginHorizontal();
             EditorGUILayout.LabelField("封存模板版本", GUILayout.Width(95));
-            GUI.enabled = !_context.OperationsBlocked;
+            GUI.enabled = !_context.OperationsBlocked && !patchBlocked;
             if (GUILayout.Button("补丁 " + NextVersion(selected, 2))) BumpVersion(selected, 2);
+            GUI.enabled = !_context.OperationsBlocked;
             if (GUILayout.Button("次版 " + NextVersion(selected, 1))) BumpVersion(selected, 1);
             if (GUILayout.Button("主版 " + NextVersion(selected, 0))) BumpVersion(selected, 0);
             GUI.enabled = true;
             EditorGUILayout.EndHorizontal();
+
+            if (patchBlocked)
+            {
+                EditorGUILayout.HelpBox(sealCheck.Message, MessageType.Error);
+                if (sealCheck.Samples.Count > 0)
+                    EditorGUILayout.LabelField(
+                        "结构变化样本：" + string.Join("；", sealCheck.Samples),
+                        EditorStyles.wordWrappedMiniLabel);
+            }
+            else if (sealCheck != null)
+            {
+                EditorGUILayout.LabelField(
+                    sealCheck.HasComparison
+                        ? $"封存结构：与上一份清单 {sealCheck.PreviousSealVersion} 对比 · 新增 {sealCheck.AddedPaths}"
+                          + $" / 删除 {sealCheck.RemovedPaths} / GUID 变化 {sealCheck.GuidChanges}"
+                        : "封存结构：首次生成 seal-manifest.json，不做对比",
+                    EditorStyles.wordWrappedMiniLabel);
+            }
+            else if (!string.IsNullOrEmpty(_sealCheckError))
+            {
+                EditorGUILayout.LabelField(
+                    "封存结构：无法检查（" + _sealCheckError + "）；封存时仍会复核。",
+                    EditorStyles.wordWrappedMiniLabel);
+            }
 
             bool dirty = !string.Equals(
                 selected.contentHash,
@@ -849,8 +881,31 @@ namespace Ember.Core.Editor
                 case TemplateChangeKind.ConflictGuidMismatch: return "资源 GUID 冲突";
                 case TemplateChangeKind.ConflictPathTypeChanged: return "文件/目录类型冲突";
                 case TemplateChangeKind.AutoMergeScene: return "场景可自动合并";
+                case TemplateChangeKind.IdentityDrift: return "仅身份不同（自动保留本地）";
+                case TemplateChangeKind.KeepChildGenerated: return "项目生成物（自动保留本地）";
+                case TemplateChangeKind.KeepChildSeeded: return "模板种子（自动保留本地）";
                 default: return kind.ToString();
             }
+        }
+
+        /// <summary>只读的补丁位结构检查；按身份 + 内容 hash 缓存，避免每帧重扫模板树。</summary>
+        private TemplateSealCheck GetPatchSealCheck(TemplateInfo selected)
+        {
+            string key = selected.id + "|" + selected.version + "|" + selected.contentHash + "|"
+                + selected.versionedContentHash;
+            if (_sealCheckKey == key) return _sealCheck;
+            _sealCheckKey = key;
+            _sealCheck = null;
+            _sealCheckError = null;
+            try
+            {
+                _sealCheck = EmberProjectSetup.InspectTemplateSealStructure(selected.id, 2);
+            }
+            catch (Exception error)
+            {
+                _sealCheckError = error.Message;
+            }
+            return _sealCheck;
         }
 
         private void DrawCreateTemplate(List<TemplateInfo> templates)

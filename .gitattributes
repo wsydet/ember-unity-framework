@@ -166,3 +166,6 @@ Packages/com.ember/SharedAssets/Fonts/AlibabaPuHuiTi3/LICENSE.txt -text !eol dif
 
 # Generated skill bundles preserve committed source blob bytes, including binary files.
 /Packages/com.ember/AISkills~/** -text -filter -working-tree-encoding
+
+# Keep sealed template blobs byte-stable: template content hashes are computed from these bytes.
+Packages/com.ember/Templates~/** -text

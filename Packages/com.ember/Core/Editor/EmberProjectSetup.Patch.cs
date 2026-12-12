@@ -1,6 +1,7 @@
 ﻿// Copyright (c) 2026 Ember Unity Framework. All rights reserved.
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using File = Ember.UPMManager.Editor.EmberTemplateFileSystem.File;
 using Directory = Ember.UPMManager.Editor.EmberTemplateFileSystem.Directory;
@@ -26,6 +27,15 @@ namespace Ember.Core.Editor
         internal EmberTemplateRawTree[] ProjectRaw;
         internal string[] SidecarPaths;
         internal EmberTemplateRawTree[] SidecarRaw;
+
+        /// <summary>预览时受管五根的 stat 指纹（相对项目根的路径 → 长度:最后写入时间）。</summary>
+        internal SortedDictionary<string, string> StatFingerprint;
+
+        /// <summary>预览时的组合失效指纹：stat 指纹 + 基线/记录 hash + 包版本 + 模板 hash。</summary>
+        internal string StaleToken;
+
+        /// <summary>预览使用的 hash 算法版本；换版本后旧计划不可提交。</summary>
+        internal int HashVersion;
         #endregion
     }
 
@@ -67,9 +77,19 @@ namespace Ember.Core.Editor
             var info = File.Exists(metadata) ? JsonUtility.FromJson<TemplateInfo>(File.ReadAllText(metadata)) : null;
             if (info == null || info.id != active.templateId || info.version != active.version
                 || string.IsNullOrEmpty(active.contentHash) || info.contentHash != active.contentHash)
-                throw new InvalidDataException("部署基线缺失或身份不匹配。请导入部署时旧版本模板的 Assets，不能用当前业务文件代替原稿。");
+                throw new InvalidDataException(EmberTemplateDiagnostics.Build(
+                    EmberTemplateDiagnosticCodes.DeploymentBaselineMissing,
+                    $"部署基线缺失或身份不匹配：基线 [{info?.id} {info?.version} {info?.contentHash}]，"
+                    + $"记录 [{active.templateId} {active.version} {active.contentHash}]。"
+                    + "请导入部署时旧版本模板的 Assets，不能用当前业务文件代替原稿。"));
             string assets = Path.Combine(root, "Assets");
-            EnsureStoredContentMatchesMetadata(info, assets, "部署基线校验");
+            // manifest 是可重建的缓存：过期时按副本与记录重建（EMB-2103 警告）；被篡改或损坏时拒绝使用。
+            EmberTemplateBaseline.EnsureForDeployment(root, active);
+            // 有清单时用逐文件分类（仅行尾/仅身份/缺失/多余/内容变化）；无清单时退回等价证明。
+            var diagnosis = DiagnoseTemplateBaseline(projectRoot, active.templateId);
+            if (!diagnosis.ok)
+                throw EmberTemplateDiagnostics.Attach(
+                    new InvalidOperationException(diagnosis.message + "（操作：部署基线校验）"), diagnosis);
             return assets;
         }
 
@@ -77,9 +97,13 @@ namespace Ember.Core.Editor
             string projectRoot, string sourceAssets, TemplateInfo template)
         {
             string staged = Path.Combine(stageRoot, "Baseline");
-            EmberTemplateTransaction.CopyDirectory(sourceAssets, Path.Combine(staged, "Assets"));
-            EnsureStoredContentMatchesMetadata(template, Path.Combine(staged, "Assets"), "基线暂存");
+            string stagedAssets = Path.Combine(staged, "Assets");
+            EmberTemplateTransaction.CopyDirectory(sourceAssets, stagedAssets);
+            EnsureStoredContentMatchesMetadata(template, stagedAssets, "基线暂存",
+                EmberTemplateArtifactKind.DeploymentBaseline);
             EmberTemplateTransaction.WriteTemplateJson(Path.Combine(staged, "template.json"), template);
+            // 首次部署、同模板补丁应用与恢复旧原稿都写盘点；hashVersion 只写在 baseline.json，不改 template.json。
+            EmberTemplateBaseline.Write(staged, EmberTemplateBaseline.Capture(stagedAssets, template));
             targets.Add(new TemplateTransactionTarget(staged, Path.Combine(projectRoot, DeploymentBaselinePath)));
         }
 
@@ -120,26 +144,244 @@ namespace Ember.Core.Editor
 
         private static void ValidatePatchPlan(TemplatePatchPlan plan, TemplateInfo template)
         {
-            plan.SourceRaw?.Verify(plan.SourceAssets);
-            plan.BaselineRaw?.Verify(Path.Combine(plan.ProjectRoot, DeploymentBaselinePath));
-            plan.RecordRaw?.Verify(Path.Combine(plan.ProjectRoot, DeployedRecordsPath));
+            if (plan == null) throw new ArgumentNullException(nameof(plan));
+            if (plan.HashVersion > 0 && plan.HashVersion != EmberContentHash.CurrentVersion)
+                throw PatchStaleError("hashVersion 由 " + plan.HashVersion + " 变为 " + EmberContentHash.CurrentVersion);
+
+            // 先做便宜的 stat 级判定：能定位到首个变化并直接给出可操作错误，不用整树重算。
+            string stale = DescribeTemplatePatchStaleness(plan);
+            if (stale != null) throw PatchStaleError(stale);
+
+            // 以下仍是权威 guard：字节级原始树 + 身份 + 基线校验，防止 stat 被伪造或时间戳未变。
+            VerifyPatchRaw(plan.SourceRaw, plan.SourceAssets, "包内模板");
+            VerifyPatchRaw(plan.BaselineRaw, Path.Combine(plan.ProjectRoot, DeploymentBaselinePath), "部署基线目录");
+            VerifyPatchRaw(plan.RecordRaw, Path.Combine(plan.ProjectRoot, DeployedRecordsPath), "部署记录");
             if (plan.ProjectRaw != null)
                 for (int i = 0; i < TemplateDirNames.Length; i++)
-                    plan.ProjectRaw[i].Verify(Path.Combine(plan.ProjectRoot, "Assets", TemplateDirNames[i]));
+                    VerifyPatchRaw(plan.ProjectRaw[i],
+                        Path.Combine(plan.ProjectRoot, "Assets", TemplateDirNames[i]), "本地 " + TemplateDirNames[i]);
             if (plan.SidecarRaw != null)
-                for (int i = 0; i < plan.SidecarRaw.Length; i++) plan.SidecarRaw[i].Verify(plan.SidecarPaths[i]);
+                for (int i = 0; i < plan.SidecarRaw.Length; i++)
+                    VerifyPatchRaw(plan.SidecarRaw[i], plan.SidecarPaths[i], "本地 " + RelativePath(plan.ProjectRoot, plan.SidecarPaths[i]));
+
             var data = ReadPatchDeploymentData(plan.ProjectRoot);
             var active = ResolveActiveDeployment(data);
             ValidatePatchVersion(active, template);
             string baseline = ValidateDeploymentBaseline(plan.ProjectRoot, active);
             EnsureStoredContentMatchesMetadata(template, plan.SourceAssets, "增量更新");
-            if (plan.TemplateId != template.id || plan.ToVersion != template.version
-                || plan.FromVersion != active.version || plan.SourceHash != template.contentHash
-                || plan.TemplateJson != JsonUtility.ToJson(template)
-                || plan.RecordJson != JsonUtility.ToJson(data)
-                || plan.ProjectHash != PatchProjectHash(plan.ProjectRoot)
-                || plan.BaselineHash != ComputeTemplateContentHash(baseline))
-                throw new IOException("项目、模板或部署基线在预览后变化，请重新预览增量更新。");
+            string firstChange = null;
+            if (plan.TemplateId != template.id)
+                firstChange = "模板身份 " + plan.TemplateId + " → " + template.id;
+            else if (plan.FromVersion != active.version)
+                firstChange = "已部署版本 " + plan.FromVersion + " → " + active.version;
+            else if (plan.ToVersion != template.version)
+                firstChange = "包内模板版本 " + plan.ToVersion + " → " + template.version;
+            else if (plan.SourceHash != template.contentHash)
+                firstChange = "包内模板内容 hash";
+            else if (plan.TemplateJson != JsonUtility.ToJson(template))
+                firstChange = "包内模板元数据 template.json";
+            else if (plan.RecordJson != JsonUtility.ToJson(data))
+                firstChange = "部署记录 " + DeployedRecordsPath;
+            else if (plan.BaselineHash != ComputeTemplateContentHash(baseline))
+                firstChange = "部署基线内容（" + DeploymentBaselinePath + "）";
+            else if (plan.ProjectHash != PatchProjectHash(plan.ProjectRoot))
+                firstChange = "本地受管目录内容";
+            if (firstChange != null) throw PatchStaleError(firstChange);
+        }
+
+        /// <summary>统一的可操作过期错误：EMB-2107 + 首个变化 + 已写入 0 个文件。</summary>
+        private static IOException PatchStaleError(string firstChange)
+        {
+            return new IOException(EmberTemplateDiagnostics.Build(
+                EmberTemplateDiagnosticCodes.PreviewStale,
+                $"预览已过期：{firstChange}；已写入 0 个文件。请重新预览增量更新。"));
+        }
+
+        /// <summary>
+        /// 只读判定预览是否过期：返回首个变化说明，未过期返回 null。
+        /// 只做 stat 级指纹与部署记录比对，不写盘、不重算整树 hash；提交期 guard 仍是权威。
+        /// </summary>
+        internal static string DescribeTemplatePatchStaleness(TemplatePatchPlan plan)
+        {
+            if (plan?.StatFingerprint == null) return null;
+            if (plan.HashVersion > 0 && plan.HashVersion != EmberContentHash.CurrentVersion)
+                return "hashVersion " + plan.HashVersion + " → " + EmberContentHash.CurrentVersion;
+            var current = CapturePatchStatFingerprint(plan.ProjectRoot);
+            string first = DescribeFirstStatChange(plan.StatFingerprint, current);
+            if (first != null) return first;
+            try
+            {
+                var data = ReadPatchDeploymentData(plan.ProjectRoot);
+                if (plan.RecordJson != JsonUtility.ToJson(data))
+                    return DeployedRecordsPath + "（部署记录内容已变化）";
+            }
+            catch (Exception error)
+            {
+                return DeployedRecordsPath + "（" + error.Message + "）";
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// 受管五根 + 部署记录 + 基线副本的 stat 级指纹（相对路径 → 长度:最后写入时间）。
+        /// baseline.json / .gitattributes 是可重建缓存，故意不进指纹，避免清单自愈后把自己判成过期。
+        /// </summary>
+        internal static SortedDictionary<string, string> CapturePatchStatFingerprint(string projectRoot)
+        {
+            var map = new SortedDictionary<string, string>(StringComparer.Ordinal);
+            void AddFile(string fullPath)
+            {
+                string relative = RelativePath(projectRoot, fullPath);
+                var info = new FileInfo(fullPath);
+                map[relative] = info.Exists
+                    ? info.Length.ToString(CultureInfo.InvariantCulture) + ":"
+                      + info.LastWriteTimeUtc.Ticks.ToString(CultureInfo.InvariantCulture)
+                    : "<missing>";
+            }
+
+            void AddTree(string root)
+            {
+                var directory = new DirectoryInfo(root);
+                if (!directory.Exists)
+                {
+                    map[RelativePath(projectRoot, root)] = "<missing-dir>";
+                    return;
+                }
+                foreach (var entry in directory.EnumerateDirectories("*", SearchOption.AllDirectories))
+                    map[RelativePath(projectRoot, entry.FullName)] = "dir";
+                foreach (var entry in directory.EnumerateFiles("*", SearchOption.AllDirectories))
+                    AddFile(entry.FullName);
+            }
+
+            foreach (string relative in TemplateDirNames)
+            {
+                string root = Path.Combine(projectRoot, "Assets", relative);
+                AddTree(root);
+                AddFile(root + ".meta");
+            }
+            AddFile(Path.Combine(projectRoot, "Assets", "Ember.meta"));
+            AddFile(Path.Combine(projectRoot, DeployedRecordsPath));
+            AddFile(Path.Combine(projectRoot, DeployedRecordsPath) + ".meta");
+            string baselineRoot = Path.Combine(projectRoot, DeploymentBaselinePath);
+            AddTree(Path.Combine(baselineRoot, "Assets"));
+            AddFile(Path.Combine(baselineRoot, "template.json"));
+            return map;
+        }
+
+        private static string DescribeFirstStatChange(
+            SortedDictionary<string, string> expected,
+            SortedDictionary<string, string> current)
+        {
+            foreach (var pair in expected)
+            {
+                if (!current.TryGetValue(pair.Key, out string actual))
+                    return pair.Key + "（已删除）";
+                if (string.Equals(pair.Value, actual, StringComparison.Ordinal)) continue;
+                return pair.Key + "（" + DescribeStatDelta(pair.Value, actual) + "）";
+            }
+            foreach (var pair in current)
+                if (!expected.ContainsKey(pair.Key))
+                    return pair.Key + "（新增）";
+            return null;
+        }
+
+        private static string DescribeStatDelta(string expected, string actual)
+        {
+            if (actual == "<missing>") return "已删除";
+            string[] oldParts = expected.Split(':');
+            string[] newParts = actual.Split(':');
+            if (oldParts.Length == 2 && newParts.Length == 2)
+                return string.Equals(oldParts[0], newParts[0], StringComparison.Ordinal)
+                    ? "最后写入时间变化"
+                    : "大小 " + oldParts[0] + " → " + newParts[0];
+            return "状态变化";
+        }
+
+        private static string CombinePatchStaleToken(
+            SortedDictionary<string, string> fingerprint,
+            string baselineHash,
+            string recordJson,
+            string sourceHash)
+        {
+            var text = new System.Text.StringBuilder();
+            if (fingerprint != null)
+                foreach (var pair in fingerprint)
+                    text.Append(pair.Key).Append('=').Append(pair.Value).Append('\n');
+            text.Append("baseline:").Append(baselineHash).Append('\n');
+            text.Append("record:")
+                .Append(Ember.Basic.CryptographyUtils.GetMD5(recordJson ?? string.Empty)).Append('\n');
+            text.Append("source:").Append(sourceHash).Append('\n');
+            text.Append("framework:").Append(GetFrameworkVersion()).Append('\n');
+            text.Append("hashVersion:").Append(EmberContentHash.CurrentVersion);
+            return Ember.Basic.CryptographyUtils.GetMD5(text.ToString());
+        }
+
+        private static void VerifyPatchRaw(EmberTemplateRawTree expected, string path, string label)
+        {
+            if (expected == null) return;
+            var current = EmberTemplateRawTree.Capture(path);
+            if (expected.Nodes.SequenceEqual(current.Nodes)) return;
+            throw PatchStaleError(label + " · " + DescribeFirstNodeChange(expected.Nodes, current.Nodes));
+        }
+
+        private static string DescribeFirstNodeChange(
+            SortedDictionary<string, string> expected,
+            SortedDictionary<string, string> current)
+        {
+            foreach (var pair in expected)
+            {
+                if (!current.TryGetValue(pair.Key, out string actual)) return "删除 " + pair.Key;
+                if (!string.Equals(pair.Value, actual, StringComparison.Ordinal)) return "内容变化 " + pair.Key;
+            }
+            foreach (var pair in current)
+                if (!expected.ContainsKey(pair.Key)) return "新增 " + pair.Key;
+            return "路径集合变化";
+        }
+
+        /// <summary>
+        /// 按 template.json 声明或约定判定 generatedFiles / seededFiles：命中即改为自动保留本地，
+        /// 不提示、不阻断；路径类型冲突与真实内容冲突仍按原语义处理。
+        /// </summary>
+        private static List<TemplateChange> ApplyTemplateFileOwnership(
+            List<TemplateChange> changes, TemplateInfo template)
+        {
+            if (changes == null || changes.Count == 0) return changes;
+            var result = new List<TemplateChange>(changes.Count);
+            foreach (var change in changes)
+            {
+                var ownership = EmberTemplateOwnership.Classify(template, change.UnitPath);
+                if (ownership == TemplateFileOwnership.None
+                    || change.UnitKind == TemplateChangeUnitKind.PathTypeConflict
+                    || change.Kind == TemplateChangeKind.IdentityDrift
+                    || !HasChildSide(change))
+                {
+                    result.Add(change);
+                    continue;
+                }
+
+                var kind = ownership == TemplateFileOwnership.Generated
+                    ? TemplateChangeKind.KeepChildGenerated
+                    : TemplateChangeKind.KeepChildSeeded;
+                if (change.Kind == kind)
+                {
+                    result.Add(change);
+                    continue;
+                }
+                result.Add(new TemplateChange(
+                    change.UnitPath,
+                    change.UnitKind,
+                    kind,
+                    TemplateConflictChoice.KeepChild,
+                    new List<TemplateFileChange>(change.Files)));
+            }
+            return result;
+        }
+
+        private static bool HasChildSide(TemplateChange change)
+        {
+            foreach (var file in change.Files)
+                if (file.ChildExists) return true;
+            return false;
         }
 
         private static void ApplyPatchChanges(TemplatePatchPlan plan, string stagedAssets,
@@ -244,7 +486,12 @@ namespace Ember.Core.Editor
             };
             plan.SidecarPaths = PatchOutsidePaths(projectRoot);
             plan.SidecarRaw = plan.SidecarPaths.Select(EmberTemplateRawTree.Capture).ToArray();
-            return EmberTemplateTemporaryDirectory.Run(projectRoot, "EmberPatchPreview", stage =>
+            // 失效指纹与算法版本在预览时绑定；应用前必须重新核对（提交期 guard 才是权威）。
+            plan.HashVersion = EmberContentHash.CurrentVersion;
+            plan.StatFingerprint = CapturePatchStatFingerprint(projectRoot);
+            plan.StaleToken = CombinePatchStaleToken(
+                plan.StatFingerprint, plan.BaselineHash, plan.RecordJson, plan.SourceHash);
+            var result = EmberTemplateTemporaryDirectory.Run(projectRoot, "EmberPatchPreview", stage =>
             {
                 string old = Path.Combine(stage, "Old"), incoming = Path.Combine(stage, "Incoming"), local = Path.Combine(stage, "Local");
                 CopyPatchAssets(baseline, old, true, beforeNormalizeForTest, copiedForTest);
@@ -255,10 +502,15 @@ namespace Ember.Core.Editor
                     new[] { old, incoming, local }.SelectMany(root =>
                         Directory.GetFiles(root, "*", SearchOption.AllDirectories).Select(file => RelativePath(root, file)))
                         .Distinct(StringComparer.Ordinal));
-                plan.Changes = EmberTemplateInheritanceEngine.BuildThreeWayChanges(old, incoming, local).AsReadOnly();
+                plan.Changes = ApplyTemplateFileOwnership(
+                        EmberTemplateInheritanceEngine.BuildThreeWayChanges(old, incoming, local), template)
+                    .AsReadOnly();
                 ValidatePatchPlan(plan, template);
                 return plan;
             });
+            // 回执只写摘要与 hash，不写文件正文；失败不阻断预览。
+            EmberTemplateUpgradeReceipts.TryWritePreview(result, template);
+            return result;
         }
 
         /// <summary>应用已审阅补丁；AcceptParent=采用新版，KeepChild=保留本地。所有冲突必须明确解决。</summary>
@@ -288,9 +540,10 @@ namespace Ember.Core.Editor
             ValidatePatchPlan(plan, template);
             EmberTemplateCommitOptions commitOptions = null;
             AssetDatabase.DisallowAutoRefresh();
+            var startedAt = DateTime.UtcNow;
             try
             {
-                return EmberTemplateTemporaryDirectory.Run(plan.ProjectRoot, "EmberPatchApply", stage =>
+                int written = EmberTemplateTemporaryDirectory.Run(plan.ProjectRoot, "EmberPatchApply", stage =>
                 {
                     string assets = Path.Combine(stage, "Assets");
                     CopyPatchAssets(Path.Combine(plan.ProjectRoot, "Assets"), assets, false);
@@ -363,6 +616,15 @@ namespace Ember.Core.Editor
                     EmberTemplateTransaction.CommitPreparedTargets(targets, faultInjector, commitOptions);
                     return count;
                 }, committedOnSuccess: true, hooks: scopeHooksForTest, retainStage: () => commitOptions?.RetainStage == true);
+                EmberTemplateUpgradeReceipts.TryWriteApply(plan, template, resolutions, written,
+                    DateTime.UtcNow - startedAt, null);
+                return written;
+            }
+            catch (Exception error)
+            {
+                EmberTemplateUpgradeReceipts.TryWriteApply(plan, template, resolutions, 0,
+                    DateTime.UtcNow - startedAt, error);
+                throw;
             }
             finally
             {
@@ -403,6 +665,7 @@ namespace Ember.Core.Editor
                 if (resolutions != null && resolutions.TryGetValue(change.UnitPath, out var selected)) choice = selected;
                 lines.Add("冲突: " + change.UnitPath);
                 lines.Add("类型: " + change.Kind + " / " + change.UnitKind);
+                lines.Add("理由码: " + EmberTemplateOwnership.ReasonCode(change.Kind));
                 lines.Add("当前选择: " + choice + "（尚未提交）");
                 foreach (var file in change.Files)
                 {
@@ -430,7 +693,10 @@ namespace Ember.Core.Editor
             var active = ResolveActiveDeployment(data);
             string hash = ComputeTemplateContentHash(oldTemplateAssets);
             if (string.IsNullOrEmpty(active.contentHash) || hash != active.contentHash)
-                throw new InvalidDataException("所选旧模板与部署记录 hash 不匹配，不能作为升级基线。");
+                throw new InvalidDataException(EmberTemplateDiagnostics.Build(
+                    EmberTemplateDiagnosticCodes.DeploymentBaselineMissing,
+                    $"所选旧模板与部署记录 hash 不匹配，不能作为升级基线：记录 {active.contentHash}，所选 {hash}。"
+                    + "请选择与部署版本完全一致的旧原稿目录。"));
             var template = new TemplateInfo { schemaVersion = EmberTemplateInheritanceEngine.CurrentSchemaVersion,
                 id = active.templateId, version = active.version,
                 frameworkVersion = active.frameworkVersion, contentHash = hash, versionedContentHash = hash };

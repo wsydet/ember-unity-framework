@@ -28,6 +28,15 @@ namespace Ember.Core.Editor
         private TemplatePatchPlan _patchPlan;
         private readonly Dictionary<string, TemplateConflictChoice> _patchChoices = new();
 
+        /// <summary>预览失效判定的去抖间隔：每次重绘最多 0.5 秒做一次 stat 扫描。</summary>
+        private const double PatchStaleDebounceSeconds = 0.5;
+
+        private int _patchPlanToken;
+        private string _patchStaleReason;
+        private double _patchStaleNextAt;
+        private bool _patchStaleKnown;
+        private bool _patchAutoFoldout;
+
         private static GUIStyle _patchStyle;
         private static GUIStyle _previewStyle;
 
@@ -383,6 +392,7 @@ namespace Ember.Core.Editor
                     _patchPlan = null;
                     _patchChoices.Clear();
                     _patchPlan = EmberProjectSetup.PreviewTemplatePatch(template.id);
+                    CapturePatchPreviewToken();
                 }, "增量预览失败");
             if (GUILayout.Button("从旧模板恢复部署基线", GUILayout.Width(180)))
             {
@@ -397,36 +407,82 @@ namespace Ember.Core.Editor
             }
             GUI.enabled = true;
             if (_patchPlan == null || _patchPlan.TemplateId != template.id) return;
+
             EditorGUILayout.LabelField($"增量预览：{_patchPlan.FromVersion} → {_patchPlan.ToVersion}", EditorStyles.boldLabel);
-            if (GUILayout.Button("复制冲突日志", GUILayout.Width(180)))
+            string staleReason = RefreshPatchStaleness();
+            if (staleReason != null)
+                EditorGUILayout.HelpBox(
+                    $"⚠ 预览已过期：{staleReason}。应用已禁用，请重新预览或重新校验。",
+                    MessageType.Warning);
+
+            using (new EditorGUILayout.HorizontalScope())
             {
-                EditorGUIUtility.systemCopyBuffer = EmberProjectSetup.BuildTemplatePatchConflictLog(_patchPlan, _patchChoices);
-                _lastResult = "冲突日志已复制，可交给本地改动恢复 Skill。合并后请重新预览。";
+                GUI.enabled = !_context.OperationsBlocked;
+                if (GUILayout.Button("重新预览", GUILayout.Width(110)))
+                    RunOperation(() =>
+                    {
+                        _patchChoices.Clear();
+                        _patchPlan = EmberProjectSetup.PreviewTemplatePatch(template.id);
+                        CapturePatchPreviewToken();
+                    }, "增量预览失败");
+                if (GUILayout.Button("重新校验", GUILayout.Width(110)))
+                    RevalidatePatchPlan();
+                if (GUILayout.Button("复制冲突日志", GUILayout.Width(130)))
+                {
+                    EditorGUIUtility.systemCopyBuffer = EmberProjectSetup.BuildTemplatePatchConflictLog(_patchPlan, _patchChoices);
+                    _lastResult = "冲突日志已复制，可交给本地改动恢复 Skill。合并后请重新预览。";
+                }
+                GUI.enabled = true;
             }
+
+            int adoptCount = 0, keepCount = 0, conflictCount = 0;
+            foreach (var change in _patchPlan.Changes)
+            {
+                if (change.IsConflict) conflictCount++;
+                else if (change.RecommendedChoice == TemplateConflictChoice.AcceptParent) adoptCount++;
+                else keepCount++;
+            }
+            EditorGUILayout.LabelField(
+                $"自动采用 {adoptCount} · 自动保留 {keepCount} · 需决策 {conflictCount}",
+                EditorStyles.miniLabel);
+
             bool unresolved = false;
             foreach (var change in _patchPlan.Changes)
             {
-                if (!change.IsConflict && change.RecommendedChoice == TemplateConflictChoice.KeepChild) continue;
-                if (change.IsConflict)
-                {
-                    _patchChoices.TryGetValue(change.UnitPath, out var choice);
-                    int selected = choice == TemplateConflictChoice.KeepChild ? 1
-                        : choice == TemplateConflictChoice.AcceptParent ? 2 : 0;
-                    EditorGUILayout.LabelField("冲突：" + change.UnitPath, EditorStyles.wordWrappedLabel);
-                    // 路径类型改变不是 patch 契约，仍可保留本地并交给作者发布结构升级。
-                    string[] choices = change.UnitKind == TemplateChangeUnitKind.PathTypeConflict
-                        ? new[] { "请选择", "保留本地" }
-                        : new[] { "请选择", "保留本地", "采用新版（覆盖此文件单元）" };
-                    selected = EditorGUILayout.Popup("处理方式", selected, choices);
-                    _patchChoices[change.UnitPath] = selected == 1 ? TemplateConflictChoice.KeepChild
-                        : selected == 2 ? TemplateConflictChoice.AcceptParent : TemplateConflictChoice.Unresolved;
-                    unresolved |= selected == 0;
-                }
-                else
-                    EditorGUILayout.LabelField("更新：" + change.UnitPath + " · " + change.Kind, EditorStyles.wordWrappedLabel);
+                if (!change.IsConflict) continue;
+                _patchChoices.TryGetValue(change.UnitPath, out var choice);
+                int selected = choice == TemplateConflictChoice.KeepChild ? 1
+                    : choice == TemplateConflictChoice.AcceptParent ? 2 : 0;
+                EditorGUILayout.LabelField("冲突：" + change.UnitPath, EditorStyles.wordWrappedLabel);
+                // 路径类型改变不是 patch 契约，仍可保留本地并交给作者发布结构升级。
+                string[] choices = change.UnitKind == TemplateChangeUnitKind.PathTypeConflict
+                    ? new[] { "请选择", "保留本地" }
+                    : new[] { "请选择", "保留本地", "采用新版（覆盖此文件单元）" };
+                selected = EditorGUILayout.Popup("处理方式", selected, choices);
+                _patchChoices[change.UnitPath] = selected == 1 ? TemplateConflictChoice.KeepChild
+                    : selected == 2 ? TemplateConflictChoice.AcceptParent : TemplateConflictChoice.Unresolved;
+                unresolved |= selected == 0;
             }
+
+            _patchAutoFoldout = EditorGUILayout.Foldout(
+                _patchAutoFoldout,
+                $"自动决策明细（{adoptCount + keepCount} 项，默认折叠）",
+                true);
+            if (_patchAutoFoldout)
+            {
+                foreach (var change in _patchPlan.Changes)
+                {
+                    if (change.IsConflict) continue;
+                    EditorGUILayout.LabelField(
+                        (change.RecommendedChoice == TemplateConflictChoice.AcceptParent ? "采用：" : "保留：")
+                        + change.UnitPath + " · " + PatchChangeLabel(change.Kind)
+                        + " · " + EmberTemplateOwnership.ReasonCode(change.Kind),
+                        EditorStyles.wordWrappedMiniLabel);
+                }
+            }
+
             EditorGUILayout.HelpBox("自动应用仅新版改动，保留本地独有内容。冲突选择作用于整个资源及其 .meta；需要合并双方逻辑时，可先编辑本地文件，再重新预览。", MessageType.Info);
-            GUI.enabled = !_context.OperationsBlocked && !unresolved;
+            GUI.enabled = !_context.OperationsBlocked && !unresolved && staleReason == null;
             if (GUILayout.Button("应用增量更新", GUILayout.Width(180)))
                 RunOperation(() =>
                 {
@@ -436,6 +492,63 @@ namespace Ember.Core.Editor
                     _lastResult = $"增量更新完成：变更 {count} 个文件，已推进部署基线。";
                 }, "增量更新失败");
             GUI.enabled = true;
+        }
+
+        /// <summary>预览/重新预览后重新绑定失效令牌：此后只有真实项目变化才推进。</summary>
+        private void CapturePatchPreviewToken()
+        {
+            _patchPlanToken = _context.ProjectChangeToken;
+            _patchStaleReason = null;
+            _patchStaleKnown = false;
+            _patchStaleNextAt = 0;
+        }
+
+        /// <summary>
+        /// 去抖读取预览失效状态：令牌变化立即重算，否则每 0.5s 最多做一次 stat 扫描。
+        /// 只读，不重建暂存、不写盘。
+        /// </summary>
+        private string RefreshPatchStaleness()
+        {
+            double now = EditorApplication.timeSinceStartup;
+            bool tokenChanged = _patchPlanToken != _context.ProjectChangeToken;
+            if (_patchStaleKnown && !tokenChanged && now < _patchStaleNextAt) return _patchStaleReason;
+            _patchStaleReason = EmberProjectSetup.DescribeTemplatePatchStaleness(_patchPlan);
+            _patchPlanToken = _context.ProjectChangeToken;
+            _patchStaleKnown = true;
+            _patchStaleNextAt = now + PatchStaleDebounceSeconds;
+            return _patchStaleReason;
+        }
+
+        /// <summary>重新校验：只重读 stat 指纹与部署记录，不改项目、不重建预览。</summary>
+        private void RevalidatePatchPlan()
+        {
+            _patchStaleReason = EmberProjectSetup.DescribeTemplatePatchStaleness(_patchPlan);
+            _patchPlanToken = _context.ProjectChangeToken;
+            _patchStaleKnown = true;
+            _patchStaleNextAt = EditorApplication.timeSinceStartup + PatchStaleDebounceSeconds;
+            _lastResult = _patchStaleReason == null
+                ? "重新校验通过：预览仍与当前项目和部署基线一致。"
+                : "重新校验失败：预览已过期（" + _patchStaleReason + "）。请重新预览。";
+            _context.Repaint();
+        }
+
+        private static string PatchChangeLabel(TemplateChangeKind kind)
+        {
+            switch (kind)
+            {
+                case TemplateChangeKind.IdentityDrift: return "仅身份不同，保留本地";
+                case TemplateChangeKind.KeepChildGenerated: return "项目生成物，保留本地";
+                case TemplateChangeKind.KeepChildSeeded: return "模板种子，保留本地";
+                case TemplateChangeKind.KeepChildModification: return "仅本地修改";
+                case TemplateChangeKind.KeepChildAddition: return "仅本地新增";
+                case TemplateChangeKind.KeepChildDeletion: return "仅本地删除";
+                case TemplateChangeKind.AdoptParentAddition: return "仅新版新增";
+                case TemplateChangeKind.AdoptParentModification: return "仅新版修改";
+                case TemplateChangeKind.AdoptParentDeletion: return "仅新版删除";
+                case TemplateChangeKind.AlreadyMatchesParent: return "双方已一致";
+                case TemplateChangeKind.AutoMergeScene: return "场景可自动合并";
+                default: return kind.ToString();
+            }
         }
 
         private void DeployTemplate(TemplateInfo template)

@@ -20,23 +20,8 @@ namespace Ember.Core.Editor
 
         internal const int CurrentSchemaVersion = 2;
 
-        /// <summary>
-        /// Git URL 包安装可能在缺少仓库根 .gitattributes 的包缓存中把文本文件
-        /// 从 LF 检出为 CRLF。模板 hash 需要跨这种传输保持稳定，但二进制文件仍按
-        /// 原始字节参与校验。
-        /// </summary>
-        private static readonly HashSet<string> LineEndingNormalizedExtensions = new(
-            new[]
-            {
-                ".anim", ".asmdef", ".asmref", ".asset", ".bak", ".cginc", ".compute",
-                ".controller", ".cs", ".hlsl", ".inputactions", ".json", ".lighting",
-                ".mat", ".md", ".meta", ".mixer", ".overrideController", ".playable",
-                ".prefab", ".preset", ".renderTexture", ".scenetemplate", ".shader",
-                ".shadergraph", ".shadersubgraph", ".signal", ".spriteatlas",
-                ".spriteatlasv2", ".terrainlayer", ".tss", ".txt", ".unity", ".uss",
-                ".uxml", ".yaml", ".yml"
-            },
-            StringComparer.OrdinalIgnoreCase);
+        /// <summary>结构变化提示中最多列出的样本数。</summary>
+        private const int MaxSealSamples = 5;
 
         #endregion
 
@@ -53,7 +38,7 @@ namespace Ember.Core.Editor
             return CaptureDirectory(assetsPath).ContentHash;
         }
 
-        /// <summary>计算模板文件内容 hash；已知文本格式先把 CRLF 归一化为 LF。</summary>
+        /// <summary>计算模板文件内容 hash；算法由 <see cref="EmberContentHash"/> 统一实现（v1 冻结）。</summary>
         internal static string ComputeTemplateFileContentHash(string path)
         {
             return ComputeTemplateFileContentHash(path, File.ReadAllBytes(path));
@@ -62,33 +47,7 @@ namespace Ember.Core.Editor
         /// <summary>计算内存中的模板文件内容 hash；用于只读预览和部署后比较。</summary>
         internal static string ComputeTemplateFileContentHash(string path, byte[] bytes)
         {
-            if (bytes == null)
-                throw new ArgumentNullException(nameof(bytes));
-            if (!LineEndingNormalizedExtensions.Contains(Path.GetExtension(path)))
-                return CryptographyUtils.GetMD5(bytes);
-
-            int crlfCount = 0;
-            for (int i = 0; i + 1 < bytes.Length; i++)
-            {
-                if (bytes[i] == '\r' && bytes[i + 1] == '\n')
-                    crlfCount++;
-            }
-            if (crlfCount == 0)
-                return CryptographyUtils.GetMD5(bytes);
-
-            var normalized = new byte[bytes.Length - crlfCount];
-            int write = 0;
-            for (int read = 0; read < bytes.Length; read++)
-            {
-                if (bytes[read] == '\r'
-                    && read + 1 < bytes.Length
-                    && bytes[read + 1] == '\n')
-                {
-                    continue;
-                }
-                normalized[write++] = bytes[read];
-            }
-            return CryptographyUtils.GetMD5(normalized);
+            return EmberContentHash.ComputeFile(path, bytes, EmberContentHash.CurrentVersion);
         }
 
         /// <summary>构建 schema v1 → v2 的只读迁移计划，不修改传入对象或磁盘。</summary>
@@ -243,6 +202,81 @@ namespace Ember.Core.Editor
             var declared = Clone(source);
             declared.frameworkVersion = frameworkVersion;
             return declared;
+        }
+
+        /// <summary>
+        /// 封存前的结构变化检查（§5.10）：对比上一份 seal-manifest 与当前树的路径集合与 GUID。
+        /// 只覆盖受管五根的路径与身份，内容变化放行；首次封存只生成清单、不做对比。
+        /// 阻断条件：补丁位封存 + 路径/身份变化 + 无覆盖本次版本的迁移声明（EMB-2113）。
+        /// </summary>
+        internal static TemplateSealCheck ValidateSealStructureChange(
+            TemplateInfo original,
+            TemplateInfo updated,
+            string templateRoot,
+            string assetsPath)
+        {
+            if (original == null) throw new ArgumentNullException(nameof(original));
+            if (updated == null) throw new ArgumentNullException(nameof(updated));
+            if (string.IsNullOrEmpty(templateRoot)) throw new ArgumentNullException(nameof(templateRoot));
+
+            // 当前树必须与即将封存的 contentHash 一致；不一致要冒泡成真实错误，不能静默放过。
+            var current = EmberTemplateBaseline.Capture(assetsPath, updated);
+            var previous = EmberTemplateBaseline.ReadSeal(templateRoot, out string sealError);
+
+            int added = 0, removed = 0, guidChanges = 0;
+            var samples = new List<string>();
+            bool hasComparison = previous?.files != null;
+            if (hasComparison)
+            {
+                var previousFiles = new Dictionary<string, EmberTemplateBaselineFile>(StringComparer.Ordinal);
+                foreach (var file in previous.files)
+                    if (file != null && !string.IsNullOrEmpty(file.path)) previousFiles[file.path] = file;
+                var currentFiles = new Dictionary<string, EmberTemplateBaselineFile>(StringComparer.Ordinal);
+                foreach (var file in current.files)
+                    if (file != null && !string.IsNullOrEmpty(file.path)) currentFiles[file.path] = file;
+
+                foreach (var pair in currentFiles)
+                {
+                    if (!previousFiles.TryGetValue(pair.Key, out var oldEntry))
+                    {
+                        added++;
+                        AddSealSample(samples, "新增：" + pair.Key);
+                        continue;
+                    }
+                    if (string.Equals(oldEntry.guid, pair.Value.guid, StringComparison.OrdinalIgnoreCase))
+                        continue;
+                    guidChanges++;
+                    AddSealSample(samples, "GUID 变化：" + pair.Key + "（"
+                        + (oldEntry.guid ?? "<无>") + " → " + (pair.Value.guid ?? "<无>") + "）");
+                }
+
+                foreach (var path in previousFiles.Keys)
+                {
+                    if (currentFiles.ContainsKey(path)) continue;
+                    removed++;
+                    AddSealSample(samples, "删除：" + path);
+                }
+            }
+
+            bool patchLevel = IsPatchLevelVersion(original.version, updated.version);
+            bool migrationDeclared = HasMigrationCovering(updated, original.version, updated.version);
+            int structural = added + removed + guidChanges;
+            bool blocked = hasComparison && patchLevel && structural > 0 && !migrationDeclared;
+            return new TemplateSealCheck(
+                updated.id,
+                original.version,
+                updated.version,
+                previous?.templateVersion,
+                hasComparison,
+                patchLevel,
+                added,
+                removed,
+                guidChanges,
+                migrationDeclared,
+                blocked,
+                BuildSealMessage(updated, original, sealError, hasComparison, patchLevel,
+                    migrationDeclared, added, removed, guidChanges, samples),
+                samples);
         }
 
         /// <summary>校验全部模板的单继承谱系，报告父缺失、id 冲突和循环。</summary>
@@ -779,7 +813,13 @@ namespace Ember.Core.Editor
             if (HasCurrentPathTypeConflict(unit, currentParent, currentChild))
                 return TemplateChangeKind.ConflictPathTypeChanged;
             if (!parentMatchesChild && HasGuidMismatch(unit, currentParent, currentChild))
-                return TemplateChangeKind.ConflictGuidMismatch;
+            {
+                // 内容一致、仅 .meta GUID 不同：0.32 一律自动保留本地（不写盘、不用引用检查）。
+                // 内容也确实不同时仍是真实 GUID 冲突，交人工决策。
+                return UnitsEqualIgnoringGuid(unit, currentParent, currentChild)
+                    ? TemplateChangeKind.IdentityDrift
+                    : TemplateChangeKind.ConflictGuidMismatch;
+            }
 
             if (oldExists)
             {
@@ -854,6 +894,9 @@ namespace Ember.Core.Editor
                 case TemplateChangeKind.KeepChildModification:
                 case TemplateChangeKind.KeepChildDeletion:
                 case TemplateChangeKind.AlreadyMatchesParent:
+                case TemplateChangeKind.IdentityDrift:
+                case TemplateChangeKind.KeepChildGenerated:
+                case TemplateChangeKind.KeepChildSeeded:
                     return TemplateConflictChoice.KeepChild;
 
                 default:
@@ -881,6 +924,34 @@ namespace Ember.Core.Editor
             {
                 left.Files.TryGetValue(path, out var leftFile);
                 right.Files.TryGetValue(path, out var rightFile);
+                if (!string.Equals(leftFile?.Hash, rightFile?.Hash, StringComparison.Ordinal))
+                    return false;
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// 忽略 .meta GUID 后比较两个单元：非 .meta 文件按内容 hash，.meta 按"GUID 归一化 hash"。
+        /// 用于把"仅身份漂移"从真实 GUID 冲突里分出来。
+        /// </summary>
+        private static bool UnitsEqualIgnoringGuid(
+            ChangeUnitBuilder unit,
+            TemplateDirectorySnapshot left,
+            TemplateDirectorySnapshot right)
+        {
+            foreach (var path in unit.Paths)
+            {
+                left.Files.TryGetValue(path, out var leftFile);
+                right.Files.TryGetValue(path, out var rightFile);
+                bool isMeta = path.EndsWith(".meta", StringComparison.Ordinal);
+                if (isMeta && !string.IsNullOrEmpty(leftFile?.GuidNormalizedHash)
+                    && !string.IsNullOrEmpty(rightFile?.GuidNormalizedHash))
+                {
+                    if (!string.Equals(leftFile.GuidNormalizedHash, rightFile.GuidNormalizedHash,
+                            StringComparison.Ordinal))
+                        return false;
+                    continue;
+                }
                 if (!string.Equals(leftFile?.Hash, rightFile?.Hash, StringComparison.Ordinal))
                     return false;
             }
@@ -955,11 +1026,16 @@ namespace Ember.Core.Editor
                 var relativePath = ToRelativePath(root, file);
                 string guid = null;
                 bool isFolderMetadata = false;
+                byte[] bytes = File.ReadAllBytes(file);
                 if (relativePath.EndsWith(".meta", StringComparison.Ordinal))
                     ReadMetaProperties(file, out guid, out isFolderMetadata);
                 var fingerprint = new TemplateFileFingerprint(
                     relativePath,
-                    ComputeTemplateFileContentHash(relativePath, File.ReadAllBytes(file)),
+                    ComputeTemplateFileContentHash(relativePath, bytes),
+                    relativePath.EndsWith(".meta", StringComparison.Ordinal)
+                        ? EmberContentHash.ComputeMetaHashIgnoringGuid(
+                            relativePath, bytes, EmberContentHash.CurrentVersion)
+                        : null,
                     guid,
                     isFolderMetadata);
                 files.Add(relativePath, fingerprint);
@@ -987,22 +1063,11 @@ namespace Ember.Core.Editor
 
         private static string ComputeTreeHash(IEnumerable<TemplateFileFingerprint> fingerprints)
         {
-            var files = new List<TemplateFileFingerprint>(fingerprints);
-            files.Sort((left, right) =>
-                StringComparer.Ordinal.Compare(left.RelativePath, right.RelativePath));
-
-            var sequence = new StringBuilder();
-            foreach (var file in files)
-            {
-                // 长度前缀避免路径与 hash 的简单拼接产生边界歧义。
-                sequence.Append(file.RelativePath.Length.ToString(CultureInfo.InvariantCulture));
-                sequence.Append(':');
-                sequence.Append(file.RelativePath);
-                sequence.Append(':');
-                sequence.Append(file.Hash);
-                sequence.Append('\n');
-            }
-            return CryptographyUtils.GetMD5(sequence.ToString());
+            // 序列化与归一化规则统一由 EmberContentHash 承担；v1 取值必须与历史封存值逐字节一致。
+            var files = new List<KeyValuePair<string, string>>();
+            foreach (var file in fingerprints)
+                files.Add(new KeyValuePair<string, string>(file.RelativePath, file.Hash));
+            return EmberContentHash.ComputeTree(files, EmberContentHash.CurrentVersion);
         }
 
         private static string ToRelativePath(string root, string path)
@@ -1237,8 +1302,32 @@ namespace Ember.Core.Editor
                 parentVersion = source.parentVersion,
                 parentContentHash = source.parentContentHash,
                 contentHash = source.contentHash,
-                versionedContentHash = source.versionedContentHash
+                versionedContentHash = source.versionedContentHash,
+                // 保存/封存/父级同步都会经过 Clone；漏拷声明会让 template.json 静默丢失迁移与所有权声明。
+                migrations = CloneMigrations(source.migrations),
+                generatedFiles = source.generatedFiles == null
+                    ? new List<string>() : new List<string>(source.generatedFiles),
+                seededFiles = source.seededFiles == null
+                    ? new List<string>() : new List<string>(source.seededFiles)
             };
+        }
+
+        private static List<TemplateMigrationDeclaration> CloneMigrations(
+            List<TemplateMigrationDeclaration> source)
+        {
+            var result = new List<TemplateMigrationDeclaration>();
+            if (source == null) return result;
+            foreach (var declaration in source)
+            {
+                if (declaration == null) continue;
+                result.Add(new TemplateMigrationDeclaration
+                {
+                    id = declaration.id,
+                    version = declaration.version,
+                    introducedIn = declaration.introducedIn
+                });
+            }
+            return result;
         }
 
         private static void EnsureSchemaV2(TemplateInfo source)
@@ -1250,6 +1339,106 @@ namespace Ember.Core.Editor
                 throw new InvalidOperationException(
                     $"模板 [{source.id}] 尚未初始化 schema v{CurrentSchemaVersion} 继承元数据。");
             }
+        }
+
+        private static void AddSealSample(List<string> samples, string text)
+        {
+            if (samples.Count < MaxSealSamples) samples.Add(text);
+        }
+
+        private static string BuildSealMessage(
+            TemplateInfo updated,
+            TemplateInfo original,
+            string sealError,
+            bool hasComparison,
+            bool patchLevel,
+            bool migrationDeclared,
+            int added,
+            int removed,
+            int guidChanges,
+            List<string> samples)
+        {
+            void AppendStructural(StringBuilder text)
+            {
+                text.Append("新增 ").Append(added)
+                    .Append(" / 删除 ").Append(removed)
+                    .Append(" / GUID 变化 ").Append(guidChanges);
+                if (samples.Count > 0) text.Append("；首个变化：").Append(samples[0]);
+            }
+
+            string prefix = $"封存 [{updated.id}] {original.version} → {updated.version}：";
+            int structural = added + removed + guidChanges;
+            if (hasComparison && patchLevel && structural > 0 && !migrationDeclared)
+            {
+                var blocked = new StringBuilder(prefix);
+                blocked.Append("补丁位出现未声明的结构变化（");
+                AppendStructural(blocked);
+                blocked.Append("）。已写入 0 个文件；请改为次版本（minor）或主版本，")
+                    .Append("或在 template.json 的 migrations 声明覆盖本版本的迁移。");
+                return EmberTemplateDiagnostics.Build(
+                    EmberTemplateDiagnosticCodes.SealStructureChanged,
+                    blocked.ToString());
+            }
+            if (!hasComparison)
+            {
+                return string.IsNullOrEmpty(sealError)
+                    ? prefix + "首次封存，已生成结构清单，不做对比。"
+                    : prefix + $"上一份 seal-manifest 不可用（{sealError}），本次只重建结构清单、不做对比。";
+            }
+            if (structural == 0)
+                return prefix + "结构未变化，已更新结构清单。";
+            var allowed = new StringBuilder(prefix);
+            allowed.Append("结构变化（");
+            AppendStructural(allowed);
+            allowed.Append(migrationDeclared ? "）已由声明的迁移覆盖，放行并更新结构清单。"
+                : "），本次不是补丁位封存，允许结构变化，已更新结构清单。");
+            return allowed.ToString();
+        }
+
+        private static bool IsPatchLevelVersion(string from, string to)
+        {
+            var oldVersion = ParseVersion(from);
+            var newVersion = ParseVersion(to);
+            return oldVersion[0] == newVersion[0]
+                && oldVersion[1] == newVersion[1]
+                && newVersion[2] > oldVersion[2];
+        }
+
+        private static bool IsStrictVersion(string version)
+        {
+            var parts = (version ?? string.Empty).Split('.');
+            if (parts.Length != 3) return false;
+            foreach (var part in parts)
+                if (!int.TryParse(part.Trim(), out _)) return false;
+            return true;
+        }
+
+        private static int CompareVersion(string left, string right)
+        {
+            var a = ParseVersion(left);
+            var b = ParseVersion(right);
+            for (int i = 0; i < a.Length; i++)
+            {
+                int compare = a[i].CompareTo(b[i]);
+                if (compare != 0) return compare;
+            }
+            return 0;
+        }
+
+        /// <summary>模板是否声明了覆盖 (from, to] 的结构迁移；id/version/introducedIn 必须可解析。</summary>
+        private static bool HasMigrationCovering(TemplateInfo updated, string from, string to)
+        {
+            if (updated?.migrations == null) return false;
+            foreach (var migration in updated.migrations)
+            {
+                if (migration == null || string.IsNullOrWhiteSpace(migration.id) || migration.version <= 0)
+                    continue;
+                if (!IsStrictVersion(migration.introducedIn)) continue;
+                if (CompareVersion(migration.introducedIn, from) > 0
+                    && CompareVersion(migration.introducedIn, to) <= 0)
+                    return true;
+            }
+            return false;
         }
 
         private static int[] ParseVersion(string version)
@@ -1267,6 +1456,9 @@ namespace Ember.Core.Editor
 
             internal string RelativePath { get; }
             internal string Hash { get; }
+
+            /// <summary>.meta 把 GUID 换成固定占位值后的 hash；非 .meta 或缺少 guid 行时为 null。</summary>
+            internal string GuidNormalizedHash { get; }
             internal string Guid { get; }
             internal bool IsFolderMetadata { get; }
 
@@ -1279,11 +1471,13 @@ namespace Ember.Core.Editor
             internal TemplateFileFingerprint(
                 string relativePath,
                 string hash,
+                string guidNormalizedHash,
                 string guid,
                 bool isFolderMetadata)
             {
                 RelativePath = relativePath;
                 Hash = hash;
+                GuidNormalizedHash = guidNormalizedHash;
                 Guid = guid;
                 IsFolderMetadata = isFolderMetadata;
             }
