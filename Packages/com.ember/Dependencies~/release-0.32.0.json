@@ -1,0 +1,241 @@
+{
+  "schemaVersion": 1,
+  "frameworkVersion": "0.32.0",
+  "frameworkTag": "v0.32.0",
+  "status": "Framework minor: the template upgrade chain is now diagnosable instead of guesswork. Stable codes EMB-2101..2113 plus read-only DiagnoseTemplateBaseline / DiagnoseTemplateSource / ExportTemplatePatchReport report expected and actual hash, hashVersion and the first locatable diff; line-ending-only baselines can be proven and repaired with a backup and receipt. Deployments now write ProjectSettings/EmberTemplateBaseline~/baseline.json (path/hash/guid/size plus treeHash and hashVersion) with a self-contained .gitattributes; the manifest is a rebuildable cache (stale ones are rebuilt from the baseline copy and the deployment record, tampered ones are rejected) and legacy baselines can be transcribed explicitly without touching business files. Preview and apply write receipts under .utmp/ember-upgrade/<ts>/ (no file bodies). O==N identity drift keeps the local .meta GUID automatically instead of asking; generatedFiles (EmberGenerated/**) and seededFiles (EmberSceneMapping, EmberDebugConfig, EmberPerformanceConfig) keep local content without prompting or blocking; patch plans bind stat-level fingerprints and are only invalidated by real project changes, while the byte-level commit guard stays authoritative (EMB-2107, zero files written); Bump writes Templates~/<id>/seal-manifest.json and blocks patch-level path or GUID changes without a covering migration declaration (EMB-2113). Hash semantics are unchanged (hashVersion 1, schemaVersion 2, new template.json fields optional), so consumers can roll back to 0.31.0. All eight templates declare framework 0.32.0 with unchanged content versions and sealed hashes, and this release generates no seal-manifest because it does not Bump. Verification: compile and domain reload with Console error 0; 8/8 compatible templates with actual tree hash equal to the sealed value; related EditMode 56/56; full Patch+SyncPlan 100/100 from the implementation round. Consumer-side checks, full suites and the Player build remain pending. Release identity is established only when origin/main and the peeled annotated v0.32.0 tag equal the reviewed release commit.",
+  "unityBaseline": "6000.5.4f1",
+  "manifest": "manifest-0.32.0.json",
+  "coverage": "- Packages/com.ember/package.json\n- Packages/com.ember/CHANGELOG.md\n- Packages/com.ember/README.md\n- Packages/com.ember/Dependencies~/README.md\n- Packages/com.ember/Dependencies~/release-0.32.0.json\n- Packages/com.ember/Dependencies~/manifest-0.32.0.json\n- Packages/com.ember/Core/Editor/EmberContentHash.cs\n- Packages/com.ember/Core/Editor/EmberTemplateDiagnostics.cs\n- Packages/com.ember/Core/Editor/EmberProjectSetup.Diagnostics.cs\n- Packages/com.ember/Core/Editor/EmberTemplateBaseline.cs\n- Packages/com.ember/Core/Editor/EmberTemplateUpgradeReceipts.cs\n- Packages/com.ember/Core/Editor/EmberTemplateInheritanceEngine.cs\n- Packages/com.ember/Core/Editor/EmberTemplateModels.cs\n- Packages/com.ember/Core/Editor/EmberProjectSetup.cs\n- Packages/com.ember/Core/Editor/EmberProjectSetup.Patch.cs\n- Packages/com.ember/Core/Editor/EmberProjectSetup.PatchCommit.cs\n- Packages/com.ember/Core/Editor/EmberProjectSetupPanel.cs\n- Packages/com.ember/Core/Editor/EmberSetupWindow.cs\n- Packages/com.ember/Core/Editor/EmberTemplateDevelopmentPanel.cs\n- Packages/com.ember/Tests/EditMode/EmberTemplateDiagnosticsEditTests.cs\n- Packages/com.ember/Tests/EditMode/EmberTemplateBaselineEditTests.cs\n- Packages/com.ember/Tests/EditMode/EmberTemplateConvergenceEditTests.cs\n- Packages/com.ember/Tests/EditMode/EmberTemplateSyncPlanEditTests.cs\n- Packages/com.ember/Templates~/<id>/template.json\n- .gitattributes\n- docs/dev/release-0.32.0.md\n- docs/dev/framework-progress.md\n- docs/dev/upm-migration-plan.md\n- docs/tasks/20261212-template-upgrade-hardening/design.md\n- docs/tasks/20261212-template-upgrade-hardening/implementation.md\n- docs/tasks/20261212-template-upgrade-hardening/handoff.md\n- docs/tasks/20261212-template-upgrade-hardening/release-preparation.md",
+  "automaticDependencySync": false,
+  "thirdPartyRepository": "https://github.com/wsydet/ember-thirdparty-upm.git",
+  "thirdPartyTag": "ember-v0.11.1",
+  "privateRepositoryAccessRequired": true,
+  "thirdPartyPackages": [
+    {
+      "name": "com.borodar.rainbow-folders",
+      "version": "2.4.5",
+      "path": "com.borodar.rainbow-folders",
+      "tag": "ember-v0.11.1"
+    },
+    {
+      "name": "com.borodar.rainbow-hierarchy",
+      "version": "2.6.5",
+      "path": "com.borodar.rainbow-hierarchy",
+      "tag": "ember-v0.11.1"
+    },
+    {
+      "name": "com.demigiant.dotween",
+      "version": "1.2.815",
+      "path": "com.demigiant.dotween",
+      "tag": "ember-v0.11.1"
+    },
+    {
+      "name": "com.flyingworm.consolepro",
+      "version": "3.9.81",
+      "path": "com.flyingworm.consolepro",
+      "tag": "ember-v0.11.1"
+    },
+    {
+      "name": "com.moremountains.feel",
+      "version": "5.4.1",
+      "path": "com.moremountains.feel",
+      "tag": "feel-v5.4.1"
+    },
+    {
+      "name": "com.ryanindiedev.inputdevicedetector",
+      "version": "1.0.0",
+      "path": "com.ryanindiedev.inputdevicedetector",
+      "tag": "ember-v0.11.1"
+    },
+    {
+      "name": "com.sirenix.odin-inspector",
+      "version": "4.0.3",
+      "path": "com.sirenix.odin-inspector",
+      "tag": "odin-v4.0.3"
+    },
+    {
+      "name": "com.neuecc.unirx",
+      "path": "com.neuecc.unirx",
+      "version": "7.1.1",
+      "tag": "unirx-v7.1.1"
+    }
+  ],
+  "optionalDevelopmentPackages": [
+    "com.coplaydev.unity-mcp",
+    "com.github-glitchenzo.nugetforunity",
+    "com.unity.ide.rider",
+    "com.unity.ide.visualstudio",
+    "com.unity.multiplayer.center",
+    "com.unity.test-framework",
+    "com.borodar.rainbow-folders",
+    "com.borodar.rainbow-hierarchy",
+    "com.flyingworm.consolepro"
+  ],
+  "templates": [
+    {
+      "id": "base",
+      "version": "0.13.7",
+      "frameworkVersion": "0.32.0",
+      "channel": "stable",
+      "parentId": "",
+      "parentVersion": "",
+      "parentContentHash": "",
+      "contentHash": "7a107f0cf23dd148d5af8bdbcce6124d",
+      "versionedContentHash": "7a107f0cf23dd148d5af8bdbcce6124d"
+    },
+    {
+      "id": "hidden-object",
+      "version": "0.1.6",
+      "frameworkVersion": "0.32.0",
+      "channel": "preview",
+      "parentId": "ui-game",
+      "parentVersion": "0.3.8",
+      "parentContentHash": "4317a586212ac43a84187eb90b3b3f3e",
+      "contentHash": "e0f3f45c8dfecd95eba0d5c28de1fc57",
+      "versionedContentHash": "e0f3f45c8dfecd95eba0d5c28de1fc57"
+    },
+    {
+      "id": "lane-defense-2d",
+      "version": "0.2.6",
+      "frameworkVersion": "0.32.0",
+      "channel": "preview",
+      "parentId": "base",
+      "parentVersion": "0.13.7",
+      "parentContentHash": "7a107f0cf23dd148d5af8bdbcce6124d",
+      "contentHash": "cfa2cd78ac117e872ca9b85d447533ed",
+      "versionedContentHash": "cfa2cd78ac117e872ca9b85d447533ed"
+    },
+    {
+      "id": "platformer-2d",
+      "version": "0.14.6",
+      "frameworkVersion": "0.32.0",
+      "channel": "preview",
+      "parentId": "base",
+      "parentVersion": "0.13.7",
+      "parentContentHash": "7a107f0cf23dd148d5af8bdbcce6124d",
+      "contentHash": "ba99e1431661f104f105762630ed2955",
+      "versionedContentHash": "ba99e1431661f104f105762630ed2955"
+    },
+    {
+      "id": "source3d-2p5d",
+      "version": "0.7.8",
+      "frameworkVersion": "0.32.0",
+      "channel": "preview",
+      "parentId": "base",
+      "parentVersion": "0.13.7",
+      "parentContentHash": "7a107f0cf23dd148d5af8bdbcce6124d",
+      "contentHash": "b4fc4fa387b094a2bb02e978d8fc2087",
+      "versionedContentHash": "b4fc4fa387b094a2bb02e978d8fc2087"
+    },
+    {
+      "id": "topdown-2d",
+      "version": "0.2.6",
+      "frameworkVersion": "0.32.0",
+      "channel": "preview",
+      "parentId": "base",
+      "parentVersion": "0.13.7",
+      "parentContentHash": "7a107f0cf23dd148d5af8bdbcce6124d",
+      "contentHash": "f5a110e7d38e710c202a4a45d1a0d443",
+      "versionedContentHash": "f5a110e7d38e710c202a4a45d1a0d443"
+    },
+    {
+      "id": "ui-game",
+      "version": "0.3.8",
+      "frameworkVersion": "0.32.0",
+      "channel": "preview",
+      "parentId": "base",
+      "parentVersion": "0.13.7",
+      "parentContentHash": "7a107f0cf23dd148d5af8bdbcce6124d",
+      "contentHash": "4317a586212ac43a84187eb90b3b3f3e",
+      "versionedContentHash": "4317a586212ac43a84187eb90b3b3f3e"
+    },
+    {
+      "id": "visual-novel",
+      "version": "0.23.9",
+      "frameworkVersion": "0.32.0",
+      "channel": "preview",
+      "parentId": "base",
+      "parentVersion": "0.13.7",
+      "parentContentHash": "7a107f0cf23dd148d5af8bdbcce6124d",
+      "contentHash": "5a52117177d9be0df3f8b66db99b8963",
+      "versionedContentHash": "5a52117177d9be0df3f8b66db99b8963"
+    }
+  ],
+  "validation": "Unity 6000.5.4f1 / WindowsEditor（框架实例 ember-unity-framework@dfae45d36eab59e6，project/info 的 Application.dataPath = G:/d.UnityProject/ember-unity-framework/Assets）。包版本改为 0.32.0 后经 Unity MCP refresh_unity(scope=scripts, compile=request) 编译并确认域重载（phase=idle / compiling=false / ready_for_tools=true）；Console error 0。\n\n- 兼容性/可见性：GetFrameworkVersion() = 0.32.0；GetCompatibleTemplates() 返回 8 个模板；ValidateTemplateGraph() 0 问题；八模板逐个 frameworkVersion = 0.32.0、contentHash == versionedContentHash、磁盘实际树 hash == contentHash（ComputeTemplateContentHash），base 状态 Root、其余 Synced。\n- 模板声明经项目中心正式入口：base 用 DeclareFrameworkVersion；派生模板按谱系顺序（ui-game → hidden-object → lane-defense-2d → platformer-2d → source3d-2p5d → topdown-2d → visual-novel）ComputeParentSyncPlan + ApplyParentSync，versionBumpField = null（willChangeChildContent = false）。visual-novel 的 EmberFontSkins.asset 既有 GUID 分歧按 KeepChild 保留。内容版本、contentHash、versionedContentHash、父快照均未变；Templates~ 下未生成 seal-manifest.json（本版不 Bump）。\n- 相关 EditMode：EmberTemplateBaselineEditTests + EmberTemplateDiagnosticsEditTests + EmberTemplateMetadataEditTests + EmberTemplateConvergenceEditTests 共 56/56 通过（402.2s，job 8f69020ce29c4a32baed4241352f31bf），0 failed / 0 skipped。\n- 0.32 实施轮全量 Patch + SyncPlan 回归 100/100（job d7edfc60a52141cb834d4062c6f45e96，982.2s）；本版代码与该轮一致，未重跑全量。\n- 未验证：消费项目升级与实机表现（用户 2026-12-12 明确不做消费端检验）、完整 EditMode/PlayMode 全量、Player 构建。",
+  "optionalPackageInstallTargets": {
+    "com.borodar.rainbow-folders": "https://github.com/wsydet/ember-thirdparty-upm.git?path=/com.borodar.rainbow-folders#rainbow-folders-v2.4.5",
+    "com.borodar.rainbow-hierarchy": "https://github.com/wsydet/ember-thirdparty-upm.git?path=/com.borodar.rainbow-hierarchy#rainbow-hierarchy-v2.6.5",
+    "com.flyingworm.consolepro": "https://github.com/wsydet/ember-thirdparty-upm.git?path=/com.flyingworm.consolepro#consolepro-v3.9.81",
+    "com.ryanindiedev.inputdevicedetector": "https://github.com/wsydet/ember-thirdparty-upm.git?path=/com.ryanindiedev.inputdevicedetector#inputdevicedetector-v1.0.0",
+    "com.moremountains.feel": "https://github.com/wsydet/ember-thirdparty-upm.git?path=/com.moremountains.feel#feel-v5.4.1",
+    "com.coplaydev.unity-mcp": "https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#v10.3.0"
+  },
+  "aiSkills": {
+    "repository": "https://github.com/wsydet/ember-unity-framework.git",
+    "catalog": ".agents/skills/catalog.json",
+    "revision": "v0.32.0",
+    "skills": [
+      "ember-template-version",
+      "ember-add-font",
+      "ember-template-conflict-recovery",
+      "ember-eui-build",
+      "ember-commit-review",
+      "ember-region-organizer",
+      "ember-solution-design",
+      "ember-package-scan",
+      "ember-generate-doc",
+      "ember-odin-inspector",
+      "ember-doc-maintenance",
+      "ember-odin-capture-style",
+      "ember-ui-normalize",
+      "ember-ui-feature-bind"
+    ],
+    "automaticInstall": true,
+    "minimumUpdaterVersion": "0.14.0",
+    "capabilitiesBySkill": {
+      "ember-template-version": "template-maintenance-v1",
+      "ember-eui-build": "eui-regenerate-v1",
+      "ember-ui-normalize": "eui-regenerate-v1",
+      "ember-ui-feature-bind": "ui-feature-bind-v1"
+    },
+    "templateSkills": [
+      "ember-level-add-background",
+      "ember-level-add-decoration",
+      "ember-level-add-mechanism",
+      "ember-level-add-terrain",
+      "ember-platformer-add-attack",
+      "ember-platformer-add-state",
+      "ember-platformer-replace-animation",
+      "ember-platformer-tune-feel",
+      "ember-vn-custom-node",
+      "ember-vn-edit-skin",
+      "ember-vn-export-story",
+      "ember-vn-generate-save",
+      "ember-vn-import-images",
+      "ember-vn-import-story",
+      "ember-vn-polish-presentation",
+      "ember-vn-replace-images",
+      "ember-vn-sync-images"
+    ],
+    "bundleSourceCommit": "d3e0439b120f166d74e60bf6daf8949de2d55094",
+    "templateSkillUpdaterVersion": "0.14.4",
+    "templateSkillStateSchemaVersion": 3,
+    "minimumFrameworkVersionsBySkill": {
+      "ember-template-version": "0.28.1",
+      "ember-add-font": "0.17.0",
+      "ember-template-conflict-recovery": "0.14.5",
+      "ember-eui-build": "0.13.0",
+      "ember-commit-review": "0.13.0",
+      "ember-region-organizer": "0.13.0",
+      "ember-solution-design": "0.25.1",
+      "ember-package-scan": "0.13.0",
+      "ember-generate-doc": "0.13.0",
+      "ember-odin-inspector": "0.13.0",
+      "ember-doc-maintenance": "0.13.0",
+      "ember-odin-capture-style": "0.13.0",
+      "ember-ui-normalize": "0.25.2",
+      "ember-ui-feature-bind": "0.28.0"
+    }
+  },
+  "thirdPartyTagNote": "Default baseline for unchanged packages; per-package tag takes precedence."
+}

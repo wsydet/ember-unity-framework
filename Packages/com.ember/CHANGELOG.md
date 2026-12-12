@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.32.0] - 2026-12-12
+
+- 新增稳定诊断码 **EMB-2101~2113** 与只读诊断 API：`EmberProjectSetup.DiagnoseTemplateBaseline` / `DiagnoseTemplateSource` / `ExportTemplatePatchReport`。模板或基线不一致时不再只有一句「hash 不符」，错误与诊断都带期望 hash、实际 hash、`hashVersion` 和首个可定位差异（含期望/实际 GUID）。基线被 Git 检出转换改坏行尾这类情况，现在能先证明「只差行尾」再动手，并在备份 + 回执的前提下自愈；证明不了就明确拒绝。
+- 部署基线新增清单 `ProjectSettings/EmberTemplateBaseline~/baseline.json`（逐文件 path→hash/guid/size，加 `treeHash` 与 `hashVersion`），同时给基线目录写自包含的 `.gitattributes`（`* -text`）。清单被当作**可重建缓存**：与部署记录不一致时按「整份副本 + 记录 hash」重建并报 EMB-2103；被篡改或自洽失败则拒绝，不静默覆盖。旧版（无清单）基线保持可读，需要逐文件诊断时用 `TranscribeTemplateDeploymentBaseline` 显式转写——只写清单与属性，不动业务文件。
+- 升级回执：预览与应用分别写 `.utmp/ember-upgrade/<时间戳>/preview.json`、`apply.json`，冲突另写 `conflict-log.md`。内容含模板身份、三方 hash、`hashVersion`、`staleToken`、自动决策与理由码、写入文件数；不写文件正文，写盘失败只告警、不打断升级。
+- 身份漂移不再要求手选：O==N 且只有 `.meta` GUID 不同时自动按「保留本地」处理，业务文件与 `.meta` 字节都不改；本地与模板都改了内容、GUID 还冲突的，仍然按真冲突阻断。
+- 文件所有权默认值：`generatedFiles`（`EmberGenerated/**`，8 个字体副本）与 `seededFiles`（`EmberSceneMapping` / `EmberDebugConfig` / `EmberPerformanceConfig`）默认**保留本地、不提示、不阻断**；`template.json` 没声明时按这套约定兜底。此前一次升级里 15 个残余冲突中的 11 个因此变成零询问。
+- 计划失效与重新校验：预览计划绑定 stat 级指纹（受管五根 + 部署记录 + 基线副本的「路径 → 长度:写入时间」）与版本/hash；窗口的 `ProjectChangeToken` 只在真实项目变化时递增，**聚焦、进出播放模式不再让计划失效**。失效后禁用「应用增量更新」并显示首个变化，可重新预览或重新校验；提交期的字节级 guard 仍是最终权威，过期照旧拒绝（EMB-2107，并明确「已写入 0 个文件」）。
+- 封存结构检查（防复发）：`Bump` 时写 `Templates~/<id>/seal-manifest.json`，下一次封存对比路径集合与 GUID；补丁位出现结构变化、且没有覆盖本版本的迁移声明（`template.json.migrations`）时阻断（EMB-2113，提示「改 minor 或声明迁移」）。首份清单只生成不比对，内容变化照常放行；父级同步路径不写清单，下一次手动 Bump 照样能对比。
+- 兼容性（重要）：**不改 hash 语义**——`hashVersion` 仍为 1，已封存的旧值与旧基线永久可验；`schemaVersion` 仍为 2；`template.json` 只新增可选 `migrations` / `generatedFiles` / `seededFiles`（旧框架读到时忽略，因为树 hash 只覆盖 `Assets`）。消费项目无需回滚：已有基线在下次部署/升级时才补 `baseline.json`，旧框架看到它也只当作无关文件。基线压缩、v2 内容探测、迁移器、用户文件合并属 0.33，不在本版。
+- 八个模板框架兼容声明统一为 **0.32.0**（只改声明：base 0.13.7、ui-game 0.3.8、hidden-object 0.1.6、lane-defense-2d 0.2.6、platformer-2d 0.14.6、source3d-2p5d 0.7.8、topdown-2d 0.2.6、visual-novel 0.23.9）；内容版本与封存 hash 全部不变（`willChangeChildContent = false`）。声明更新不是 Bump，本版**不生成** `seal-manifest.json`；`template.json` 因新增三类声明字段而各多 71 字节。
+- 第三方依赖集与公共技能 bundle 不变。
+- 验证：见 `docs/dev/release-0.32.0.md`（本轮编译/域重载、八模板兼容可见性与相关 EditMode 用例的实际结果）。未做消费端检验（用户明确只需框架侧自检），未跑 Player 构建。
+
 ## [0.31.0] - 2026-12-11
 
 - 弹窗毛玻璃遮罩改为随面板过渡淡入淡出：透明度走遮罩自身 `CanvasGroup`（玻璃面 tint 与 shader 混合比例保持恒定），模糊强度经新增的可选接口 `IEUIBackdropBlurControl.BlurScale` 从 0 拉起并逐帧重抓，修掉打开/关闭时「清晰画面直接叠一张糊图」的硬切；时长取 `EUIManager.PopupMaskFadeDuration`（默认 0.18 秒）与页面过渡时长的较大者，置 0 恢复即时显隐，无动画页面同帧硬切。

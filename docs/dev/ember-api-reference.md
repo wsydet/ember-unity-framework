@@ -1894,6 +1894,29 @@ Player运行程序集不依赖Camera/Cinemachine；正式场景未配置适配�
 框架级 Skill 由包内生成 bundle 首次自动安装，后续继续独立更新。模板自有与继承 Skill 的目录、schema、最低版本和发布边界见
 [框架与模板 AI Skill](../../Packages/com.ember/Documentation~/maintenance/template-ai-skills.md)。
 
+### 模板升级诊断、基线与回执（0.32.0 起）
+
+`Ember.Core.Editor.EmberProjectSetup` 的只读诊断入口（不改任何文件，差异带期望/实际 hash、`hashVersion` 和首个可定位差异）：
+
+| API | 用途 |
+|---|---|
+| `DiagnoseTemplateBaseline(templateId)` | 诊断已部署基线：差异列表、是否可修复、修复类型、清单状态 |
+| `DiagnoseTemplateSource(templateId)` | 诊断包内模板原稿；原稿只读，只给结论与下一步 |
+| `ExportTemplatePatchReport(plan, choices)` | 把补丁计划与用户选择导出为只读 JSON 报告 |
+
+显式写入口（都需要正式授权，写盘前后各自复核 hash）：
+
+| API | 用途 |
+|---|---|
+| `RepairTemplateDeploymentBaseline(templateId)` | 仅在能证明「只差行尾」时修复基线，写备份与 `baseline-repair.json` 回执 |
+| `TranscribeTemplateDeploymentBaseline(templateId)` | legacy 基线转写清单：只写 `baseline.json` 与 `.gitattributes`，Assets 指纹不变 |
+| `InspectTemplateSealStructure(templateId, field)` | 只读预检「若按此字段封存会不会被 EMB-2113 阻断」 |
+
+诊断码 EMB-2101~2113 定义在 `Ember.Core.Editor.EmberTemplateDiagnosticCodes`，稳定可被脚本/Skill 匹配；清单模型是 public 的
+`EmberTemplateBaselineManifest`，捕获/校验/读写实现 `EmberTemplateBaseline` 与回执 `EmberTemplateUpgradeReceipts` 留在包内
+internal（`baseline.json` 是可重建缓存，`seal-manifest.json` 复用同一模型），回执落在 `.utmp/ember-upgrade/<时间戳>/`。字段与规则见
+`docs/dev/release-0.32.0.md` 与 [模板升级系统](template-upgrade-system.md)。
+
 ### EUI 自动重新生成（0.13.0 起）
 
 `Ember.UIExtension.Editor.EUIBindingCodeGenUtility.TryRegenerateCode(EUIBinding binding, out string error)`

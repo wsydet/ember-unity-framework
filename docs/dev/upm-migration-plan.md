@@ -2,7 +2,7 @@
 
 发布候选和证据复用按[发布耗时与影响矩阵](../../Packages/com.ember/Documentation~/maintenance/release-efficiency.md)执行。模板维护优先[项目中心无模态协议](../../Packages/com.ember/Documentation~/maintenance/project-operations.md)与公共`ember-template-version`，不固定七模板重封；先查已成功操作，分清文件提交、导入、编译和清理。此维护约定不改变下方各历史版本事实。
 
-当前源码版本为 Ember **0.31.0**，弹窗毛玻璃遮罩随面板过渡淡入淡出（模糊强度从 0 拉起），时间源收口为世界时间 `Time.deltaTime` / 逻辑时间 `EmberTimeManager.DeltaTime`（`unscaledDeltaTime × TimeScale`，独立于 `Time.timeScale`）/ 真实时间 unscaled；visual-novel 升到 0.23.9（四个阅读弹窗 0.18s/0.15s 过渡、叙事改走世界时间），其余模板内容版本不变，八模板兼容声明统一为 0.31.0。第三方依赖与公共技能 bundle 不变。详见 [0.31.0 发布说明](release-0.31.0.md)。正式发布身份以origin/main与annotated v0.31.0 peeled commit一致为准，准备候选不等于已推送。
+当前源码版本为 Ember **0.32.0**，模板升级链路补上「可诊断」：稳定诊断码 EMB-2101~2113 与只读诊断 API，部署基线写入 `baseline.json`（逐文件 hash/guid/size + treeHash，按可重建缓存处理）并让基线目录自带 `.gitattributes`，升级回执写到 `.utmp/ember-upgrade/`；身份漂移与字体/配置类文件默认保留本地、不再提示；计划失效只跟随真实项目变化；Bump 写 `seal-manifest.json` 并在补丁位结构变化无迁移声明时阻断。hash 语义未变（`hashVersion` 仍 1、`schemaVersion` 仍 2），消费项目可回退；八模板兼容声明统一为 0.32.0，内容版本与封存 hash 不变。第三方依赖与公共技能 bundle 不变。详见 [0.32.0 发布说明](release-0.32.0.md)。正式发布身份以origin/main与annotated v0.32.0 peeled commit一致为准，准备候选不等于已推送。
 
 > 2026-10-15：框架 **0.19.2** 文档补丁：模板保存与 Bump 必须通过项目中心，禁止直接修改快照及 metadata 代替正式操作。模板、运行时代码、公共技能及依赖不变。见[0.19.2 发布说明](release-0.19.2.md)。
 
