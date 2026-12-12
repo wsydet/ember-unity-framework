@@ -38,7 +38,7 @@
 | [.agents/skills/ember-package-scan/SKILL.md](../../.agents/skills/ember-package-scan/SKILL.md) | 更新 | 修正工作区路径、现状或执行说明；保留对应 Skill 的职责边界 |
 | [.agents/skills/ember-plugin-migrate/SKILL.md](../../.agents/skills/ember-plugin-migrate/SKILL.md) | 更新 | 修正工作区路径、现状或执行说明；保留对应 Skill 的职责边界 |
 | [.agents/skills/ember-region-organizer/SKILL.md](../../.agents/skills/ember-region-organizer/SKILL.md) | 保留 | 核对后保留；现有约定有效，或属于第三方/许可/历史资料 |
-| [.agents/skills/ember-solution-design/SKILL.md](../../.agents/skills/ember-solution-design/SKILL.md) | 更新 | 修正工作区路径、现状或执行说明；保留对应 Skill 的职责边界 |
+| [.agents/skills/ember-dev-workflow/SKILL.md](../../.agents/skills/ember-dev-workflow/SKILL.md) | 更新 | 修正工作区路径、现状或执行说明；保留对应 Skill 的职责边界 |
 | `.agents/skills/template-skill/SKILL.md` | 删除 | 只有 TODO 的空白占位；编写指南保留示例结构 |
 | `.claude/agents/template-agent.md` | 删除 | 只有 TODO 的未配置 Agent，占位内容无可执行用途 |
 | [.githooks/README.md](../../.githooks/README.md) | 保留 | 核对后保留；现有约定有效，或属于第三方/许可/历史资料 |

@@ -16,6 +16,7 @@
 | 兜底 | 子智能体 → 新对话/线程 → 手动任务文本；不降级为简化模式 |
 | 记录 | 阶段 / 子智能体名称/ID / 轮次 / 输入修订 / 结果 / 下一步；删除 threadId、hostId、cursor |
 | 分发 | 技能源与 catalog 描述已改；`AISkills~` 已由脚本从 `91c24dfaf` 重建并通过 `-Check`；消费项目需发布并更新技能 |
+| 改名 | 用户确认把技能 id 由 `ember-solution-design` 改为 `ember-dev-workflow`（显示名仍为“Ember AI 开发工作流”）；目录、catalog、安装入口与全部现行文案同步，旧 id 弃用；消费项目更新技能后需手动删除旧目录，安装器不清理不在 catalog 中的目录 |
 
 本轮改动：`SKILL.md`、`agents/openai.yaml`、`.agents/skills/catalog.json`、`ai-workflow.md`、`ai-handoff-template.md`、`glossary.md`、`ai-skills.md`、`template-ai-skills.md`、`AGENTS.md`、`CLAUDE.md`、`EmberProjectRulesSync.cs`（第 2 批内嵌规则文案）、`CHANGELOG.md`（`[Unreleased]` 条目）、`AISkills~`（由脚本从 `91c24dfaf` 重建）、本记录。
 
@@ -54,7 +55,7 @@
 | ID | 验收标准 | 实现位置与本轮结论 |
 | --- | --- | --- |
 | AC01 | 所有模板及未部署模板的新项目可发现公共流程 | [公共规范](../../Packages/com.ember/Documentation~/maintenance/ai-workflow.md)、包 README、开发仓库 AGENTS/CLAUDE，以及既有规则同步器入口；消费端临时目录测试通过 |
-| AC02 | 复用现有技能，不新增重复入口；调用并说明需求即启动流程 | [原技能源](../../.agents/skills/ember-solution-design/SKILL.md)与原 catalog ID；仍为 11 项公共技能，文件头和技能校验通过 |
+| AC02 | 复用现有技能，不新增重复入口；调用并说明需求即启动流程 | [原技能源](../../.agents/skills/ember-dev-workflow/SKILL.md)与原 catalog ID；仍为 11 项公共技能，文件头和技能校验通过 |
 | AC03 | 入口负责需求，集中临时文档与三个提示词 | 规范与技能要求 `.utmp/ember-workflow/<task-id>/`，需求交接时生成方案、实施、验收提示词；模板提供每阶段职责与前置条件 |
 | AC04 | 接手核对真实基线、需求变更与已有授权 | [交接模板](../../Packages/com.ember/Documentation~/maintenance/ai-handoff-template.md)包含身份、需求/AC、授权、实际变化、证据与返工记录；未决事项不转为已确认 |
 | AC05 | 独立验收后回入口，归档成功才清理 | 规范与技能规定核对验收后工作区、承接正式资料及证据、标记完成、验证精确路径后清理；失败/待验证时保留任务材料 |

@@ -15,7 +15,7 @@
 | [ember-odin-inspector](../../.agents/skills/ember-odin-inspector/SKILL.md) | 指定脚本或目录，检查和优化 Odin 面板 |
 | [ember-odin-capture-style](../../.agents/skills/ember-odin-capture-style/SKILL.md) | 从满意的面板提取写法到 Odin 规范 |
 | [ember-region-organizer](../../.agents/skills/ember-region-organizer/SKILL.md) | 按项目约定整理 C# region |
-| [ember-solution-design](../../.agents/skills/ember-solution-design/SKILL.md) | 先讨论方案；保留已有实施授权，不重复确认 |
+| [ember-dev-workflow](../../.agents/skills/ember-dev-workflow/SKILL.md) | 按工程量推荐完整/简化模式；保留已有授权，不重复确认 |
 | [ember-eui-build](../../.agents/skills/ember-eui-build/SKILL.md) | 使用 UI 开发中心制作 EUI Prefab、生成真实绑定并完成用户逻辑；可通过 UPM Manager 安装到消费项目 |
 
 消费项目的公共技能安装、更新、兼容要求与备份恢复见 [AI Skill 独立更新](../../Packages/com.ember/Documentation~/maintenance/ai-skills.md)。当前公共 catalog 有11项；v0.13.1的9项、v0.14.7的10项仅是历史数量。ember-plugin-migrate 和 ember-release-framework 为开发专用，不在该安装清单中。空白 template-skill 不发布。

@@ -1,5 +1,5 @@
 ---
-name: ember-solution-design
+name: ember-dev-workflow
 description: >-
   Ember AI 开发工作流。根据工程量推荐完整模式（主对话调度隔离子智能体分阶段执行）或简化模式（当前对话完成），由用户选择；主对话统一派发、返工、验收与归档，支持消费端验收和已有任务接续。
 ---

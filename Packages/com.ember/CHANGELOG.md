@@ -2,11 +2,12 @@
 
 ## [Unreleased]
 
-- 公共开发工作流完整模式改为**主对话在当前会话调度隔离子智能体分阶段**：`ember-solution-design` 的描述、模式表、授权语句与派发/等待/返工/恢复规则改为以子智能体为默认实现，不再要求 `create_thread`、`wait_threads`、`read_thread`、`threadId`、`hostId`、`cursor` 等客户端专有对话 API。
+- 公共开发工作流完整模式改为**主对话在当前会话调度隔离子智能体分阶段**：`ember-dev-workflow`（原 `ember-solution-design`）的描述、模式表、授权语句与派发/等待/返工/恢复规则改为以子智能体为默认实现，不再要求 `create_thread`、`wait_threads`、`read_thread`、`threadId`、`hostId`、`cursor` 等客户端专有对话 API。
 - 新增隔离与串行约束：子智能体共享同一工作区、Git 和 Unity 工程，不并行修改同一文件或共享记录，编译、测试、场景和资产操作串行安排，同一基线不并行实施与验收；子智能体只回交最终结果，读不到过程，须回交文件索引与证据并用消息追问。
 - 兜底顺序改为“隔离子智能体 → 客户端新对话/线程 → 手动任务文本”，不因缺工具降级为简化模式；选择完整模式即授权在当前会话派生阶段子智能体及发送任务消息。
 - 交接模板阶段身份由 threadId/hostId/cursor 改为子智能体名称/ID、派发轮次与最近接收结果，`prompts/` 改称阶段任务文本；`ai-workflow.md`、`glossary.md`、`ai-skills.md`、`template-ai-skills.md`、根 `AGENTS.md`/`CLAUDE.md` 与 `EmberProjectRulesSync` 内嵌规则文案同步。消费项目下次升级并更新技能后生效。
-- 公共技能 bundle `AISkills~` 由技能源重建（`sourceCommit` 见 `bundle.json`）；`ember-solution-design` 的 `minimumFrameworkVersion` 保持 0.25.1。
+- 公共技能 bundle `AISkills~` 由技能源重建（`sourceCommit` 见 `bundle.json`）；`ember-dev-workflow` 的 `minimumFrameworkVersion` 保持 0.25.1。
+- 技能 id 由 `ember-solution-design` 改名为 `ember-dev-workflow`（显示名仍为“Ember AI 开发工作流”），目录、catalog 与安装入口同步；旧 id 弃用，消费项目更新技能后应手动删除旧的 `ember-solution-design` 目录，安装器不清理不在 catalog 中的目录。
 - 验证：技能头 70 项 0 错误、catalog 14 项 ID 唯一；`EmberProjectRulesSyncEditTests` EditMode 20/20；Unity MCP 编译与域重载完成、Console 0 error/warning；`build-ai-skill-bundle.ps1 -Check` 通过。未做全量测试、PlayMode 与真实端到端派发验收。
 
 ## [0.32.1] - 2026-12-12
