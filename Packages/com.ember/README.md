@@ -7,11 +7,11 @@ Ember 是以单个 UPM 包交付的 Unity 游戏框架，包含事件、资源�
 
 ## 安装
 
-当前源码版本为 Ember **0.32.0**，模板升级链路改为「可诊断」：稳定诊断码 EMB-2101~2113 与只读诊断 API（错误带期望/实际 hash、`hashVersion` 与首个差异）、部署基线逐文件清单 `baseline.json`（可重建缓存）、升级回执、身份漂移与字体/配置类文件默认保留本地、计划失效只跟随真实项目变化、Bump 写 `seal-manifest.json` 并阻断未声明的结构变化。hash 语义未改（`hashVersion` 仍 1、`schemaVersion` 仍 2），消费项目可回退。八个模板的框架兼容声明统一为 0.32.0，内容版本与封存 hash 不变（base 0.13.7、ui-game 0.3.8、hidden-object 0.1.6、lane-defense-2d 0.2.6、platformer-2d 0.14.6、source3d-2p5d 0.7.8、topdown-2d 0.2.6、visual-novel 0.23.9），第三方依赖与技能 bundle 不变。正式发布身份以origin/main与annotated v0.32.0的peeled commit一致为准，准备候选不等于已推送；详见[0.32.0发布说明](../../docs/dev/release-0.32.0.md)。消费升级由项目作者另行安排。
+当前源码版本为 Ember **0.32.1**：修复规则地形（`EmberTerrainTile`）临时渲染 Sprite 的生命周期缺陷——`OnDisable` 不再销毁已交给 Tilemap 的引用、`Configure` 不再清空缓存，唯一释放点收口到编辑器脚本重载边界并在同一事务内立即刷新，运行时永不释放；此前“按单个 Tile 资源整批透明、Console 无任何报错、换一次 Play 换一批房间”的静默失效不再发生。新增权威契约页 `Documentation~/maintenance/terrain-cache-lifecycle.md`。公开 API、hash 语义、模板内容与封存 hash、第三方依赖与技能 bundle 均不变（八模板兼容声明仍为 0.32.0，patch 位继续有效）。正式发布身份以 origin/main 与 annotated `v0.32.1` 的 peeled commit 一致为准，准备候选不等于已推送；详见[0.32.1 发布说明](../../docs/dev/release-0.32.1.md)。消费升级由项目作者另行安排。
 
 ```json
 {
-  "com.ember": "https://github.com/wsydet/ember-unity-framework.git?path=/Packages/com.ember#v0.32.0"
+  "com.ember": "https://github.com/wsydet/ember-unity-framework.git?path=/Packages/com.ember#v0.32.1"
 }
 ```
 
@@ -24,7 +24,7 @@ UniRx 从 OpenUPM 解析，消费项目需配置 `com.neuecc` scope。Unity Regi
 
 Rainbow 两包、Console Pro、InputDeviceDetector、Feel 也已确定纳入团队第三方交付，统一存放于私有 `ember-thirdparty-upm`，不内嵌到本包。可选包可通过 UPM Manager 按需安装；升级本包不会自动同步所有第三方依赖，详见开发仓库的包清单与交付维护文档。
 
-完整工程的依赖见随包 [消费端依赖声明](Dependencies~/README.md) 与 [0.32.0 manifest](Dependencies~/manifest-0.32.0.json)。本版第三方依赖保持不变；已有项目通过 UPM Manager 升级。模板升级诊断与基线清单的验证边界见 [0.32.0 发布说明](../../docs/dev/release-0.32.0.md)。
+完整工程的依赖见随包 [消费端依赖声明](Dependencies~/README.md) 与 [0.32.1 manifest](Dependencies~/manifest-0.32.1.json)。本版第三方依赖保持不变；已有项目通过 UPM Manager 升级。规则地形临时 Sprite 的契约与支持边界见 [0.32.1 发布说明](../../docs/dev/release-0.32.1.md)。
 
 0.21.5 正式发布后，已有 platformer-2d 0.11.1 项目需先通过 UPM Manager 更新框架，再对0.11.2进行模板三方补丁预览，保护定制。包升级不会自动修复已部署的 Player/Entity 源码，详见[本版准备说明](../../docs/dev/release-0.21.5.md)。
 

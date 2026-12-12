@@ -1,14 +1,14 @@
 # Ember 消费端依赖声明
 
-本版依赖示例为[manifest-0.32.0.json](manifest-0.32.0.json)，第三方版本沿用0.30.4。以下带旧版本号的说明保留其历史含义。
+本版依赖示例为[manifest-0.32.1.json](manifest-0.32.1.json)，第三方版本沿用0.30.4。以下带旧版本号的说明保留其历史含义。
 
-当前源码版本为 Ember **0.32.0**，模板升级链路改为「可诊断」：稳定诊断码 EMB-2101~2113 与只读诊断 API、部署基线逐文件清单 `baseline.json`（可重建缓存）、升级回执、身份漂移与字体/配置类文件默认保留本地、计划失效只跟随真实项目变化、Bump 写 `seal-manifest.json` 并阻断未声明的结构变化；hash 语义未改（`hashVersion` 仍 1、`schemaVersion` 仍 2），消费项目可回退。八模板兼容声明统一为 0.32.0（内容版本与封存 hash 不变），第三方依赖与技能 bundle 不变。详见 [0.32.0 发布说明](../../../docs/dev/release-0.32.0.md)。正式发布身份以origin/main与annotated v0.32.0 peeled commit一致为准，准备候选不等于已推送。
+当前源码版本为 Ember **0.32.1**：修复规则地形（`EmberTerrainTile`）临时渲染 Sprite 的生命周期缺陷（`OnDisable`/`Configure` 不再销毁已交付引用，唯一释放点收口到编辑器脚本重载边界并同事务刷新，运行时永不释放）；公开 API、hash 语义、模板内容与封存 hash、第三方依赖与技能 bundle 不变（八模板兼容声明仍为 0.32.0）。详见 [0.32.1 发布说明](../../../docs/dev/release-0.32.1.md)。正式发布身份以origin/main与annotated v0.32.1 peeled commit一致为准，准备候选不等于已推送。
 
 ## 清单范围
 
-0.32.0 完整 manifest（除框架自身 tag 外依赖与 0.30.4 相同）包含 57 项直接依赖，按需选用，不代表每个消费项目都需要全部开发工具。Odin、Feel、UniRx 分别使用 `odin-v4.0.3`、`feel-v5.4.1`、`unirx-v7.1.1`；其他三方包保留原标签，可选 Unity MCP 固定到官方 v10.3.0 标签。Collections 6.5.0及其余Unity/OpenUPM和内置模块版本不变，间接依赖由 UPM 解析；本清单不是跨 Unity 版本的 lock。
+0.32.1 完整 manifest（除框架自身 tag 外依赖与 0.30.4 相同）包含 57 项直接依赖，按需选用，不代表每个消费项目都需要全部开发工具。Odin、Feel、UniRx 分别使用 `odin-v4.0.3`、`feel-v5.4.1`、`unirx-v7.1.1`；其他三方包保留原标签，可选 Unity MCP 固定到官方 v10.3.0 标签。Collections 6.5.0及其余Unity/OpenUPM和内置模块版本不变，间接依赖由 UPM 解析；本清单不是跨 Unity 版本的 lock。
 
-本版清单：[release-0.32.0.json](release-0.32.0.json)、[manifest-0.32.0.json](manifest-0.32.0.json)。接入与验收边界见[发布说明](../../../docs/dev/release-0.32.0.md)。以下带旧版本号的流程记录保留其历史含义。
+本版清单：[release-0.32.1.json](release-0.32.1.json)、[manifest-0.32.1.json](manifest-0.32.1.json)。接入与验收边界见[发布说明](../../../docs/dev/release-0.32.1.md)。以下带旧版本号的流程记录保留其历史含义。
 
 ## 已有消费项目升级
 

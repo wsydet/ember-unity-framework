@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.32.1] - 2026-12-12
+
+- 修复规则地形（`EmberTerrainTile`）临时渲染 Sprite 的生命周期缺陷：`OnDisable` 不再销毁已交给 Tilemap 的 Sprite、`Configure` 不再清空缓存，唯一释放点收口到编辑器 `AssemblyReloadEvents.beforeAssemblyReload`，并在同一回调内立即排队刷新；运行时永不释放，`OnEnable` 的急切预热改为 `GetTileData` 惰性创建。此前“按单个 Tile 资源整批透明、Console 无任何报错、换一次 Play 换一批房间”的静默失效不再发生。
+- 新增内部 `ReleaseAllRenderSprites()` / `PruneDestroyedRenderSprites()` / `TempRenderSpriteCount` 与 `InternalsVisibleTo`（Editor / Tests / PlayModeTests），不新增公开 API；运行时 `EmberTerrainRuntimeLifecycle` 仅补契约注释，逻辑不变。
+- 新增权威契约页 `Documentation~/maintenance/terrain-cache-lifecycle.md`（安全释放点、受保证/不受保证矩阵、`Configure` 与草稿语义、内存上界、复现与验证方法）；`terrain-cache-b02.md` / `b03.md` 各加现行契约指针，历史验收结论不改写。
+- 新增 PlayMode 定向用例（play 分支不销毁、释放后须刷新才恢复、`sceneLoaded` 处理器回归）与 EditMode 契约用例（禁用/启用不销毁、释放必须有刷新跟随、N 轮计数有界、`Configure` 不销毁已铺格）。
+- 模板内容、封存 hash 与框架兼容声明不变（0.32.0 模板在 patch 位继续有效）；第三方依赖与公共技能 bundle 不变。
+- 验证：EditMode 契约 4/4、铺设/几何回归 7/7、PlayMode 3/3；3 轮真实编译+域重载与 3 次 Enter Play 后 6 格 `GetSprite` 全部非空且为新对象、临时 Sprite 计数无累积；P4 实测 `UnloadUnusedAssets` 前后 8→8；P6 实测编辑期 additive 加载会触发 `sceneLoaded`；Console 0 error/warning。未做 Player/Windows 构建与消费端复验（用户承接）。
+
 ## [0.32.0] - 2026-12-12
 
 - 新增稳定诊断码 **EMB-2101~2113** 与只读诊断 API：`EmberProjectSetup.DiagnoseTemplateBaseline` / `DiagnoseTemplateSource` / `ExportTemplatePatchReport`。模板或基线不一致时不再只有一句「hash 不符」，错误与诊断都带期望 hash、实际 hash、`hashVersion` 和首个可定位差异（含期望/实际 GUID）。基线被 Git 检出转换改坏行尾这类情况，现在能先证明「只差行尾」再动手，并在备份 + 回执的前提下自愈；证明不了就明确拒绝。
