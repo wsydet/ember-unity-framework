@@ -18,7 +18,7 @@ namespace Ember.Basic.Editor
     public class ScriptFinderEditor : EmberEditorWindow
     {
         private const string TAG = LogTags.EmberBasic + "." + nameof(ScriptFinderEditor);
-        protected override string MenuPath => "Ember/Tool/脚本查找";
+        protected override string MenuPath => "Ember/场景/脚本查找";
         protected override string WindowTitle => "Script Finder";
         protected override Vector2 WindowSize => new(500, 600);
 
@@ -29,7 +29,7 @@ namespace Ember.Basic.Editor
 
         // ======== 菜单 ========
 
-        [MenuItem("Ember/Tool/脚本查找", false, 130)]
+        [MenuItem("Ember/场景/脚本查找", false, 130)]
         public static void ShowWindow()
         {
             var win = GetWindow<ScriptFinderEditor>();

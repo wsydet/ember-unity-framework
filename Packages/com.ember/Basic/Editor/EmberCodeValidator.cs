@@ -49,7 +49,7 @@ namespace Ember.Basic.Editor
             CompilationPipeline.compilationFinished += OnCompilationFinished;
         }
 
-        [MenuItem("Ember/Tool/校验代码规范", false, 350)]
+        [MenuItem("Ember/Diagnostics/校验代码规范", false, 350)]
         public static void ManualValidate()
         {
             ValidateAllScripts(interactive: true);

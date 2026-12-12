@@ -1,6 +1,6 @@
 # Ember 文档索引
 
-当前框架发布：[0.25.0](dev/release-0.25.0.md)：可组合扩展、FSM/关卡工具门禁、房间图适配，以及 topdown-2d、lane-defense-2d 基础模板；七个模板均已封存。
+当前框架发布：[0.33.0](dev/release-0.33.0.md)：编辑器工具归属与临时工具规范、`CONTEXT`/分类菜单迁移、置灰入口退役、菜单归属校验器，以及 visual-novel 0.23.10。
 
 平台模板说明见[玩家文档（只读已保存快照）](../Packages/com.ember/Templates~/platformer-2d/Assets/Game/Documentation/platformer-2d/README.md)，R12 进度、实际验证与未执行项见[交付记录](dev/platformer-delivery.md)。模板文档只适用于所属模板及合法派生；下列发布记录保留历史版本语义，不代替当前工作区或消费部署状态。
 
@@ -22,6 +22,7 @@ visual-novel 0.18.2 选择关联标记与概览标色随 [框架 0.17.3](dev/rel
 | [项目规则](../CLAUDE.md) | 架构、编码、Unity 验证与模板维护约束 |
 | [所有模板通用的测试与 MCP 规则](../Packages/com.ember/Documentation~/maintenance/unity-validation.md) | 部分测试、全量/长时间测试授权、每隔 30 秒重连最多 10 次；消费项目入口见[包说明](../Packages/com.ember/README.md#消费项目公共规则所有模板) |
 | [业务代码与资源目录规范](../Packages/com.ember/Documentation~/maintenance/business-directory-layout.md) | Game/Module、Game/UI/Runtime/Module、GameResource 的模块归属；Runtime 必需，UI 必须通过 UI 中心生成；专用 Atlas 与 Common 规则 |
+| [编辑器工具归属与临时工具](../Packages/com.ember/Documentation~/maintenance/tool-placement.md) | 菜单根 `Ember/…` 或 `<项目名>/…`、系统菜单归属层、退役四删、临时工具位置与菜单归属校验器 |
 | [UI 开发参考](user/UI开发参考.md) | 页面、Item、Binding、状态路由和代码生成 |
 | [Package 清单](user/package-inventory.md) | 实际依赖、来源与版本 |
 | [API 速查](dev/ember-api-reference.md) | 常用类型、签名、路径和限制 |

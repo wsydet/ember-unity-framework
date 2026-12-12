@@ -17,7 +17,7 @@ namespace Ember.Basic.Editor
     public class ShadowGeneratorTool : EmberEditorWindow
     {
         private const string TAG = LogTags.EmberBasic + "." + nameof(ShadowGeneratorTool);
-        protected override string MenuPath => "Ember/Tool/2D 阴影生成器";
+        protected override string MenuPath => "Ember/场景/2D 阴影生成器";
         protected override string WindowTitle => "Shadow Generator";
         protected override Vector2 WindowSize => new(500, 650);
 
@@ -36,7 +36,7 @@ namespace Ember.Basic.Editor
 
         // ======== 菜单 ========
 
-        [MenuItem("Ember/Tool/2D 阴影生成器", false, 170)]
+        [MenuItem("Ember/场景/2D 阴影生成器", false, 170)]
         public static void ShowWindow()
         {
             var win = GetWindow<ShadowGeneratorTool>();

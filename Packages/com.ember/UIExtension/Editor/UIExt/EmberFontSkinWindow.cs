@@ -328,7 +328,7 @@ namespace Ember.UIExtension.Editor
 
         // --------------------------------------------------------
         #region 外部方法
-        [MenuItem("Ember/Tool/字体皮肤", false, 111)]
+        [MenuItem("Ember/UI/字体皮肤", false, 111)]
         public static void ShowWindow()
         {
             var window = GetWindow<EmberFontSkinWindow>("字体皮肤");

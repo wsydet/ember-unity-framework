@@ -23,7 +23,7 @@ namespace Ember.Basic.Editor
     /// </summary>
     public class ConsoleLogExporter : EmberEditorWindow
     {
-        protected override string MenuPath => "Ember/Tool/控制台日志导出";
+        protected override string MenuPath => "Ember/Diagnostics/控制台日志导出";
         protected override string WindowTitle => "Console Log Exporter";
         protected override Vector2 WindowSize => new(600, 700);
         protected override string WindowVersion => "v1.0";
@@ -49,7 +49,7 @@ namespace Ember.Basic.Editor
             public DateTime Time;
         }
 
-        [MenuItem("Ember/Tool/控制台日志导出", false, 200)]
+        [MenuItem("Ember/Diagnostics/控制台日志导出", false, 200)]
         public static void ShowWindow()
         {
             var win = GetWindow<ConsoleLogExporter>();
@@ -57,7 +57,7 @@ namespace Ember.Basic.Editor
             win.Show();
         }
 
-        [MenuItem("Ember/Tool/导出最近 100 条日志到桌面", false, 210)]
+        [MenuItem("Ember/Diagnostics/导出最近 100 条日志到桌面", false, 210)]
         public static void QuickExport()
         {
             var lang = EmberEditorWindow.GlobalLang;

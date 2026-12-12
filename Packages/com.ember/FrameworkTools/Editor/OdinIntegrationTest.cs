@@ -1,7 +1,7 @@
 ﻿// ------------------------------------------------------------------------------
 // Odin Integration Test — 验证 Odin Inspector 集成状态
 //
-// 在 Unity 菜单栏点击：Ember > Test > Run Odin Integration Test
+// 在 Unity 菜单栏点击：Ember > Diagnostics > Odin 集成自检
 // 或在 Console 中查看自动检测结果。
 // ------------------------------------------------------------------------------
 
@@ -46,7 +46,7 @@ namespace Ember.Editor
             "Sirenix.Utilities.TypeExtensions"
         };
 
-        [MenuItem("Ember/Test/Run Odin Integration Test")]
+        [MenuItem("Ember/Diagnostics/Odin 集成自检")]
         public static void RunTest()
         {
             EmberDebug.Log(TAG, "========== Odin Integration Test Start ==========");

@@ -328,7 +328,7 @@ namespace Ember.Basic.Editor
         /// <summary>
         /// 手动刷新编辑器标题。
         /// </summary>
-        [MenuItem("Ember/Tool/刷新编辑器标题", priority = 390)]
+        [MenuItem("Ember/维护/刷新编辑器标题", priority = 390)]
         private static void RefreshTitleByMenu()
         {
             UpdateContext(); Snapshot.Tick(true);

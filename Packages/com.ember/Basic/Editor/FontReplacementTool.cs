@@ -18,7 +18,7 @@ namespace Ember.Basic.Editor
     /// </summary>
     public class FontReplacementTool : EmberEditorWindow
     {
-        protected override string MenuPath => "Ember/Tool/UI 综合管理工具";
+        protected override string MenuPath => "Ember/UI/UI 综合管理工具";
         protected override string WindowTitle => "UI Toolkit";
         protected override Vector2 WindowSize => new(400, 600);
         protected override string WindowVersion => "v2.1";
@@ -31,7 +31,7 @@ namespace Ember.Basic.Editor
 
         // ======== 菜单入口 ========
 
-        [MenuItem("Ember/Tool/UI 综合管理工具", false, 110)]
+        [MenuItem("Ember/UI/UI 综合管理工具", false, 110)]
         public static void ShowWindow()
         {
             var win = GetWindow<FontReplacementTool>();

@@ -169,3 +169,4 @@ public class ExampleManager : MonoBehaviour
 - 框架层每个模块有独立的 `.asmdef`，模块间通过引用链接
 - 业务层 `.asmdef` 只能引用框架层，不能反向
 - 编辑器代码放在独立的 `Editor` 程序集中
+- 编辑器工具的菜单根（`Ember/…` 或 `<项目名>/…`）、临时工具位置和退役规则见[编辑器工具归属与临时工具](tool-placement.md)

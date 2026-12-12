@@ -2086,7 +2086,7 @@ Editor 通过 `EmberLocalizationSource` 注册源表、语言列、源语言与�
 `SetFontSkin(0, defaultSlotId)` 跟随全局，`SetFontSkin(-1, defaultSlotId)` 固定当前 Font Asset。
 `ApplyFontSkin()` 只更新字体和匹配材质，不修改 Key 或布局；缺失映射保留原字体并返回 false。
 
-编辑器入口 `Ember/Tool/字体皮肤` 管理配置、生成项目枚举和切换默认皮肤，
+编辑器入口 `Ember/UI/字体皮肤` 管理配置、生成项目枚举和切换默认皮肤，
 `EmberFontSkinMigration.ConvertPrefabs` 迁移项目 UI 并由 EUI 中心重新生成绑定。
 详见 [字体皮肤](../../Packages/com.ember/Documentation~/manual/font-skins.md)。
 

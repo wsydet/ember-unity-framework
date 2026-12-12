@@ -20,7 +20,7 @@ namespace Ember.Basic.Editor
     {
         private const string TAG = LogTags.EmberBasic + "." + nameof(SecondaryTextureBinderTool);
 
-        protected override string MenuPath => "Ember/Tool/次要纹理批量绑定";
+        protected override string MenuPath => "Ember/资源/次要纹理批量绑定";
         protected override string WindowTitle => "Secondary Texture Binder";
         protected override Vector2 WindowSize => new(550, 650);
         protected override string WindowVersion => "v2.0";
@@ -39,7 +39,7 @@ namespace Ember.Basic.Editor
 
         // ======== 菜单 ========
 
-        [MenuItem("Ember/Tool/次要纹理批量绑定", false, 250)]
+        [MenuItem("Ember/资源/次要纹理批量绑定", false, 250)]
         public static void ShowWindow()
         {
             var win = GetWindow<SecondaryTextureBinderTool>();

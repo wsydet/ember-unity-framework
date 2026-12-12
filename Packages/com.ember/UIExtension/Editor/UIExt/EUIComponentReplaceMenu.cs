@@ -111,8 +111,9 @@ namespace Ember.UIExtension.Editor
 
     /// <summary>
     /// 原生组件 Inspector 右上角三点菜单的「替换为增强组件」入口。
-    /// <c>[MenuItem("CONTEXT/原生类型/...")]</c> 会注册到该组件 Inspector 的
-    /// context menu（即三点菜单 + 右键菜单）。
+    /// <c>[MenuItem("CONTEXT/原生类型/Ember/...")]</c> 会注册到该组件 Inspector 的
+    /// context menu（即三点菜单 + 右键菜单）；<c>Ember</c> 层是工具归属层，见
+    /// <c>Documentation~/maintenance/tool-placement.md</c>。
     ///
     /// <para><b>重要：</b>菜单点击发生在 Inspector 的 GUI 事件处理期间，
     /// 此时直接 DestroyImmediate + AddComponent 修改组件列表，会导致 Unity 的
@@ -140,11 +141,11 @@ namespace Ember.UIExtension.Editor
 
         #region Button
 
-        [MenuItem("CONTEXT/Button/替换为 EUIButtonEx", true)]
+        [MenuItem("CONTEXT/Button/Ember/替换为 EUIButtonEx", true)]
         private static bool ReplaceButtonValidate(MenuCommand command)
             => EUIComponentReplaceUtility.CanReplace<Button, EUIButtonEx>(command.context);
 
-        [MenuItem("CONTEXT/Button/替换为 EUIButtonEx")]
+        [MenuItem("CONTEXT/Button/Ember/替换为 EUIButtonEx")]
         private static void ReplaceButton(MenuCommand command)
             => ReplaceDeferred<Button, EUIButtonEx>(command);
 
@@ -154,11 +155,11 @@ namespace Ember.UIExtension.Editor
 
         #region Toggle
 
-        [MenuItem("CONTEXT/Toggle/替换为 EUIToggleEx", true)]
+        [MenuItem("CONTEXT/Toggle/Ember/替换为 EUIToggleEx", true)]
         private static bool ReplaceToggleValidate(MenuCommand command)
             => EUIComponentReplaceUtility.CanReplace<Toggle, EUIToggleEx>(command.context);
 
-        [MenuItem("CONTEXT/Toggle/替换为 EUIToggleEx")]
+        [MenuItem("CONTEXT/Toggle/Ember/替换为 EUIToggleEx")]
         private static void ReplaceToggle(MenuCommand command)
             => ReplaceDeferred<Toggle, EUIToggleEx>(command);
 
@@ -168,19 +169,19 @@ namespace Ember.UIExtension.Editor
 
         #region Image
 
-        [MenuItem("CONTEXT/Image/替换为 EUIImageEx", true)]
+        [MenuItem("CONTEXT/Image/Ember/替换为 EUIImageEx", true)]
         private static bool ReplaceImageExValidate(MenuCommand command)
             => EUIComponentReplaceUtility.CanReplace<Image, EUIImageEx>(command.context);
 
-        [MenuItem("CONTEXT/Image/替换为 EUIImageEx")]
+        [MenuItem("CONTEXT/Image/Ember/替换为 EUIImageEx")]
         private static void ReplaceImageEx(MenuCommand command)
             => ReplaceDeferred<Image, EUIImageEx>(command);
 
-        [MenuItem("CONTEXT/Image/替换为 EUICircleImage", true)]
+        [MenuItem("CONTEXT/Image/Ember/替换为 EUICircleImage", true)]
         private static bool ReplaceCircleImageValidate(MenuCommand command)
             => EUIComponentReplaceUtility.CanReplace<Image, EUICircleImage>(command.context);
 
-        [MenuItem("CONTEXT/Image/替换为 EUICircleImage")]
+        [MenuItem("CONTEXT/Image/Ember/替换为 EUICircleImage")]
         private static void ReplaceCircleImage(MenuCommand command)
             => ReplaceDeferred<Image, EUICircleImage>(command);
 
@@ -190,11 +191,11 @@ namespace Ember.UIExtension.Editor
 
         #region TextMeshPro
 
-        [MenuItem("CONTEXT/TextMeshProUGUI/替换为 TMPEx（多语言文本）", true)]
+        [MenuItem("CONTEXT/TextMeshProUGUI/Ember/替换为 TMPEx（多语言文本）", true)]
         private static bool ReplaceTMPExValidate(MenuCommand command)
             => EUIComponentReplaceUtility.CanReplace<TextMeshProUGUI, TMPEx>(command.context);
 
-        [MenuItem("CONTEXT/TextMeshProUGUI/替换为 TMPEx（多语言文本）")]
+        [MenuItem("CONTEXT/TextMeshProUGUI/Ember/替换为 TMPEx（多语言文本）")]
         private static void ReplaceTMPEx(MenuCommand command)
             => ReplaceDeferred<TextMeshProUGUI, TMPEx>(command);
 
