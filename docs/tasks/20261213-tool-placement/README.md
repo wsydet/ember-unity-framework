@@ -5,7 +5,7 @@
 - 当前编辑模板：`visual-novel` 0.23.9（`Assets/Editor/EmberEditingTemplate.json`，contentHash `5a52117177d9be0df3f8b66db99b8963`）
 - 任务性质：框架公共规范 + 文档入口 + 临时工具字段 + 存量盘点（Phase 1）；`CONTEXT` 菜单迁移、退役删除与归属校验器（Phase 2）
 - 执行方式：简化模式（当前对话）；用户先授权 Phase 1，2026-12-13 追加授权 Phase 2
-- 当前状态：Phase 1、Phase 2 完成并通过本地编译与菜单注册/执行验证；T03/T05 已按追加授权完成；未保存模板、未提交（shell 无法写 `.git`，提交命令已交付用户）
+- 当前状态：Phase 1、Phase 2、T03/T05 完成；visual-novel 已保存并 Bump 0.23.10；8 个模板已声明框架 0.33.0；已提交 `790ed46df`、`91bc5be73`，annotated `v0.33.0` 已推送并核验
 - 正式记录：本文件；临时记录：`.utmp/ember-workflow/20261213-tool-placement/handoff.md`
 
 ## 1. 目标与范围
@@ -179,12 +179,12 @@
 - 排除 `EmberExcludedFolders`（Plugins/ThirdParty/TextMesh Pro/包内 UniTask）与 `ParentSnapshot~`、`AISkills~`、`Documentation~`、`Dependencies~`、`Roslyn~`；同一路径只报一次。
 - EditorPrefs `Ember.MenuPlacement.ValidateOnCompile` 控制自动扫描；关闭后手动入口仍可用。
 
-### 4.3 剩余待确认
+### 4.3 发布状态
 
-1. **模板保存**：T03 的 `Ember/视觉小说/…` 与 T05 波及的模板文档（`ReadingUILayoutProposal.md`）都只在 visual-novel 工作副本里，需项目中心保存后才进入模板；Bump/部署另需授权。
-2. **T06 来源**：需要“12+4”清单出处才能核对（用户已明确不考虑）。
-3. **Roslyn~ 清理**：代码已无引用，`Basic/Editor/Roslyn~` 的 DLL 仍在；本会话沙箱不能删除文件，待可删除时移除。
-4. **提交**：本会话 shell 无法写 `.git`（`index.lock` 权限拒绝），提交命令已交付用户；分支、推送、发布未执行。
+1. **模板保存与 Bump**：visual-novel 已保存（4 个差异、0 blocker，operation `65b1f0a2955245e3bb094ddbd0c2f2f0`）并 Bump 到 0.23.10（operation `2f9e8d66ffab47efb9076190e3765f5b`），封存 hash `14d603ce1bf0ba659b38bf54e34c1b32`。
+2. **框架声明**：8 个模板均声明 `frameworkVersion` 0.33.0；visual-novel 的父级同步用 `KeepChild` 解决了 1 处既有 `ConflictGuidMismatch`（`EmberFontSkins.asset`），内容未变。
+3. **发布**：提交 `790ed46df`（功能）与 `91bc5be73`（版本与声明），annotated `v0.33.0` 已推送；`git ls-remote` 核验 tag peeled commit 与 `refs/heads/main` 同为 `91bc5be73`。
+4. **T06**：按用户要求不再跟进“12+4”。
 
 ## 5. 验证
 
@@ -221,3 +221,11 @@
 - 已授权：Phase 1 文档与盘点；Phase 2 的 `CONTEXT` 迁移、T01 退役、T04 迁移、T05 菜单拆分、T03 模板入口改名、校验器新增与相关文档更新；Unity MCP 编译与菜单验证。
 - 未授权且未执行：模板保存/Bump/部署、提交/推送/tag/发布、消费端改动。
 
+
+## 8. 发布结果
+
+- 版本：com.ember 0.33.0；visual-novel 0.23.10；其余 7 个模板内容不变、兼容声明升 0.33.0。
+- 发布声明：`Dependencies~/release-0.33.0.json`、`manifest-0.33.0.json`；技能 14 项、bundle `56d393f4892452d566a77c7de73474b2a4caa420`。
+- 检查：共享二进制 PASS、字体配置 PASS、技能 bundle `Verified 14 bundled framework skills, 38 files`。
+- 远端：`refs/heads/main` = `91bc5be7368c3e8abf20b4b6388e4f6cdb0f7c0b`，`v0.33.0^{}` 同点。
+- 未验证：消费端升级、全量测试、PlayMode、Player 构建、CONTEXT 菜单真实点击。
