@@ -15,13 +15,13 @@
 | 可观测性 | 读不到中间过程，必须回交文件索引与证据，主对话用消息追问 |
 | 兜底 | 子智能体 → 新对话/线程 → 手动任务文本；不降级为简化模式 |
 | 记录 | 阶段 / 子智能体名称/ID / 轮次 / 输入修订 / 结果 / 下一步；删除 threadId、hostId、cursor |
-| 分发 | 技能源与 catalog 描述已改；`AISkills~` 待提交源后由脚本重建；消费项目需发布并更新技能 |
+| 分发 | 技能源与 catalog 描述已改；`AISkills~` 已由脚本从 `91c24dfaf` 重建并通过 `-Check`；消费项目需发布并更新技能 |
 
-本轮改动：`SKILL.md`、`agents/openai.yaml`、`.agents/skills/catalog.json`、`ai-workflow.md`、`ai-handoff-template.md`、`glossary.md`、`ai-skills.md`、`template-ai-skills.md`、`AGENTS.md`、`CLAUDE.md`、`EmberProjectRulesSync.cs`（第 2 批内嵌规则文案）、本记录。
+本轮改动：`SKILL.md`、`agents/openai.yaml`、`.agents/skills/catalog.json`、`ai-workflow.md`、`ai-handoff-template.md`、`glossary.md`、`ai-skills.md`、`template-ai-skills.md`、`AGENTS.md`、`CLAUDE.md`、`EmberProjectRulesSync.cs`（第 2 批内嵌规则文案）、`CHANGELOG.md`（`[Unreleased]` 条目）、`AISkills~`（由脚本从 `91c24dfaf` 重建）、本记录。
 
-未改：`AISkills~` 生成物（待提交源后重建）、CHANGELOG（留待发布时记录）、历史任务记录、`minimumFrameworkVersion`。当前停留在发布前夕：未提交、未打 tag、未重建 bundle。
+未改：历史任务记录、`minimumFrameworkVersion`、包版本与发布声明。已提交 `91c24dfaf`（源与文档）和 `40823efe3`（bundle）；当前停留在发布前夕：未升版本、未打 tag、未推送。
 
-验证：`scripts/check-skill-headers.py` 70 项 0 错误；catalog schema v1、14 项 ID 唯一；改动文件本地链接 69 条、仅 1 条既有坏链（`evidence/ai-workflow/rules-sync-tests.json`，`bb5ef9edb` 及历史均未入库）；`git diff --check` 通过。第 2 批经 MCP 实例 `ember-unity-framework@dfae45d36eab59e6` 请求 `refresh_unity`（`scope=scripts`、`compile=request`）：文案改动后编译 `1797086012917`→`1797090089671`、域重载 `1797086048338`→`1797090100734`；因编辑工具丢失该 .cs 的 UTF-8 BOM，补回后再次编译完成 `1797090663912`、域重载 `1797090673046`，最终 diff 为 1 行替换，`ready_for_tools=true`，Console error/warning 0 条；`EmberProjectRulesSyncEditTests` EditMode 20 passed / 0 failed / 0 skipped（约 0.80 秒，job `48907480df1941bf8ff56f327da005a5`）。未做全量测试、PlayMode 与真实端到端派发验收，留给后续实际任务。
+验证：`scripts/check-skill-headers.py` 70 项 0 错误；catalog schema v1、14 项 ID 唯一；改动文件本地链接 69 条、仅 1 条既有坏链（`evidence/ai-workflow/rules-sync-tests.json`，`bb5ef9edb` 及历史均未入库）；`git diff --check` 通过。第 2 批经 MCP 实例 `ember-unity-framework@dfae45d36eab59e6` 请求 `refresh_unity`（`scope=scripts`、`compile=request`）：文案改动后编译 `1797086012917`→`1797090089671`、域重载 `1797086048338`→`1797090100734`；因编辑工具丢失该 .cs 的 UTF-8 BOM（仓库 5108/5110 个 .cs 带 BOM），补回后再次编译完成 `1797090663912`、域重载 `1797090673046`，最终 diff 为 1 行替换，`ready_for_tools=true`，Console error/warning 0 条；`EmberProjectRulesSyncEditTests` EditMode 20 passed / 0 failed / 0 skipped（约 0.80 秒，job `48907480df1941bf8ff56f327da005a5`）。`build-ai-skill-bundle.ps1 -Check` 输出 `Verified 14 bundled framework skills, 38 files.`；已提交 `91c24dfaf`、`40823efe3`。未做全量测试、PlayMode 与真实端到端派发验收，留给后续实际任务。
 
 ## 2026-11-17：双模式与主对话调度
 
