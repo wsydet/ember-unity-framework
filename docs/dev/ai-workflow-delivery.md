@@ -1,6 +1,27 @@
 # AI 分阶段工作流接入记录
 
-初始接入日期：2026-11-11（Asia/Shanghai）；双模式更新：2026-11-17。范围为框架公共规范、交接模板、原方案评估 Skill 改造及公共规则同步。本记录为实施自检，不冒充另一对话的独立验收。下文原接入结果和证据保留其日期及范围，当前工作方式以本次更新及公共规范为准；未提交、未生成新 bundle、未发布或升级消费项目。
+初始接入日期：2026-11-11（Asia/Shanghai）；双模式更新：2026-11-17；隔离子智能体协议：2026-12-12。范围为框架公共规范、交接模板、原方案评估 Skill 改造及公共规则同步。本记录为实施自检，不冒充另一对话的独立验收。下文原接入结果和证据保留其日期及范围，当前工作方式以本次更新及公共规范为准；未提交、未生成新 bundle、未发布或升级消费项目。
+
+## 2026-12-12：完整模式改为隔离子智能体
+
+当前客户端（DSH）只提供子智能体能力（`subagent`、`send_message`、`wait_agent`），没有 `create_thread`、`wait_threads`、`read_thread`；原协议要求自动创建阶段对话，实际只能降级为手动提示词交接（参见 `docs/tasks/20261210-flat-font-template-migration`）。用户确认完整模式改为在当前会话内派生阶段子智能体，5 项决策全部按推荐执行：术语“阶段子智能体”；保留“完整/简化”模式名并去掉“多对话/单对话”；兜底顺序为子智能体→新对话→手动；记录强制写子智能体名称/ID；本批只改 Markdown 与元数据，C# 规则同步文案放第 2 批。
+
+| 要求 | 实现及边界 |
+| --- | --- |
+| 主路径 | 完整模式＝主对话调度隔离子智能体分阶段；新上下文、只回交结果，不用继承本对话的 fork 代替隔离 |
+| 授权 | 选择完整模式即授权在当前会话派生阶段子智能体及发送任务消息；只调用技能不构成授权 |
+| 等待与返工 | 完成通知 + 有界等待；超时≠失败、不轮询；返工用消息发回原子智能体 |
+| 新增约束 | 子智能体共享工作区、Git 和 Unity 工程：编译、测试、场景、资产、共享记录串行；同一基线不并行实施与验收 |
+| 可观测性 | 读不到中间过程，必须回交文件索引与证据，主对话用消息追问 |
+| 兜底 | 子智能体 → 新对话/线程 → 手动任务文本；不降级为简化模式 |
+| 记录 | 阶段 / 子智能体名称/ID / 轮次 / 输入修订 / 结果 / 下一步；删除 threadId、hostId、cursor |
+| 分发 | 技能源与 catalog 描述已改；`AISkills~` 待提交源后由脚本重建；消费项目需发布并更新技能 |
+
+本轮改动：`SKILL.md`、`agents/openai.yaml`、`.agents/skills/catalog.json`、`ai-workflow.md`、`ai-handoff-template.md`、`glossary.md`、`ai-skills.md`、`template-ai-skills.md`、`AGENTS.md`、`CLAUDE.md`、`EmberProjectRulesSync.cs`（第 2 批内嵌规则文案）、本记录。
+
+未改：`AISkills~` 生成物（待提交源后重建）、CHANGELOG（留待发布时记录）、历史任务记录、`minimumFrameworkVersion`。当前停留在发布前夕：未提交、未打 tag、未重建 bundle。
+
+验证：`scripts/check-skill-headers.py` 70 项 0 错误；catalog schema v1、14 项 ID 唯一；改动文件本地链接 69 条、仅 1 条既有坏链（`evidence/ai-workflow/rules-sync-tests.json`，`bb5ef9edb` 及历史均未入库）；`git diff --check` 通过。第 2 批经 MCP 实例 `ember-unity-framework@dfae45d36eab59e6` 请求 `refresh_unity`（`scope=scripts`、`compile=request`）：文案改动后编译 `1797086012917`→`1797090089671`、域重载 `1797086048338`→`1797090100734`；因编辑工具丢失该 .cs 的 UTF-8 BOM，补回后再次编译完成 `1797090663912`、域重载 `1797090673046`，最终 diff 为 1 行替换，`ready_for_tools=true`，Console error/warning 0 条；`EmberProjectRulesSyncEditTests` EditMode 20 passed / 0 failed / 0 skipped（约 0.80 秒，job `48907480df1941bf8ff56f327da005a5`）。未做全量测试、PlayMode 与真实端到端派发验收，留给后续实际任务。
 
 ## 2026-11-17：双模式与主对话调度
 
