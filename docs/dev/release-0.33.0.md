@@ -27,9 +27,11 @@
 - 消费端要等框架发布与项目升级后才看到新路径；框架侧验证不代表 Windward 已生效。
 - `CONTEXT` 菜单依赖 Inspector 上下文，`ExecuteMenuItem` 无法注入 `MenuCommand.context`，本轮未在工程场景真实点击替换；替换逻辑本身未改。
 - 未执行全量测试、PlayMode、Player 构建。
-- 模板兼容声明：visual-novel 仍声明 `frameworkVersion` 0.32.0；0.33.0 的声明更新与父级同步待执行或明确接受。
+- 模板兼容声明：8 个模板均声明 `frameworkVersion` 0.33.0；visual-novel 的父级同步用 `KeepChild` 解决了 1 处既有 `ConflictGuidMismatch`（`EmberFontSkins.asset`），内容未变。
 
 ## 提交与发布
 
-- 本会话不能写 `.git`，提交、`v0.33.0` annotated tag 与推送需在可写环境执行。
-- 发布声明 `Packages/com.ember/Dependencies~/release-0.33.0.json` 与 `manifest-0.33.0.json` 尚未生成（`release_metadata.py --write` 需要写权限）。
+- 提交：`790ed46df`（工具归属与校验器）、`91bc5be73`（版本、模板保存/Bump 与发布声明）；annotated `v0.33.0` 指向 `91bc5be73`。
+- 远端核验：`refs/heads/main` 与 `refs/tags/v0.33.0^{}` 在发布时为 `91bc5be73`。
+- 发布声明：`Packages/com.ember/Dependencies~/release-0.33.0.json` 与 `manifest-0.33.0.json` 已生成（技能 14 项，bundle `56d393f4892452d566a77c7de73474b2a4caa420`）。
+- 技能目录自 0.32.1 起因 `ember-solution-design` → `ember-dev-workflow` 改名而与基线不同，发布声明按当前 catalog 手工重建并经检查脚本复核。
