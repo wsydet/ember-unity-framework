@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [0.33.0] - 2026-12-13
+
+- 新增 `Documentation~/maintenance/tool-placement.md`：编辑器工具的**归属=菜单根**（`Ember/…` 或当前项目名，系统菜单需带归属层）、**位置=维护方**（框架包/模板 Assets/消费端业务模块）、**生命周期**（退役四删、临时工具三种位置、菜单路径字符串契约），并在 `business-directory-layout.md`、`coding-conventions.md`、`glossary.md`、`ai-handoff-template.md`、`ai-workflow.md` 补入口与字段。
+- 退役 `Ember/Tool/批量清理脚本未使用引用`：删除恒返回 `false` 的置灰校验器、启动方法、Roslyn 互操作代码与测试清单条目，不再保留永久置灰入口；`Basic/Editor/Roslyn~` 的 DLL 已无代码引用，留待可删除文件时清理。
+- 组件替换入口迁移到归属层：`CONTEXT/Button|Toggle|Image|TextMeshProUGUI/替换为…` → `CONTEXT/<类型>/Ember/替换为…`；`Ember/Test/Run Odin Integration Test` → `Ember/Diagnostics/Odin 集成自检`。只改菜单路径，替换与自检行为不变。
+- 新增 `EmberMenuPlacementValidator`：编译完成后扫描 `[MenuItem(…)]` 与 `EmberConditionalMenu.Register(…)` 的路径参数，字符串字面量与同文件 `const string` 直接判定，跨文件/拼接路径汇总提示人工核对（不再静默漏检）；白名单为 `Ember`、`Application.productName`、系统菜单归属层、`Assets/Create/Ember` 与 `CONTEXT/<类型>/Ember`，warning 级并输出文件行号；手动入口 `Ember/Diagnostics/校验菜单归属`，自动扫描可用 `Ember/Diagnostics/菜单归属自动校验开关`（EditorPrefs `Ember.MenuPlacement.ValidateOnCompile`）关闭。
+- 拆分 `Ember/Tool` 通用容器：资源类（Sprite 帧替换、Sprite 锚点、图片设置、次要纹理）归 `Ember/资源`；UI 综合管理、字体皮肤、布局助手归 `Ember/UI`；阴影、碰撞体、重命名、脚本/丢失脚本、预制体应用与资产替换归 `Ember/场景`；日志与代码/菜单校验归 `Ember/Diagnostics`；缓存、空文件夹、标题刷新归 `Ember/维护`。菜单项与校验器路径同批更新。
+- visual-novel 模板的 `Ember/Novel/创建日程与子流程示例` 归一为 `Ember/视觉小说/创建日程与子流程示例`，与同模板其他入口一致。该改动只在项目 `Assets` 工作副本完成，模板保存与 Bump 未执行。
+- 验证：迁移前自动扫描报 10 条 `CONTEXT` 归属 warning，迁移后 0 条；Unity MCP 编译与域重载完成、Console 0 error；`UnityEditor.Menu.MenuItemExists` 核对新路径为 True、旧路径与退役入口为 False；`Ember/Diagnostics/Odin 集成自检` 实际执行并通过，退役菜单由 Unity 返回 “no menu named”。未做模板保存/Bump/部署、消费端验证与全量测试。
 - 公共开发工作流完整模式改为**主对话在当前会话调度隔离子智能体分阶段**：`ember-dev-workflow`（原 `ember-solution-design`）的描述、模式表、授权语句与派发/等待/返工/恢复规则改为以子智能体为默认实现，不再要求 `create_thread`、`wait_threads`、`read_thread`、`threadId`、`hostId`、`cursor` 等客户端专有对话 API。
 - 新增隔离与串行约束：子智能体共享同一工作区、Git 和 Unity 工程，不并行修改同一文件或共享记录，编译、测试、场景和资产操作串行安排，同一基线不并行实施与验收；子智能体只回交最终结果，读不到过程，须回交文件索引与证据并用消息追问。
 - 兜底顺序改为“隔离子智能体 → 客户端新对话/线程 → 手动任务文本”，不因缺工具降级为简化模式；选择完整模式即授权在当前会话派生阶段子智能体及发送任务消息。

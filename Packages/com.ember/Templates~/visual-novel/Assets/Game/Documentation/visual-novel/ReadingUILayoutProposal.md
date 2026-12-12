@@ -97,7 +97,7 @@ Gameplay 主 UI 布局窗口把“位置与尺寸”“外观与文字”“仅�
 
 阅读页、字号弹窗、历史、菜单均为正式 EUI；8 张图标统一位于 Resources/UI/Module/Narrative/StaticTexture/Novel：history、hide、auto、speed、save、quick_save、settings、return。菜单依次使用 save、quick_save、auto、settings、speed、return；字号 Aa 和菜单三横线仍由 TMP/uGUI 绘制。所有装饰图片关闭 Raycast，不新增交互绑定。弹窗风格、按钮位置与字体已写入正式 Prefab，因此布局编辑器与实际游戏共同使用。
 
-默认中文字体为 Noto Serif SC，字体文件和 SIL OFL 1.1 许可证位于框架 `Packages/com.ember/SharedAssets/Fonts/NotoSerifSC`，动态 TMP 资源为 `NovelSerif SDF.asset`。通过 `Ember/Tool/字体皮肤` 管理思源宋体、钉钉进步体、阿里妈妈东方大楷三套皮肤；每个 TMPEx 分别指定各皮肤下的字体，特殊文本可固定字体而不参与切换。
+默认中文字体为 Noto Serif SC，字体文件和 SIL OFL 1.1 许可证位于框架 `Packages/com.ember/SharedAssets/Fonts/NotoSerifSC`，动态 TMP 资源为 `NovelSerif SDF.asset`。通过 `Ember/UI/字体皮肤` 管理思源宋体、钉钉进步体、阿里妈妈东方大楷三套皮肤；每个 TMPEx 分别指定各皮肤下的字体，特殊文本可固定字体而不参与切换。
 
 示例新增配表键 lastlight_rooftop、lastlight_alice，由现有配表流程烘焙；CH01_intro/common 以中心单立绘呈现。既有台词/角色 ID 保留；该段为早期接入记录；当前 LastLight 剧本与角色命名见 [示例说明](SampleWalkthrough.md)。
 

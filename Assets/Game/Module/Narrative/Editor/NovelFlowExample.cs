@@ -40,7 +40,7 @@ namespace Game.Narrative.Editor
         #endregion
         // --------------------------------------------------------
         #region 外部方法
-        [MenuItem("Ember/Novel/创建日程与子流程示例")]
+        [MenuItem("Ember/视觉小说/创建日程与子流程示例")]
         public static void Create() => CreateAt(ROOT);
 
         public static NarrativeStorySO CreateAt(string folder)

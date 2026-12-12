@@ -1,0 +1,241 @@
+{
+  "schemaVersion": 1,
+  "frameworkVersion": "0.33.0",
+  "frameworkTag": "v0.33.0",
+  "status": "Framework minor: editor tool placement and temporary-tool spec, CONTEXT/category menu migration, permanently-disabled entry retirement, menu placement validator, Roslyn interop DLL removal, visual-novel 0.23.10.",
+  "unityBaseline": "6000.5.4f1",
+  "manifest": "manifest-0.33.0.json",
+  "coverage": "- Assets/Editor/EmberEditingTemplate.json\n- Assets/Game/Documentation/visual-novel/ReadingUILayoutProposal.md\n- Assets/Game/Module/Narrative/Editor/NovelFlowExample.cs\n- Assets/GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUISoftGlassGMEntryItem.prefab\n- Assets/GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUISoftGlassGMPage.prefab\n- docs/dev/editor-tools-test-checklist.md\n- docs/dev/ember-api-reference.md\n- docs/dev/release-0.33.0.md\n- docs/README.md\n- docs/tasks/20261213-tool-placement/\n- Packages/com.ember/Basic/Editor/BatchRenamerEditor.cs\n- Packages/com.ember/Basic/Editor/ColliderHelperEditor.cs\n- Packages/com.ember/Basic/Editor/ColliderSnapperEditor.cs\n- Packages/com.ember/Basic/Editor/ConsoleLogExporter.cs\n- Packages/com.ember/Basic/Editor/EditorMainWindowTitle.cs\n- Packages/com.ember/Basic/Editor/EmberCodeValidator.cs\n- Packages/com.ember/Basic/Editor/EmberEditorWindow.cs\n- Packages/com.ember/Basic/Editor/EmberMenuPlacementValidator.cs\n- Packages/com.ember/Basic/Editor/EmberMenuPlacementValidator.cs.meta\n- Packages/com.ember/Basic/Editor/FontReplacementTool.cs\n- Packages/com.ember/Basic/Editor/ImageBatchSettingsEditor.cs\n- Packages/com.ember/Basic/Editor/LayoutHelperEditor.cs\n- Packages/com.ember/Basic/Editor/MissingScriptFinderWindow.cs\n- Packages/com.ember/Basic/Editor/PrefabApplyTool.cs\n- Packages/com.ember/Basic/Editor/PrefabReplacerEditor.cs\n- Packages/com.ember/Basic/Editor/QuickMaintenanceTools.cs\n- Packages/com.ember/Basic/Editor/Roslyn~/Microsoft.CodeAnalysis.CSharp.dll\n- Packages/com.ember/Basic/Editor/Roslyn~/Microsoft.CodeAnalysis.dll\n- Packages/com.ember/Basic/Editor/Roslyn~/System.Collections.Immutable.dll\n- Packages/com.ember/Basic/Editor/Roslyn~/System.Reflection.Metadata.dll\n- Packages/com.ember/Basic/Editor/ScriptFinderEditor.cs\n- Packages/com.ember/Basic/Editor/SecondaryTextureBinderTool.cs\n- Packages/com.ember/Basic/Editor/ShadowGeneratorTool.cs\n- Packages/com.ember/Basic/Editor/SpriteBatchImportAndPivotTool.cs\n- Packages/com.ember/Basic/Editor/SpriteFrameFolderReplacerTool.cs\n- Packages/com.ember/CHANGELOG.md\n- Packages/com.ember/Documentation~/maintenance/ai-handoff-template.md\n- Packages/com.ember/Documentation~/maintenance/ai-workflow.md\n- Packages/com.ember/Documentation~/maintenance/business-directory-layout.md\n- Packages/com.ember/Documentation~/maintenance/coding-conventions.md\n- Packages/com.ember/Documentation~/maintenance/glossary.md\n- Packages/com.ember/Documentation~/maintenance/tool-placement.md\n- Packages/com.ember/Documentation~/manual/font-skins.md\n- Packages/com.ember/FrameworkTools/Editor/OdinIntegrationTest.cs\n- Packages/com.ember/package.json\n- Packages/com.ember/Templates~/base/template.json\n- Packages/com.ember/Templates~/hidden-object/template.json\n- Packages/com.ember/Templates~/lane-defense-2d/template.json\n- Packages/com.ember/Templates~/platformer-2d/template.json\n- Packages/com.ember/Templates~/source3d-2p5d/template.json\n- Packages/com.ember/Templates~/topdown-2d/template.json\n- Packages/com.ember/Templates~/ui-game/template.json\n- Packages/com.ember/Templates~/visual-novel/Assets/Game/Documentation/visual-novel/ReadingUILayoutProposal.md\n- Packages/com.ember/Templates~/visual-novel/Assets/Game/Module/Narrative/Editor/NovelFlowExample.cs\n- Packages/com.ember/Templates~/visual-novel/Assets/GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUISoftGlassGMEntryItem.prefab\n- Packages/com.ember/Templates~/visual-novel/Assets/GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUISoftGlassGMPage.prefab\n- Packages/com.ember/Templates~/visual-novel/seal-manifest.json\n- Packages/com.ember/Templates~/visual-novel/template.json\n- Packages/com.ember/UIExtension/Editor/UIExt/EmberFontSkinWindow.cs\n- Packages/com.ember/UIExtension/Editor/UIExt/EUIComponentReplaceMenu.cs",
+  "automaticDependencySync": false,
+  "thirdPartyRepository": "https://github.com/wsydet/ember-thirdparty-upm.git",
+  "thirdPartyTag": "ember-v0.11.1",
+  "privateRepositoryAccessRequired": true,
+  "thirdPartyPackages": [
+    {
+      "name": "com.borodar.rainbow-folders",
+      "version": "2.4.5",
+      "path": "com.borodar.rainbow-folders",
+      "tag": "ember-v0.11.1"
+    },
+    {
+      "name": "com.borodar.rainbow-hierarchy",
+      "version": "2.6.5",
+      "path": "com.borodar.rainbow-hierarchy",
+      "tag": "ember-v0.11.1"
+    },
+    {
+      "name": "com.demigiant.dotween",
+      "version": "1.2.815",
+      "path": "com.demigiant.dotween",
+      "tag": "ember-v0.11.1"
+    },
+    {
+      "name": "com.flyingworm.consolepro",
+      "version": "3.9.81",
+      "path": "com.flyingworm.consolepro",
+      "tag": "ember-v0.11.1"
+    },
+    {
+      "name": "com.moremountains.feel",
+      "version": "5.4.1",
+      "path": "com.moremountains.feel",
+      "tag": "feel-v5.4.1"
+    },
+    {
+      "name": "com.ryanindiedev.inputdevicedetector",
+      "version": "1.0.0",
+      "path": "com.ryanindiedev.inputdevicedetector",
+      "tag": "ember-v0.11.1"
+    },
+    {
+      "name": "com.sirenix.odin-inspector",
+      "version": "4.0.3",
+      "path": "com.sirenix.odin-inspector",
+      "tag": "odin-v4.0.3"
+    },
+    {
+      "name": "com.neuecc.unirx",
+      "path": "com.neuecc.unirx",
+      "version": "7.1.1",
+      "tag": "unirx-v7.1.1"
+    }
+  ],
+  "optionalDevelopmentPackages": [
+    "com.coplaydev.unity-mcp",
+    "com.github-glitchenzo.nugetforunity",
+    "com.unity.ide.rider",
+    "com.unity.ide.visualstudio",
+    "com.unity.multiplayer.center",
+    "com.unity.test-framework",
+    "com.borodar.rainbow-folders",
+    "com.borodar.rainbow-hierarchy",
+    "com.flyingworm.consolepro"
+  ],
+  "templates": [
+    {
+      "id": "base",
+      "version": "0.13.7",
+      "frameworkVersion": "0.33.0",
+      "channel": "stable",
+      "parentId": "",
+      "parentVersion": "",
+      "parentContentHash": "",
+      "contentHash": "7a107f0cf23dd148d5af8bdbcce6124d",
+      "versionedContentHash": "7a107f0cf23dd148d5af8bdbcce6124d"
+    },
+    {
+      "id": "hidden-object",
+      "version": "0.1.6",
+      "frameworkVersion": "0.33.0",
+      "channel": "preview",
+      "parentId": "ui-game",
+      "parentVersion": "0.3.8",
+      "parentContentHash": "4317a586212ac43a84187eb90b3b3f3e",
+      "contentHash": "e0f3f45c8dfecd95eba0d5c28de1fc57",
+      "versionedContentHash": "e0f3f45c8dfecd95eba0d5c28de1fc57"
+    },
+    {
+      "id": "lane-defense-2d",
+      "version": "0.2.6",
+      "frameworkVersion": "0.33.0",
+      "channel": "preview",
+      "parentId": "base",
+      "parentVersion": "0.13.7",
+      "parentContentHash": "7a107f0cf23dd148d5af8bdbcce6124d",
+      "contentHash": "cfa2cd78ac117e872ca9b85d447533ed",
+      "versionedContentHash": "cfa2cd78ac117e872ca9b85d447533ed"
+    },
+    {
+      "id": "platformer-2d",
+      "version": "0.14.6",
+      "frameworkVersion": "0.33.0",
+      "channel": "preview",
+      "parentId": "base",
+      "parentVersion": "0.13.7",
+      "parentContentHash": "7a107f0cf23dd148d5af8bdbcce6124d",
+      "contentHash": "ba99e1431661f104f105762630ed2955",
+      "versionedContentHash": "ba99e1431661f104f105762630ed2955"
+    },
+    {
+      "id": "source3d-2p5d",
+      "version": "0.7.8",
+      "frameworkVersion": "0.33.0",
+      "channel": "preview",
+      "parentId": "base",
+      "parentVersion": "0.13.7",
+      "parentContentHash": "7a107f0cf23dd148d5af8bdbcce6124d",
+      "contentHash": "b4fc4fa387b094a2bb02e978d8fc2087",
+      "versionedContentHash": "b4fc4fa387b094a2bb02e978d8fc2087"
+    },
+    {
+      "id": "topdown-2d",
+      "version": "0.2.6",
+      "frameworkVersion": "0.33.0",
+      "channel": "preview",
+      "parentId": "base",
+      "parentVersion": "0.13.7",
+      "parentContentHash": "7a107f0cf23dd148d5af8bdbcce6124d",
+      "contentHash": "f5a110e7d38e710c202a4a45d1a0d443",
+      "versionedContentHash": "f5a110e7d38e710c202a4a45d1a0d443"
+    },
+    {
+      "id": "ui-game",
+      "version": "0.3.8",
+      "frameworkVersion": "0.33.0",
+      "channel": "preview",
+      "parentId": "base",
+      "parentVersion": "0.13.7",
+      "parentContentHash": "7a107f0cf23dd148d5af8bdbcce6124d",
+      "contentHash": "4317a586212ac43a84187eb90b3b3f3e",
+      "versionedContentHash": "4317a586212ac43a84187eb90b3b3f3e"
+    },
+    {
+      "id": "visual-novel",
+      "version": "0.23.10",
+      "frameworkVersion": "0.33.0",
+      "channel": "preview",
+      "parentId": "base",
+      "parentVersion": "0.13.7",
+      "parentContentHash": "7a107f0cf23dd148d5af8bdbcce6124d",
+      "contentHash": "14d603ce1bf0ba659b38bf54e34c1b32",
+      "versionedContentHash": "14d603ce1bf0ba659b38bf54e34c1b32"
+    }
+  ],
+  "validation": "Unity 6000.5.4f1 / WindowsEditor，框架实例 ember-unity-framework@dfae45d36eab59e6。包版本改为 0.33.0 后经 Unity MCP 编译：最后一次编译 started=1797094410324、finished=1797094418408、domain_reload_after=1797094425083，Console 0 error；仅有一条既有 CS0105（EmberLevelAuthoringTests.cs 重复 using，文件未改动）。菜单归属校验器：CONTEXT 迁移前自动扫描报 10 条 warning，迁移后 0 条；把 EmberRoomGraphService.MenuPath 临时改成 Tools/Ember/房间地图组合 后报 1 条不合规且 0 条未解析，还原后 0 条。UnityEditor.Menu.MenuItemExists 核对 24/24 新路径为 True，Ember/Tool/批量重命名、Ember/Tool/字体皮肤、Ember/Tool/刷新编辑器标题、Ember/Novel/... 全为 False；Ember/Diagnostics/Odin 集成自检 实际执行并输出检查日志，Ember/维护/刷新编辑器标题 返回 True。模板：visual-novel 保存 operation 65b1f0a2955245e3bb094ddbd0c2f2f0 completed（4 个差异、0 blocker），Bump operation 2f9e8d66ffab47efb9076190e3765f5b completed，0.23.10 的 contentHash=versionedContentHash=14d603ce1bf0ba659b38bf54e34c1b32；base 与另外 6 个模板的 frameworkVersion 已声明 0.33.0，visual-novel 因父快照存在 587 项既有差异/冲突未执行父级同步，兼容声明仍为 0.32.0。未执行全量测试、PlayMode、Player 构建与消费端复验；CONTEXT 菜单依赖 Inspector 上下文，未做真实点击替换。",
+  "optionalPackageInstallTargets": {
+    "com.borodar.rainbow-folders": "https://github.com/wsydet/ember-thirdparty-upm.git?path=/com.borodar.rainbow-folders#rainbow-folders-v2.4.5",
+    "com.borodar.rainbow-hierarchy": "https://github.com/wsydet/ember-thirdparty-upm.git?path=/com.borodar.rainbow-hierarchy#rainbow-hierarchy-v2.6.5",
+    "com.flyingworm.consolepro": "https://github.com/wsydet/ember-thirdparty-upm.git?path=/com.flyingworm.consolepro#consolepro-v3.9.81",
+    "com.ryanindiedev.inputdevicedetector": "https://github.com/wsydet/ember-thirdparty-upm.git?path=/com.ryanindiedev.inputdevicedetector#inputdevicedetector-v1.0.0",
+    "com.moremountains.feel": "https://github.com/wsydet/ember-thirdparty-upm.git?path=/com.moremountains.feel#feel-v5.4.1",
+    "com.coplaydev.unity-mcp": "https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#v10.3.0"
+  },
+  "aiSkills": {
+    "repository": "https://github.com/wsydet/ember-unity-framework.git",
+    "catalog": ".agents/skills/catalog.json",
+    "revision": "v0.33.0",
+    "skills": [
+      "ember-template-version",
+      "ember-add-font",
+      "ember-template-conflict-recovery",
+      "ember-eui-build",
+      "ember-commit-review",
+      "ember-region-organizer",
+      "ember-dev-workflow",
+      "ember-package-scan",
+      "ember-generate-doc",
+      "ember-odin-inspector",
+      "ember-doc-maintenance",
+      "ember-odin-capture-style",
+      "ember-ui-normalize",
+      "ember-ui-feature-bind"
+    ],
+    "automaticInstall": true,
+    "minimumUpdaterVersion": "0.14.0",
+    "capabilitiesBySkill": {
+      "ember-template-version": "template-maintenance-v1",
+      "ember-eui-build": "eui-regenerate-v1",
+      "ember-ui-normalize": "eui-regenerate-v1",
+      "ember-ui-feature-bind": "ui-feature-bind-v1"
+    },
+    "templateSkills": [
+      "ember-level-add-background",
+      "ember-level-add-decoration",
+      "ember-level-add-mechanism",
+      "ember-level-add-terrain",
+      "ember-platformer-add-attack",
+      "ember-platformer-add-state",
+      "ember-platformer-replace-animation",
+      "ember-platformer-tune-feel",
+      "ember-vn-custom-node",
+      "ember-vn-edit-skin",
+      "ember-vn-export-story",
+      "ember-vn-generate-save",
+      "ember-vn-import-images",
+      "ember-vn-import-story",
+      "ember-vn-polish-presentation",
+      "ember-vn-replace-images",
+      "ember-vn-sync-images"
+    ],
+    "bundleSourceCommit": "56d393f4892452d566a77c7de73474b2a4caa420",
+    "templateSkillUpdaterVersion": "0.14.4",
+    "templateSkillStateSchemaVersion": 3,
+    "minimumFrameworkVersionsBySkill": {
+      "ember-template-version": "0.28.1",
+      "ember-add-font": "0.17.0",
+      "ember-template-conflict-recovery": "0.14.5",
+      "ember-eui-build": "0.13.0",
+      "ember-commit-review": "0.13.0",
+      "ember-region-organizer": "0.13.0",
+      "ember-dev-workflow": "0.25.1",
+      "ember-package-scan": "0.13.0",
+      "ember-generate-doc": "0.13.0",
+      "ember-odin-inspector": "0.13.0",
+      "ember-doc-maintenance": "0.13.0",
+      "ember-odin-capture-style": "0.13.0",
+      "ember-ui-normalize": "0.25.2",
+      "ember-ui-feature-bind": "0.28.0"
+    }
+  },
+  "thirdPartyTagNote": "Default baseline for unchanged packages; per-package tag takes precedence."
+}

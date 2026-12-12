@@ -644,7 +644,7 @@ MonoBehaviour:
   m_BlockingObjects: 0
   m_BlockingMask:
     serializedVersion: 2
-    m_Bits: 4294967295
+    m_Bits: 3895
 --- !u!225 &3589227436871029670
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -673,6 +673,9 @@ MonoBehaviour:
   deletionProtected: 0
   baseBindingUUID: 
   codePathMode: 1
+  delivery: 0
+  deliveryOwner: 
+  deliveryGroup: 
   classPath: Module/UIFoundation
   className: EUISoftGlassGMPage
   prefabName: EUISoftGlassGMPage
