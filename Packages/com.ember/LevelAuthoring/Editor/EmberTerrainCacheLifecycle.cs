@@ -5,7 +5,10 @@ using UnityEngine.Tilemaps;
 
 namespace Ember.LevelAuthoring.Editor
 {
-    /// <summary>域重载重建临时 Sprite 后，让已加载的 Tilemap 重新取得渲染引用。</summary>
+    /// <summary>
+    /// 脚本域重载重建临时 Sprite 后，让已加载的 Tilemap 重新取得渲染引用。
+    /// 现行契约见 Documentation~/maintenance/terrain-cache-lifecycle.md。
+    /// </summary>
     [InitializeOnLoad]
     internal static class EmberTerrainCacheLifecycle
     {
@@ -21,6 +24,18 @@ namespace Ember.LevelAuthoring.Editor
         static EmberTerrainCacheLifecycle()
         {
             EditorApplication.playModeStateChanged += OnPlayModeChanged;
+            // 唯一释放点：域卸载前回收本域临时 Sprite；同一回调内紧接着排队刷新。
+            AssemblyReloadEvents.beforeAssemblyReload -= OnBeforeAssemblyReload;
+            AssemblyReloadEvents.beforeAssemblyReload += OnBeforeAssemblyReload;
+        }
+
+        private static void OnBeforeAssemblyReload()
+        {
+            // 释放与刷新是同一事务的两半：先回收已交付的临时 Sprite，再排队让新域重新求值。
+            // 不在此处访问场景；编译失败/重载取消时，同一个 QueueRestore 在当前域兜底刷新。
+            foreach (var tile in Resources.FindObjectsOfTypeAll<EmberTerrainTile>())
+                tile.ReleaseAllRenderSprites();
+            QueueRestore();
         }
 
         [UnityEditor.Callbacks.DidReloadScripts]
@@ -31,8 +46,11 @@ namespace Ember.LevelAuthoring.Editor
 
         private static void OnPlayModeChanged(PlayModeStateChange state)
         {
-            if (state == PlayModeStateChange.EnteredEditMode || state == PlayModeStateChange.EnteredPlayMode)
-                QueueRestore();
+            if (state != PlayModeStateChange.EnteredEditMode && state != PlayModeStateChange.EnteredPlayMode) return;
+            // 域重载关闭时登记表跨 Play 会话存活；只剔除被外部销毁的条目，不新建、不销毁。
+            foreach (var tile in Resources.FindObjectsOfTypeAll<EmberTerrainTile>())
+                tile.PruneDestroyedRenderSprites();
+            QueueRestore();
         }
 
         internal static void QueueRestore()
@@ -51,7 +69,7 @@ namespace Ember.LevelAuthoring.Editor
 #else
             if (EditorApplication.isCompiling || EditorApplication.isUpdating) return;
 #endif
-            // 仅在等待就绪期间订阅。扫描前解除，后续帧不会重复遍历场景。
+            // 仅在等待就绪期间订阅。扫描前解除，后续帧不会重复遍历场景；不新增每帧扫描。
             EditorApplication.update -= RestoreLoadedTilemaps;
 
             // 包括 inactive 对象和 Prefab Stage，排除磁盘 Prefab 资产与未加载场景。

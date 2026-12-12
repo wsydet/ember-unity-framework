@@ -10,7 +10,13 @@ namespace Ember.LevelAuthoring
 {
     public enum EmberTerrainPhysics { Solid, OneWay, Decoration }
 
-    /// <summary>格子的语义与规则唯一来源。邻域位序为右、上、左、下、右上、左上、左下、右下。</summary>
+    /// <summary>
+    /// 格子的语义与规则唯一来源。邻域位序为右、上、左、下、右上、左上、左下、右下。
+    /// 渲染 Sprite 是内容寻址、不可变的临时对象：键为源 Sprite、转角、镜像、格子尺寸与锚点，
+    /// 同一组合在每个资产实例内只创建一次并复用。已交给 Tilemap 的引用不会在 OnDisable、
+    /// Configure 或 Player 运行时被销毁；唯一释放点是编辑器脚本重载边界，且释放后同一事务内立即刷新，
+    /// 因此已铺格不会静默变透明。契约与支持边界见 Documentation~/maintenance/terrain-cache-lifecycle.md。
+    /// </summary>
     [CreateAssetMenu(menuName = "Ember/Level/Terrain Tile")]
     public sealed class EmberTerrainTile : TileBase
     {
@@ -37,6 +43,8 @@ namespace Ember.LevelAuthoring
         // --------------------------------------------------------
         #region 内部参数
         [NonSerialized] private Dictionary<(Sprite, int, bool, Vector2, Vector3), Sprite> _renderSprites;
+        // 与缓存键解耦的登记表：释放以“本域创建过的对象”为准，而不是以当前键集合为准。
+        [NonSerialized] private HashSet<Sprite> _tempRenderSprites;
         private static readonly Vector3Int[] Offsets = { Vector3Int.right, Vector3Int.up, Vector3Int.left, Vector3Int.down,
             new(1,1,0), new(-1,1,0), new(-1,-1,0), new(1,-1,0) };
         public string Id => _id;
@@ -47,28 +55,21 @@ namespace Ember.LevelAuthoring
         public EmberTerrainPhysics Physics => _physics;
         public Sprite Fallback => _fallback;
         public Rule[] Rules => (Rule[])_rules.Clone();
-        public override void OnDisable() { ClearRenderSprites(); base.OnDisable(); }
-        public override void OnEnable() { base.OnEnable(); PrepareRenderSprites(); }
-
-        private void PrepareRenderSprites()
+        /// <summary>登记表中仍存活的临时 Sprite 数；仅作内部计量，释放后归零，不随刷新累积。</summary>
+        internal int TempRenderSpriteCount
         {
-            // 缓存可重建，不修改源Sprite或格子占用。
-            RenderSprite(_fallback, default);
-            foreach (var rule in _rules) RenderSprite(rule.sprite, rule);
+            get
+            {
+                if (_tempRenderSprites == null) return 0;
+                int count = 0;
+                foreach (var sprite in _tempRenderSprites)
+                    if (sprite != null) count++;
+                return count;
+            }
         }
-
-        private void ClearRenderSprites()
-        {
-            if (_renderSprites == null) return;
-            foreach (var sprite in _renderSprites.Values)
-                if (sprite != null)
-                {
-                    if (Application.isPlaying) Destroy(sprite);
-                    else DestroyImmediate(sprite);
-                }
-            _renderSprites.Clear();
-        }
-
+        #endregion
+        // --------------------------------------------------------
+        #region 内部方法
         private Sprite RenderSprite(Sprite source, Rule rule)
         {
             if (source == null) return null;
@@ -106,11 +107,47 @@ namespace Ember.LevelAuthoring
             copy.name = source.name;
             copy.hideFlags = HideFlags.HideAndDontSave;
             _renderSprites[key] = copy;
+            _tempRenderSprites ??= new HashSet<Sprite>();
+            _tempRenderSprites.Add(copy);
             return copy;
         }
         #endregion
         // --------------------------------------------------------
         #region 外部方法
+        /// <summary>生命周期回调不是释放点：已交付给 Tilemap 的临时 Sprite 必须保持有效。</summary>
+        public override void OnDisable() { base.OnDisable(); }
+
+        /// <summary>不再急切预热；临时 Sprite 只在 GetTileData 首次需要该组合时惰性创建。</summary>
+        public override void OnEnable() { base.OnEnable(); }
+
+        /// <summary>
+        /// 回收本域登记的全部临时 Sprite 并清空缓存与登记表；不触碰任何 Tilemap、不写日志、可重复调用。
+        /// 产品路径只允许在编辑器脚本重载边界调用，且调用方必须在同一事务内立即刷新已加载 Tilemap；
+        /// 测试与探针可直接调用以验证契约。
+        /// </summary>
+        internal void ReleaseAllRenderSprites()
+        {
+            if (_tempRenderSprites != null)
+            {
+                foreach (var sprite in _tempRenderSprites)
+                    if (sprite != null)
+                    {
+                        if (Application.isPlaying) Destroy(sprite);
+                        else DestroyImmediate(sprite);
+                    }
+                _tempRenderSprites.Clear();
+            }
+            // 清空键表，避免保留下一次刷新前的伪空引用；重建由 GetTileData 惰性完成。
+            if (_renderSprites != null) _renderSprites.Clear();
+        }
+
+        /// <summary>剔除已被外部销毁的登记项；可安全重复调用，只删空引用，不新建或销毁对象。</summary>
+        internal void PruneDestroyedRenderSprites()
+        {
+            if (_tempRenderSprites == null) return;
+            _tempRenderSprites.RemoveWhere(sprite => sprite == null);
+        }
+
         public void Configure(string id, string group, Vector2 cellSize, Vector3 anchor, EmberTerrainPhysics physics,
             Sprite fallback, Color color, Rule[] rules, int version = 1)
         {
@@ -121,9 +158,8 @@ namespace Ember.LevelAuthoring
             if (!float.IsFinite(anchor.x) || !float.IsFinite(anchor.y) || anchor.z != 0)
                 throw new ArgumentException("锚点必须是有限二维坐标。");
             _id = id; _connectionGroup = group; _cellSize = cellSize; _anchor = anchor; _physics = physics;
-            ClearRenderSprites();
+            // 内容寻址使旧条目仍然有效；不销毁已交付引用，也不预热新组合。
             _fallback = fallback; _color = color; _rules = rules == null ? Array.Empty<Rule>() : (Rule[])rules.Clone(); _version = version;
-            PrepareRenderSprites();
         }
 
         public int Evaluate(int neighbors, out bool conflict)

@@ -2,6 +2,8 @@
 
 2026-10-28，随0.24.3交付。B02 的 Editor 恢复实现保持不变；退出崩溃与字体问题分别验收。
 
+现行生命周期契约见 [terrain-cache-lifecycle.md](terrain-cache-lifecycle.md)；本页保留 B03 当轮历史验收结论，不改写。
+
 `EmberTerrainTile` 生成的渲染 Sprite 使用 HideAndDontSave，不会随场景序列化。
 Tile 的 OnEnable 准备新 Sprite，只恢复了资产自己的字典；反序列化 Tilemap 的原生渲染数据仍可能引用缺失 Sprite，
 不会因字典重建而自动重新请求 GetTileData。原始三格持久资源在 Windows Player 首次和重载均复现规则/fallback=null，

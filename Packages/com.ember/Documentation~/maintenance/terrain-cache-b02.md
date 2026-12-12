@@ -2,6 +2,8 @@
 
 后续 Player 加载路径的独立修复与边界见 [B03](terrain-cache-b03.md)；本页保留 B02 当轮历史验收范围。
 
+现行生命周期契约（释放点、支持与不支持矩阵）见 [terrain-cache-lifecycle.md](terrain-cache-lifecycle.md)；本页保留 B02 当轮历史验收结论，不改写。
+
 2026-10-27～28。归属：框架 LevelAuthoring Editor。状态：框架主动编译、8项定向测试、最终版本连续两次真实脚本域重载验收通过；消费端与其他加载路径未验，B02 尚未关闭。
 
 ## 证据与根因

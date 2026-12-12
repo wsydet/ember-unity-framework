@@ -6,7 +6,13 @@ using UnityEngine.Tilemaps;
 
 namespace Ember.LevelAuthoring
 {
-    /// <summary>场景反序列化结束后恢复不可序列化的地形渲染引用，早于场景内 Start。</summary>
+    /// <summary>
+    /// 场景反序列化结束后恢复不可序列化的地形渲染引用，早于场景内 Start。
+    /// 运行时不释放任何临时 Sprite：临时 Sprite 的所有权与唯一释放点都在编辑器脚本重载边界。
+    /// 本类只负责 SceneManager.sceneLoaded 后的刷新；运行时实例化/流式构建的 Prefab 房间
+    /// 从未经过该回调，不在保证范围，调用方须自行调用 Tilemap.RefreshAllTiles()。
+    /// 契约与边界见 Documentation~/maintenance/terrain-cache-lifecycle.md。
+    /// </summary>
     internal static class EmberTerrainRuntimeLifecycle
     {
         #region 内部参数
@@ -25,6 +31,7 @@ namespace Ember.LevelAuthoring
 
         private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
+            // 只刷新本次加载场景；不释放任何缓存，其他已加载场景的格子因此不会被连带打空。
             foreach (var root in scene.GetRootGameObjects())
             {
                 root.GetComponentsInChildren(true, Maps);
