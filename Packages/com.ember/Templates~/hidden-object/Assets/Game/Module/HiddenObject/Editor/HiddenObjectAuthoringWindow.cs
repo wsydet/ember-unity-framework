@@ -322,11 +322,24 @@ namespace Game.HiddenObject.Editor
             for (int i = 0; i < pool.Count; i++) p.GetArrayElementAtIndex(i).stringValue = pool[i]; so.ApplyModifiedProperties(); Dirty();
             _message = "物品池 " + before + " → " + pool.Count + "；请检查任务匹配和保证。"; Generate();
         }
+        private void BakeDraftItem(HiddenObjectItem item)
+        {
+            if (_draftLevel == null || _draftLevel.Catalog != _draftCatalog)
+            {
+                HiddenObjectOutlineBaker.Bake(item);
+                return;
+            }
+
+            // 同一目录可能供多个关卡使用，重烘不能降低已有认证密度。
+            float density = _draftLevel.Viewport.LogicalPixelsPerWorld;
+            if (item.GeometryCertified) density = Mathf.Max(density, item.BakeLogicalPixelsPerWorld);
+            HiddenObjectOutlineBaker.Bake(item, density);
+        }
         private void BakeOutline(int index)
         {
             var item = _draftCatalog.Items[index]; if (item.Sprite == null) return;
             Undo.RecordObject(_draftCatalog,"烘焙可见几何");
-            try{HiddenObjectOutlineBaker.Bake(item);EditorUtility.SetDirty(_draftCatalog);Dirty();_message="已认证保守摆放包络和原生alpha点击；孔洞保持透明。";}
+            try{BakeDraftItem(item);EditorUtility.SetDirty(_draftCatalog);Dirty();_message="已认证保守摆放包络和原生alpha点击；孔洞保持透明。";}
             catch(Exception error){_message=error.Message;}
         }
         private void ImportDropArea()

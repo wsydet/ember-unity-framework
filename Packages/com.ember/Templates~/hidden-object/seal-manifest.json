@@ -1,15 +1,15 @@
 {
     "formatVersion": 1,
     "templateId": "hidden-object",
-    "templateVersion": "0.1.11",
-    "frameworkVersion": "0.33.0",
+    "templateVersion": "0.2.0",
+    "frameworkVersion": "0.34.0",
     "hashVersion": 1,
-    "treeHash": "cc8ade485c6a632ac8d0f25b33e19e1d",
+    "treeHash": "1e27b7ca498d894c9dfdfca98efc57da",
     "source": {
-        "packageVersion": "0.33.0",
-        "packageContentHash": "cc8ade485c6a632ac8d0f25b33e19e1d"
+        "packageVersion": "0.34.1",
+        "packageContentHash": "1e27b7ca498d894c9dfdfca98efc57da"
     },
-    "createdAt": "2026-12-14T16:23:55.6092205Z",
+    "createdAt": "2026-12-14T22:08:38.1486968Z",
     "directories": [
         "Ember",
         "Ember/Editor",
@@ -42,6 +42,7 @@
         "Game/Module/HiddenObject/Samples/ConsumerWindows",
         "Game/Module/HiddenObject/Scene",
         "Game/Module/HiddenObject/Tests",
+        "Game/Module/HiddenObject/Tests/ExternalBake",
         "Game/Module/PlayerData",
         "Game/Module/PlayerData/Storage",
         "Game/Module/PlayerData/Storage/Tests",
@@ -531,9 +532,9 @@
         },
         {
             "path": "Game/Documentation/hidden-object/authoring.md",
-            "hash": "b52c2bd533062aaf727413e5c467405b",
+            "hash": "8ff4e8fcec9921af20db8a03712bb8ca",
             "guid": "81b041e3a88169042b8c8ba61f093e4d",
-            "size": 9289
+            "size": 12111
         },
         {
             "path": "Game/Documentation/hidden-object/authoring.md.meta",
@@ -1203,9 +1204,9 @@
         },
         {
             "path": "Game/Module/HiddenObject/Editor/HiddenObjectAuthoringWindow.Distribution.cs",
-            "hash": "0b03181cf6d0b9de3811d054078e0668",
+            "hash": "9b4d7e7b9d9da69c9dbb4e1967a865ec",
             "guid": "c06cb01d1bb6e694ea58ed4b13062ea3",
-            "size": 21081
+            "size": 21091
         },
         {
             "path": "Game/Module/HiddenObject/Editor/HiddenObjectAuthoringWindow.Distribution.cs.meta",
@@ -1311,9 +1312,9 @@
         },
         {
             "path": "Game/Module/HiddenObject/Editor/HiddenObjectAuthoringWindow.cs",
-            "hash": "b00d0ea88118f047cdc0bdf726f5e5d1",
+            "hash": "3319d2ec69e6d6e735ca530ae3184885",
             "guid": "3a4e0e002dccdff45a62e0871ed58443",
-            "size": 28001
+            "size": 28575
         },
         {
             "path": "Game/Module/HiddenObject/Editor/HiddenObjectAuthoringWindow.cs.meta",
@@ -1347,9 +1348,9 @@
         },
         {
             "path": "Game/Module/HiddenObject/Editor/HiddenObjectOutlineBaker.cs",
-            "hash": "9291aaa051857d7d9e54d187deaa5aa7",
+            "hash": "a677faa3a5701626cdd06afdd038372b",
             "guid": "b3fb4893934ee884281a64a622e01b09",
-            "size": 10688
+            "size": 11375
         },
         {
             "path": "Game/Module/HiddenObject/Editor/HiddenObjectOutlineBaker.cs.meta",
@@ -2522,6 +2523,36 @@
             "size": 172
         },
         {
+            "path": "Game/Module/HiddenObject/Tests/ExternalBake.meta",
+            "hash": "2d2c9fc910057362d94b0f972ce4e8b0",
+            "guid": "3fb93db93e8cbef4b9361ecbea1cfa5c",
+            "size": 172
+        },
+        {
+            "path": "Game/Module/HiddenObject/Tests/ExternalBake/ExternalBakeTests.cs",
+            "hash": "a45493d3cc8abc3fd14d031e32b516ab",
+            "guid": "649495f5c228a8e4591024d1a25569df",
+            "size": 7347
+        },
+        {
+            "path": "Game/Module/HiddenObject/Tests/ExternalBake/ExternalBakeTests.cs.meta",
+            "hash": "fd5033a69249d9491857db59aae842b9",
+            "guid": "649495f5c228a8e4591024d1a25569df",
+            "size": 59
+        },
+        {
+            "path": "Game/Module/HiddenObject/Tests/ExternalBake/Game.HiddenObject.ExternalBake.Tests.asmdef",
+            "hash": "4b218652ce317c2fd8927955b6eb8de1",
+            "guid": "210b91a74780b4048a91470e2c7e845e",
+            "size": 352
+        },
+        {
+            "path": "Game/Module/HiddenObject/Tests/ExternalBake/Game.HiddenObject.ExternalBake.Tests.asmdef.meta",
+            "hash": "b6ed63c0da7398c85e4dfc4f0e9a9539",
+            "guid": "210b91a74780b4048a91470e2c7e845e",
+            "size": 166
+        },
+        {
             "path": "Game/Module/HiddenObject/Tests/Game.HiddenObject.Tests.asmdef",
             "hash": "2c248b490ae1786a8fbd00357b3901de",
             "guid": "60d790385f9073244be45521a3ff49ec",
@@ -2559,9 +2590,9 @@
         },
         {
             "path": "Game/Module/HiddenObject/Tests/HiddenObjectAuthoringTests.cs",
-            "hash": "b5d6c95a68878a4c94e2621b0d8c27f3",
+            "hash": "379175dd215769e710d4b0b49a8d5b1c",
             "guid": "ed15b4353e617a14ba85ebb4ec9c9e76",
-            "size": 33419
+            "size": 34616
         },
         {
             "path": "Game/Module/HiddenObject/Tests/HiddenObjectAuthoringTests.cs.meta",
@@ -2583,9 +2614,9 @@
         },
         {
             "path": "Game/Module/HiddenObject/Tests/HiddenObjectDistributionTests.cs",
-            "hash": "b0c718ebbd8dec8b49e995abacd67758",
+            "hash": "0dee396e96d492edd981ed439e072482",
             "guid": "934996d6ecc29884e9397a2b62ec128d",
-            "size": 22732
+            "size": 24224
         },
         {
             "path": "Game/Module/HiddenObject/Tests/HiddenObjectDistributionTests.cs.meta",
@@ -6975,7 +7006,7 @@
         },
         {
             "path": "GameResource/Resources/Config/HiddenObject/Catalog.asset",
-            "hash": "9286ba53a44431a2f6960154d9717c28",
+            "hash": "ad7439dd7ac08091344a7e1ee8afc8e2",
             "guid": "5656f022e7cd3cc4198394b808a28a9e",
             "size": 1265439
         },

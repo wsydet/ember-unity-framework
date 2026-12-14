@@ -54,6 +54,26 @@ namespace Game.HiddenObject.Tests
             _owned.AddRange(new UnityEngine.Object[] { Get<HiddenObjectCatalog>("_draftCatalog"), Get<HiddenObjectLevel>("_draftLevel"), Get<HiddenObjectChapters>("_draftChapters") });
             Assert.IsTrue(HiddenObjectAuthoringWindow.Allowed);
         }
+        [Test] public void BakeSingleAndAllUseDraftViewportWithoutWritingSources()
+        {
+            var catalog = Get<HiddenObjectCatalog>("_draftCatalog");
+            var level = Get<HiddenObjectLevel>("_draftLevel");
+            Assert.AreSame(catalog, level.Catalog);
+            string before = Disk(_catalog);
+            int index = catalog.Items.ToList().FindIndex(i => i.Id == "yellow-star");
+            Assert.GreaterOrEqual(index, 0);
+            typeof(HiddenObjectAuthoringWindow).GetMethod("BakeOutline", PRIVATE).Invoke(_window, new object[] { index });
+            StringAssert.StartsWith("已认证", Get<string>("_message"));
+            Call("BakeAllOutlines");
+            StringAssert.StartsWith("已认证 " + catalog.Items.Count + " 种", Get<string>("_message"));
+            foreach (var item in catalog.Items)
+            {
+                Assert.AreEqual(level.Viewport.LogicalPixelsPerWorld, item.BakeLogicalPixelsPerWorld);
+                Assert.AreEqual(HiddenObjectOutlineBaker.Signature(item.Sprite), item.ResourceSignature);
+                Assert.IsTrue(item.GeometryCertified);
+            }
+            Assert.AreEqual(before, Disk(_catalog));
+        }
         [TearDown] public void Cleanup()
         {
             if (_window != null) { var backup = Get<string>("_lastBackupDirectory"); if (!string.IsNullOrEmpty(backup)) _backups.Add(backup); UnityEngine.Object.DestroyImmediate(_window); }

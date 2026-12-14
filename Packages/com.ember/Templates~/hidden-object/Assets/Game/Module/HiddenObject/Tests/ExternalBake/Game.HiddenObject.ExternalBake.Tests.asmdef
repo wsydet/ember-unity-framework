@@ -1,0 +1,9 @@
+{
+  "name": "Game.HiddenObject.ExternalBake.Tests",
+  "references": ["Game.HiddenObject.Runtime", "Game.HiddenObject.Editor", "Ember.Basic.Runtime"],
+  "includePlatforms": ["Editor"],
+  "overrideReferences": true,
+  "precompiledReferences": ["nunit.framework.dll"],
+  "optionalUnityReferences": ["TestAssemblies"],
+  "autoReferenced": false
+}

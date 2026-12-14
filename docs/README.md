@@ -1,6 +1,6 @@
 # Ember 文档索引
 
-Ember **0.34.1** 统一 Ember 编辑器菜单分组，UPM Manager 独立排列，模板专属工具移至模板同名顶栏。已部署项目只需升级框架即可迁移已识别的旧入口，无需重新部署模板。 详见 [0.34.1 发布说明](dev/release-0.34.1.md)。
+Ember **0.34.2** 随包提供寻物模板 **0.2.0**，开放 Editor 物品烘焙接口。已有寻物项目需单独迁移模板，升级框架前请备份本地定制。 详见 [0.34.2 发布说明](dev/release-0.34.2.md)。
 
 平台模板说明见[玩家文档（只读已保存快照）](../Packages/com.ember/Templates~/platformer-2d/Assets/Game/Documentation/platformer-2d/README.md)，R12 进度、实际验证与未执行项见[交付记录](dev/platformer-delivery.md)。模板文档只适用于所属模板及合法派生；下列发布记录保留历史版本语义，不代替当前工作区或消费部署状态。
 

@@ -98,13 +98,14 @@ namespace Game.HiddenObject.Editor
                 }
             }
             catch(Exception e){EditorGUILayout.HelpBox(e.Message,MessageType.Error);}
-            if(GUILayout.Button("认证全部 Sprite 的可见几何（仅当前物品库草稿）"))
-            {
-                Undo.RecordObject(_draftCatalog,"认证寻物可见几何");int done=0;
-                try{foreach(var item in _draftCatalog.Items){HiddenObjectOutlineBaker.Bake(item);done++;}_message="已认证 "+done+" 种；保存草稿后正式生效。";}
-                catch(Exception e){_message="已认证 "+done+" 种；"+e.Message;}
-                EditorUtility.SetDirty(_draftCatalog);Dirty();
-            }
+            if(GUILayout.Button("认证全部 Sprite 的可见几何（仅当前物品库草稿）")) BakeAllOutlines();
+        }
+        private void BakeAllOutlines()
+        {
+            Undo.RecordObject(_draftCatalog,"认证寻物可见几何");int done=0;
+            try{foreach(var item in _draftCatalog.Items){BakeDraftItem(item);done++;}_message="已认证 "+done+" 种；保存草稿后正式生效。";}
+            catch(Exception e){_message="已认证 "+done+" 种；"+e.Message;}
+            EditorUtility.SetDirty(_draftCatalog);Dirty();
         }
         private void AreaAdvice(HiddenObjectEffectiveSettings settings)
         {

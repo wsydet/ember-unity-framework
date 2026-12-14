@@ -39,3 +39,16 @@
 关卡模式使用水平/垂直/双轴工具栏。Region与参考ViewportSpec独立；切模式本身不交换地图，另有“交换地图宽高（保持中心，显式Undo）”。默认InputSurface、四边safeArea边距或外部provider分别声明来源；上下/侧边与真正裁剪、投影和输入共用同矩形，支持边界与消费方窗样例限制见[可玩窗口](playable-window.md)。非法规格保留草稿并具名诊断。
 
 代表窗按当前模式从首/中/尾或二维角点选取，参考逻辑尺寸参与布局，PNG导出分辨率只影响输出像素数。动态预演使用实际二维相机速度、同一效果player与alpha精筛，仍是隔离的作者Session。
+
+## 从独立 Editor 程序集烘焙物品
+
+仅 Editor 的 asmdef 引用 Game.HiddenObject.Runtime、Game.HiddenObject.Editor 和目录基类所在的 Ember.Basic.Runtime。引入 Game.HiddenObject 与 Game.HiddenObject.Editor 命名空间。完整示例见 [独立程序集测试](../../Module/HiddenObject/Tests/ExternalBake/ExternalBakeTests.cs)。
+
+1. 调用方导入普通 alpha Sprite，禁用 mipmap，采用 Point 或 Bilinear。用稳定 ID、标题、Sprite、空属性和空轮廓构造 HiddenObjectItem，调用 ConfigureAppearance 设置有限正尺寸、合法缩放范围等外观参数。
+2. 在编辑器主线程逐件调用 `public static void HiddenObjectOutlineBaker.Bake(HiddenObjectItem item, float logicalPixelsPerWorld = 0)`。它原地写入草稿的保守摆放轮廓、原生 alpha 点击数据和认证信息，无需制作窗口、关卡或 Session。默认密度为 HiddenObjectPlan.PLAYFIELD_LOGICAL_HEIGHT / 5.5f。Sprite 的 PPU 用于像素与世界尺寸换算，默认样例的 128 和测试图的 256 都无需传给该参数。
+3. 全部成功后用 ScriptableObject.CreateInstance<HiddenObjectCatalog>() 创建新目录，依次调用 Configure(items, Array.Empty<string>())、MigrateLegacyProperties()、按需 RegisterPropertyGroup、RegisterProperty、SetItemProperties 和 ValidatePropertyConfiguration。新版目录禁止旧 Configure 覆盖，更新属性使用增量接口。
+4. 调用方检查目标路径与冲突，负责 Undo、事务及保存。示例只在新路径 CreateAsset、SaveAssetIfDirty，卸载重载后复查属性与点击。Bake 不保存、不调整导入。异常时记录物品 ID、路径及异常（HiddenObjectDiagnostic 可读取 Code、Field、Reason），丢弃失败批次草稿，保留原目录。替换资源或改变导入设置前另行备份源文件与 meta，目录回滚无法恢复这些内容。
+
+同路径替图或重导导致依赖变化时重新加载 Sprite，重建草稿并重新烘焙。尺寸、最大缩放或逻辑密度变化同样需要重烘。旧签名与认证字段可能残留，GeometryCertified 单独不能判断新鲜度。不要手写签名或认证数据。模板更新前备份本地修改，确认目标版本包含公开入口，再复跑独立测试和实际资源验证。
+
+当前样例库迁移时显式使用密度 18。制作窗口单件与全库使用当前关联草稿关卡的 Viewport.LogicalPixelsPerWorld，已有认证取两者较高值。没有匹配的关卡时沿用 Bake 默认参数。外部工具为自适应关卡重烘时也应传入相应密度。直接使用默认参数可能触发 GeometryComplexityExceeded。共享目录还需按所有目标视口逐一验证。应根据实际视口和最大展示尺寸核算密度并重新验证关卡，不能为绕过认证而调低密度。

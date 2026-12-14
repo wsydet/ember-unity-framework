@@ -14,7 +14,7 @@ namespace Game.HiddenObject.Tests
     public sealed class HiddenObjectDistributionTests
     {
         #region 内部参数
-        private static readonly string EVIDENCE=System.IO.Path.Combine(TestContext.CurrentContext.WorkDirectory,"HiddenObjectTests","HiddenObjectDistributionTests")+System.IO.Path.DirectorySeparatorChar;
+        private static readonly string EVIDENCE=System.IO.Path.Combine(TestContext.CurrentContext.WorkDirectory ?? "Temp","HiddenObjectTests","HiddenObjectDistributionTests")+System.IO.Path.DirectorySeparatorChar;
         private readonly List<UnityEngine.Object> _owned=new();
         #endregion
         // --------------------------------------------------------
@@ -73,7 +73,19 @@ namespace Game.HiddenObject.Tests
         }
         [Test] public void CertifiedOutline_CoversImportedAlpha_AndTransparentHolesRemainUnclickable()
         {
-            var catalog=Fixture().Catalog;var rows=new List<string>{"item,vertices,paths,bakeErrorPx,coreSide,byteCount,conservativeExtraArea"};
+            CheckCertifiedOutline(Fixture().Catalog);
+        }
+        [Test] public void RebakedDraft_CoversImportedAlpha_AndTransparentHolesRemainUnclickable()
+        {
+            var level = AssetDatabase.LoadAssetAtPath<HiddenObjectLevel>("Assets/GameResource/Resources/Config/HiddenObject/c01-l01.asset");
+            var copy = UnityEngine.Object.Instantiate(level.Catalog);
+            _owned.Add(copy);
+            foreach (var item in copy.Items) HiddenObjectOutlineBaker.Bake(item, level.Viewport.LogicalPixelsPerWorld);
+            CheckCertifiedOutline(copy);
+        }
+        private void CheckCertifiedOutline(HiddenObjectCatalog catalog)
+        {
+            var rows=new List<string>{"item,vertices,paths,bakeErrorPx,coreSide,byteCount,conservativeExtraArea"};
             foreach(var item in catalog.Items)
             {
                 Assert.IsTrue(item.GeometryCertified,item.Id);Assert.AreEqual(HiddenObjectOutlineBaker.Signature(item.Sprite),item.ResourceSignature);Assert.LessOrEqual(item.BakeError,2,item.Id);
@@ -120,15 +132,27 @@ namespace Game.HiddenObject.Tests
             }
             Save("geometry/independent-native-alpha-and-core.txt",new[]{"raw PNG nonzero alpha samples="+visible,"rotated 20x20 core grid samples="+coreSamples});
         }
+        [Test] public void FixedLegacyViewport_RejectsInsufficientAdaptiveCertification()
+        {
+            var level = Fixture();
+            Assert.AreEqual(HiddenObjectLayoutMode.FixedLegacy, level.LayoutMode);
+            var error = Assert.Throws<HiddenObjectDiagnostic>(() => HiddenObjectPlan.Generate(level,1001));
+            Assert.AreEqual("GeometryNeedsBake", error.Code);
+        }
         [Test] public void GeometryTampering_IsRejected_AndLayoutBudgetDoesNotChangeInventoryTransforms()
         {
-            var level=Fixture();var first=HiddenObjectPlan.Generate(level,1001);level.Overrides.Set(HiddenObjectSetting.CandidateBudget,true,46081);
-            var second=HiddenObjectPlan.Generate(level,1001);Assert.AreNotEqual(first.ContentHash,second.ContentHash);
-            Assert.IsTrue(first.Spawns.Select(s=>(s.ItemIndex,s.Scale,s.Rotation)).SequenceEqual(second.Spawns.Select(s=>(s.ItemIndex,s.Scale,s.Rotation))));
+            var source = AssetDatabase.LoadAssetAtPath<HiddenObjectLevel>("Assets/GameResource/Resources/Config/HiddenObject/c01-l01.asset");
+            var level = UnityEngine.Object.Instantiate(source);
+            _owned.Add(level);
             var catalog=UnityEngine.Object.Instantiate(level.Catalog);_owned.Add(catalog);
             using(var so=new SerializedObject(level)){so.FindProperty("_catalog").objectReferenceValue=catalog;so.ApplyModifiedPropertiesWithoutUndo();}
+            foreach (var item in catalog.Items) HiddenObjectOutlineBaker.Bake(item, level.Viewport.LogicalPixelsPerWorld);
+            var options = new HiddenObjectEntryOptions(viewport: level.Viewport);
+            var first=HiddenObjectPlan.Generate(level,1001,options);level.Overrides.Set(HiddenObjectSetting.CandidateBudget,true,46081);
+            var second=HiddenObjectPlan.Generate(level,1001,options);Assert.AreNotEqual(first.ContentHash,second.ContentHash);
+            Assert.IsTrue(first.Spawns.Select(s=>(s.ItemIndex,s.Scale,s.Rotation)).SequenceEqual(second.Spawns.Select(s=>(s.ItemIndex,s.Scale,s.Rotation))));
             using(var so=new SerializedObject(catalog)){var points=so.FindProperty("_items").GetArrayElementAtIndex(0).FindPropertyRelative("_contours").GetArrayElementAtIndex(0).FindPropertyRelative("_points");points.GetArrayElementAtIndex(0).vector2Value+=Vector2.one*.01f;so.ApplyModifiedPropertiesWithoutUndo();}
-            var error=Assert.Throws<HiddenObjectDiagnostic>(()=>HiddenObjectPlan.Generate(level,1001));Assert.AreEqual("GeometrySealInvalid",error.Code);
+            var error=Assert.Throws<HiddenObjectDiagnostic>(()=>HiddenObjectPlan.Generate(level,1001,options));Assert.AreEqual("GeometrySealInvalid",error.Code);
         }
         [Test] public void Seeds60_SamePoolTasksAndField_AllConstraintsAndDifficultyCalibration()
         {
