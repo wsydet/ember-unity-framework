@@ -1,6 +1,6 @@
 # Ember 文档索引
 
-当前框架发布：[0.33.0](dev/release-0.33.0.md)：编辑器工具归属与临时工具规范、`CONTEXT`/分类菜单迁移、置灰入口退役、菜单归属校验器，以及 visual-novel 0.23.10。
+Ember **0.34.0** 精简 GM 控制中心，修复低倍率滑块和加载页进度条定位，改进日志过滤与 Odin 工具，新增调色板和多语言检查入口。 详见 [0.34.0 发布说明](dev/release-0.34.0.md)。
 
 平台模板说明见[玩家文档（只读已保存快照）](../Packages/com.ember/Templates~/platformer-2d/Assets/Game/Documentation/platformer-2d/README.md)，R12 进度、实际验证与未执行项见[交付记录](dev/platformer-delivery.md)。模板文档只适用于所属模板及合法派生；下列发布记录保留历史版本语义，不代替当前工作区或消费部署状态。
 

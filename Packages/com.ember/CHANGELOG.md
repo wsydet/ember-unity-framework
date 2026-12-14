@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.34.0] - 2026-12-15
+
+- 缩小 GM 入口和操作按钮，增加页签，修复时间倍率较小时的滑块显示。
+- 优化日志分类、图标开关与过滤，统一 Odin 编辑器工具交互，新增调色板及多语言键检查与刷新入口。
+- 加载进度条按安全区比例定位，修复寻物模板测试初始化与编译警告。8 个模板同步更新，第三方依赖不变。
+
 ## [0.33.0] - 2026-12-13
 
 - 新增 `Documentation~/maintenance/tool-placement.md`：编辑器工具的**归属=菜单根**（`Ember/…` 或当前项目名，系统菜单需带归属层）、**位置=维护方**（框架包/模板 Assets/消费端业务模块）、**生命周期**（退役四删、临时工具三种位置、菜单路径字符串契约），并在 `business-directory-layout.md`、`coding-conventions.md`、`glossary.md`、`ai-handoff-template.md`、`ai-workflow.md` 补入口与字段。

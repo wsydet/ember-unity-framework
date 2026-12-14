@@ -1,6 +1,6 @@
 # Ember Framework 当前状态与后续工作
 
-当前源码版本为 Ember **0.32.1**：修复规则地形（`EmberTerrainTile`）临时渲染 Sprite 的生命周期缺陷——`OnDisable` 不再销毁已交给 Tilemap 的引用、`Configure` 不再清空缓存，唯一释放点收口到编辑器 `AssemblyReloadEvents.beforeAssemblyReload` 并在同一回调内立即排队刷新；运行时永不释放，`OnEnable` 预热改为 `GetTileData` 惰性创建。此前“按单个 Tile 资源整批透明、Console 无任何报错、换一次 Play 换一批房间”的静默失效不再发生。新增权威契约页 `Documentation~/maintenance/terrain-cache-lifecycle.md` 与 PlayMode/EditMode 定向用例。公开 API、hash 语义、模板内容与封存 hash、第三方依赖与公共技能 bundle 均不变（八模板兼容声明仍为 0.32.0，patch 位继续有效）。详见 [0.32.1 发布说明](release-0.32.1.md)。正式发布身份以origin/main与annotated v0.32.1 peeled commit一致为准，准备候选不等于已推送。
+Ember **0.34.0** 精简 GM 控制中心，修复低倍率滑块和加载页进度条定位，改进日志过滤与 Odin 工具，新增调色板和多语言检查入口。 详见 [0.34.0 发布说明](release-0.34.0.md)。
 
 > 2026-10-15：框架 **0.19.2** 文档补丁：模板保存与 Bump 必须通过项目中心，禁止直接修改快照及 metadata 代替正式操作。模板、运行时代码、公共技能及依赖不变。见[0.19.2 发布说明](release-0.19.2.md)。
 

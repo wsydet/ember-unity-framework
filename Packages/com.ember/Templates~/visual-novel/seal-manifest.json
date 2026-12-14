@@ -1,15 +1,15 @@
 {
     "formatVersion": 1,
     "templateId": "visual-novel",
-    "templateVersion": "0.23.12",
-    "frameworkVersion": "0.33.0",
+    "templateVersion": "0.23.13",
+    "frameworkVersion": "0.34.0",
     "hashVersion": 1,
-    "treeHash": "39944a96db184168ac348fd9f3146a59",
+    "treeHash": "645b1708df4f102b6b4b38ed7cc70f23",
     "source": {
-        "packageVersion": "0.33.0",
-        "packageContentHash": "39944a96db184168ac348fd9f3146a59"
+        "packageVersion": "0.34.0",
+        "packageContentHash": "645b1708df4f102b6b4b38ed7cc70f23"
     },
-    "createdAt": "2026-12-14T15:48:57.8429810Z",
+    "createdAt": "2026-12-14T16:38:57.1052485Z",
     "directories": [
         "Ember",
         "Ember/Editor",
@@ -1599,9 +1599,9 @@
         },
         {
             "path": "Game/Module/Editor/PlayerDataSaveTools.cs",
-            "hash": "70e263477a40c51a56d528fcc82465c8",
+            "hash": "b27be449e5aeb0fe51cb0e001fe2a499",
             "guid": "b86961d19a51a194d983addb0cd215af",
-            "size": 1547
+            "size": 1596
         },
         {
             "path": "Game/Module/Editor/PlayerDataSaveTools.cs.meta",
@@ -1641,9 +1641,9 @@
         },
         {
             "path": "Game/Module/GameInput/GameInputChannel.cs",
-            "hash": "1b1e6955fad35f5e8034c8e4f93bea16",
+            "hash": "fc00ab51fe8d0f0ac11dbf46c5f9335e",
             "guid": "d13f7908a9617e244af4d9e966fd8c8e",
-            "size": 1981
+            "size": 1950
         },
         {
             "path": "Game/Module/GameInput/GameInputChannel.cs.meta",
@@ -1953,7 +1953,7 @@
         },
         {
             "path": "Game/Module/Guide/GuideModule.cs",
-            "hash": "2aba83d8d9d57e59e9eb79859beef2ff",
+            "hash": "26430eb0181bda0646cb04748b2d8864",
             "guid": "ea793d0808b191b4a89da3f0bdf96957",
             "size": 13895
         },
@@ -2001,9 +2001,9 @@
         },
         {
             "path": "Game/Module/Guide/GuideUtils.cs",
-            "hash": "04c5f89a141d24557e45840e04c4b92b",
+            "hash": "82e09945f6577bd8b9f27a15109e98de",
             "guid": "36ea30f35ffd5de4688bd07303025057",
-            "size": 4662
+            "size": 4670
         },
         {
             "path": "Game/Module/Guide/GuideUtils.cs.meta",
@@ -4779,9 +4779,9 @@
         },
         {
             "path": "Game/Module/SceneFlow/GameSceneSession.cs",
-            "hash": "a8cf1624a14f093a80327e9ab9347458",
+            "hash": "219ffd2e395151891186815545ffe302",
             "guid": "1476e2798fe740e7b77cbe7b408f6c1b",
-            "size": 10521
+            "size": 10514
         },
         {
             "path": "Game/Module/SceneFlow/GameSceneSession.cs.meta",
@@ -5697,9 +5697,9 @@
         },
         {
             "path": "Game/UI/Editor/EditorUIResourceProvider.cs",
-            "hash": "57fbdce36c4880e9c7d8f5ccac93c18e",
+            "hash": "f3a46a230c7eb81f4923d9ff4c8a2ff8",
             "guid": "943a8a6c4e816d14e87c779c75d3a4b5",
-            "size": 2221
+            "size": 2257
         },
         {
             "path": "Game/UI/Editor/EditorUIResourceProvider.cs.meta",
@@ -6213,7 +6213,7 @@
         },
         {
             "path": "Game/UI/Runtime/Framework/GMPage.cs",
-            "hash": "9fc4b919ec4915a8e4c8506c781683a7",
+            "hash": "ed25b9d3a827a9b24ac55bb50521ee9b",
             "guid": "81b1a2639d4fcab4c8e42524f8cd0c03",
             "size": 7596
         },
@@ -6243,9 +6243,9 @@
         },
         {
             "path": "Game/UI/Runtime/GamePlayScene/EUIGamePlayPage.cs",
-            "hash": "6271620ddb437c3803d308bd8a96f953",
+            "hash": "dc91e1b5f2c2d05a4817e764c5cb5f4f",
             "guid": "74ba45acaeaafef41881813682fbff25",
-            "size": 3522
+            "size": 3529
         },
         {
             "path": "Game/UI/Runtime/GamePlayScene/EUIGamePlayPage.cs.meta",
@@ -7539,7 +7539,7 @@
         },
         {
             "path": "Game/UI/Runtime/Module/UIFoundation/EUISoftGlassGMTestItem.cs",
-            "hash": "523e49566c513b635a473d8eee396be6",
+            "hash": "5f56da29ec46c8b12101f54e760fc410",
             "guid": "487f115daeb163c45b99bf1622101363",
             "size": 1197
         },
@@ -8025,7 +8025,7 @@
         },
         {
             "path": "Game/UI/Runtime/Module/UIFoundation/SoftGlassDemoActions.cs",
-            "hash": "6d41f3a98fcdd9b3a9dd3dd1acd9f6ad",
+            "hash": "801185447281515e893f8efbc8c60bf3",
             "guid": "aef5a5ad550db2c4e81ff4d3633894e3",
             "size": 2268
         },
