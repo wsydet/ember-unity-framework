@@ -15,7 +15,7 @@ namespace Game.UI.Editor
     /// <c>Assets/Game/Documentation/TemplateSkills/ember-vn-import-story/references/localization.md</c>）。
     ///
     /// <para><b>本工具只核对，不做组件替换。</b>清单里的 45 个控件已经挂好 Key，
-    /// 用 <c>Ember/视觉小说/检查 UI 多语言 Key（不改动）</c> 可随时验证；
+    /// 用 <c>Ember/UI/检查 UI 多语言 Key（不改动）</c> 可随时验证；
     /// 以后新增文案要挂 Key，请按口径文档在 TMP 的 Inspector 右上角三点菜单里选
     /// 「替换为 TMPEx（多语言文本）」，再在下面的清单里补一行。</para>
     ///
@@ -150,7 +150,7 @@ namespace Game.UI.Editor
             int ok = 0, bad = 0;
             foreach (string prefab in OrderedPrefabs())
             {
-                if (!File.Exists(prefab)) { all.AppendLine(Path.GetFileName(prefab) + "：预制体不存在"); continue; }
+                if (!File.Exists(prefab)) { bad++; all.AppendLine(Path.GetFileName(prefab) + "：预制体不存在"); continue; }
 
                 GameObject root = PrefabUtility.LoadPrefabContents(prefab);
                 try
@@ -186,7 +186,13 @@ namespace Game.UI.Editor
         }
 
         /// <summary>只报告核对结果，不修改任何预制体。</summary>
-        [MenuItem("Ember/视觉小说/检查 UI 多语言 Key（不改动）", priority = 122)]
+        [InitializeOnLoadMethod]
+        private static void RegisterCheck()
+        {
+            Ember.UIExtension.Editor.EmberLocalizationEditorService.CheckUiBindings -= ReportFromMenu;
+            Ember.UIExtension.Editor.EmberLocalizationEditorService.CheckUiBindings += ReportFromMenu;
+        }
+
         internal static void ReportFromMenu() => Report();
 
         #endregion

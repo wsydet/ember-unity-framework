@@ -29,6 +29,8 @@ namespace Game.UI.Editor
         {
             Ember.UIExtension.Editor.EmberLocalizationEditorService.SourcesSaved -= Install;
             Ember.UIExtension.Editor.EmberLocalizationEditorService.SourcesSaved += Install;
+            Ember.UIExtension.Editor.EmberLocalizationEditorService.ReloadPreview -= Reinstall;
+            Ember.UIExtension.Editor.EmberLocalizationEditorService.ReloadPreview += Reinstall;
         }
         #region 内部参数
 
@@ -120,7 +122,6 @@ namespace Game.UI.Editor
         }
 
         /// <summary>重新读一次导表产物并重刷 TMPEx 显示；改完配表后用它。</summary>
-        [MenuItem("Ember/视觉小说/重刷 TMPEx 多语言显示", priority = 123)]
         internal static void Reinstall()
         {
             Install();

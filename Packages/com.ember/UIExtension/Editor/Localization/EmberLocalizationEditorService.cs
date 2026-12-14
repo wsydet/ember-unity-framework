@@ -1,6 +1,8 @@
 ﻿using System;
 using System.IO;
 using System.Linq;
+using System.Text;
+using Ember.Basic;
 using Ember.Table.Editor;
 using UnityEditor;
 using UnityEngine;
@@ -13,6 +15,53 @@ namespace Ember.UIExtension.Editor
         public const string REGISTRATION_ROOT = "Assets/Ember/Editor/Localization";
         public const string OUTPUT_ROOT = "Assets/GameResource/Resources/Config/Localization";
         public static event Action SourcesSaved;
+
+        /// <summary>项目可追加必填控件和预期 Key 的只读检查。</summary>
+        public static event Action CheckUiBindings;
+        /// <summary>手动刷新时重新装配项目自己的编辑器数据源。</summary>
+        public static event Action ReloadPreview;
+
+        [MenuItem("Ember/UI/检查 UI 多语言 Key（不改动）", priority = 122)]
+        public static void CheckUiKeys()
+        {
+            if (TextLocalization.Localizer == null)
+                EmberDebug.LogWarning("Localization", "未装配多语言解析器，跳过通用检查。请先刷新 TMPEx 多语言显示。");
+            else
+            {
+                int checkedCount = 0, missing = 0;
+                var details = new StringBuilder();
+                foreach (string guid in AssetDatabase.FindAssets("t:Prefab", new[] { "Assets" }))
+                {
+                    string path = AssetDatabase.GUIDToAssetPath(guid);
+                    if (!path.EndsWith(".prefab", StringComparison.OrdinalIgnoreCase)) continue;
+                    var root = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                    if (!root) continue;
+                    foreach (var label in root.GetComponentsInChildren<TMPEx>(true))
+                    {
+                        if (string.IsNullOrEmpty(label.Key)) continue;
+                        checkedCount++;
+                        if (TextLocalization.TryResolve(label.Key, out _)) continue;
+                        missing++;
+                        details.AppendLine($"{path} / {AnimationUtility.CalculateTransformPath(label.transform, root.transform)}  Key={label.Key}");
+                    }
+                }
+                string summary = $"当前语言 {TextLocalization.CurrentLanguage}，检查 {checkedCount} 个 TMPEx 绑定，{missing} 个无法解析。";
+                if (missing > 0) EmberDebug.LogWarning("Localization", summary + "\n" + details);
+                else EmberDebug.Log("Localization", summary);
+            }
+            CheckUiBindings?.Invoke();
+        }
+
+        [MenuItem("Ember/UI/刷新 TMPEx 多语言显示", priority = 123)]
+        public static void RefreshUiText()
+        {
+            if (!EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                EmberLocalization.Reload();
+                ReloadPreview?.Invoke();
+            }
+            TextLocalization.RefreshAll();
+        }
         #endregion
         // --------------------------------------------------------
         #region 外部方法
