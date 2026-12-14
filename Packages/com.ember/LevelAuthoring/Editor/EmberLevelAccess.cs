@@ -10,7 +10,7 @@ namespace Ember.LevelAuthoring.Editor
         #region 内部方法
         static EmberLevelAccess()
         {
-            EmberConditionalMenu.Register("Ember/Level/2D 关卡工作台", () => Available, EmberLevelWorkbench.Open);
+            EmberConditionalMenu.Register("Ember/场景工具/2D 关卡工作台", () => Available, EmberLevelWorkbench.Open, priority: 60);
         }
         #endregion
         // --------------------------------------------------------

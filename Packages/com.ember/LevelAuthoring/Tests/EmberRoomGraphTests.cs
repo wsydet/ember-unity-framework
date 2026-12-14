@@ -145,9 +145,9 @@ namespace Ember.LevelAuthoring.Tests
             yield return EmberExtensionTestScope.WaitForIdle();
             bool Exists(string path) => (bool)typeof(EditorApplication).Assembly.GetType("UnityEditor.Menu").GetMethod("MenuItemExists", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, new object[] { path });
             EmberConditionalMenu.Refresh();
-            Assert.IsTrue(Exists(EmberRoomGraphService.MenuPath)); Assert.IsTrue(Exists(EmberFsmBlueprintAccess.MenuPath)); Assert.IsTrue(Exists("Ember/Level/2D 关卡工作台"));
+            Assert.IsTrue(Exists(EmberRoomGraphService.MenuPath)); Assert.IsTrue(Exists(EmberFsmBlueprintAccess.MenuPath)); Assert.IsTrue(Exists("Ember/场景工具/2D 关卡工作台"));
             EmberExtensionTestScope.Write(new EmberExtensionProject.Configuration { enabled = Array.Empty<string>() });
-            Assert.IsFalse(Exists(EmberRoomGraphService.MenuPath)); Assert.IsFalse(Exists(EmberFsmBlueprintAccess.MenuPath)); Assert.IsFalse(Exists("Ember/Level/2D 关卡工作台"));
+            Assert.IsFalse(Exists(EmberRoomGraphService.MenuPath)); Assert.IsFalse(Exists(EmberFsmBlueprintAccess.MenuPath)); Assert.IsFalse(Exists("Ember/场景工具/2D 关卡工作台"));
             Assert.IsNull(EmberLevelAdapters.Get("topdown.level"));
             Assert.Throws<InvalidOperationException>(() => EmberLevelAssetService.Upsert<EmberRoomGraphTestAsset>(_folder + "/Rejected.asset", _ => { }));
             Assert.IsNull(AssetDatabase.LoadMainAssetAtPath(_folder + "/Rejected.asset"));

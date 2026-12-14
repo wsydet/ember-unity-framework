@@ -42,7 +42,7 @@ namespace Ember.Core.Editor
 
         #region 外部方法
 
-        [MenuItem("Ember/项目中心", false, 100)]
+        [MenuItem("Ember/项目中心", false, 40)]
         public static void ShowWindow()
         {
             var window = GetWindow<EmberSetupWindow>("Ember 项目中心");

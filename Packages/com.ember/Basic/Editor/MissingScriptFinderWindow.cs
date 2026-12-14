@@ -16,7 +16,7 @@ namespace Ember.Basic.Editor
     public class MissingScriptFinderWindow : EmberEditorWindow
     {
         private const string TAG = LogTags.EmberBasic + "." + nameof(MissingScriptFinderWindow);
-        protected override string MenuPath => "Ember/场景/丢失脚本清理工具";
+        protected override string MenuPath => "Ember/场景工具/丢失脚本清理工具";
         protected override string WindowTitle => "丢失脚本清理工具";
         protected override string WindowTitleEN => "Missing Script Finder";
         protected override Vector2 WindowSize => new(500, 700);
@@ -36,7 +36,7 @@ namespace Ember.Basic.Editor
 
         // ======== 菜单 ========
 
-        [MenuItem("Ember/场景/丢失脚本清理工具", false, 180)]
+        [MenuItem("Ember/场景工具/丢失脚本清理工具", false, 60)]
         private static void OpenWindow()
         {
             var win = GetWindow<MissingScriptFinderWindow>();

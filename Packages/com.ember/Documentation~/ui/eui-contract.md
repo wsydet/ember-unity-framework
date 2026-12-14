@@ -1,6 +1,6 @@
 # EUI 契约、页面命名与嵌套所有权
 
-正式入口：`Ember/UI/UI 开发中心 → UI 总览`，选择资产后使用“导出只读 EUI 契约”或“与已导出契约比较”。不会修改 Prefab 或运行代码生成。批处理使用 `Ember.UIExtension.Editor.EUIContractService`。
+正式入口：`Ember/UI 开发中心 → UI 总览`，选择资产后使用“导出只读 EUI 契约”或“与已导出契约比较”。不会修改 Prefab 或运行代码生成。批处理使用 `Ember.UIExtension.Editor.EUIContractService`。
 
 ## 读取与比较
 

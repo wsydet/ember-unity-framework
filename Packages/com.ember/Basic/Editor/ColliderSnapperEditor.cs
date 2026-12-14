@@ -17,7 +17,7 @@ namespace Ember.Basic.Editor
     {
         private const string TAG = LogTags.EmberBasic + "." + nameof(ColliderSnapperEditor);
 
-        protected override string MenuPath => "Ember/场景/碰撞体贴合工具";
+        protected override string MenuPath => "Ember/场景工具/碰撞体贴合工具";
         protected override string WindowTitle => "碰撞体贴合";
         protected override string WindowTitleEN => "Collider Snapper";
         protected override Vector2 WindowSize => new(400, 500);
@@ -34,7 +34,7 @@ namespace Ember.Basic.Editor
 
         // ======== 菜单入口 ========
 
-        [MenuItem("Ember/场景/碰撞体贴合工具", false, 150)]
+        [MenuItem("Ember/场景工具/碰撞体贴合工具", false, 60)]
         public static void ShowWindow()
         {
             var win = GetWindow<ColliderSnapperEditor>();

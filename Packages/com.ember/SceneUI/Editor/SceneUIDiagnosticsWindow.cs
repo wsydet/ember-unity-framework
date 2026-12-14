@@ -18,7 +18,7 @@ namespace Ember.SceneUI.Editor
         private bool _freeze, _showDetails;
         #region 生命周期
 
-        [MenuItem("Ember/Diagnostics/Scene UI")]
+        [MenuItem("Ember/调试与诊断/Scene UI", false, 81)]
         private static void Open()
         {
             SceneUIDiagnosticsWindow window = GetWindow<SceneUIDiagnosticsWindow>();

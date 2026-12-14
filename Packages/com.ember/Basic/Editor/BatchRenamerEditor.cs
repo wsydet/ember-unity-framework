@@ -15,7 +15,7 @@ namespace Ember.Basic.Editor
     {
         private const string TAG = LogTags.EmberBasic + "." + nameof(BatchRenamerEditor);
 
-        protected override string MenuPath => "Ember/场景/批量重命名";
+        protected override string MenuPath => "Ember/场景工具/批量重命名";
         protected override string WindowTitle => "批量重命名";
         protected override string WindowTitleEN => "Batch Renamer";
         protected override Vector2 WindowSize => new(500, 700);
@@ -51,7 +51,7 @@ namespace Ember.Basic.Editor
 
         // ======== 菜单入口 ========
 
-        [MenuItem("Ember/场景/批量重命名", false, 100)]
+        [MenuItem("Ember/场景工具/批量重命名", false, 60)]
         public static void ShowWindow() => OpenWithTargets(null);
 
         [MenuItem("Assets/Ember/批量重命名", false, 1000)]

@@ -100,7 +100,7 @@ Key 必须**稳定**：重新导入换个顺序、改一个错字都不能换 Ke
 - **`spritePath` 必须是项目 Resources 下的图片**（如 `UI/Module/Narrative/DynamicTexture/Skins/Default/return`）。
   Unity 内置的 `UISprite`（`Resources/unity_builtin_extra`）**无法用路径表示**，只能当被替换方。
 - 取候选行有两种方式：布局窗口选中元素后点「把此元素加入皮肤清单（复制 CSV 行）」单个取，
-  或用运行菜单 **`Ember/视觉小说/导出皮肤可覆盖图片清单`** 批量取：
+  或用运行菜单 **`视觉小说/导出皮肤可覆盖图片清单`** 批量取：
   它扫描全部页面 Prefab，给出每一张可覆盖图片的 `(page, control, node, 当前路径)`，
   并把待填的 CSV 行复制到剪贴板（把 `SKINID` 换成皮肤标识即可）。
 - 皮肤只换图片，**不改位置与大小**；各小说自己的布局调整仍走布局窗口。

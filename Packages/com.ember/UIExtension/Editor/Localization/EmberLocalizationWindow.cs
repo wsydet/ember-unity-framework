@@ -179,7 +179,7 @@ namespace Ember.UIExtension.Editor
         #endregion
         // --------------------------------------------------------
         #region 外部方法
-        [MenuItem("Ember/多语言中心", priority = 130)]
+        [MenuItem("Ember/多语言中心", false, 43)]
         public static void Open() => GetWindow<EmberLocalizationWindow>().Show();
         #endregion
     }

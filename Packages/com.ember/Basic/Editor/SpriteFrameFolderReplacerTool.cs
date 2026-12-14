@@ -19,7 +19,7 @@ namespace Ember.Basic.Editor
     public class SpriteFrameFolderReplacerTool : EmberEditorWindow
     {
         private const string TAG = LogTags.EmberBasic + "." + nameof(SpriteFrameFolderReplacerTool);
-        protected override string MenuPath => "Ember/资源/Sprite 帧替换";
+        protected override string MenuPath => "Ember/资源工具/Sprite 帧替换";
         protected override string WindowTitle => "Sprite 帧替换";
         protected override string WindowTitleEN => "Sprite Frame Replacer";
         protected override Vector2 WindowSize => new(580, 850);
@@ -46,7 +46,7 @@ namespace Ember.Basic.Editor
 
         // ======== 菜单 ========
 
-        [MenuItem("Ember/资源/Sprite 帧替换", false, 220)]
+        [MenuItem("Ember/资源工具/Sprite 帧替换", false, 62)]
         public static void ShowWindow()
         {
             var win = GetWindow<SpriteFrameFolderReplacerTool>();

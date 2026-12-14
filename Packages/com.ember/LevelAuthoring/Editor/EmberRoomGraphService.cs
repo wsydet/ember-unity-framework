@@ -19,12 +19,12 @@ namespace Ember.LevelAuthoring.Editor
             public void Dispose() { if (Adapters.TryGetValue(Adapter.Id, out var current) && ReferenceEquals(current, this)) Adapters.Remove(Adapter.Id); }
         }
         private static readonly Dictionary<string, Registration> Adapters = new(StringComparer.Ordinal);
-        public const string MenuPath = "Ember/Level/房间地图组合";
+        public const string MenuPath = "Ember/场景工具/房间地图组合";
         public static bool Available => EmberExtensionProject.IsEnabled(EmberExtensionProject.RoomGraph);
         #endregion
         // --------------------------------------------------------
         #region 内部方法
-        static EmberRoomGraphService() => EmberConditionalMenu.Register(MenuPath, () => Available, EmberRoomGraphWindow.Open);
+        static EmberRoomGraphService() => EmberConditionalMenu.Register(MenuPath, () => Available, EmberRoomGraphWindow.Open, priority: 60);
         private static IEmberRoomGraphAdapter Require(string id, UnityEngine.Object graph, bool writing = false)
         {
             EmberExtensionProject.Require(EmberExtensionProject.RoomGraph, writing);

@@ -2,7 +2,7 @@
 
 发布候选和证据复用按[发布耗时与影响矩阵](../../Packages/com.ember/Documentation~/maintenance/release-efficiency.md)执行。模板维护优先[项目中心无模态协议](../../Packages/com.ember/Documentation~/maintenance/project-operations.md)与公共`ember-template-version`，不固定七模板重封；先查已成功操作，分清文件提交、导入、编译和清理。此维护约定不改变下方各历史版本事实。
 
-Ember **0.34.0** 精简 GM 控制中心，修复低倍率滑块和加载页进度条定位，改进日志过滤与 Odin 工具，新增调色板和多语言检查入口。 详见 [0.34.0 发布说明](release-0.34.0.md)。
+Ember **0.34.1** 统一 Ember 编辑器菜单分组，UPM Manager 独立排列，模板专属工具移至模板同名顶栏。已部署项目只需升级框架即可迁移已识别的旧入口，无需重新部署模板。 详见 [0.34.1 发布说明](release-0.34.1.md)。
 
 > 2026-10-15：框架 **0.19.2** 文档补丁：模板保存与 Bump 必须通过项目中心，禁止直接修改快照及 metadata 代替正式操作。模板、运行时代码、公共技能及依赖不变。见[0.19.2 发布说明](release-0.19.2.md)。
 

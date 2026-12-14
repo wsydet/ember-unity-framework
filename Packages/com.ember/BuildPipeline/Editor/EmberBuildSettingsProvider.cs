@@ -28,9 +28,9 @@ namespace Ember.BuildPipeline.Editor
         #region 内部方法
         static EmberBuildSettingsProvider()
         {
-            Menu = EmberConditionalMenu.Register("Ember/Build/构建管线", () => EmberExtensionProject.IsEnabled("ember.core"),
+            Menu = EmberConditionalMenu.Register("Ember/构建与发布/构建管线", () => EmberExtensionProject.IsEnabled("ember.core"),
                 () => { if (EmberExtensionProject.IsEnabled("ember.core")) SettingsService.OpenProjectSettings(PAGE); },
-                () => !EditorApplication.isPlayingOrWillChangePlaymode && !EmberBuildRunner.IsRunning, 300);
+                () => !EditorApplication.isPlayingOrWillChangePlaymode && !EmberBuildRunner.IsRunning, 80);
         }
 
         private EmberBuildSettingsProvider() : base(PAGE, SettingsScope.Project)

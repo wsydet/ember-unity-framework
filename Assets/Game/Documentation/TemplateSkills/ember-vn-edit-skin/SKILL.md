@@ -5,7 +5,7 @@ description: 为 Ember 视觉小说创建或复制 UI 皮肤，使用指定图�
 
 # 视觉小说 UI 皮肤制作
 
-使用项目中的 `Game.UI.Editor.NovelUISkinEditorService`；窗口入口为 `Ember/视觉小说/UI 皮肤编辑器`。窗口与 skill 共用创建、替换、参数保存、剧情关联和预览接口。
+使用项目中的 `Game.UI.Editor.NovelUISkinEditorService`；窗口入口为 `视觉小说/UI 皮肤编辑器`。窗口与 skill 共用创建、替换、参数保存、剧情关联和预览接口。
 
 ## 开始
 

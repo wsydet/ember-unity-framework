@@ -52,7 +52,7 @@ namespace Ember.Core.Editor
                 if (EmberProjectSetup.IsEmbeddedPackage() && GUILayout.Button("模板开发", GUILayout.Width(90)))
                     EmberSetupWindow.ShowTemplateDevelopment();
                 if (GUILayout.Button("UI 开发中心", GUILayout.Width(110)))
-                    EditorApplication.ExecuteMenuItem("Ember/UI/UI 开发中心");
+                    EditorApplication.ExecuteMenuItem("Ember/UI 开发中心");
             }
             if (_requested) EditorGUILayout.HelpBox("等待编辑模式且编译/导入结束后执行检查。", MessageType.Info);
             if (!string.IsNullOrEmpty(_error)) EditorGUILayout.HelpBox(_error, MessageType.Error);

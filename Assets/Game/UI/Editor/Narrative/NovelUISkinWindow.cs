@@ -263,7 +263,7 @@ namespace Game.UI.Editor
         #endregion
         // --------------------------------------------------------
         #region 外部方法
-        [MenuItem("Ember/视觉小说/UI 皮肤编辑器")]
+        [MenuItem("视觉小说/UI 皮肤编辑器")]
         public static void Open() => GetWindow<NovelUISkinWindow>().Show();
         #endregion
     }

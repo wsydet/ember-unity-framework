@@ -15,7 +15,7 @@ namespace Ember.Basic.Editor
     public class PrefabReplacerEditor : EmberEditorWindow
     {
         private const string TAG = LogTags.EmberBasic + "." + nameof(PrefabReplacerEditor);
-        protected override string MenuPath => "Ember/场景/资产替换工具";
+        protected override string MenuPath => "Ember/场景工具/资产替换工具";
         protected override string WindowTitle => "资产替换工具";
         protected override string WindowTitleEN => "Prefab Replacer";
         protected override Vector2 WindowSize => new(500, 600);
@@ -30,7 +30,7 @@ namespace Ember.Basic.Editor
 
         // ======== 菜单 ========
 
-        [MenuItem("Ember/场景/资产替换工具", false, 140)]
+        [MenuItem("Ember/场景工具/资产替换工具", false, 60)]
         public static void ShowWindow()
         {
             var win = GetWindow<PrefabReplacerEditor>();

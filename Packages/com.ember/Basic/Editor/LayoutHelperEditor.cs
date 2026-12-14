@@ -14,7 +14,7 @@ namespace Ember.Basic.Editor
     /// </summary>
     public class LayoutHelperEditor : EmberEditorWindow
     {
-        protected override string MenuPath => "Ember/UI/布局助手";
+        protected override string MenuPath => "Ember/UI 工具/布局助手";
         protected override string WindowTitle => "布局助手";
         protected override string WindowTitleEN => "Layout Helper";
         protected override Vector2 WindowSize => new(450, 500);
@@ -25,7 +25,7 @@ namespace Ember.Basic.Editor
 
         // ======== 菜单 ========
 
-        [MenuItem("Ember/UI/布局助手", false, 120)]
+        [MenuItem("Ember/UI 工具/布局助手", false, 61)]
         public static void ShowWindow()
         {
             var win = GetWindow<LayoutHelperEditor>();

@@ -21,7 +21,7 @@ namespace Ember.UIExtension.Editor
         /// <summary>手动刷新时重新装配项目自己的编辑器数据源。</summary>
         public static event Action ReloadPreview;
 
-        [MenuItem("Ember/UI/检查 UI 多语言 Key（不改动）", priority = 122)]
+        [MenuItem("Ember/UI 工具/检查 UI 多语言 Key（不改动）", false, 61)]
         public static void CheckUiKeys()
         {
             if (TextLocalization.Localizer == null)
@@ -49,16 +49,18 @@ namespace Ember.UIExtension.Editor
                 if (missing > 0) EmberDebug.LogWarning("Localization", summary + "\n" + details);
                 else EmberDebug.Log("Localization", summary);
             }
-            CheckUiBindings?.Invoke();
+            Ember.Core.Editor.EmberConditionalMenu.InvokeWithSupplement(
+                Ember.Core.Editor.EmberConditionalMenu.CHECK_BINDINGS, CheckUiBindings);
         }
 
-        [MenuItem("Ember/UI/刷新 TMPEx 多语言显示", priority = 123)]
+        [MenuItem("Ember/UI 工具/刷新 TMPEx 多语言显示", false, 61)]
         public static void RefreshUiText()
         {
             if (!EditorApplication.isPlayingOrWillChangePlaymode)
             {
                 EmberLocalization.Reload();
-                ReloadPreview?.Invoke();
+                Ember.Core.Editor.EmberConditionalMenu.InvokeWithSupplement(
+                    Ember.Core.Editor.EmberConditionalMenu.RELOAD_PREVIEW, ReloadPreview);
             }
             TextLocalization.RefreshAll();
         }

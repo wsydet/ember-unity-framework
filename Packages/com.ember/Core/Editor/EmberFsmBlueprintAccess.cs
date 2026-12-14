@@ -11,7 +11,7 @@ namespace Ember.Core.Editor
     public static class EmberFsmBlueprintAccess
     {
         #region 内部参数
-        public const string MenuPath = "Ember/FSM/蓝图观察器";
+        public const string MenuPath = "Ember/调试与诊断/蓝图观察器";
         private sealed class Scope : IDisposable
         {
             internal string Owner;
@@ -22,7 +22,7 @@ namespace Ember.Core.Editor
         #endregion
         #region 内部方法
         static EmberFsmBlueprintAccess()
-        { EmberConditionalMenu.Register(MenuPath, () => IsAvailable, EmberFsmBlueprintWindow.OpenSelected); }
+        { EmberConditionalMenu.Register(MenuPath, () => IsAvailable, EmberFsmBlueprintWindow.OpenSelected, priority: 81); }
         #endregion
         #region 外部方法
         public static string CurrentTemplateId

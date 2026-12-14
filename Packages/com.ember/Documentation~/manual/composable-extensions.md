@@ -69,7 +69,7 @@
 | 产品静态截图 | 投影到 `EmberRoomGraphNode.Preview`；通用画布用 ScaleToFit 保持原比例；捕获共享背景的场景策略仍由 WindwardRoomThumbnail 负责 |
 | 产品试玩按钮 | 可选 `IEmberRoomGraphTrialAdapter` 提供描述符与初态，再由 `EmberLevelTrialSession` 正式启动 |
 
-通用菜单为 `Ember/FSM/蓝图观察器`、`Ember/Level/2D 关卡工作台`、`Ember/Level/房间地图组合`，依据正式扩展状态真正增加/移除；无适配器时可以打开通用窗口并显示接线说明。模板专属菜单、Inspector 按钮和快捷入口必须额外检查 owner/module，不能以“包内实现”豁免。不要绕过公开 Open 直接创建工具窗口作为业务入口。
+通用菜单为 `Ember/调试与诊断/蓝图观察器`、`Ember/场景工具/2D 关卡工作台`、`Ember/场景工具/房间地图组合`，依据正式扩展状态真正增加/移除；无适配器时可以打开通用窗口并显示接线说明。模板专属菜单、Inspector 按钮和快捷入口必须额外检查 owner/module，不能以“包内实现”豁免。不要绕过公开 Open 直接创建工具窗口作为业务入口。
 
 项目接线写操作也必须使用同一门禁；已缓存的适配器引用不会被 CLR 自动撤销。消费项目自己的公开 Create/BeginTrial/截图/旧菜单应在入口重新检查扩展与业务条件。不能只迁移菜单而保留旧 API 绕过。
 

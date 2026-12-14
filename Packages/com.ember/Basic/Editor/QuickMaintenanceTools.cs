@@ -19,7 +19,7 @@ namespace Ember.Basic.Editor
 
         #region 外部方法
 
-        [MenuItem("Ember/维护/清空本地缓存 (PlayerPrefs + PersistentData)", false, 360)]
+        [MenuItem("Ember/工程维护/清空本地缓存 (PlayerPrefs + PersistentData)", false, 82)]
         public static void ClearLocalCache()
         {
             var lang = EmberEditorWindow.GlobalLang;
@@ -45,7 +45,7 @@ namespace Ember.Basic.Editor
                 "OK");
         }
 
-        [MenuItem("Ember/维护/删除项目空文件夹", false, 370)]
+        [MenuItem("Ember/工程维护/删除项目空文件夹", false, 82)]
         public static void RemoveEmptyFolders()
         {
             var lang = EmberEditorWindow.GlobalLang;

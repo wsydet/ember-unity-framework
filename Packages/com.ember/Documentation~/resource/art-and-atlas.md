@@ -1,6 +1,6 @@
 # 美术资源与 SpriteAtlas
 
-入口：`Ember/资源/美术与图集管理`。公共 Editor API 位于 `Ember.Resource.Editor`；UI 制作、BUI 和表图片导入引用此程序集，运行时不依赖它。图集解决纹理合并，当前默认加载后端仍是 Resources，不提供 Bundle 分包、下载或 Addressables/YooAsset 适配，也不承诺未经测量的批次、内存和包体收益。
+入口：`Ember/资源工具/美术与图集管理`。公共 Editor API 位于 `Ember.Resource.Editor`；UI 制作、BUI 和表图片导入引用此程序集，运行时不依赖它。图集解决纹理合并，当前默认加载后端仍是 Resources，不提供 Bundle 分包、下载或 Addressables/YooAsset 适配，也不承诺未经测量的批次、内存和包体收益。
 
 ## 所有权与目录
 

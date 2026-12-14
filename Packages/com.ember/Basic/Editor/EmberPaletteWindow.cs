@@ -13,7 +13,7 @@ namespace Ember.Basic.Editor
     /// <summary>双色对照、取色与批量应用。个人记录只写入本机编辑器偏好。</summary>
     internal sealed class EmberPaletteWindow : EmberEditorWindow
     {
-        private const string MENU = "Ember/UI/配色板";
+        private const string MENU = "Ember/UI 工具/配色板";
         private const string KEY = "Ember.Basic.Palette.v1";
         protected override string MenuPath => MENU;
         protected override string WindowTitle => "配色板";
@@ -78,7 +78,7 @@ namespace Ember.Basic.Editor
         private bool _favorites;
         private int _format;
 
-        [MenuItem(MENU, false, 130)]
+        [MenuItem(MENU, false, 61)]
         private static void Open()
         {
             var window = GetWindow<EmberPaletteWindow>("配色板");

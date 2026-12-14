@@ -1,6 +1,6 @@
 # Ember 构建管线
 
-入口为 `Ember/Build/构建管线`，打开 Project Settings 的 `Ember/Build` 独立页。入口及实际操作要求正式项目身份下 `ember.core` 有效。身份失效时保留当前窗口草稿；不会因此自动保存或丢弃内容。
+入口为 `Ember/构建与发布/构建管线`，打开 Project Settings 的 `Ember/Build` 独立页。入口及实际操作要求正式项目身份下 `ember.core` 有效。身份失效时保留当前窗口草稿；不会因此自动保存或丢弃内容。
 
 ## 配置与版本
 

@@ -4,7 +4,7 @@
 
 ## 制作与正式绑定
 
-通过 `Ember/UI/UI 开发中心` 创建/维护 Page 或 Item，在适合的节点添加 companion。绑定列表显式选 `Extension / EUIBufferedProgressBar`，保存 Prefab 后通过中心重新生成。生成字段为 `Ember.UIExtension.EUIBufferedProgressBar`。它的 `AutoDetect=false`，不会抢走 Slider、Image 或 ImageEx 的旧自动绑定；不要手写 `.Binding.cs`。
+通过 `Ember/UI 开发中心` 创建/维护 Page 或 Item，在适合的节点添加 companion。绑定列表显式选 `Extension / EUIBufferedProgressBar`，保存 Prefab 后通过中心重新生成。生成字段为 `Ember.UIExtension.EUIBufferedProgressBar`。它的 `AutoDetect=false`，不会抢走 Slider、Image 或 ImageEx 的旧自动绑定；不要手写 `.Binding.cs`。
 
 每层只填 Slider 或 Image 其中之一。各层完整轨道同向对齐，内部没有相对旋转、斜切、竞争的 Layout/Animator 或覆盖排序子 Canvas。Canvas 整体缩放/旋转可以使用。推荐绘制顺序：
 

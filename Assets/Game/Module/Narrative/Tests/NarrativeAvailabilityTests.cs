@@ -15,9 +15,9 @@ namespace Game.Narrative.Tests
         private static readonly Type Availability = typeof(NarrativeGraphWindow).Assembly.GetType("Game.Narrative.Editor.NarrativeEditorAvailability");
         private static readonly string[] Paths =
         {
-            "Ember/视觉小说/从所选入口开始新游戏（Play 主菜单）",
-            "Ember/视觉小说/流程编辑与运行观察",
-            "Ember/视觉小说/Gameplay 主UI布局",
+            "视觉小说/从所选入口开始新游戏（Play 主菜单）",
+            "视觉小说/流程编辑与运行观察",
+            "视觉小说/Gameplay 主UI布局",
             "Assets/Create/Game/Visual Novel/剧情", "Assets/Create/Game/Visual Novel/章节",
             "Assets/Create/Game/Visual Novel/对话段", "Assets/Create/Game/Visual Novel/选择",
             "Assets/Create/Game/Visual Novel/条件分流", "Assets/Create/Game/Visual Novel/章节出口",

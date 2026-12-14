@@ -2,7 +2,7 @@
 
 ## 公共预制体库（2026-10-26）
 
-`Ember/UI/UI 开发中心 → 公共库` 使用 Odin 4.0.3 的搜索分类树与单项 PropertyTree。稳定 ID、Family、Prefab 类型/路径/尺寸直接可见；匹配与覆盖、公开槽位折叠，槽位每页8项。资源预览及打开、定位、查询引用方集中在详情区；刷新、验证与生成目录保留在顶部。
+`Ember/UI 开发中心 → 公共库` 使用 Odin 4.0.3 的搜索分类树与单项 PropertyTree。稳定 ID、Family、Prefab 类型/路径/尺寸直接可见；匹配与覆盖、公开槽位折叠，槽位每页8项。资源预览及打开、定位、查询引用方集中在详情区；刷新、验证与生成目录保留在顶部。
 
 `EUILibraryPanel` 是窗口拥有的实例，关闭时释放属性树；配置/选择快照只在 Layout 更新，避免 Layout/Repaint 控件数量变化。目录摘要在刷新时计算，不在每次 Repaint 重扫。浏览 DTO 只读，修改仍回到真实配置、Prefab Inspector 和公开服务。完整维护源与 API 见 [公共预制体库](../ui/prefab-library.md)。
 

@@ -16,7 +16,7 @@ namespace Ember.Basic.Editor
     public class PrefabApplyTool : EmberEditorWindow
     {
         private const string TAG = LogTags.EmberBasic + "." + nameof(PrefabApplyTool);
-        protected override string MenuPath => "Ember/场景/预制体应用工具";
+        protected override string MenuPath => "Ember/场景工具/预制体应用工具";
         protected override string WindowTitle => "预制体应用工具";
         protected override string WindowTitleEN => "Prefab Apply";
         protected override Vector2 WindowSize => new(600, 700);
@@ -35,7 +35,7 @@ namespace Ember.Basic.Editor
 
         // ======== 菜单 ========
 
-        [MenuItem("Ember/场景/预制体应用工具", false, 190)]
+        [MenuItem("Ember/场景工具/预制体应用工具", false, 60)]
         private static void OpenWindow()
         {
             var win = GetWindow<PrefabApplyTool>();

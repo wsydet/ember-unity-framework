@@ -46,7 +46,7 @@ namespace Ember.Editor
             "Sirenix.Utilities.TypeExtensions"
         };
 
-        [MenuItem("Ember/Diagnostics/Odin 集成自检")]
+        [MenuItem("Ember/调试与诊断/Odin 集成自检", false, 81)]
         public static void RunTest()
         {
             EmberDebug.LogFlow(TAG, "========== Odin Integration Test Start ==========");

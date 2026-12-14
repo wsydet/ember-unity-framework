@@ -1049,7 +1049,7 @@ namespace Ember.UIExtension.Editor
                 if (i > 0) sb.Append(", ");
                 sb.Append(stale[i].Name);
             }
-            sb.Append("）。如需清理请使用菜单 Ember/UI/Clean Stale PageDefs。");
+            sb.Append("）。如需清理请使用菜单 Ember/UI 工具/Clean Stale PageDefs。");
             EmberDebug.LogWarning(TAG, sb.ToString());
         }
 
@@ -1468,7 +1468,7 @@ namespace Ember.UIExtension.Editor
             }
         }
 
-        [MenuItem("Ember/UI/Clean Stale PageDefs")]
+        [MenuItem("Ember/UI 工具/Clean Stale PageDefs", false, 61)]
         public static void CleanStalePageDefsMenu()
         {
             var settings = EUIBindingSettingData.GetOrCreateSettings();

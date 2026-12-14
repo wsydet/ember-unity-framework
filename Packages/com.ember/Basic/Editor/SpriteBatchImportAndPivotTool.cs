@@ -17,7 +17,7 @@ namespace Ember.Basic.Editor
     /// </summary>
     public class SpriteBatchImportAndPivotTool : EmberEditorWindow
     {
-        protected override string MenuPath => "Ember/资源/批量修改 Sprite 锚点";
+        protected override string MenuPath => "Ember/资源工具/批量修改 Sprite 锚点";
         protected override string WindowTitle => "批量修改 Sprite 锚点";
         protected override string WindowTitleEN => "Sprite Batch Import & Pivot";
         protected override Vector2 WindowSize => new(580, 750);
@@ -53,7 +53,7 @@ namespace Ember.Basic.Editor
 
         // ======== 菜单 ========
 
-        [MenuItem("Ember/资源/批量修改 Sprite 锚点", false, 230)]
+        [MenuItem("Ember/资源工具/批量修改 Sprite 锚点", false, 62)]
         public static void ShowWindow()
         {
             var win = GetWindow<SpriteBatchImportAndPivotTool>();

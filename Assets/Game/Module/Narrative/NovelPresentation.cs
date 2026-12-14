@@ -69,7 +69,7 @@ namespace Game.Narrative
             private NarrativeLibrarySO _library;
             public bool IsDone => true;
             public NarrativeStorySO Asset { get; private set; }
-            public string Error => Asset ? null : "小说入口或存档对应的小说未登记，请打开 Ember/视觉小说/当前小说。";
+            public string Error => Asset ? null : "小说入口或存档对应的小说未登记，请打开 视觉小说/当前小说。";
             public StoryLease(NarrativeLibrarySO library, NarrativeStorySO story) { _library = library; Asset = story; }
             public void Dispose() { Asset = null; _library = null; }
         }

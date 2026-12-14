@@ -86,7 +86,7 @@ namespace Ember.Table.Editor
 
         #region 内部方法
 
-        [MenuItem("Ember/配置表中心")]
+        [MenuItem("Ember/配置表中心", false, 42)]
         private static void Open()
         {
             GetWindow<EmberTableEditorWindow>("Ember 配置表");

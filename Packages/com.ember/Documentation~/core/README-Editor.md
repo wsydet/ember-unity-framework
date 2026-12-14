@@ -9,6 +9,28 @@
 | [SceneUI/Editor](../../SceneUI/Editor) | 运行时 SceneUI 诊断 |
 | [UPMManager/Editor](../../UPMManager/Editor) | UPM 依赖检测与框架升级 |
 
-当前入口为 `Ember/项目中心`、`Ember/UI/UI 开发中心`、`Ember/UPM Manager`。
+### 编辑器入口
+
+Ember 顶栏按以下顺序排列。入口按原有模块和扩展开关显示。
+
+1. 跳转到 FrameworkScene（Ctrl/Cmd + Shift + F）、快速打开场景
+2. UPM Manager
+3. 项目中心、UI 开发中心、配置表中心、多语言中心
+4. 场景工具、UI 工具、资源工具、数据工具
+5. 构建与发布、调试与诊断、工程维护
+
+旧工程只需升级包并等待编译和域重载。框架在编辑器内适配已知的旧模板注册，不重写项目脚本，不需要重新部署。项目脚本若通过 `EditorApplication.ExecuteMenuItem` 硬编码旧路径，请按下表更新，或直接调用相应工具的公开方法。
+
+| 原 Ember 下的路径 | 新路径 |
+| --- | --- |
+| UI/UI 开发中心 | Ember/UI 开发中心 |
+| UI 其他工具（含通用多语言检查和刷新） | Ember/UI 工具/原工具名 |
+| 场景、通用 Level 工具 | Ember/场景工具/原工具名 |
+| 资源、存档 | 分别在 Ember/资源工具、Ember/数据工具 |
+| Build、Diagnostics 与 FSM、维护 | 分别在 Ember/构建与发布、Ember/调试与诊断、Ember/工程维护 |
+| HiddenObject、引导、LaneDefense、Player、模板关卡工具和视觉小说 | 正式活动模板显示名/原工具名，例如 寻物游戏/引导编辑器 |
+
+模板专属入口按正式身份、父链和模块条件显示。多语言绑定检查和预览重装统一归 Ember/UI 工具。旧版视觉小说的检查和重刷回调由通用命令附加执行，已订阅的同一回调不重复执行，小说顶栏不重复显示。未声明专属工具的模板没有空菜单。自定义工具沿用原注册。若新路径被占用，模板条件菜单保留在旧路径，解除占用后自动迁移。遇到已占用的新路径、静态声明冲突或旧回调不匹配时，检查 Console 中的菜单同步警告。Unity 无法提供动态入口的原始委托，请避免在项目中抢注旧版的完全相同路径。恢复原包并重载可回退菜单映射。详见[工具归属](../maintenance/tool-placement.md)。
+
 项目配置仍写入 `Assets/Ember/Editor/SOs` 和 `Assets/Resources`，不写入只读的安装包。
 具体文件、模板接口和配置路径见 [Core.Editor 说明](../../Core/Editor/README.md)。

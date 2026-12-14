@@ -15,7 +15,7 @@ namespace Ember.Basic.Editor
     public class ColliderHelperEditor : EmberEditorWindow
     {
         private const string TAG = LogTags.EmberBasic + "." + nameof(ColliderHelperEditor);
-        protected override string MenuPath => "Ember/场景/碰撞体可视化助手";
+        protected override string MenuPath => "Ember/场景工具/碰撞体可视化助手";
         protected override string WindowTitle => "碰撞体可视化";
         protected override string WindowTitleEN => "Collider Visibility";
         protected override Vector2 WindowSize => new(400, 350);
@@ -24,7 +24,7 @@ namespace Ember.Basic.Editor
 
         // ======== 菜单入口 ========
 
-        [MenuItem("Ember/场景/碰撞体可视化助手", false, 160)]
+        [MenuItem("Ember/场景工具/碰撞体可视化助手", false, 60)]
         public static void ShowWindow()
         {
             var win = GetWindow<ColliderHelperEditor>();

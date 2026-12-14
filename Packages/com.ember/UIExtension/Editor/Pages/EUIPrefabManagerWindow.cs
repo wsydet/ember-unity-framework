@@ -89,7 +89,7 @@ namespace Ember.UIExtension.Editor
         private string _lastResult;
         private OdinMenuTree _navigation;
 
-        [MenuItem("Ember/UI/UI 开发中心", false, 20)]
+        [MenuItem("Ember/UI 开发中心", false, 41)]
         public static void Open()
         {
             var window = GetWindow<EUIPrefabManagerWindow>("UI 开发中心");

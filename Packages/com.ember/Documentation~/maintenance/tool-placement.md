@@ -8,7 +8,7 @@
 
 | 轴 | 决定 | 判断依据 |
 | --- | --- | --- |
-| A 归属 | 菜单根是什么 | 工具服务谁：框架/模板通用能力用 `Ember`，消费端业务用项目名 |
+| A 归属 | 菜单根是什么 | 工具服务谁：框架/模板通用能力用 `Ember`，模板专属工具用正式显示名，消费端业务用项目名 |
 | B 位置 | 代码放在哪个 Editor 程序集 | 谁维护这份代码：框架包、模板快照，还是消费端业务 |
 | C 生命周期 | 工具还能活多久 | 在用、迁移中、已退役或一次性临时工具；四者处理方式不同 |
 
@@ -16,13 +16,17 @@
 
 ## A. 归属 = 菜单根
 
+### 模板专属工具
+
+顶栏取正式活动模板的 displayName，按所属模板、合法父链与模块状态控制。例如 `寻物游戏/寻物制作中心` 与 `寻物游戏/引导编辑器`。没有可见业务工具时不创建空菜单。项目自定义工具与 Unity 上下文菜单保持原归属。
+
 ### 通用工具用 `Ember/…`
 
-框架能力和随模板部署到消费端的通用工具都使用 `Ember` 根，格式为 `Ember/<业务分类>/<工具名>`。
+框架能力和随模板部署到消费端的通用工具都使用 `Ember` 根，中心与常用入口直接放在根下，其余使用 `Ember/<分类>/<工具名>`。
 
-- 正例：`Ember/存档/选择存储配置`、`Ember/存档/查看存储目录`（位于模板的 `Assets/Game/Module/Editor/PlayerDataSaveTools.cs`，随模板部署到消费端，归属仍是框架，根仍是 `Ember`）。
-- 正例：`Ember/UI/打开公共UI示例场景`、`Ember/UI/柔光玻璃制作`（同样部署到消费端 Assets，仍用 `Ember` 根）。
-- 正例：`Ember/项目中心`、`Ember/UI/UI 开发中心`、`Ember/配置表中心`、`Ember/多语言中心`。
+- 正例：`Ember/数据工具/选择存储配置`、`Ember/数据工具/查看存储目录`（位于模板的 `Assets/Game/Module/Editor/PlayerDataSaveTools.cs`，随模板部署到消费端，归属仍是框架，根仍是 `Ember`）。
+- 正例：`Ember/UI 工具/打开公共UI示例场景`、`Ember/UI 工具/柔光玻璃制作`（同样部署到消费端 Assets，仍用 `Ember` 根）。
+- 正例：`Ember/项目中心`、`Ember/UI 开发中心`、`Ember/配置表中心`、`Ember/多语言中心`。
 
 “代码在消费端 Assets”只说明部署方式，不改变归属；“只有本项目能用”才说明归属在项目，见下一节。
 
@@ -32,7 +36,7 @@
 
 - 项目名来自项目配置，不写死在代码或文档里。来源：`Application.productName`（Project Settings 的 Product Name）。
 - 正例：消费项目 Product Name 为 `Windward` 时，业务工具是 `Windward/战斗/波次编辑器`、`Windward/关卡/触发器检查`。
-- 框架开发仓库本身不新增 `<项目名>` 根的业务工具：开发仓库里的业务内容属于某个模板，按模板规则归 `Ember/…`。
+- 框架开发仓库本身不新增 `<项目名>` 根的业务工具：开发仓库里的业务内容属于某个模板，按模板规则归活动模板显示名，通用工具归 `Ember/…`。
 
 ### 系统菜单例外
 
@@ -63,7 +67,7 @@ Unity 保留的顶级菜单（`GameObject`、`Assets`、`Component`、`Window`�
 | 工具类型 | 代码位置 | 菜单根 | 说明 |
 | --- | --- | --- | --- |
 | 框架工具 | `Packages/com.ember/<子系统>/Editor/` 独立 Editor 程序集 | `Ember/…` | 不依赖具体模板业务类型 |
-| 模板部署工具 | 模板的 `Assets`（在开发项目中编辑，经项目中心保存） | `Ember/…` | 部署到消费端 Assets 后仍是框架归属，不改根 |
+| 模板部署工具 | 模板的 `Assets`（在开发项目中编辑，经项目中心保存） | `Ember/…` | 仅通用工具，专属工具归正式活动模板显示名 |
 | 消费端工具 | `Assets/Game/Module/<模块>/Editor/`；UI 编辑工具放 `Assets/Game/UI/Editor/<模块>/` | `<项目名>/…` | 不随模板分发 |
 
 - 不接受“菜单根和代码归属不一致”的**新增**工具：`Ember` 根的工具不能只存在于消费端业务模块，`<项目名>` 根的工具不能来自框架包。
@@ -120,12 +124,12 @@ Unity 保留的顶级菜单（`GameObject`、`Assets`、`Component`、`Window`�
 框架 Editor 程序集的 `Basic/Editor/EmberMenuPlacementValidator.cs` 参考 `EmberCodeValidator` 的挂载方式，检查存量与新增菜单：
 
 - **扫描范围**：`[MenuItem(…)]` 与 `EmberConditionalMenu.Register(…)` 的路径参数。字符串字面量直接判定；参数是标识符时，代入**同文件** `const string` 的取值；跨文件常量、拼接、`nameof` 等表达式无法静态解析，编译后汇总一条提示要求人工核对。测试目录（`/Tests/` 等）跳过，测试夹具里的变量不参与判定。
-- **白名单**：`Ember`、`Application.productName`、`<系统菜单>/Ember/…`、`<系统菜单>/<项目名>/…`、`Assets/Create/Ember/…`、`CONTEXT/<组件类型>/Ember/…`。
+- **白名单**：业务脚本（Assets/Game）顶栏允许正式活动模板显示名，其他允许`Ember`、`Application.productName`、`<系统菜单>/Ember/…`、`<系统菜单>/<项目名>/…`、`Assets/Create/Ember/…`、`CONTEXT/<组件类型>/Ember/…`。
 - **告警级别**：warning，先不 error。输出路径、文件与行号，例如 `Tools/Ember/foo` 报“根 `Tools` 不是归属根，应改为 `Ember/…` 或当前项目名”。
-- **项目名来源**：读取 `Application.productName`，不在代码里写死项目名；读取为空时只保留 `Ember` 白名单。
-- **运行时机**：编译完成后自动扫描（`CompilationPipeline.compilationFinished`）；手动入口 `Ember/Diagnostics/校验菜单归属`，全部合规时弹一次通过提示。
+- **项目名来源**：读取 `Application.productName`，不在代码里写死项目名；读取为空时不启用项目名白名单。
+- **运行时机**：编译完成后自动扫描（`CompilationPipeline.compilationFinished`）；手动入口 `Ember/调试与诊断/校验菜单归属`，全部合规时弹一次通过提示。
 - **噪音控制**：沿用 `EmberExcludedFolders`（`Assets/Plugins`、`Assets/ThirdParty`、`TextMesh Pro`、包内 `UniTask`），并跳过模板 `ParentSnapshot~`、`AISkills~`、`Documentation~`、`Dependencies~`、`Roslyn~` 与测试目录；同一路径只报一次；自动扫描在 0 违规且 0 未解析时保持静默。
-- **关闭方式**：`Ember/Diagnostics/菜单归属自动校验开关` 切换编译后自动扫描（EditorPrefs `Ember.MenuPlacement.ValidateOnCompile`），关闭后手动入口仍可用；`ExcludedFolders.json` 可排除目录。
+- **关闭方式**：`Ember/调试与诊断/菜单归属自动校验开关` 切换编译后自动扫描（EditorPrefs `Ember.MenuPlacement.ValidateOnCompile`），关闭后手动入口仍可用；`ExcludedFolders.json` 可排除目录。
 
 ## 相关规范
 

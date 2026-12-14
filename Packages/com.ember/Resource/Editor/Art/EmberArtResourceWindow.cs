@@ -34,7 +34,7 @@ namespace Ember.Resource.Editor
         #endregion
         // --------------------------------------------------------
         #region 内部方法
-        [MenuItem("Ember/资源/美术与图集管理")]
+        [MenuItem("Ember/资源工具/美术与图集管理", false, 62)]
         private static void Open() => GetWindow<EmberArtResourceWindow>("美术与图集");
         private void Preview(bool repack)
         {

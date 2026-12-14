@@ -43,7 +43,7 @@ namespace Ember.Basic.Editor
         protected virtual string WindowVersion => "v1.0";
 
         /// <summary>
-        /// 子类必须返回窗口的菜单路径（如 "Ember/场景/我的工具"）。
+        /// 子类必须返回窗口的菜单路径（如 "Ember/场景工具/我的工具"）。
         /// </summary>
         protected abstract string MenuPath { get; }
 

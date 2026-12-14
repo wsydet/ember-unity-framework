@@ -112,7 +112,7 @@ Load 保持五业务根完整替换的删除语义，根外 sidecar meta 和非�
 ### 模板专属文档、Skill 与工具隔离
 
 - 新内容先确定框架/base/玩法模板所有者，按[统一隔离规范](../../../../Packages/com.ember/Documentation~/maintenance/business-directory-layout.md#模板专属文档skill-与-tool-的隔离)维护、分发和验收。模板文档与技能源随模板管理，发现副本不作为维护源；专属 Tool 位于模块 Editor 程序集。
-- 专属菜单统一为 `Ember/<业务分类>/<工具名>`，不放 `Tools/Ember` 或注册重复入口。
+- 专属通用工具归 `Ember`，专属菜单归正式活动模板显示名，不放 `Tools/Ember` 或注册重复入口。
 
 ### 模板专属工具可见性
 

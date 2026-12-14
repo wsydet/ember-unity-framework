@@ -61,11 +61,11 @@ namespace Game.Narrative.Editor
                 if ((bool)exists.Invoke(null, new object[] { legacy })) remove.Invoke(null, new object[] { legacy });
                 const string portraitAlias = "Ember/视觉小说/立绘管理";
                 if ((bool)exists.Invoke(null, new object[] { portraitAlias })) remove.Invoke(null, new object[] { portraitAlias });
-                Register("Ember/视觉小说/当前小说", NarrativeLibraryWindow.Open);
-                Register("Ember/视觉小说/图片资源管理", NovelPortraitWindow.Open, moduleOnly: true);
-                Register("Ember/视觉小说/流程编辑与运行观察", NarrativeGraphWindow.Open);
-                Register("Ember/视觉小说/Gameplay 主UI布局", Game.UI.Editor.NovelGameplayLayoutWindow.Open, Game.UI.Editor.NovelGameplayLayoutWindow.CanOpen);
-                Register("Ember/视觉小说/从所选入口开始新游戏（Play 主菜单）", NarrativeEntryLauncher.Start, NarrativeEntryLauncher.CanStart);
+                Register("视觉小说/当前小说", NarrativeLibraryWindow.Open);
+                Register("视觉小说/图片资源管理", NovelPortraitWindow.Open, moduleOnly: true);
+                Register("视觉小说/流程编辑与运行观察", NarrativeGraphWindow.Open);
+                Register("视觉小说/Gameplay 主UI布局", Game.UI.Editor.NovelGameplayLayoutWindow.Open, Game.UI.Editor.NovelGameplayLayoutWindow.CanOpen);
+                Register("视觉小说/从所选入口开始新游戏（Play 主菜单）", NarrativeEntryLauncher.Start, NarrativeEntryLauncher.CanStart);
                 Register("Assets/Create/Game/Visual Novel/剧情", () => CreateAsset<NarrativeStorySO>("Story"), CanCreate);
                 Register("Assets/Create/Game/Visual Novel/章节", () => CreateAsset<NarrativeChapterSO>("Chapter"), CanCreate);
                 Register("Assets/Create/Game/Visual Novel/对话段", () => CreateAsset<NarrativeDialogueSO>("Dialogue"), CanCreate);

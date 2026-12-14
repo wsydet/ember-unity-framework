@@ -6,7 +6,7 @@ Editor-only `Ember.Core.Editor.EmberProjectOperationService` 提供协议v1的`G
 
 ## 条件编辑器菜单
 
-FSM 蓝图通过项目中心正式扩展 `ember.fsm.blueprint` 启用；旧 `EmberFsmBlueprintAccess.Register` 保留调用兼容但不再授予开关。参数与观察源 Register 继续声明 `ownerTemplateId/enabled`。入口统一为 `Ember/FSM/蓝图观察器`，base 默认组合隐藏。新增接线必须显式声明所有者与模块条件，完整契约见 [蓝图模板隔离](../../Packages/com.ember/Documentation~/manual/fsm-blueprint-access.md)。
+FSM 蓝图通过项目中心正式扩展 `ember.fsm.blueprint` 启用；旧 `EmberFsmBlueprintAccess.Register` 保留调用兼容但不再授予开关。参数与观察源 Register 继续声明 `ownerTemplateId/enabled`。入口统一为 `Ember/调试与诊断/蓝图观察器`，base 默认组合隐藏。新增接线必须显式声明所有者与模块条件，完整契约见 [蓝图模板隔离](../../Packages/com.ember/Documentation~/manual/fsm-blueprint-access.md)。
 
 本地未发布的 `EmberExtensionProject` 提供 `Register/Load/Resolve/IsEnabled/Allows/Require/Save`；纯 `EmberExtensionCatalog.Resolve/PreviewDisable` 校验依赖、循环和兼容。`EmberRoomGraphService` 通过 `IEmberRoomGraphAdapter` 投影原图，执行 `Connect/Disconnect/ApplyLayout` 与 Undo/冲突回滚；图位置与世界坐标独立。消费项目可取得的 ID、默认配置、旧 API 对应及 Windward 接线样例见[可组合扩展迁移](../../Packages/com.ember/Documentation~/manual/composable-extensions.md)。
 
@@ -2104,7 +2104,7 @@ Editor 通过 `EmberLocalizationSource` 注册源表、语言列、源语言与�
 `SetFontSkin(0, defaultSlotId)` 跟随全局，`SetFontSkin(-1, defaultSlotId)` 固定当前 Font Asset。
 `ApplyFontSkin()` 只更新字体和匹配材质，不修改 Key 或布局；缺失映射保留原字体并返回 false。
 
-编辑器入口 `Ember/UI/字体皮肤` 管理配置、生成项目枚举和切换默认皮肤，
+编辑器入口 `Ember/UI 工具/字体皮肤` 管理配置、生成项目枚举和切换默认皮肤，
 `EmberFontSkinMigration.ConvertPrefabs` 迁移项目 UI 并由 EUI 中心重新生成绑定。
 详见 [字体皮肤](../../Packages/com.ember/Documentation~/manual/font-skins.md)。
 

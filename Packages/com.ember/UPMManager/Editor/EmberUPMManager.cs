@@ -77,7 +77,7 @@ namespace Ember.UPMManager.Editor
 
         #region 外部方法
 
-        [MenuItem("Ember/UPM Manager", false, 50)]
+        [MenuItem("Ember/UPM Manager", false, 20)]
         public static void ShowWindow()
         {
             var win = GetWindow<EmberUPMManager>("Ember UPM 管理器");

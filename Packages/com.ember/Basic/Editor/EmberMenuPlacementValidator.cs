@@ -17,7 +17,7 @@ namespace Ember.Basic.Editor
     /// 包内《编辑器工具归属与临时工具规范》（Documentation~/maintenance/tool-placement.md）。
     ///
     /// 判定：
-    /// - 归属根只允许 `Ember` 或当前项目名（Application.productName）。
+    /// - 模板工具顶栏使用正式显示名，其他归属根允许 Ember 或当前项目名。
     /// - 系统菜单（GameObject/Assets/Component/Window/File/Edit/Help）下一层必须是归属根；
     ///   `Assets/Create/...` 与 `CONTEXT/组件类型/...` 的归属层顺延到第三段。
     /// - `Tools/`、`Burner/`、裸 `Window/`、无归属层的 `CONTEXT/` 等给出 warning。
@@ -275,6 +275,15 @@ namespace Ember.Basic.Editor
 
         private static void Collect(string file, int line, string menuPath, List<Violation> violations, HashSet<string> seen)
         {
+            if (!menuPath.StartsWith("Ember/", StringComparison.Ordinal) &&
+                file.Replace('\\', '/').StartsWith("Assets/Game/", StringComparison.Ordinal))
+            {
+                // Basic 不引用上层 Core。模板根只适用于业务顶栏，不放宽系统菜单。
+                var adapter = Type.GetType("Ember.Core.Editor.EmberConditionalMenu, Ember.Core.Editor");
+                string root = adapter?.GetProperty("ActiveTemplateRoot")?.GetValue(null) as string;
+                if (!string.IsNullOrEmpty(root) && !IsSystemRoot(root) &&
+                    menuPath.StartsWith(root + "/", StringComparison.Ordinal)) return;
+            }
             string reason = DescribeViolation(menuPath);
             if (reason == null) return;
             string key = menuPath + "|" + file + "|" + line;
@@ -313,21 +322,21 @@ namespace Ember.Basic.Editor
         #region 外部方法
 
         /// <summary>手动校验当前工程的菜单归属。</summary>
-        [MenuItem("Ember/Diagnostics/校验菜单归属", false, 351)]
+        [MenuItem("Ember/调试与诊断/校验菜单归属", false, 81)]
         public static void ManualValidate()
         {
             ValidateAll(interactive: true);
         }
 
         /// <summary>开关编译后的自动校验；关闭后手动入口仍可用。</summary>
-        [MenuItem("Ember/Diagnostics/菜单归属自动校验开关", false, 352)]
+        [MenuItem("Ember/调试与诊断/菜单归属自动校验开关", false, 81)]
         public static void ToggleAutoValidate()
         {
             bool next = !EditorPrefs.GetBool(AUTO_KEY, true);
             EditorPrefs.SetBool(AUTO_KEY, next);
             EmberDebug.LogState(TAG, next
                 ? "编译后自动校验菜单归属：已开启。"
-                : "编译后自动校验菜单归属：已关闭；仍可从 Ember/Diagnostics/校验菜单归属 手动运行。");
+                : "编译后自动校验菜单归属：已关闭；仍可从 Ember/调试与诊断/校验菜单归属 手动运行。");
         }
 
         #endregion

@@ -22,7 +22,7 @@
 
 模块名按职责使用 PascalCase，例如 `Inventory`、`Narrative`，与业务模块归属一致。`Runtime`、`Module` 必须保留，不用模板名称混装各类资源，也不创建无用途的空目录。
 
-所有正式 Page、Item、Prefab 骨架、Binding 与注册均通过 `Ember/UI/UI 开发中心` 创建和生成。`classPath` 相对代码根，例如 `Module/Inventory/Page`，不含文件名；Business 模式按模块路由资源，Framework 模式沿现有生成器路由到 Common。不能为符合文档示意手改生成器结果或切换既有资产的代码模式。
+所有正式 Page、Item、Prefab 骨架、Binding 与注册均通过 `Ember/UI 开发中心` 创建和生成。`classPath` 相对代码根，例如 `Module/Inventory/Page`，不含文件名；Business 模式按模块路由资源，Framework 模式沿现有生成器路由到 Common。不能为符合文档示意手改生成器结果或切换既有资产的代码模式。
 
 生成配置中的 `codePath`、`pageDefFile`、`uiResourceRoot` 及模板引用决定实际输出。Business 兼容 `Inventory/Page` 与 `Module/Inventory/Page`，都路由到 `UI/Module/Inventory/Prefabs/`，不会重复添加 Module；新业务代码统一采用保留 Module 的写法。GamePages.cs 的框架区由生成器维护，GamePages.User.cs 承接用户注册；旧演示代码目录保持兼容，不作为新业务目录示例。
 

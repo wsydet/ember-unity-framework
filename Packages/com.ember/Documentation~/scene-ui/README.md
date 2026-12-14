@@ -34,6 +34,6 @@ Item 首次可渲染时取得并 BeginUse，接着 Binder.Bind/RefreshContent �
 
 新增类型必须同时完成稳定业务编号、EUI Item、Catalog Entry、Binder 与业务注册入口；已发布编号不随意重排或复用。有独立文本/事件参数时增加语义明确的业务方法，不能将目标数据写进共享单例 Binder。
 
-不显示时依次检查模块启用与活动 Phase、Channel Ready、页面成功打开、BubbleRoot、显式相机、Catalog加载与Key、Item Binding/Logic、Binder、目标位置。层级不对检查 BubbleRoot；静态对象移动未刷新检查通知；相机错帧检查 OutputCamera和通知时机；Pool Miss 持续增长检查容量、回收延迟、频繁跨界与注销遗漏。运行诊断入口为 `Ember/Diagnostics/Scene UI`。
+不显示时依次检查模块启用与活动 Phase、Channel Ready、页面成功打开、BubbleRoot、显式相机、Catalog加载与Key、Item Binding/Logic、Binder、目标位置。层级不对检查 BubbleRoot；静态对象移动未刷新检查通知；相机错帧检查 OutputCamera和通知时机；Pool Miss 持续增长检查容量、回收延迟、频繁跨界与注销遗漏。运行诊断入口为 `Ember/调试与诊断/Scene UI`。
 
 接入验收应覆盖真实页面层级、相机平移/旋转/缩放与混合、静态手动刷新、动态跟随、显隐/完整矩形边界、预热与池复用、目标禁用以及 Gameplay 退出重入后的旧句柄失效。预期数值由业务配置决定，不把 2.5D 示例的 Padding=24、回收延迟0.25秒或排序20000当成所有模板的硬约束。本文是操作与验收要求，不表示本轮执行过这些运行测试。

@@ -301,7 +301,7 @@ M1E 布局载体已确认；用户随后要求参考 Shader Graph 优化卡顿�
 
 `NarrativeTableCatalog` 检查四张表就绪，查询稳定键并返回路径；立绘 characterId 使用已有表引用校验，音频查询核对分类。角色显示名可直接查询。现有 GameTableModule 的用户扩展在初始化后创建适配器，销毁/重置清空引用。模块仍保持默认关闭，必须先完成导表产物验证，再于 M2 接入 Gameplay 时启用；不得为取得实例而访问被禁用模块的 Instance。
 
-样例创建器为 `Editor/NarrativeM1Assets.cs`，通过 Unity AssetDatabase 创建缺失 Definition 和“intro → choice → ask/leave → merge → branch → good/quiet”的八节点章节，保留已有样例目录。菜单 `Ember/视觉小说/M1 创建样例与预览配表` 只创建并调用现有导表预览，实际导出使用 `Ember/配置表中心`。首轮 MCP 查询失败后暂停验证；本轮恢复连接，已调用创建器与同一 `EmberTablePipeline` 的预览/导出 API，产生实际 SO 和导表产物。
+样例创建器为 `Editor/NarrativeM1Assets.cs`，通过 Unity AssetDatabase 创建缺失 Definition 和“intro → choice → ask/leave → merge → branch → good/quiet”的八节点章节，保留已有样例目录。菜单 `视觉小说/M1 创建样例与预览配表` 只创建并调用现有导表预览，实际导出使用 `Ember/配置表中心`。首轮 MCP 查询失败后暂停验证；本轮恢复连接，已调用创建器与同一 `EmberTablePipeline` 的预览/导出 API，产生实际 SO 和导表产物。
 
 本轮新生成脚本经 Unity MCP 刷新后结束编译，控制台 `error CS` 为 0；`Game.Narrative.Tests` 17/17 通过，包括实际四表与样例 SO 整合及播放不改写资产。未执行 Play Mode 或独立 Player 验收。实际文件、历史失败与阶段遗留见实施清单。
 
