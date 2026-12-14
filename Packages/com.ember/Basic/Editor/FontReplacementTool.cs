@@ -19,13 +19,15 @@ namespace Ember.Basic.Editor
     public class FontReplacementTool : EmberEditorWindow
     {
         protected override string MenuPath => "Ember/UI/UI 综合管理工具";
-        protected override string WindowTitle => "UI Toolkit";
+        protected override string WindowTitle => "UI 综合管理工具";
+        protected override string WindowTitleEN => "UI Toolkit";
         protected override Vector2 WindowSize => new(400, 600);
         protected override string WindowVersion => "v2.1";
 
         public TMP_FontAsset SelectedFont;
         public string ExcludeFilter = "";
 
+        private Vector2 _scroll;
         private static TMP_FontAsset s_lastFont;
         private static string s_lastExcludeFilter = "";
 
@@ -68,54 +70,62 @@ namespace Ember.Basic.Editor
 
         protected override void DrawContent()
         {
-            // 1. 配置区
-            EditorGUILayout.BeginVertical("box");
-            EditorGUILayout.LabelField(L10n("1. Configuration", "1. 配置"), EditorStyles.boldLabel);
-            SelectedFont = (TMP_FontAsset)EditorGUILayout.ObjectField(L10n("Target TMP Font", "目标 TMP 字体"), SelectedFont, typeof(TMP_FontAsset), false);
-            ExcludeFilter = EditorGUILayout.TextField(L10n("Exclude Keyword", "排除关键字"), ExcludeFilter);
-            EditorGUILayout.EndVertical();
-
-            EditorGUILayout.Space(5);
-
-            // 2. 批量字体替换
-            EditorGUILayout.LabelField(L10n("2. Batch Font Replacement", "2. 批量字体替换"), EditorStyles.boldLabel);
-            if (GUILayout.Button(L10n("Replace TMP Fonts in Scene", "替换已加载场景中的 TMP 字体"), BigButtonStyle))
+            using var scroll = new EditorGUILayout.ScrollViewScope(_scroll);
+            _scroll = scroll.scrollPosition;
+            using (new EmberOdinToolGUI.Section(L10n("Configuration", "配置"), 120))
             {
-                if (!SelectedFont) { EditorUtility.DisplayDialog(L10n("Error", "错误"), L10n("Please select a target TMP font first!", "请先选择目标 TMP 字体！"), L10n("OK", "确定")); return; }
-                s_lastFont = SelectedFont;
-                s_lastExcludeFilter = ExcludeFilter;
-                int count = ReplaceAllTMPFonts(SelectedFont, ExcludeFilter);
-                MarkAllDirty();
-                EditorUtility.DisplayDialog(L10n("Success", "成功"), L10n($"Modified {count} fonts", $"已修改 {count} 处字体"), L10n("OK", "确定"));
-            }
-            if (GUILayout.Button(L10n("Replace Fonts in Prefabs", "替换工程预制体字体"), BigButtonStyle))
-            {
-                if (!SelectedFont) { EditorUtility.DisplayDialog(L10n("Error", "错误"), L10n("Please select a target TMP font first!", "请先选择目标 TMP 字体！"), L10n("OK", "确定")); return; }
-                ReplaceInPrefabs();
+                SelectedFont = (TMP_FontAsset)EditorGUILayout.ObjectField(L10n("Target TMP Font", "目标 TMP 字体"),
+                    SelectedFont, typeof(TMP_FontAsset), false);
+                ExcludeFilter = EditorGUILayout.TextField(L10n("Exclude Keyword", "排除关键字"), ExcludeFilter);
+                EmberOdinToolGUI.Message(L10n("The keyword excludes objects by name when replacing scene fonts or fitting text boxes.",
+                    "替换场景字体或适配文本框时，跳过名称包含排除关键字的物体。"));
             }
 
-            DrawSeparatorLine();
-
-            // 3. 组件转换
-            EditorGUILayout.LabelField(L10n("3. Component Conversion (Legacy → TMP)", "3. 组件转换 (Legacy → TMP)"), EditorStyles.boldLabel);
-            if (GUILayout.Button(L10n("Convert Legacy Text to TMP in Scene", "将已加载场景中的 Text 转换为 TMP"), BigButtonStyle))
+            using (new EmberOdinToolGUI.Section(L10n("Batch Font Replacement", "批量字体替换")))
             {
-                int count = ConvertAllLegacyText(SelectedFont);
-                MarkAllDirty();
-                EditorUtility.DisplayDialog(L10n("Done", "完成"), L10n($"Converted {count} Text → TMP", $"已转换 {count} 处 Text → TMP"), L10n("OK", "确定"));
+                if (EmberOdinToolGUI.PrimaryButton(L10n("Replace TMP Fonts in Scene", "替换已加载场景中的 TMP 字体")))
+                {
+                    if (!HasTargetFont()) return;
+                    s_lastFont = SelectedFont;
+                    s_lastExcludeFilter = ExcludeFilter;
+                    int count = ReplaceAllTMPFonts(SelectedFont, ExcludeFilter);
+                    MarkAllDirty();
+                    EditorUtility.DisplayDialog(L10n("Success", "成功"), L10n($"Modified {count} fonts", $"已修改 {count} 处字体"), L10n("OK", "确定"));
+                }
+                if (EmberOdinToolGUI.PrimaryButton(L10n("Replace Fonts in Prefabs", "替换工程预制体字体")))
+                {
+                    if (!HasTargetFont()) return;
+                    ReplaceInPrefabs();
+                }
             }
 
-            DrawSeparatorLine();
-
-            // 4. 布局适配
-            EditorGUILayout.LabelField(L10n("4. Layout Fit (RectTransform Fit)", "4. 布局适配 (RectTransform Fit)"), EditorStyles.boldLabel);
-            EditorGUILayout.HelpBox(L10n("Auto-adjust text box size based on current text content.", "根据当前文字内容自动调整文本框大小。"), MessageType.Info);
-            if (GUILayout.Button(L10n("Auto-fit All TMP Sizes in Scene", "自动调整场景中所有 TMP 尺寸"), BigButtonStyle))
+            using (new EmberOdinToolGUI.Section(L10n("Legacy Text → TMP", "旧版 Text 转 TMP")))
             {
-                int count = FitAllTMP(ExcludeFilter);
-                MarkAllDirty();
-                EditorUtility.DisplayDialog(L10n("Done", "完成"), L10n($"Adjusted {count} text box sizes", $"已调整 {count} 个文本框尺寸"), L10n("OK", "确定"));
+                if (EmberOdinToolGUI.PrimaryButton(L10n("Convert Text in Loaded Scenes", "转换已加载场景中的 Text")))
+                {
+                    int count = ConvertAllLegacyText(SelectedFont);
+                    MarkAllDirty();
+                    EditorUtility.DisplayDialog(L10n("Done", "完成"), L10n($"Converted {count} Text → TMP", $"已转换 {count} 处 Text → TMP"), L10n("OK", "确定"));
+                }
             }
+
+            using (new EmberOdinToolGUI.Section(L10n("Text Box Size", "文本框尺寸适配")))
+            {
+                EmberOdinToolGUI.Message(L10n("Fit text boxes to their current content.", "根据当前文字内容自动调整文本框大小。"));
+                if (EmberOdinToolGUI.PrimaryButton(L10n("Auto-fit All TMP Sizes in Scene", "自动调整场景中所有 TMP 尺寸")))
+                {
+                    int count = FitAllTMP(ExcludeFilter);
+                    MarkAllDirty();
+                    EditorUtility.DisplayDialog(L10n("Done", "完成"), L10n($"Adjusted {count} text box sizes", $"已调整 {count} 个文本框尺寸"), L10n("OK", "确定"));
+                }
+            }
+        }
+
+        private bool HasTargetFont()
+        {
+            if (SelectedFont) return true;
+            EditorUtility.DisplayDialog(L10n("Error", "错误"), L10n("Please select a target TMP font first!", "请先选择目标 TMP 字体！"), L10n("OK", "确定"));
+            return false;
         }
 
         // ======== 核心逻辑 ========

@@ -17,7 +17,8 @@ namespace Ember.Basic.Editor
     {
         private const string TAG = LogTags.EmberBasic + "." + nameof(MissingScriptFinderWindow);
         protected override string MenuPath => "Ember/场景/丢失脚本清理工具";
-        protected override string WindowTitle => "Missing Script Finder";
+        protected override string WindowTitle => "丢失脚本清理工具";
+        protected override string WindowTitleEN => "Missing Script Finder";
         protected override Vector2 WindowSize => new(500, 700);
 
         public GameObject TargetObject;
@@ -72,63 +73,72 @@ namespace Ember.Basic.Editor
 
         // ======== UI ========
 
+        private GameObject _scannedTarget;
+
         protected override void DrawContent()
         {
-            // 目标区
-            EditorGUILayout.BeginVertical("box");
-            EditorGUILayout.LabelField(L10n("Target Object (Prefab/Scene)", "目标物体 (预制体/场景节点)"), EditorStyles.miniBoldLabel);
-            TargetObject = (GameObject)EditorGUILayout.ObjectField(TargetObject, typeof(GameObject), true);
-            EditorGUILayout.EndVertical();
-
-            DrawSeparatorLine();
-
-            // 操作按钮
-            DrawActionButtons();
-
-            // 结果列表
-            if (MissingList.Count > 0)
+            using (new EmberOdinToolGUI.Section(L10n("Target Object", "目标物体")))
             {
-                DrawSeparatorLine();
-                EditorGUILayout.BeginVertical("box");
-                EditorGUILayout.LabelField(L10n("Missing Scripts", "丢失脚本列表") + $" ({MissingList.Count})", EditorStyles.boldLabel);
+                TargetObject = (GameObject)EditorGUILayout.ObjectField(TargetObject, typeof(GameObject), true);
+                if (!TargetObject || TargetObject != _scannedTarget)
+                {
+                    _scannedTarget = null;
+                    MissingList.Clear();
+                    _scrollPos = Vector2.zero;
+                }
 
-                _scrollPos = EditorGUILayout.BeginScrollView(_scrollPos, GUILayout.Height(300));
+                var scan = new GUIContent(L10n("Scan Missing Scripts", "扫描丢失脚本"),
+                    EditorGUIUtility.IconContent("d_ViewToolOrbit").image);
+                if (EmberOdinToolGUI.PrimaryButton(scan, TargetObject))
+                    Scan();
+            }
+
+            if (!_scannedTarget)
+            {
+                EmberOdinToolGUI.Message(TargetObject
+                    ? L10n("Scan the current target to refresh results.", "请重新扫描当前目标以获取结果。")
+                    : L10n("Select a prefab or scene object to scan its hierarchy.", "请选择预制体或场景物体，扫描其自身及所有子节点。"));
+                return;
+            }
+
+            MissingList.RemoveAll(info => info == null || !info.Obj);
+            if (MissingList.Count == 0)
+            {
+                EmberOdinToolGUI.Message(L10n("No objects with missing scripts.", "未发现有丢失脚本的物体。"));
+                return;
+            }
+
+            EmberOdinToolGUI.Title(L10n($"Objects with missing scripts: {MissingList.Count}",
+                $"含丢失脚本的物体：{MissingList.Count} 个"));
+            using (var scroll = new EditorGUILayout.ScrollViewScope(_scrollPos))
+            {
+                _scrollPos = scroll.scrollPosition;
                 foreach (var info in MissingList)
                 {
-                    EditorGUILayout.BeginHorizontal();
-                    EditorGUILayout.LabelField(info.Name, EditorStyles.wordWrappedLabel);
-                    if (GUILayout.Button(L10n("Ping", "定位"), GUILayout.Width(50)))
+                    using var row = new EmberOdinToolGUI.Section(null);
+                    using var line = new EditorGUILayout.HorizontalScope();
+                    EditorGUILayout.LabelField(new GUIContent(info.Name, info.Name), EditorStyles.wordWrappedLabel,
+                        GUILayout.MinWidth(40));
+                    if (GUILayout.Button(L10n("Ping", "定位"), GUILayout.Width(60)))
                     {
-                        if (info.Obj) { EditorGUIUtility.PingObject(info.Obj); Selection.activeGameObject = info.Obj; }
+                        EditorGUIUtility.PingObject(info.Obj);
+                        Selection.activeGameObject = info.Obj;
                     }
-                    EditorGUILayout.EndHorizontal();
                 }
-                EditorGUILayout.EndScrollView();
-
-                EditorGUILayout.EndVertical();
             }
-        }
 
-        private void DrawActionButtons()
-        {
-            GUI.backgroundColor = new Color(0.3f, 0.8f, 0.5f);
-            if (GUILayout.Button(new GUIContent(L10n(" Scan Missing Scripts", " 扫描丢失脚本"), EditorGUIUtility.IconContent("d_ViewToolOrbit").image), GUILayout.Height(40)))
-                Scan();
-
-            if (MissingList.Count > 0)
-            {
-                EditorGUILayout.Space(5);
-                GUI.backgroundColor = new Color(0.8f, 0.3f, 0.3f);
-                if (GUILayout.Button(new GUIContent(L10n(" Remove All Missing Scripts", " 移除所有丢失脚本"), EditorGUIUtility.IconContent("d_TreeEditor.Trash").image), GUILayout.Height(40)))
-                    RemoveAll();
-            }
-            GUI.backgroundColor = Color.white;
+            var remove = new GUIContent(L10n("Remove All Missing Scripts", "移除所有丢失脚本"),
+                EditorGUIUtility.IconContent("d_TreeEditor.Trash").image);
+            if (EmberOdinToolGUI.PrimaryButton(remove))
+                RemoveAll();
         }
 
         // ======== 核心逻辑 ========
 
         private void Scan()
         {
+            _scannedTarget = TargetObject;
+            _scrollPos = Vector2.zero;
             MissingList.Clear();
             if (!TargetObject) return;
             ScanHierarchy(TargetObject);
@@ -148,7 +158,7 @@ namespace Ember.Basic.Editor
 
         private void RemoveAll()
         {
-            if (!TargetObject || MissingList.Count == 0) return;
+            if (!TargetObject || TargetObject != _scannedTarget || MissingList.Count == 0) return;
             if (!EditorUtility.DisplayDialog(L10n("Confirm", "确认移除"),
                 L10n("Remove all missing scripts? This can be undone.", "确定要移除所有丢失的脚本吗？此操作可以撤销。"),
                 L10n("Yes", "确定"), L10n("Cancel", "取消")))
@@ -166,7 +176,7 @@ namespace Ember.Basic.Editor
                 PrefabUtility.RecordPrefabInstancePropertyModifications(TargetObject);
 
             AssetDatabase.SaveAssets();
-            EmberDebug.Log(TAG, $"[Ember] Removed {removed} missing script(s).");
+            EmberDebug.LogCleanup(TAG, $"[Ember] Removed {removed} missing script(s).");
             Scan();
         }
     }

@@ -19,7 +19,8 @@ namespace Ember.Basic.Editor
     {
         private const string TAG = LogTags.EmberBasic + "." + nameof(ScriptFinderEditor);
         protected override string MenuPath => "Ember/场景/脚本查找";
-        protected override string WindowTitle => "Script Finder";
+        protected override string WindowTitle => "脚本查找";
+        protected override string WindowTitleEN => "Script Finder";
         protected override Vector2 WindowSize => new(500, 600);
 
         private MonoScript _targetScript;
@@ -53,51 +54,62 @@ namespace Ember.Basic.Editor
 
         // ======== UI ========
 
+        private bool _searched;
+
         protected override void DrawContent()
         {
-            EditorGUILayout.BeginVertical("box");
-            EditorGUILayout.LabelField(L10n("Search Criteria", "搜索条件"), EditorStyles.boldLabel);
+            using (new EmberOdinToolGUI.Section(L10n("Search Criteria", "搜索条件")))
+            {
+                EditorGUI.BeginChangeCheck();
+                _targetScript = (MonoScript)EditorGUILayout.ObjectField(
+                    L10n("Script Asset", "脚本文件"), _targetScript, typeof(MonoScript), false);
+                if (EditorGUI.EndChangeCheck() && _targetScript)
+                    _scriptName = _targetScript.name;
 
-            // 拖拽脚本
-            EditorGUI.BeginChangeCheck();
-            _targetScript = (MonoScript)EditorGUILayout.ObjectField(
-                L10n("Script Asset", "脚本文件"), _targetScript, typeof(MonoScript), false);
-            if (EditorGUI.EndChangeCheck() && _targetScript)
-                _scriptName = _targetScript.name;
+                EditorGUI.BeginChangeCheck();
+                _scriptName = EditorGUILayout.TextField(L10n("Or type name", "或输入类名"), _scriptName);
+                if (EditorGUI.EndChangeCheck() && _targetScript?.name != _scriptName)
+                    _targetScript = null;
 
-            // 手动输入名称
-            EditorGUI.BeginChangeCheck();
-            _scriptName = EditorGUILayout.TextField(L10n("Or type name", "或输入类名"), _scriptName);
-            if (EditorGUI.EndChangeCheck() && _targetScript?.name != _scriptName)
-                _targetScript = null;
+                bool canSearch = _targetScript || !string.IsNullOrEmpty(_scriptName);
+                var button = new GUIContent(L10n("Find in Scene", "在场景中查找"),
+                    EditorGUIUtility.IconContent("ViewToolZoom").image);
+                if (EmberOdinToolGUI.PrimaryButton(button, canSearch))
+                {
+                    _searched = true;
+                    _scrollPos = Vector2.zero;
+                    Search();
+                }
+            }
 
-            bool canSearch = _targetScript || !string.IsNullOrEmpty(_scriptName);
-            EditorGUI.BeginDisabledGroup(!canSearch);
-            if (GUILayout.Button(new GUIContent(L10n(" Find in Scene", " 在场景中查找"), EditorGUIUtility.IconContent("ViewToolZoom").image), GUILayout.Height(40)))
-                Search();
-            EditorGUI.EndDisabledGroup();
-            EditorGUILayout.EndVertical();
+            _results.RemoveAll(go => !go);
+            if (_results.Count == 0)
+            {
+                EmberOdinToolGUI.Message(_searched
+                    ? L10n("No objects found.", "未找到匹配物体。")
+                    : L10n("Choose a script or enter its class name to search all loaded scenes.",
+                        "选择脚本或输入类名，查找所有已加载场景中的物体。"));
+                return;
+            }
 
-            if (_results.Count == 0) return;
-
-            EditorGUILayout.Space(10);
-            EditorGUILayout.LabelField(string.Format(L10n("Found {0} objects:", "找到 {0} 个物体:"), _results.Count), EditorStyles.boldLabel);
-
+            EmberOdinToolGUI.Title(L10n($"Last results: {_results.Count}", $"上次查找结果：{_results.Count} 个物体"));
             if (GUILayout.Button(L10n("Select All", "全选所有结果")))
                 Selection.objects = _results.ToArray();
 
-            _scrollPos = EditorGUILayout.BeginScrollView(_scrollPos, "box", GUILayout.ExpandHeight(true));
+            using var scroll = new EditorGUILayout.ScrollViewScope(_scrollPos);
+            _scrollPos = scroll.scrollPosition;
             foreach (var go in _results)
             {
-                if (!go) continue;
-                EditorGUILayout.BeginHorizontal(EditorStyles.helpBox);
-                EditorGUILayout.LabelField(EditorGUIUtility.ObjectContent(go, typeof(GameObject)), GUILayout.Height(20));
-                GUILayout.FlexibleSpace();
+                using var row = new EmberOdinToolGUI.Section(null);
+                using var line = new EditorGUILayout.HorizontalScope();
+                var content = new GUIContent(go.name, EditorGUIUtility.ObjectContent(go, typeof(GameObject)).image, go.name);
+                EditorGUILayout.LabelField(content, EditorStyles.boldLabel, GUILayout.MinWidth(40));
                 if (GUILayout.Button(L10n("Locate", "定位"), GUILayout.Width(60)))
-                { Selection.activeGameObject = go; EditorGUIUtility.PingObject(go); }
-                EditorGUILayout.EndHorizontal();
+                {
+                    Selection.activeGameObject = go;
+                    EditorGUIUtility.PingObject(go);
+                }
             }
-            EditorGUILayout.EndScrollView();
         }
 
         // ======== 核心 ========

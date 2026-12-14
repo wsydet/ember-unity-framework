@@ -18,10 +18,12 @@ namespace Ember.Basic.Editor
     public class SpriteBatchImportAndPivotTool : EmberEditorWindow
     {
         protected override string MenuPath => "Ember/资源/批量修改 Sprite 锚点";
-        protected override string WindowTitle => "Sprite Batch Import & Pivot";
+        protected override string WindowTitle => "批量修改 Sprite 锚点";
+        protected override string WindowTitleEN => "Sprite Batch Import & Pivot";
         protected override Vector2 WindowSize => new(580, 750);
 
         // ---- 文件夹 ----
+        private Vector2 _scrollPos;
         private DefaultAsset _folderAsset;
         private string _folderPath = "";
         private List<string> _previewPaths = new();
@@ -92,10 +94,34 @@ namespace Ember.Basic.Editor
 
         protected override void DrawContent()
         {
-            // 1. 文件夹选择
-            EditorGUILayout.BeginVertical("box");
-            EditorGUILayout.LabelField(L10n("Sprite Folder", "Sprite 文件夹"), EditorStyles.miniBoldLabel);
+            using (var scroll = new EditorGUILayout.ScrollViewScope(_scrollPos))
+            {
+                _scrollPos = scroll.scrollPosition;
+                DrawFolder();
+                if (string.IsNullOrEmpty(_folderPath))
+                {
+                    EmberOdinToolGUI.Message(L10n("Select a Sprite folder in Assets.", "选择一个 Assets 内的 Sprite 文件夹。"));
+                    return;
+                }
 
+                using (new EmberOdinToolGUI.Section(L10n("Reference Sprite (optional)", "参考 Sprite（可选）")))
+                {
+                    _referenceSprite = (Sprite)EditorGUILayout.ObjectField(_referenceSprite, typeof(Sprite), false);
+                    if (_referenceSprite && GUILayout.Button(L10n("Read Settings from Reference", "从参考 Sprite 读取设置")))
+                        ReadFromReference();
+                }
+                DrawSizes();
+                DrawImportSettings();
+                DrawPivot();
+            }
+
+            if (EmberOdinToolGUI.PrimaryButton(L10n("Apply Import Settings and Pivot", "批量应用导入参数和锚点")))
+                Execute();
+        }
+
+        private void DrawFolder()
+        {
+            using var section = new EmberOdinToolGUI.Section(L10n("Sprite Folder", "Sprite 文件夹"));
             EditorGUI.BeginChangeCheck();
             _folderAsset = (DefaultAsset)EditorGUILayout.ObjectField(_folderAsset, typeof(DefaultAsset), false);
             if (EditorGUI.EndChangeCheck())
@@ -105,65 +131,71 @@ namespace Ember.Basic.Editor
             }
 
             // 拖拽区域
-            var dropRect = GUILayoutUtility.GetRect(GUIContent.none, GUI.skin.box, GUILayout.Height(40));
-            GUI.Box(dropRect, L10n("Drop a folder here", "拖拽文件夹到此处"));
+            var dropRect = EditorGUILayout.GetControlRect(false, 40f, GUILayout.ExpandWidth(true));
+            GUI.Box(dropRect, GUIContent.none);
+            GUI.Label(dropRect, L10n("Drop a folder here", "拖拽文件夹到此处"), EditorStyles.centeredGreyMiniLabel);
             HandleDragAndDrop(dropRect);
 
-            EditorGUILayout.EndVertical();
+            if (!string.IsNullOrEmpty(_folderPath))
+                EditorGUILayout.LabelField(new GUIContent(_folderPath, _folderPath), EditorStyles.wordWrappedLabel);
+        }
 
-            if (string.IsNullOrEmpty(_folderPath)) { EditorGUILayout.HelpBox(L10n("Select a Sprite folder in Assets.", "选择一个 Assets 内的 Sprite 文件夹。"), MessageType.Info); return; }
-            EditorGUILayout.LabelField($"  {_folderPath}", EditorStyles.miniLabel);
-
-            // 2. 参考 Sprite（可选）
-            EditorGUILayout.Space(5);
-            _referenceSprite = (Sprite)EditorGUILayout.ObjectField(L10n("Reference Sprite (optional)", "参考 Sprite（可选）"), _referenceSprite, typeof(Sprite), false);
-            if (_referenceSprite && GUILayout.Button(L10n("Read Settings from Reference", "从参考 Sprite 读取设置")))
-                ReadFromReference();
-
-            DrawSeparatorLine();
-
-            // 3. 尺寸组
-            string sizeLabel = _onlySelectedSize
-                ? string.Format(L10n("Target Size: {0}x{1} ({2} sprites)", "目标尺寸: {0}x{1} ({2} 个 Sprite)"), _selectedSize.x, _selectedSize.y, _previewPaths.Count)
-                : string.Format(L10n("All Sizes ({0} sprites)", "所有尺寸 ({0} 个 Sprite)"), _previewPaths.Count);
-            EditorGUILayout.LabelField(sizeLabel, EditorStyles.boldLabel);
-
+        private void DrawSizes()
+        {
+            using var section = new EmberOdinToolGUI.Section(L10n("Target Sizes", "目标尺寸"));
             if (_sizeGroups.Count > 1)
             {
+                EditorGUI.BeginChangeCheck();
                 _onlySelectedSize = EditorGUILayout.ToggleLeft(L10n("Only modify selected size group", "只修改选中的尺寸组"), _onlySelectedSize);
                 if (_onlySelectedSize)
                 {
-                    int idx = _sizeGroups.IndexOf(_selectedSize);
-                    if (idx < 0) idx = 0;
+                    int idx = Mathf.Max(0, _sizeGroups.IndexOf(_selectedSize));
                     var names = _sizeGroups.Select(s => $"{s.x}x{s.y}").ToArray();
                     idx = EditorGUILayout.Popup(L10n("Size Group", "尺寸组"), idx, names);
-                    if (idx >= 0 && idx < _sizeGroups.Count) { _selectedSize = _sizeGroups[idx]; RefreshPreview(); }
+                    if (idx >= 0 && idx < _sizeGroups.Count) _selectedSize = _sizeGroups[idx];
                 }
+                if (EditorGUI.EndChangeCheck()) RefreshPreview();
             }
 
-            DrawSeparatorLine();
+            if (_sizeGroups.Count == 0)
+                EmberOdinToolGUI.Message(L10n("No Sprite sizes found.", "未找到 Sprite 尺寸。"));
+            else
+            {
+                string summary = _onlySelectedSize
+                    ? L10n($"Target size: {_selectedSize.x} × {_selectedSize.y}", $"目标尺寸：{_selectedSize.x} × {_selectedSize.y}")
+                    : L10n("All sizes", "所有尺寸");
+                string count = L10n($"Sprites: {_previewPaths.Count}", $"{_previewPaths.Count} 个 Sprite");
+                EditorGUILayout.LabelField($"{summary}  ·  {count}", EditorStyles.boldLabel);
+            }
+            if (GUILayout.Button(L10n("Refresh Preview", "刷新预览"))) RefreshPreview();
+        }
 
-            // 4. 导入参数
-            EditorGUILayout.LabelField(L10n("Import Settings Override", "导入参数覆写"), EditorStyles.boldLabel);
+        private void DrawImportSettings()
+        {
+            using var section = new EmberOdinToolGUI.Section(L10n("Import Settings Override", "导入参数覆写"));
+            DrawOverride(L10n("Max Size", "最大尺寸"), ref _overrideSize, () =>
+                _maxSize = EditorGUILayout.IntPopup(_maxSize, Array.ConvertAll(SpriteImportUtility.MaxSizeOptions,
+                    size => size.ToString()), SpriteImportUtility.MaxSizeOptions));
+            DrawOverride(L10n("Format", "格式"), ref _overrideFormat, () =>
+                _formatIdx = EditorGUILayout.Popup(_formatIdx, SpriteImportUtility.FormatLabels));
+            DrawOverride(L10n("Alpha Source", "透明通道来源"), ref _overrideAlpha, () =>
+                _alphaSrcIdx = EditorGUILayout.Popup(_alphaSrcIdx, new[] { "None", "From Input", "From GrayScale" }));
+            DrawOverride(L10n("Resize Algorithm", "缩放算法"), ref _overrideResize, () =>
+                _resizeAlgoIdx = EditorGUILayout.Popup(_resizeAlgoIdx, SpriteImportUtility.ResizeAlgorithmLabels));
+            DrawOverride(L10n("Mipmaps", "多级渐远纹理"), ref _overrideMipmaps, () =>
+                _mipmaps = EditorGUILayout.Toggle(_mipmaps));
+        }
 
-            _overrideSize = EditorGUILayout.ToggleLeft("Max Size", _overrideSize);
-            if (_overrideSize) _maxSize = EditorGUILayout.IntPopup("", _maxSize, SpriteImportUtility.MaxSizeOptions.Select(o => o.ToString()).ToArray(), SpriteImportUtility.MaxSizeOptions);
+        private static void DrawOverride(string label, ref bool enabled, Action draw)
+        {
+            using var row = new EditorGUILayout.HorizontalScope();
+            enabled = EditorGUILayout.ToggleLeft(label, enabled, GUILayout.Width(145));
+            if (enabled) draw();
+        }
 
-            _overrideFormat = EditorGUILayout.ToggleLeft("Format", _overrideFormat);
-            if (_overrideFormat) _formatIdx = EditorGUILayout.Popup("", _formatIdx, SpriteImportUtility.FormatLabels);
-
-            _overrideAlpha = EditorGUILayout.ToggleLeft("Alpha Source", _overrideAlpha);
-            if (_overrideAlpha) _alphaSrcIdx = EditorGUILayout.Popup("", _alphaSrcIdx, new[] { "None", "From Input", "From GrayScale" });
-
-            _overrideResize = EditorGUILayout.ToggleLeft("Resize Algorithm", _overrideResize);
-            if (_overrideResize) _resizeAlgoIdx = EditorGUILayout.Popup("", _resizeAlgoIdx, SpriteImportUtility.ResizeAlgorithmLabels);
-
-            _overrideMipmaps = EditorGUILayout.ToggleLeft("Mipmaps", _overrideMipmaps);
-            if (_overrideMipmaps) _mipmaps = EditorGUILayout.Toggle("", _mipmaps);
-
-            DrawSeparatorLine();
-
-            // 5. 锚点
+        private void DrawPivot()
+        {
+            using var section = new EmberOdinToolGUI.Section(L10n("Pivot", "锚点"));
             _applyPivot = EditorGUILayout.ToggleLeft(L10n("Apply Pivot", "修改锚点"), _applyPivot);
             if (_applyPivot)
             {
@@ -174,12 +206,6 @@ namespace Ember.Basic.Editor
                 if (_pivotAlign == SpriteAlignment.Custom)
                     _customPivot = EditorGUILayout.Vector2Field(L10n("Custom", "自定义坐标"), _customPivot);
             }
-
-            DrawSeparatorLine();
-
-            // 6. 执行
-            if (GUILayout.Button(L10n("Apply Settings to All Sprites", "批量应用导入参数和锚点"), BigButtonStyle))
-                Execute();
         }
 
         private void HandleDragAndDrop(Rect dropRect)

@@ -16,7 +16,8 @@ namespace Ember.Basic.Editor
     {
         private const string TAG = LogTags.EmberBasic + "." + nameof(PrefabReplacerEditor);
         protected override string MenuPath => "Ember/场景/资产替换工具";
-        protected override string WindowTitle => "Prefab Replacer";
+        protected override string WindowTitle => "资产替换工具";
+        protected override string WindowTitleEN => "Prefab Replacer";
         protected override Vector2 WindowSize => new(500, 600);
 
         private GameObject _targetPrefab;
@@ -46,7 +47,7 @@ namespace Ember.Basic.Editor
         {
             if (!s_lastPrefab) return;
             int count = ReplaceSelected(s_lastPrefab, true, true, true, false);
-            EmberDebug.Log(TAG, $"[Ember] Replaced {count} objects with '{s_lastPrefab.name}'.");
+            EmberDebug.LogSuccess(TAG, $"[Ember] Replaced {count} objects with '{s_lastPrefab.name}'.");
         }
 
         [MenuItem("GameObject/Ember/资产替换/替换选中为上次预制体", true, 1870)]
@@ -54,62 +55,60 @@ namespace Ember.Basic.Editor
 
         // ======== UI ========
 
+        private Vector2 _scrollPos;
+
+        private void OnSelectionChange() => Repaint();
+
         protected override void DrawContent()
         {
-            EditorGUILayout.BeginVertical("box");
-            EditorGUILayout.LabelField(L10n("1. Target Prefab", "1. 目标预制体"), EditorStyles.boldLabel);
-            EditorGUI.BeginChangeCheck();
-            _targetPrefab = (GameObject)EditorGUILayout.ObjectField(
-                L10n("Prefab to use", "用于替换的预制体"), _targetPrefab, typeof(GameObject), false);
-            if (EditorGUI.EndChangeCheck() && _targetPrefab) s_lastPrefab = _targetPrefab;
-
-            if (_targetPrefab)
+            int count = Selection.gameObjects.Length;
+            using (var scroll = new EditorGUILayout.ScrollViewScope(_scrollPos))
             {
-                var preview = AssetPreview.GetAssetPreview(_targetPrefab);
-                if (preview)
+                _scrollPos = scroll.scrollPosition;
+                using (new EmberOdinToolGUI.Section(L10n("Target Prefab", "目标预制体")))
                 {
-                    EditorGUILayout.BeginHorizontal();
-                    GUILayout.FlexibleSpace();
-                    GUILayout.Label(preview, GUILayout.Width(100), GUILayout.Height(100));
-                    GUILayout.FlexibleSpace();
-                    EditorGUILayout.EndHorizontal();
+                    EditorGUI.BeginChangeCheck();
+                    _targetPrefab = (GameObject)EditorGUILayout.ObjectField(_targetPrefab, typeof(GameObject), false);
+                    if (EditorGUI.EndChangeCheck() && _targetPrefab) s_lastPrefab = _targetPrefab;
+
+                    if (_targetPrefab)
+                    {
+                        var rect = EditorGUILayout.GetControlRect(false, 100f, GUILayout.ExpandWidth(true));
+                        var preview = AssetPreview.GetAssetPreview(_targetPrefab);
+                        if (preview)
+                            GUI.DrawTexture(rect, preview, ScaleMode.ScaleToFit);
+                        else if (AssetPreview.IsLoadingAssetPreviews())
+                            Repaint();
+                        else
+                            GUI.Label(rect, L10n("Preview unavailable", "暂无预览"), EditorStyles.centeredGreyMiniLabel);
+                    }
+                    else
+                        EmberOdinToolGUI.Message(L10n("Select or drop a prefab here.", "请选择预制体或将其拖入上方。"));
                 }
+
+                using (new EmberOdinToolGUI.Section(L10n("Replacement Options", "替换选项")))
+                {
+                    _keepPosition = EditorGUILayout.ToggleLeft(L10n("Keep Position", "保留坐标"), _keepPosition);
+                    _keepRotation = EditorGUILayout.ToggleLeft(L10n("Keep Rotation", "保留旋转"), _keepRotation);
+                    _keepScale = EditorGUILayout.ToggleLeft(L10n("Keep Scale", "保留缩放"), _keepScale);
+                    _keepName = EditorGUILayout.ToggleLeft(L10n("Keep Original Name", "保留原名称"), _keepName);
+                }
+                if (count == 0)
+                    EmberOdinToolGUI.Message(L10n("Select objects in the scene.", "请在场景中选择物体。"));
+                else
+                    EmberOdinToolGUI.Title(L10n($"Selected objects: {count}", $"已选择 {count} 个物体"));
             }
-            else
-                EditorGUILayout.HelpBox(L10n("Drag a prefab here.", "请将预制体拖入此处。"), MessageType.Info);
-            EditorGUILayout.EndVertical();
 
-            EditorGUILayout.Space(10);
-
-            EditorGUILayout.BeginVertical("box");
-            EditorGUILayout.LabelField(L10n("2. Options", "2. 替换选项"), EditorStyles.boldLabel);
-            _keepPosition = EditorGUILayout.Toggle(L10n("Keep Position", "保留坐标"), _keepPosition);
-            _keepRotation = EditorGUILayout.Toggle(L10n("Keep Rotation", "保留旋转"), _keepRotation);
-            _keepScale = EditorGUILayout.Toggle(L10n("Keep Scale", "保留缩放"), _keepScale);
-            _keepName = EditorGUILayout.Toggle(L10n("Keep Original Name", "保留原名称"), _keepName);
-            EditorGUILayout.EndVertical();
-
-            EditorGUILayout.Space(20);
-
-            var sel = Selection.gameObjects;
-            bool can = sel.Length > 0 && _targetPrefab;
-            EditorGUI.BeginDisabledGroup(!can);
-            GUI.backgroundColor = can ? new Color(0.6f, 0.4f, 0.9f) : new Color(0.7f, 0.7f, 0.7f, 0.5f);
-            string btnLabel = can
-                ? string.Format(L10n("Replace {0} Selected", "替换选中的 {0} 个物体"), sel.Length)
-                : L10n("Select objects in scene", "请在场景中选择物体");
-            if (GUILayout.Button(new GUIContent(btnLabel, EditorGUIUtility.IconContent("Prefab Icon").image), GUILayout.Height(60)))
-            {
-                if (EditorUtility.DisplayDialog(L10n("Confirm", "确认替换"),
-                    string.Format(L10n("Replace {0} objects with '{1}'?", "将 {0} 个物体替换为 '{1}' 吗？"), sel.Length, _targetPrefab.name),
+            var button = new GUIContent(L10n($"Replace Selected ({count})", $"替换选中的物体（{count}）"),
+                EditorGUIUtility.IconContent("Prefab Icon").image);
+            if (EmberOdinToolGUI.PrimaryButton(button, count > 0 && _targetPrefab) &&
+                EditorUtility.DisplayDialog(L10n("Confirm", "确认替换"),
+                    L10n($"Replace {count} objects with '{_targetPrefab.name}'?", $"将 {count} 个物体替换为 '{_targetPrefab.name}' 吗？"),
                     L10n("Yes", "确定"), L10n("Cancel", "取消")))
-                {
-                    s_lastPrefab = _targetPrefab;
-                    ReplaceSelected(_targetPrefab, _keepPosition, _keepRotation, _keepScale, _keepName);
-                }
+            {
+                s_lastPrefab = _targetPrefab;
+                ReplaceSelected(_targetPrefab, _keepPosition, _keepRotation, _keepScale, _keepName);
             }
-            GUI.backgroundColor = Color.white;
-            EditorGUI.EndDisabledGroup();
         }
 
         // ======== 核心逻辑 ========

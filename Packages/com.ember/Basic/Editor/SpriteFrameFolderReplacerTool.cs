@@ -5,7 +5,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEngine;
@@ -21,7 +20,8 @@ namespace Ember.Basic.Editor
     {
         private const string TAG = LogTags.EmberBasic + "." + nameof(SpriteFrameFolderReplacerTool);
         protected override string MenuPath => "Ember/资源/Sprite 帧替换";
-        protected override string WindowTitle => "Sprite Frame Replacer";
+        protected override string WindowTitle => "Sprite 帧替换";
+        protected override string WindowTitleEN => "Sprite Frame Replacer";
         protected override Vector2 WindowSize => new(580, 850);
 
         // ---- 文件夹 ----
@@ -35,7 +35,7 @@ namespace Ember.Basic.Editor
         private int _importMode;
         private bool _rewriteAnimClips;
         private bool _createBackup = true;
-        private string _previewMsg = "选好新旧文件夹后点刷新。";
+        private (int oldCount, int newCount)? _preview;
         private Vector2 _scrollPos;
 
         // ---- 自定义导入参数 ----
@@ -65,6 +65,7 @@ namespace Ember.Basic.Editor
                 if (string.IsNullOrEmpty(win._oldFolderPath)) { win._oldFolderPath = path; win._oldFolderAsset = Selection.activeObject as DefaultAsset; }
                 else { win._newFolderPath = path; win._newFolderAsset = Selection.activeObject as DefaultAsset; }
             }
+            win._preview = null;
             win.Show();
         }
 
@@ -75,56 +76,73 @@ namespace Ember.Basic.Editor
 
         protected override void DrawContent()
         {
-            EditorGUILayout.BeginVertical("box");
-            EditorGUILayout.LabelField(L10n("1. Folders", "1. 文件夹"), EditorStyles.boldLabel);
-
-            EditorGUI.BeginChangeCheck();
-            _oldFolderAsset = (DefaultAsset)EditorGUILayout.ObjectField(L10n("Old Folder (current)", "旧文件夹 (当前)"), _oldFolderAsset, typeof(DefaultAsset), false);
-            if (EditorGUI.EndChangeCheck()) _oldFolderPath = _oldFolderAsset ? AssetDatabase.GetAssetPath(_oldFolderAsset) : "";
-
-            EditorGUI.BeginChangeCheck();
-            _newFolderAsset = (DefaultAsset)EditorGUILayout.ObjectField(L10n("New Folder (replacement)", "新文件夹 (替换)"), _newFolderAsset, typeof(DefaultAsset), false);
-            if (EditorGUI.EndChangeCheck()) _newFolderPath = _newFolderAsset ? AssetDatabase.GetAssetPath(_newFolderAsset) : "";
-            EditorGUILayout.EndVertical();
-
-            if (string.IsNullOrEmpty(_oldFolderPath) || string.IsNullOrEmpty(_newFolderPath))
-            { EditorGUILayout.HelpBox("请选择新旧两个 Sprite 帧文件夹。", MessageType.Info); return; }
-
-            DrawSeparatorLine();
-
-            EditorGUILayout.BeginVertical("box");
-            EditorGUILayout.LabelField(L10n("2. Options", "2. 选项"), EditorStyles.boldLabel);
-            _importMode = EditorGUILayout.Popup(L10n("Import Mode", "导入模式"), _importMode,
-                new[] { "Safe Single Reimport", "Copy Meta + Keep Old GUID", "Keep Old Meta + Custom" });
-            _rewriteAnimClips = EditorGUILayout.Toggle(L10n("Rewrite AnimationClip references", "重写 AnimationClip 引用"), _rewriteAnimClips);
-            _createBackup = EditorGUILayout.Toggle(L10n("Create backup", "创建备份"), _createBackup);
-
-            _useCustomImport = EditorGUILayout.Toggle(L10n("Custom Import Settings", "自定义导入参数"), _useCustomImport);
-            if (_useCustomImport)
+            using (var scroll = new EditorGUILayout.ScrollViewScope(_scrollPos))
             {
-                _maxSize = EditorGUILayout.IntPopup("Max Size", _maxSize, SpriteImportUtility.MaxSizeOptions.Select(o => o.ToString()).ToArray(), SpriteImportUtility.MaxSizeOptions);
-                _formatIdx = EditorGUILayout.Popup("Format", _formatIdx, SpriteImportUtility.FormatLabels);
-                _alphaSrcIdx = EditorGUILayout.Popup("Alpha", _alphaSrcIdx, new[] { "None", "From Input", "From GrayScale" });
+                _scrollPos = scroll.scrollPosition;
+                using (new EmberOdinToolGUI.Section(L10n("Frame Folders", "帧文件夹")))
+                {
+                    DrawFolder(L10n("Old Folder (current)", "旧文件夹（当前）"), ref _oldFolderAsset, ref _oldFolderPath);
+                    DrawFolder(L10n("New Folder (replacement)", "新文件夹（替换）"), ref _newFolderAsset, ref _newFolderPath);
+                }
+                if (string.IsNullOrEmpty(_oldFolderPath) || string.IsNullOrEmpty(_newFolderPath))
+                {
+                    EmberOdinToolGUI.Message(L10n("Select both Sprite frame folders.", "请选择新旧两个 Sprite 帧文件夹。"));
+                    return;
+                }
+
+                DrawOptions();
+                using (new EmberOdinToolGUI.Section(L10n("Preview", "预览")))
+                {
+                    EmberOdinToolGUI.Message(PreviewMessage());
+                    if (GUILayout.Button(L10n("Refresh Preview", "刷新预览"))) RefreshPreview();
+                }
             }
-            EditorGUILayout.EndVertical();
 
-            DrawSeparatorLine();
-
-            EditorGUILayout.HelpBox(_previewMsg, MessageType.Info);
-
-            if (GUILayout.Button(L10n("Refresh Preview", "刷新预览"))) RefreshPreview();
-
-            EditorGUILayout.Space(5);
-
-            GUI.backgroundColor = new Color(0.3f, 0.8f, 0.5f);
-            if (GUILayout.Button(L10n("Execute Replacement", "执行替换"), GUILayout.Height(40)))
+            if (EmberOdinToolGUI.PrimaryButton(L10n("Execute Replacement", "执行替换")))
             {
                 if (EditorUtility.DisplayDialog(L10n("Confirm", "确认"),
                     L10n($"Replace sprites in '{Path.GetFileName(_oldFolderPath)}' with '{Path.GetFileName(_newFolderPath)}'?", $"将 '{Path.GetFileName(_oldFolderPath)}' 中的 Sprite 替换为 '{Path.GetFileName(_newFolderPath)}' 中的对应帧？"),
                     L10n("Yes", "确定"), L10n("Cancel", "取消")))
                     Execute();
             }
-            GUI.backgroundColor = Color.white;
+        }
+
+        private void DrawFolder(string label, ref DefaultAsset asset, ref string path)
+        {
+            EditorGUILayout.LabelField(label);
+            EditorGUI.BeginChangeCheck();
+            asset = (DefaultAsset)EditorGUILayout.ObjectField(asset, typeof(DefaultAsset), false);
+            if (EditorGUI.EndChangeCheck())
+            {
+                path = asset ? AssetDatabase.GetAssetPath(asset) : "";
+                _preview = null;
+            }
+        }
+
+        private void DrawOptions()
+        {
+            using var section = new EmberOdinToolGUI.Section(L10n("Replacement Options", "替换选项"));
+            _importMode = EditorGUILayout.Popup(L10n("Import Mode", "导入模式"), _importMode,
+                new[]
+                {
+                    L10n("Safe Single Reimport", "安全单帧重新导入"),
+                    L10n("Copy Meta + Keep Old GUID", "复制 Meta 并保留旧 GUID"),
+                    L10n("Keep Old Meta + Custom", "保留旧 Meta 并自定义")
+                });
+            if (_importMode == (int)ImportMode.CopyNewMetaKeepOldGuid)
+                EmberOdinToolGUI.Message(L10n("This mode also writes the old GUID to the new frame’s .meta file.",
+                    "此模式还会将旧 GUID 写入新帧的 .meta 文件。"), MessageType.Warning);
+            _rewriteAnimClips = EditorGUILayout.ToggleLeft(L10n("Rewrite AnimationClip references", "重写 AnimationClip 引用"), _rewriteAnimClips);
+            _createBackup = EditorGUILayout.ToggleLeft(L10n("Create backup", "创建备份"), _createBackup);
+            _useCustomImport = EditorGUILayout.ToggleLeft(L10n("Custom Import Settings", "自定义导入参数"), _useCustomImport);
+            if (_useCustomImport)
+            {
+                _maxSize = EditorGUILayout.IntPopup(L10n("Max Size", "最大尺寸"), _maxSize,
+                    Array.ConvertAll(SpriteImportUtility.MaxSizeOptions, size => size.ToString()), SpriteImportUtility.MaxSizeOptions);
+                _formatIdx = EditorGUILayout.Popup(L10n("Format", "格式"), _formatIdx, SpriteImportUtility.FormatLabels);
+                _alphaSrcIdx = EditorGUILayout.Popup(L10n("Alpha Source", "透明通道来源"), _alphaSrcIdx,
+                    new[] { "None", "From Input", "From GrayScale" });
+            }
         }
 
         // ======== 核心逻辑 ========
@@ -133,16 +151,21 @@ namespace Ember.Basic.Editor
         {
             if (string.IsNullOrEmpty(_oldFolderPath) || string.IsNullOrEmpty(_newFolderPath)) return;
 
-            var oldFrames = ScanFrames(_oldFolderPath);
-            var newFrames = ScanFrames(_newFolderPath);
+            _preview = (ScanFrames(_oldFolderPath).Count, ScanFrames(_newFolderPath).Count);
+        }
 
-            if (oldFrames.Count == 0 || newFrames.Count == 0)
-            { _previewMsg = L10n("No image frames found in one or both folders.", "一个或两个文件夹中没有找到图片帧。"); return; }
-
-            int frameDiff = newFrames.Count - oldFrames.Count;
-            _previewMsg = string.Format(L10n(
-                $"Old: {oldFrames.Count} frames, New: {newFrames.Count} frames. Frame diff: {frameDiff:+0;-0;0}.\nReady to replace.",
-                $"旧: {oldFrames.Count} 帧, 新: {newFrames.Count} 帧。帧数差: {frameDiff:+0;-0;0}。\n准备就绪。"));
+        private string PreviewMessage()
+        {
+            if (!_preview.HasValue)
+                return L10n("Refresh to compare frame counts.", "点击刷新预览，对比新旧帧数。");
+            var (oldCount, newCount) = _preview.Value;
+            if (oldCount == 0 || newCount == 0)
+                return L10n("No image frames found in one or both folders.", "一个或两个文件夹中没有找到图片帧。");
+            int diff = newCount - oldCount;
+            int pairs = Mathf.Min(oldCount, newCount);
+            return L10n(
+                $"Old: {oldCount} · New: {newCount} · Difference: {diff:+0;-0;0}\nPairs to replace: {pairs}",
+                $"旧帧：{oldCount}  ·  新帧：{newCount}  ·  帧数差：{diff:+0;-0;0}\n将替换 {pairs} 对帧。");
         }
 
         private static List<string> ScanFrames(string folder)
@@ -179,7 +202,7 @@ namespace Ember.Basic.Editor
                     var meta = f + ".meta";
                     if (File.Exists(meta)) File.Copy(meta, dest + ".meta", true);
                 }
-                EmberDebug.Log(TAG, $"[Ember] Backup created: {backupRoot}");
+                EmberDebug.LogData(TAG, $"[Ember] Backup created: {backupRoot}");
             }
 
             // Replace
@@ -269,7 +292,7 @@ namespace Ember.Basic.Editor
                         { changed = true; break; }
                     }
                 }
-                if (changed) { EditorUtility.SetDirty(clip); EmberDebug.Log(TAG, $"[Ember] Marked for rewrite: {path}"); }
+                if (changed) { EditorUtility.SetDirty(clip); EmberDebug.LogFlow(TAG, $"[Ember] Marked for rewrite: {path}"); }
             }
         }
     }

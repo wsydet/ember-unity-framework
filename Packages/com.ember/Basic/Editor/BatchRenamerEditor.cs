@@ -17,6 +17,7 @@ namespace Ember.Basic.Editor
 
         protected override string MenuPath => "Ember/场景/批量重命名";
         protected override string WindowTitle => "批量重命名";
+        protected override string WindowTitleEN => "Batch Renamer";
         protected override Vector2 WindowSize => new(500, 700);
         protected override string WindowVersion => "v2.0";
 
@@ -31,6 +32,7 @@ namespace Ember.Basic.Editor
         [HideInInspector]
         public DefaultAsset FolderAsset;
 
+        private Vector2 _scrollPos;
         private string FolderPath
         {
             get
@@ -62,6 +64,7 @@ namespace Ember.Basic.Editor
                 {
                     var win = GetWindow<BatchRenamerEditor>();
                     win.minSize = win.WindowSize;
+                    win._cachedFolderPath = null;
                     win.FolderAsset = (DefaultAsset)Selection.objects[0];
                     win.Show();
                     return;
@@ -109,37 +112,43 @@ namespace Ember.Basic.Editor
 
         protected override void DrawContent()
         {
-            DrawNamingRules();
-            EditorGUILayout.Space(5);
-            DrawFolderPicker();
-            EditorGUILayout.Space(5);
-            DrawPreview();
-            EditorGUILayout.Space(5);
+            using (var scroll = new EditorGUILayout.ScrollViewScope(_scrollPos))
+            {
+                _scrollPos = scroll.scrollPosition;
+                DrawNamingRules();
+                DrawFolderPicker();
+                DrawPreview();
+            }
             DrawRenameButton();
         }
 
         private void DrawNamingRules()
         {
-            EditorGUILayout.BeginVertical("box");
-            EditorGUILayout.LabelField(L10n("Naming Rules", "命名规则"), EditorStyles.miniBoldLabel);
+            using var section = new EmberOdinToolGUI.Section(L10n("Naming Rules", "命名规则"));
 
             BaseName = EditorGUILayout.TextField(L10n("Base Name", "基础名称"), BaseName);
 
-            EditorGUILayout.BeginHorizontal();
-            Prefix = EditorGUILayout.TextField(L10n("Prefix", "前缀"), Prefix);
-            Suffix = EditorGUILayout.TextField(L10n("Suffix", "后缀"), Suffix);
-            EditorGUILayout.EndHorizontal();
+            if (position.width >= 570)
+            {
+                using var row = new EditorGUILayout.HorizontalScope();
+                DrawAffixes();
+            }
+            else DrawAffixes();
 
             StartNumber = EditorGUILayout.IntField(L10n("Start Number", "起始编号"), StartNumber);
             DigitCount = EditorGUILayout.IntSlider(L10n("Digit Count", "编号位数"), DigitCount, 1, 10);
+        }
 
-            EditorGUILayout.EndVertical();
+        private void DrawAffixes()
+        {
+            Prefix = EditorGUILayout.TextField(L10n("Prefix", "前缀"), Prefix);
+            Suffix = EditorGUILayout.TextField(L10n("Suffix", "后缀"), Suffix);
         }
 
         private void DrawFolderPicker()
         {
-            EditorGUILayout.BeginVertical("box");
-            EditorGUILayout.LabelField(L10n("Target Folder (Drag & Drop)", "目标文件夹 (可拖拽)"), EditorStyles.miniBoldLabel);
+            using var section = new EmberOdinToolGUI.Section(L10n("Targets", "重命名目标"));
+            EmberOdinToolGUI.Title(L10n("Target Folder (Drag & Drop)", "目标文件夹（可拖拽）"));
             EditorGUILayout.BeginHorizontal();
 
             EditorGUI.BeginChangeCheck();
@@ -156,8 +165,13 @@ namespace Ember.Basic.Editor
                 string p = EditorUtility.OpenFolderPanel(L10n("Select Folder", "选择文件夹"), "Assets", "");
                 if (!string.IsNullOrEmpty(p))
                 {
-                    _cachedFolderPath = GetRelativePath(p);
-                    FolderAsset = AssetDatabase.LoadAssetAtPath<DefaultAsset>(_cachedFolderPath);
+                    var selected = AssetDatabase.LoadAssetAtPath<DefaultAsset>(FileUtil.GetProjectRelativePath(p));
+                    if (selected)
+                    {
+                        FolderAsset = selected;
+                        _cachedFolderPath = null;
+                    }
+                    else EmberDebug.LogWarning(TAG, L10n("Select a project folder.", "请选择项目内的文件夹。"));
                 }
             }
             if (FolderAsset != null && GUILayout.Button("X", GUILayout.Width(20), GUILayout.Height(20)))
@@ -166,23 +180,22 @@ namespace Ember.Basic.Editor
             EditorGUILayout.EndHorizontal();
             if (!string.IsNullOrEmpty(FolderPath))
             {
-                EditorGUILayout.LabelField(FolderPath, EditorStyles.centeredGreyMiniLabel);
-                EditorGUILayout.HelpBox(L10n("Folder rename mode enabled.", "已启用文件夹重命名模式，选中物体将被忽略。"), MessageType.Warning);
+                EditorGUILayout.LabelField(new GUIContent(FolderPath, FolderPath), EditorStyles.wordWrappedLabel);
+                EmberOdinToolGUI.Message(L10n("The folder and its direct contents will be renamed. Selected objects are ignored.",
+                    "将重命名文件夹本身及其直接子项，忽略已选物体。"), MessageType.Warning);
             }
-            EditorGUILayout.EndVertical();
+            else if (PendingTargets != null && PendingTargets.Count > 0)
+                EditorGUILayout.LabelField(L10n($"Selected objects: {PendingTargets.Count}", $"已选物体：{PendingTargets.Count}"));
+            else
+                EmberOdinToolGUI.Message(L10n("Choose a folder or open Batch Renamer from the Project or Hierarchy context menu.",
+                    "选择文件夹，或在项目或层级窗口中右键选中项，打开批量重命名。"));
         }
 
         private void DrawPreview()
         {
-            EditorGUILayout.BeginVertical("HelpBox");
-            EditorGUILayout.LabelField(L10n("Preview:", "预览:"), EditorStyles.miniBoldLabel);
-            string fmt = "D" + DigitCount;
-            string name = "";
-            if (!string.IsNullOrEmpty(Prefix)) name += Prefix + "_";
-            name += BaseName + "_" + StartNumber.ToString(fmt);
-            if (!string.IsNullOrEmpty(Suffix)) name += "_" + Suffix;
-            EditorGUILayout.LabelField(name, EditorStyles.wordWrappedLabel);
-            EditorGUILayout.EndVertical();
+            using var section = new EmberOdinToolGUI.Section(L10n("Preview", "预览"));
+            string preview = GenerateName(0, "D" + DigitCount);
+            EditorGUILayout.LabelField(new GUIContent(preview, preview), EditorStyles.wordWrappedLabel);
         }
 
         private void DrawRenameButton()
@@ -191,17 +204,15 @@ namespace Ember.Basic.Editor
             bool hasPending = PendingTargets != null && PendingTargets.Count > 0;
             bool canRename = hasFolder || hasPending;
 
-            EditorGUI.BeginDisabledGroup(!canRename);
             string label = hasFolder
-                ? L10n("RENAME FOLDER CONTENT", "重命名文件夹内容")
+                ? L10n("Rename Folder and Contents", "重命名文件夹及其内容")
                 : hasPending
-                    ? string.Format(L10n("RENAME {0} OBJECTS", "重命名 {0} 个物体"), PendingTargets.Count)
+                    ? string.Format(L10n(PendingTargets.Count == 1 ? "RENAME {0} OBJECT" : "RENAME {0} OBJECTS",
+                        "重命名 {0} 个物体"), PendingTargets.Count)
                     : L10n("SELECT OBJECTS OR FOLDER", "请选中物体或文件夹");
 
-            if (GUILayout.Button(label, BigButtonStyle))
+            if (EmberOdinToolGUI.PrimaryButton(label, canRename))
                 ExecuteRename();
-
-            EditorGUI.EndDisabledGroup();
         }
 
         // ======== 核心逻辑 ========
@@ -281,12 +292,6 @@ namespace Ember.Basic.Editor
             r += BaseName + "_" + (StartNumber + idx).ToString(fmt);
             if (!string.IsNullOrEmpty(Suffix)) r += "_" + Suffix;
             return r;
-        }
-
-        private static string GetRelativePath(string p)
-        {
-            string n = p.Replace("\\", "/");
-            return n.Contains("Assets/") ? n.Substring(n.IndexOf("Assets/")) : "Assets";
         }
     }
 }

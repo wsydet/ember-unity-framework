@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Sirenix.Utilities.Editor;
 using UnityEditor;
 using UnityEngine;
 using Ember.Basic;
@@ -21,7 +22,8 @@ namespace Ember.Basic.Editor
         private const string TAG = LogTags.EmberBasic + "." + nameof(SecondaryTextureBinderTool);
 
         protected override string MenuPath => "Ember/资源/次要纹理批量绑定";
-        protected override string WindowTitle => "Secondary Texture Binder";
+        protected override string WindowTitle => "次要纹理批量绑定";
+        protected override string WindowTitleEN => "Secondary Texture Binder";
         protected override Vector2 WindowSize => new(550, 650);
         protected override string WindowVersion => "v2.0";
 
@@ -34,6 +36,7 @@ namespace Ember.Basic.Editor
         public string ShaderProperty = "_EmissionTex";
         public bool DryRun;
 
+        private Vector2 _scrollPos;
         private bool _showFolderConfig = true;
         private bool _showRules = true;
 
@@ -51,66 +54,53 @@ namespace Ember.Basic.Editor
 
         protected override void DrawContent()
         {
-            // 1. 文件夹配置
-            _showFolderConfig = EditorGUILayout.BeginFoldoutHeaderGroup(_showFolderConfig,
-                L10n("1. Folder Configuration", "1. 文件夹配置"));
-            if (_showFolderConfig)
+            using (var scroll = new EditorGUILayout.ScrollViewScope(_scrollPos))
             {
-                EditorGUILayout.BeginVertical("box");
-                EditorGUILayout.LabelField(L10n("Main Sprite Folder", "主图文件夹"), EditorStyles.miniBoldLabel);
-                MainFolder = DrawFolderPathField(MainFolder);
-                EditorGUILayout.HelpBox(L10n("Folder containing main sprites (e.g. Fire_01, Fire_02...)", "存放普通 Sprite 的文件夹（例如 Fire_01, Fire_02...）"), MessageType.Info);
-
-                EditorGUILayout.Space(4);
-
-                EditorGUILayout.LabelField(L10n("Secondary Texture Folder", "次要纹理文件夹"), EditorStyles.miniBoldLabel);
-                SecondaryFolder = DrawFolderPathField(SecondaryFolder);
-                EditorGUILayout.HelpBox(L10n("Folder containing secondary textures (emission/normal maps etc.)", "存放发光图/法线图等次要纹理的文件夹"), MessageType.Info);
-                EditorGUILayout.EndVertical();
+                _scrollPos = scroll.scrollPosition;
+                using (new EmberOdinToolGUI.Section(null))
+                {
+                    _showFolderConfig = SirenixEditorGUI.Foldout(_showFolderConfig,
+                        L10n("Folders", "文件夹配置"));
+                    if (_showFolderConfig)
+                    {
+                        EmberOdinToolGUI.Title(L10n("Main Sprite Folder", "主图文件夹"));
+                        MainFolder = DrawFolderPathField(MainFolder);
+                        EmberOdinToolGUI.Title(L10n("Secondary Texture Folder", "次要纹理文件夹"));
+                        SecondaryFolder = DrawFolderPathField(SecondaryFolder);
+                        EmberOdinToolGUI.Message(L10n("Pair main sprites with emission, normal or mask textures by name.",
+                            "按名称将主图 Sprite 与发光图、法线图或遮罩配对。"));
+                    }
+                }
+                using (new EmberOdinToolGUI.Section(null))
+                {
+                    _showRules = SirenixEditorGUI.Foldout(_showRules,
+                        L10n("Binding Rules", "绑定规则"));
+                    if (_showRules)
+                    {
+                        EditorGUILayout.LabelField(new GUIContent(L10n("Secondary Texture Name Suffix", "次要纹理名称后缀"),
+                            L10n("Append this suffix to the main sprite name.", "在主图名称后添加此后缀。")));
+                        NameSuffix = EditorGUILayout.TextField(NameSuffix);
+                        EditorGUILayout.LabelField(new GUIContent(L10n("Shader Property Name", "Shader 属性名"),
+                            L10n("Shader sampling variable, e.g. _EmissionTex", "Shader 中的采样变量，如 _EmissionTex")));
+                        ShaderProperty = EditorGUILayout.TextField(ShaderProperty);
+                        EmberOdinToolGUI.Message($"Fire_01 → Fire_01{NameSuffix}");
+                    }
+                }
             }
-            EditorGUILayout.EndFoldoutHeaderGroup();
 
-            EditorGUILayout.Space(5);
-
-            // 2. 绑定规则
-            _showRules = EditorGUILayout.BeginFoldoutHeaderGroup(_showRules,
-                L10n("2. Binding Rules", "2. 绑定规则"));
-            if (_showRules)
-            {
-                EditorGUILayout.BeginVertical("box");
-                NameSuffix = EditorGUILayout.TextField(
-                    new GUIContent(L10n("Secondary Texture Name Suffix", "次要纹理名称后缀"),
-                        L10n("Main image Attack_01 → searches for Attack_01_Emission", "主图 Attack_01 → 找 Attack_01_Emission")),
-                    NameSuffix);
-                ShaderProperty = EditorGUILayout.TextField(
-                    new GUIContent(L10n("Shader Property Name", "Shader 属性名"),
-                        L10n("Shader sampling variable name, e.g. _EmissionTex", "Shader 中的采样变量名，如 _EmissionTex")),
-                    ShaderProperty);
-                DryRun = EditorGUILayout.Toggle(L10n("Dry Run (preview only, no write)", "仅预览不写入 (Dry Run)"), DryRun);
-                EditorGUILayout.EndVertical();
-            }
-            EditorGUILayout.EndFoldoutHeaderGroup();
-
-            DrawSeparatorLine();
-
-            // 3. 执行
-            EditorGUILayout.BeginVertical("box");
-            EditorGUILayout.LabelField(L10n("3. Execute", "3. 执行"), EditorStyles.boldLabel);
-
-            GUI.backgroundColor = DryRun ? new Color(1f, 0.8f, 0.3f) : new Color(0.3f, 0.8f, 0.5f);
+            DryRun = EditorGUILayout.ToggleLeft(L10n("Dry Run (preview only, no write)", "仅预览，不写入（Dry Run）"), DryRun);
             string label = DryRun
-                ? L10n("Preview Bindings (Dry Run)", "预览绑定结果 (Dry Run)")
+                ? L10n("Preview Bindings (Dry Run)", "预览绑定结果（Dry Run）")
                 : L10n("Execute Binding", "一键智能绑定");
-            if (GUILayout.Button(new GUIContent(label, EditorGUIUtility.IconContent(DryRun ? "ViewToolOrbit" : "SaveActive").image), GUILayout.Height(50)))
+            var icon = EditorGUIUtility.IconContent(DryRun ? "ViewToolOrbit" : "SaveActive").image;
+            if (EmberOdinToolGUI.PrimaryButton(new GUIContent(label, icon)))
                 ExecuteBinding();
-            GUI.backgroundColor = Color.white;
-            EditorGUILayout.EndVertical();
         }
 
         private string DrawFolderPathField(string currentPath)
         {
             EditorGUILayout.BeginHorizontal();
-            EditorGUILayout.TextField(currentPath);
+            currentPath = EditorGUILayout.TextField(currentPath);
             if (GUILayout.Button(L10n("Browse", "浏览"), GUILayout.Width(60)))
             {
                 string picked = EditorUtility.OpenFolderPanel(L10n("Select Folder", "选择文件夹"), "Assets", "");
@@ -122,6 +112,8 @@ namespace Ember.Basic.Editor
                 }
             }
             EditorGUILayout.EndHorizontal();
+            if (!AssetDatabase.IsValidFolder(ToRelativePath(currentPath)))
+                EmberOdinToolGUI.Message(L10n("Select a valid folder in Assets.", "请选择 Assets 内的有效文件夹。"), MessageType.Warning);
             return currentPath;
         }
 
@@ -175,7 +167,7 @@ namespace Ember.Basic.Editor
 
                     if (DryRun)
                     {
-                        EmberDebug.Log(TAG, $"<color=yellow>[DryRun] Would bind: {mainName} → {expectedName}</color>");
+                        EmberDebug.Log(TAG, $"[DryRun] Would bind: {mainName} → {expectedName}");
                         success++;
                         continue;
                     }
@@ -189,7 +181,7 @@ namespace Ember.Basic.Editor
 
                     importer.secondarySpriteTextures = list.ToArray();
                     importer.SaveAndReimport();
-                    EmberDebug.Log(TAG, $"[Ember] Bound: {mainName} → {expectedName}");
+                    EmberDebug.LogSuccess(TAG, $"[Ember] Bound: {mainName} → {expectedName}");
                     success++;
                 }
             }

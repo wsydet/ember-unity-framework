@@ -16,8 +16,10 @@ namespace Ember.Basic.Editor
     {
         protected override string MenuPath => "Ember/UI/布局助手";
         protected override string WindowTitle => "布局助手";
+        protected override string WindowTitleEN => "Layout Helper";
         protected override Vector2 WindowSize => new(450, 500);
 
+        private Vector2 _scroll;
         private Vector3 _offset = Vector3.zero;
         private static Vector3 s_lastOffset = Vector3.zero;
 
@@ -59,50 +61,48 @@ namespace Ember.Basic.Editor
 
         // ======== UI ========
 
+        private void OnSelectionChange() => Repaint();
+
         protected override void DrawContent()
         {
-            EditorGUILayout.BeginVertical("box");
-            EditorGUILayout.LabelField(L10n("1. Offset Settings", "1. 偏移量设置"), EditorStyles.boldLabel);
-            EditorGUI.BeginChangeCheck();
-            _offset = EditorGUILayout.Vector3Field(L10n("XYZ Offset", "XYZ 偏移量"), _offset);
-            if (EditorGUI.EndChangeCheck()) s_lastOffset = _offset;
-
-            if (GUILayout.Button(L10n("Reset Offset", "重置偏移"), GUILayout.Width(100)))
-                _offset = s_lastOffset = Vector3.zero;
-            EditorGUILayout.EndVertical();
-
-            EditorGUILayout.Space(15);
+            using var scroll = new EditorGUILayout.ScrollViewScope(_scroll);
+            _scroll = scroll.scrollPosition;
+            using (new EmberOdinToolGUI.Section(L10n("XYZ Offset", "XYZ 偏移量")))
+            {
+                EditorGUI.BeginChangeCheck();
+                _offset = EditorGUILayout.Vector3Field(GUIContent.none, _offset);
+                if (EditorGUI.EndChangeCheck()) s_lastOffset = _offset;
+                if (GUILayout.Button(L10n("Reset Offset", "重置偏移")))
+                    _offset = s_lastOffset = Vector3.zero;
+            }
 
             var gos = Selection.gameObjects;
             int count = gos.Length;
-
-            // 按钮 1: 复制并偏移
-            bool canDup = count == 1;
-            EditorGUI.BeginDisabledGroup(!canDup);
-            GUI.backgroundColor = canDup ? new Color(0.2f, 0.6f, 0.9f) : Color.grey;
-            string dupLabel = canDup
-                ? string.Format(L10n("Duplicate & Move: {0}", "复制偏移: {0}"), gos[0].name)
-                : L10n("Select 1 object to duplicate", "选中 1 个物体以激活复制偏移");
-            if (GUILayout.Button(new GUIContent(dupLabel, EditorGUIUtility.IconContent("d_ToolHandleLocal").image), GUILayout.Height(50)))
+            using (new EmberOdinToolGUI.Section(L10n("Selection", "当前选择")))
             {
-                s_lastOffset = _offset;
-                DuplicateAndMove(gos[0], _offset);
+                if (count == 0)
+                    EmberOdinToolGUI.Message(L10n("Select one object to duplicate or multiple objects to group.",
+                        "选择一个物体可复制偏移，选择多个物体可快速打组。"));
+                else if (count == 1)
+                    EditorGUILayout.LabelField(new GUIContent(gos[0].name, gos[0].name), EditorStyles.wordWrappedLabel);
+                else
+                    EditorGUILayout.LabelField(L10n($"{count} objects selected", $"已选择 {count} 个物体"));
+
+                var duplicate = new GUIContent(L10n("Duplicate & Move", "复制并偏移"),
+                    EditorGUIUtility.IconContent("d_ToolHandleLocal").image);
+                if (EmberOdinToolGUI.PrimaryButton(duplicate, count == 1))
+                {
+                    s_lastOffset = _offset;
+                    DuplicateAndMove(gos[0], _offset);
+                }
+
+                string groupLabel = count > 1
+                    ? L10n($"Group {count} Objects", $"将 {count} 个物体快速打组")
+                    : L10n("Group Objects", "快速打组");
+                var group = new GUIContent(groupLabel, EditorGUIUtility.IconContent("d_VerticalLayoutGroup Icon").image);
+                if (EmberOdinToolGUI.PrimaryButton(group, count > 1))
+                    GroupObjects(gos);
             }
-            EditorGUI.EndDisabledGroup();
-
-            EditorGUILayout.Space(15);
-
-            // 按钮 2: 快速打组
-            bool canGroup = count > 1;
-            EditorGUI.BeginDisabledGroup(!canGroup);
-            GUI.backgroundColor = canGroup ? new Color(0.3f, 0.8f, 0.5f) : Color.grey;
-            string groupLabel = canGroup
-                ? string.Format(L10n("Group {0} Objects", "将 {0} 个物体快速打组"), count)
-                : L10n("Select multiple objects to group", "选中多个物体以激活快速打组");
-            if (GUILayout.Button(new GUIContent(groupLabel, EditorGUIUtility.IconContent("d_VerticalLayoutGroup Icon").image), GUILayout.Height(50)))
-                GroupObjects(gos);
-            GUI.backgroundColor = Color.white;
-            EditorGUI.EndDisabledGroup();
         }
 
         // ======== 核心逻辑 ========

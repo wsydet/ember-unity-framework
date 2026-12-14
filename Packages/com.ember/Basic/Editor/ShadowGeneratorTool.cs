@@ -18,7 +18,8 @@ namespace Ember.Basic.Editor
     {
         private const string TAG = LogTags.EmberBasic + "." + nameof(ShadowGeneratorTool);
         protected override string MenuPath => "Ember/场景/2D 阴影生成器";
-        protected override string WindowTitle => "Shadow Generator";
+        protected override string WindowTitle => "2D 阴影生成器";
+        protected override string WindowTitleEN => "Shadow Generator";
         protected override Vector2 WindowSize => new(500, 650);
 
         private Color _shadowColor = new(0, 0, 0, 0.5f);
@@ -51,7 +52,7 @@ namespace Ember.Basic.Editor
         public static void QuickGenerate()
         {
             int count = GenerateShadowsFor(Selection.gameObjects, s_lastColor, s_lastOffset, s_lastOrder);
-            if (count > 0) EmberDebug.Log(TAG, $"[Ember] Generated {count} shadow(s).");
+            if (count > 0) EmberDebug.LogSuccess(TAG, $"[Ember] Generated {count} shadow(s).");
         }
 
         [MenuItem("GameObject/Ember/2D 阴影/生成阴影 (用上次参数)", true, 1970)]
@@ -61,7 +62,7 @@ namespace Ember.Basic.Editor
         public static void QuickRemove()
         {
             int count = RemoveShadowsFrom(Selection.gameObjects);
-            EmberDebug.Log(TAG, $"[Ember] Removed {count} shadow(s).");
+            EmberDebug.LogCleanup(TAG, $"[Ember] Removed {count} shadow(s).");
         }
 
         [MenuItem("GameObject/Ember/2D 阴影/移除选中物体下的阴影子物体", true, 1971)]
@@ -70,7 +71,7 @@ namespace Ember.Basic.Editor
         // ======== Lifecycle ========
 
         protected override void OnEnable() { base.OnEnable(); LoadSettings(); UpdateTargets(); }
-        protected override void OnDisable() => SaveSettings();
+        protected override void OnDisable() { SaveSettings(); base.OnDisable(); }
         private void OnSelectionChange() => UpdateTargets();
 
         private void LoadSettings()
@@ -93,44 +94,47 @@ namespace Ember.Basic.Editor
 
         protected override void DrawContent()
         {
-            EditorGUILayout.BeginVertical("box");
-            EditorGUILayout.LabelField(L10n("1. Shadow Settings", "1. 阴影参数"), EditorStyles.boldLabel);
-            EditorGUI.BeginChangeCheck();
-            _shadowColor = EditorGUILayout.ColorField(L10n("Color", "颜色"), _shadowColor);
-            _offset = EditorGUILayout.Vector2Field(L10n("Offset", "位移"), _offset);
-            _orderDiff = EditorGUILayout.IntField(L10n("Order Diff", "层级差值"), _orderDiff);
-            if (EditorGUI.EndChangeCheck()) SaveSettings();
-            EditorGUILayout.HelpBox(string.Format(L10n("Shadow Order = Sprite Order + ({0})", "阴影层级 = 原物体层级 + ({0})"), _orderDiff), MessageType.Info);
-            EditorGUILayout.EndVertical();
-
-            EditorGUILayout.Space(10);
-
-            EditorGUILayout.BeginVertical("box");
-            EditorGUILayout.LabelField(string.Format(L10n("2. Targets ({0})", "2. 目标 ({0})"), _targets.Count), EditorStyles.boldLabel);
-
-            bool canGen = _targets.Count > 0;
-            EditorGUI.BeginDisabledGroup(!canGen);
-            GUI.backgroundColor = canGen ? new Color(0.3f, 0.8f, 0.5f) : Color.white;
-            if (GUILayout.Button(L10n("Generate Shadows", "生成阴影"), GUILayout.Height(40)))
+            _targets.RemoveAll(node => node == null || !node.Obj || !node.Sr);
+            using (var scroll = new EditorGUILayout.ScrollViewScope(_scrollPos))
             {
-                s_lastColor = _shadowColor; s_lastOffset = _offset; s_lastOrder = _orderDiff;
+                _scrollPos = scroll.scrollPosition;
+                using (new EmberOdinToolGUI.Section(L10n("Shadow Settings", "阴影参数")))
+                {
+                    EditorGUI.BeginChangeCheck();
+                    _shadowColor = EditorGUILayout.ColorField(L10n("Color", "颜色"), _shadowColor);
+                    _offset = EditorGUILayout.Vector2Field(L10n("Offset", "位移"), _offset);
+                    _orderDiff = EditorGUILayout.IntField(L10n("Order Diff", "层级差值"), _orderDiff);
+                    if (EditorGUI.EndChangeCheck()) SaveSettings();
+                    EmberOdinToolGUI.Message(L10n($"Shadow order = Sprite order + ({_orderDiff})",
+                        $"阴影层级 = 原物体层级 + ({_orderDiff})"));
+                }
+
+                EmberOdinToolGUI.Title(L10n($"Targets: {_targets.Count}", $"目标物体：{_targets.Count}"));
+                if (_targets.Count == 0)
+                    EmberOdinToolGUI.Message(L10n("Select objects with a SpriteRenderer component.",
+                        "请选择自身带有 SpriteRenderer 组件的物体。"));
+                foreach (var target in _targets)
+                {
+                    using var row = new EmberOdinToolGUI.Section(null);
+                    using var line = new EditorGUILayout.HorizontalScope();
+                    var iconRect = GUILayoutUtility.GetRect(20f, 20f, GUILayout.ExpandWidth(false));
+                    var icon = EditorGUIUtility.IconContent("GameObject Icon").image;
+                    if (icon) GUI.DrawTexture(iconRect, icon, ScaleMode.ScaleToFit);
+                    string name = target.Obj.name;
+                    EditorGUILayout.LabelField(new GUIContent(name, name), EditorStyles.wordWrappedLabel, GUILayout.MinWidth(40));
+                    var locate = new GUIContent(L10n("Ping", "定位"), EditorGUIUtility.IconContent("d_ViewToolOrbit").image);
+                    if (GUILayout.Button(locate, GUILayout.Width(70), GUILayout.Height(20)))
+                        EditorGUIUtility.PingObject(target.Obj);
+                }
+            }
+
+            if (EmberOdinToolGUI.PrimaryButton(L10n("Generate Shadows", "生成阴影"), _targets.Count > 0))
+            {
+                s_lastColor = _shadowColor;
+                s_lastOffset = _offset;
+                s_lastOrder = _orderDiff;
                 GenerateShadowsFor(Selection.gameObjects, _shadowColor, _offset, _orderDiff);
             }
-            GUI.backgroundColor = Color.white;
-            EditorGUI.EndDisabledGroup();
-
-            foreach (var n in _targets)
-            {
-                if (!n.Obj) continue;
-                EditorGUILayout.BeginHorizontal("HelpBox");
-                GUILayout.Label(EditorGUIUtility.IconContent("GameObject Icon"), GUILayout.Width(20));
-                EditorGUILayout.LabelField(n.Obj.name, EditorStyles.boldLabel);
-                GUILayout.FlexibleSpace();
-                if (GUILayout.Button(EditorGUIUtility.IconContent("d_ViewToolOrbit"), GUILayout.Width(25)))
-                { EditorGUIUtility.PingObject(n.Obj); }
-                EditorGUILayout.EndHorizontal();
-            }
-            EditorGUILayout.EndVertical();
         }
 
         // ======== 核心 ========

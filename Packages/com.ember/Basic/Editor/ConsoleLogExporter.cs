@@ -24,7 +24,8 @@ namespace Ember.Basic.Editor
     public class ConsoleLogExporter : EmberEditorWindow
     {
         protected override string MenuPath => "Ember/Diagnostics/控制台日志导出";
-        protected override string WindowTitle => "Console Log Exporter";
+        protected override string WindowTitle => "控制台日志导出";
+        protected override string WindowTitleEN => "Console Log Exporter";
         protected override Vector2 WindowSize => new(600, 700);
         protected override string WindowVersion => "v1.0";
 
@@ -88,111 +89,116 @@ namespace Ember.Basic.Editor
             base.OnDisable();
         }
 
+        private const int DISPLAY_LIMIT = 500;
+        private readonly List<LogEntry> _visibleLogs = new(DISPLAY_LIMIT);
+        private Vector2 _panelScroll;
+        private int _matchCount;
+
         protected override void DrawContent()
         {
+            // 日志回调可能发生在 Layout 与 Repaint 之间。本轮只画 Layout 时已确定的行。
+            if (Event.current.type == EventType.Layout)
+                RefreshVisibleLogs();
+
+            using var panel = new EditorGUILayout.ScrollViewScope(_panelScroll);
+            _panelScroll = panel.scrollPosition;
             DrawStatusBar();
-            DrawSeparatorLine();
             DrawFilters();
-            DrawSeparatorLine();
             DrawActionButtons();
-            DrawSeparatorLine();
             DrawLogList();
+        }
+
+        private void RefreshVisibleLogs()
+        {
+            ApplyFilters();
+            _matchCount = _filteredLogs.Count;
+            _visibleLogs.Clear();
+            for (int i = Mathf.Max(0, _matchCount - DISPLAY_LIMIT); i < _matchCount; i++)
+                _visibleLogs.Add(_filteredLogs[i]);
         }
 
         private void DrawStatusBar()
         {
-            EditorGUILayout.BeginVertical("box");
-            EditorGUILayout.BeginHorizontal();
-            EditorGUILayout.LabelField(L10n($"Captured: {_logs.Count} logs", $"已采集: {_logs.Count} 条日志"), EditorStyles.boldLabel);
-            GUILayout.FlexibleSpace();
-            if (GUILayout.Button(_capturing ? L10n("Pause", "暂停") : L10n("Resume", "继续"), GUILayout.Width(60)))
+            using var section = new EmberOdinToolGUI.Section(L10n("Log Capture", "日志采集"));
+            using (new EditorGUILayout.HorizontalScope())
             {
-                if (_capturing) { _capturing = false; Application.logMessageReceived -= OnLogReceived; }
-                else { _capturing = true; Application.logMessageReceived += OnLogReceived; }
+                string state = _capturing ? L10n("Capturing", "采集中") : L10n("Paused", "已暂停");
+                EditorGUILayout.LabelField($"{state} · {_logs.Count}", EditorStyles.boldLabel, GUILayout.MinWidth(40));
+                if (GUILayout.Button(_capturing ? L10n("Pause", "暂停") : L10n("Resume", "继续"), GUILayout.Width(70)))
+                {
+                    _capturing = !_capturing;
+                    if (_capturing) Application.logMessageReceived += OnLogReceived;
+                    else Application.logMessageReceived -= OnLogReceived;
+                }
+                if (GUILayout.Button(L10n("Clear", "清空"), GUILayout.Width(60)))
+                {
+                    _logs.Clear();
+                    _filteredLogs.Clear();
+                }
             }
-            if (GUILayout.Button(L10n("Clear", "清空"), GUILayout.Width(60)))
-            { _logs.Clear(); _filteredLogs.Clear(); }
-            EditorGUILayout.EndHorizontal();
-            EditorGUILayout.EndVertical();
+            _maxLogs = Mathf.Clamp(EditorGUILayout.IntField(L10n("Max Logs", "最大日志数"), _maxLogs), 100, 50000);
+            _autoScroll = EditorGUILayout.ToggleLeft(L10n("Auto Scroll", "自动滚动"), _autoScroll);
         }
 
         private void DrawFilters()
         {
-            EditorGUILayout.BeginVertical("box");
-            EditorGUILayout.LabelField(L10n("Filters", "过滤条件"), EditorStyles.boldLabel);
-            EditorGUILayout.BeginHorizontal();
-            _showInfo = EditorGUILayout.ToggleLeft(L10n("Info", "信息"), _showInfo, GUILayout.Width(60));
-            _showWarnings = EditorGUILayout.ToggleLeft(L10n("Warning", "警告"), _showWarnings, GUILayout.Width(70));
-            _showErrors = EditorGUILayout.ToggleLeft(L10n("Error", "错误"), _showErrors, GUILayout.Width(60));
-            _autoScroll = EditorGUILayout.ToggleLeft(L10n("Auto Scroll", "自动滚动"), _autoScroll, GUILayout.Width(100));
-            EditorGUILayout.EndHorizontal();
-            _textFilter = EditorGUILayout.TextField(L10n("Text Filter", "文本过滤"), _textFilter);
-            _tagFilter = EditorGUILayout.TextField(L10n("Tag Filter (e.g. Audio,UI)", "标签过滤 (如 Audio,UI)"), _tagFilter);
-            if (GUILayout.Button(L10n("Apply Filters", "应用过滤"), GUILayout.Width(120)))
-                ApplyFilters();
-            if (_disabledTags.Count > 0)
+            using var section = new EmberOdinToolGUI.Section(L10n("Filters", "过滤条件"));
+            using (new EditorGUILayout.HorizontalScope())
             {
-                EditorGUILayout.HelpBox(string.Format(L10n(
-                    "EmberDebug tag filter loaded: {0} disabled tags detected.",
-                    "已加载 EmberDebug 标签过滤: {0} 个标签已禁用。"),
-                    _disabledTags.Count), MessageType.Info);
+                _showInfo = EditorGUILayout.ToggleLeft(L10n("Info", "信息"), _showInfo, GUILayout.Width(70));
+                _showWarnings = EditorGUILayout.ToggleLeft(L10n("Warning", "警告"), _showWarnings, GUILayout.Width(90));
+                _showErrors = EditorGUILayout.ToggleLeft(L10n("Error", "错误"), _showErrors, GUILayout.Width(70));
             }
-            EditorGUILayout.EndVertical();
+            _textFilter = EditorGUILayout.TextField(L10n("Text Filter", "文本过滤"), _textFilter);
+            _tagFilter = EditorGUILayout.TextField(new GUIContent(L10n("Tag Filter", "标签过滤"),
+                L10n("Separate tags with commas, e.g. Audio,UI", "用逗号分隔标签，例如 Audio,UI")), _tagFilter);
+            if (GUILayout.Button(L10n("Apply Filters", "应用过滤")))
+            {
+                ApplyFilters();
+                Repaint();
+            }
+            if (_disabledTags.Count > 0)
+                EmberOdinToolGUI.Message(L10n($"EmberDebug disabled tags: {_disabledTags.Count}",
+                    $"EmberDebug 已禁用 {_disabledTags.Count} 个标签。"));
         }
 
         private void DrawActionButtons()
         {
-            EditorGUILayout.BeginVertical("box");
-            EditorGUILayout.LabelField(L10n("Export", "导出"), EditorStyles.boldLabel);
-            EditorGUILayout.BeginHorizontal();
-            if (GUILayout.Button(L10n("Export All to Desktop", "导出全部到桌面"), GUILayout.Height(40)))
+            using var section = new EmberOdinToolGUI.Section(L10n("Export to Desktop", "导出到桌面"));
+            using var row = new EditorGUILayout.HorizontalScope();
+            if (EmberOdinToolGUI.PrimaryButton(L10n("Export All", "导出全部")))
                 QuickExportAll();
-            if (GUILayout.Button(L10n("Export Filtered", "导出过滤后日志"), GUILayout.Height(40)))
+            if (EmberOdinToolGUI.PrimaryButton(L10n("Export Filtered", "导出过滤结果")))
                 ExportFiltered();
-            EditorGUILayout.EndHorizontal();
-            _maxLogs = EditorGUILayout.IntField(L10n("Max Logs", "最大日志数"), _maxLogs);
-            if (_maxLogs < 100) _maxLogs = 100;
-            if (_maxLogs > 50000) _maxLogs = 50000;
-            EditorGUILayout.EndVertical();
         }
 
         private void DrawLogList()
         {
-            ApplyFilters();
-            EditorGUILayout.LabelField(string.Format(L10n($"Showing {_filteredLogs.Count} logs:", $"显示 {_filteredLogs.Count} 条日志:")), EditorStyles.boldLabel);
-            _scrollPos = EditorGUILayout.BeginScrollView(_scrollPos, "box", GUILayout.ExpandHeight(true));
-            int startIdx = Mathf.Max(0, _filteredLogs.Count - 500);
-            for (int i = startIdx; i < _filteredLogs.Count; i++)
+            EmberOdinToolGUI.Title(L10n($"Matches: {_matchCount} · Showing latest {_visibleLogs.Count}",
+                $"匹配 {_matchCount} 条 · 显示最近 {_visibleLogs.Count} 条"));
+            if (_visibleLogs.Count == 0)
             {
-                var entry = _filteredLogs[i];
-                Color bgColor = entry.Type switch
-                {
-                    LogType.Error or LogType.Exception or LogType.Assert => new Color(0.4f, 0.15f, 0.15f),
-                    LogType.Warning => new Color(0.35f, 0.3f, 0.05f),
-                    _ => Color.clear,
-                };
-                if (bgColor != Color.clear)
-                {
-                    Rect r = EditorGUILayout.GetControlRect(false, EditorGUIUtility.singleLineHeight);
-                    EditorGUI.DrawRect(r, bgColor);
-                }
-                EditorGUILayout.BeginHorizontal();
-                string timeStr = entry.Time.ToString("HH:mm:ss");
-                EditorGUILayout.LabelField(timeStr, GUILayout.Width(70));
-                var style = entry.Type switch
-                {
-                    LogType.Error or LogType.Exception or LogType.Assert => ErrorStyle,
-                    LogType.Warning => WarningStyle,
-                    _ => EditorStyles.miniLabel,
-                };
-                EditorGUILayout.LabelField(entry.Message, style ?? EditorStyles.miniLabel);
-                EditorGUILayout.EndHorizontal();
+                EmberOdinToolGUI.Message(L10n("No matching logs.", "暂无符合条件的日志。"));
+                return;
             }
-            EditorGUILayout.EndScrollView();
-            if (_autoScroll && _filteredLogs.Count > 0 && Event.current.type == EventType.Repaint)
-            {
+
+            if (_autoScroll && Event.current.type == EventType.Repaint)
                 _scrollPos.y = float.MaxValue;
-                Repaint();
+            using var scroll = new EditorGUILayout.ScrollViewScope(_scrollPos, GUILayout.MinHeight(110), GUILayout.ExpandHeight(true));
+            _scrollPos = scroll.scrollPosition;
+            foreach (var entry in _visibleLogs)
+            {
+                var rect = EditorGUILayout.GetControlRect(false, EditorGUIUtility.singleLineHeight);
+                bool error = entry.Type is LogType.Error or LogType.Exception or LogType.Assert;
+                bool warning = entry.Type == LogType.Warning;
+                if (error || warning)
+                    EditorGUI.DrawRect(rect, error ? new Color(0.4f, 0.15f, 0.15f) : new Color(0.35f, 0.3f, 0.05f));
+
+                var style = error ? ErrorStyle : warning ? WarningStyle : EditorStyles.miniLabel;
+                var time = new Rect(rect.x + 3, rect.y, 65, rect.height);
+                GUI.Label(time, entry.Time.ToString("HH:mm:ss"), style);
+                rect.xMin = time.xMax;
+                GUI.Label(rect, new GUIContent(entry.Message, entry.Message), style);
             }
         }
 

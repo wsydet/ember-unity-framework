@@ -19,6 +19,7 @@ namespace Ember.Basic.Editor
 
         protected override string MenuPath => "Ember/场景/碰撞体贴合工具";
         protected override string WindowTitle => "碰撞体贴合";
+        protected override string WindowTitleEN => "Collider Snapper";
         protected override Vector2 WindowSize => new(400, 500);
 
         private enum SnapDirection { Left, Right, Down, Up, Back, Forward }
@@ -76,30 +77,53 @@ namespace Ember.Basic.Editor
                 if (TrySnap(go, d, 10f, -1, 0f, out Vector3 pos))
                 { go.transform.position = pos; count++; }
             }
-            EmberDebug.Log(TAG, $"[Ember] Snapped {count}/{gos.Length} objects ({dir}).");
+            EmberDebug.LogSuccess(TAG, $"[Ember] Snapped {count}/{gos.Length} objects ({dir}).");
         }
 
         // ======== Lifecycle ========
 
         protected override void OnEnable() { base.OnEnable(); SceneView.duringSceneGui += OnSceneGUI; UpdatePreview(); }
-        protected override void OnDisable() { SceneView.duringSceneGui -= OnSceneGUI; }
+        protected override void OnDisable() { SceneView.duringSceneGui -= OnSceneGUI; base.OnDisable(); }
+
+        private void OnSelectionChange()
+        {
+            UpdatePreview();
+            SceneView.RepaintAll();
+            Repaint();
+        }
 
         protected override void DrawContent()
         {
-            EditorGUI.BeginChangeCheck();
-            _dir = (SnapDirection)EditorGUILayout.EnumPopup(L10n("Direction", "贴合方向"), _dir);
-            _layers = LayerMaskField(L10n("Snap Layers", "吸附层级"), _layers);
-            _offset = EditorGUILayout.FloatField(L10n("Offset", "贴合间距"), _offset);
-            _maxDist = EditorGUILayout.FloatField(L10n("Max Distance", "最大检测距离"), _maxDist);
-            _showPreview = EditorGUILayout.Toggle(L10n("Show Preview", "显示预览线框"), _showPreview);
-            if (EditorGUI.EndChangeCheck()) { UpdatePreview(); SceneView.RepaintAll(); }
+            using (var scroll = new EditorGUILayout.ScrollViewScope(_scrollPos))
+            {
+                _scrollPos = scroll.scrollPosition;
+                EditorGUI.BeginChangeCheck();
+                using (new EmberOdinToolGUI.Section(L10n("Snap Settings", "贴合参数")))
+                {
+                    _dir = (SnapDirection)EditorGUILayout.Popup(L10n("Direction", "贴合方向"), (int)_dir,
+                        Lang == EditorToolLanguage.English
+                            ? new[] { "Left", "Right", "Down", "Up", "Back", "Forward" }
+                            : new[] { "向左", "向右", "向下", "向上", "向后", "向前" });
+                    _layers = LayerMaskField(L10n("Snap Layers", "吸附层级"), _layers);
+                    _offset = EditorGUILayout.FloatField(L10n("Offset", "贴合间距"), _offset);
+                    _maxDist = EditorGUILayout.FloatField(L10n("Max Distance", "最大检测距离"), _maxDist);
+                }
 
-            EditorGUILayout.Space(10);
-            EditorGUILayout.HelpBox(L10n(
-                "Selected objects will snap to the nearest collider surface on the specified layers.",
-                "选中物体会贴到指定层级上最近的碰撞体表面。"), MessageType.Info);
+                using (new EmberOdinToolGUI.Section(L10n("Scene Preview", "场景预览")))
+                {
+                    _showPreview = EditorGUILayout.ToggleLeft(L10n("Show wireframe preview", "显示预览线框"), _showPreview);
+                    EmberOdinToolGUI.Message(L10n(
+                        "Selected objects snap to the nearest collider surface on the specified layers.",
+                        "选中物体会贴到指定层级上最近的碰撞体表面。"));
+                }
+                if (EditorGUI.EndChangeCheck())
+                {
+                    UpdatePreview();
+                    SceneView.RepaintAll();
+                }
+            }
 
-            if (GUILayout.Button(L10n("Execute Snap", "执行贴合"), BigButtonStyle))
+            if (EmberOdinToolGUI.PrimaryButton(L10n("Execute Snap", "执行贴合")))
                 PerformSnap();
         }
 

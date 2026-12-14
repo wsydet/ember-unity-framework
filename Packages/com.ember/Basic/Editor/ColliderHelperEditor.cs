@@ -17,6 +17,7 @@ namespace Ember.Basic.Editor
         private const string TAG = LogTags.EmberBasic + "." + nameof(ColliderHelperEditor);
         protected override string MenuPath => "Ember/场景/碰撞体可视化助手";
         protected override string WindowTitle => "碰撞体可视化";
+        protected override string WindowTitleEN => "Collider Visibility";
         protected override Vector2 WindowSize => new(400, 350);
 
         private Vector2 _scrollPos;
@@ -50,57 +51,46 @@ namespace Ember.Basic.Editor
 
         protected override void DrawContent()
         {
-            _scrollPos = EditorGUILayout.BeginScrollView(_scrollPos);
-            EditorGUILayout.BeginVertical(EditorStyles.inspectorDefaultMargins);
+            using var scroll = new EditorGUILayout.ScrollViewScope(_scrollPos);
+            _scrollPos = scroll.scrollPosition;
+            using (new EmberOdinToolGUI.Section(L10n("2D Collider Fill", "2D 碰撞体填充")))
+            {
+                float? alpha = Get2DFillAlpha();
+                bool visible = alpha > 0.05f;
+                if (alpha.HasValue)
+                    EditorGUILayout.LabelField(L10n($"Opacity: {alpha.Value:P0}", $"不透明度：{alpha.Value:P0}"));
+                else
+                    EmberOdinToolGUI.Message(L10n("2D fill is unavailable in this project's physics settings.",
+                        "当前项目的物理设置不提供 2D 填充选项。"));
+                string label = visible ? L10n("Hide 2D Fill", "隐藏 2D 填充") : L10n("Show 2D Fill", "显示 2D 填充");
+                var button = new GUIContent(label, EditorGUIUtility.IconContent("BoxCollider2D Icon").image);
+                if (EmberOdinToolGUI.PrimaryButton(button, alpha.HasValue))
+                    Toggle2DFill();
+            }
 
-            // ---- 2D ----
-            EditorGUILayout.BeginVertical("box");
-            EditorGUILayout.LabelField(L10n("1. 2D Physics Fill", "1. 2D 碰撞体填充"), EditorStyles.boldLabel);
-            EditorGUILayout.HelpBox(L10n(
-                "Toggle 2D collider fill transparent/visible to see through overlapping colliders.",
-                "切换 2D 碰撞体填充颜色（透明/半透明），方便查看被遮挡的物体。"), MessageType.Info);
-
-            float alpha = Get2DFillAlpha();
-            bool isOn = alpha > 0.05f;
-            GUI.backgroundColor = isOn ? new Color(0.3f, 0.8f, 0.5f) : Color.grey;
-            string label = isOn
-                ? L10n("2D Fill: ON (Click to Hide)", "2D 填充: 开启 (点击隐藏)")
-                : L10n("2D Fill: OFF (Click to Show)", "2D 填充: 关闭 (点击显示)");
-            if (GUILayout.Button(new GUIContent(label, EditorGUIUtility.IconContent("BoxCollider2D Icon").image), GUILayout.Height(40)))
-                Toggle2DFill();
-            GUI.backgroundColor = Color.white;
-            EditorGUILayout.EndVertical();
-
-            EditorGUILayout.Space(20);
-
-            // ---- 3D ----
-            EditorGUILayout.BeginVertical("box");
-            EditorGUILayout.LabelField(L10n("2. 3D Gizmos", "2. 3D 线框显示"), EditorStyles.boldLabel);
-            EditorGUILayout.HelpBox(L10n(
-                "Quick toggle Scene Gizmos to show/hide 3D collider wireframes.",
-                "快速切换场景 Gizmos 开关以显示/隐藏 3D 碰撞体线框。"), MessageType.Info);
-
-            bool gizmosOn = SceneView.lastActiveSceneView != null && SceneView.lastActiveSceneView.drawGizmos;
-            GUI.backgroundColor = gizmosOn ? new Color(0.2f, 0.6f, 0.9f) : Color.grey;
-            string gizmosLabel = gizmosOn
-                ? L10n("Gizmos: ON (Click to Hide)", "Gizmos: 开启 (点击隐藏)")
-                : L10n("Gizmos: OFF (Click to Show)", "Gizmos: 关闭 (点击显示)");
-            if (GUILayout.Button(new GUIContent(gizmosLabel, EditorGUIUtility.IconContent("BoxCollider Icon").image), GUILayout.Height(40)))
-                ToggleGizmos();
-            GUI.backgroundColor = Color.white;
-            EditorGUILayout.EndVertical();
-
-            EditorGUILayout.EndVertical();
-            EditorGUILayout.EndScrollView();
+            using (new EmberOdinToolGUI.Section(L10n("Scene Gizmos", "场景 Gizmos")))
+            {
+                var view = SceneView.lastActiveSceneView;
+                bool visible = view && view.drawGizmos;
+                if (!view)
+                    EmberOdinToolGUI.Message(L10n("Open a Scene view first.", "请先打开场景视图。"));
+                else
+                    EmberOdinToolGUI.Message(visible
+                        ? L10n("On · Affects all Gizmos in the Scene view.", "已开启，影响场景视图中的所有 Gizmos。")
+                        : L10n("Off · Affects all Gizmos in the Scene view.", "已关闭，影响场景视图中的所有 Gizmos。"));
+                string label = visible ? L10n("Hide Gizmos", "隐藏 Gizmos") : L10n("Show Gizmos", "显示 Gizmos");
+                var button = new GUIContent(label, EditorGUIUtility.IconContent("BoxCollider Icon").image);
+                if (EmberOdinToolGUI.PrimaryButton(button, view))
+                    ToggleGizmos();
+            }
         }
 
-        private static float Get2DFillAlpha()
+        private static float? Get2DFillAlpha()
         {
             var assets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/Physics2DSettings.asset");
-            if (assets.Length == 0) return 0f;
+            if (assets.Length == 0) return null;
             using var so = new SerializedObject(assets[0]);
-            var prop = so.FindProperty("m_GizmoColor");
-            return prop?.colorValue.a ?? 0f;
+            return so.FindProperty("m_GizmoColor")?.colorValue.a;
         }
 
         private static void Toggle2DFill()

@@ -17,7 +17,8 @@ namespace Ember.Basic.Editor
     {
         private const string TAG = LogTags.EmberBasic + "." + nameof(PrefabApplyTool);
         protected override string MenuPath => "Ember/场景/预制体应用工具";
-        protected override string WindowTitle => "Prefab Apply";
+        protected override string WindowTitle => "预制体应用工具";
+        protected override string WindowTitleEN => "Prefab Apply";
         protected override Vector2 WindowSize => new(600, 700);
 
         [Serializable]
@@ -50,7 +51,7 @@ namespace Ember.Basic.Editor
             if (!go || !PrefabUtility.IsAnyPrefabInstanceRoot(go))
             { EditorUtility.DisplayDialog("Ember", "请选中一个预制体实例的根节点。", "OK"); return; }
             ApplyPrefabNode(go);
-            EmberDebug.Log(TAG, $"[Ember] Applied: {go.name}");
+            EmberDebug.LogSuccess(TAG, $"[Ember] Applied: {go.name}");
         }
 
         [MenuItem("GameObject/Ember/预制体改动/应用选中到预制体", true, 1700)]
@@ -70,55 +71,61 @@ namespace Ember.Basic.Editor
 
         protected override void DrawContent()
         {
-            EditorGUILayout.BeginVertical("box");
-            EditorGUILayout.LabelField(L10n("1. Actions", "1. 操作"), EditorStyles.boldLabel);
-            EditorGUILayout.HelpBox(L10n(
-                "Scans for Prefab instances with overrides. Apply changes back to the source Prefab.",
-                "扫描场景中所有有改动(Overrides)的预制体实例，可批量应用回源预制体。"), MessageType.Info);
-
-            _includeNested = EditorGUILayout.Toggle(L10n("Include nested prefabs", "包含嵌套预制体"), _includeNested);
-            if (GUILayout.Button(L10n("Scan Scene", "扫描场景"), GUILayout.Height(30))) Scan();
-
-            if (Modified.Count > 0)
+            using (new EmberOdinToolGUI.Section(L10n("Scene Scan", "场景扫描")))
             {
-                EditorGUILayout.Space(5);
-                GUI.backgroundColor = new Color(0.3f, 0.8f, 0.5f);
-                string label = string.Format(L10n("Apply All Changes ({0})", "应用所有改动 ({0})"), Modified.Count);
-                if (GUILayout.Button(new GUIContent(label, EditorGUIUtility.IconContent("SaveActive").image), GUILayout.Height(40)))
+                EmberOdinToolGUI.Message(L10n("Scan for instance overrides, then apply changes to the source prefab.",
+                    "扫描有改动的预制体实例，可将改动应用到源预制体。"));
+                _includeNested = EditorGUILayout.ToggleLeft(L10n("Include nested prefabs", "包含嵌套预制体"), _includeNested);
+                if (EmberOdinToolGUI.PrimaryButton(L10n("Scan Scene", "扫描场景")))
                 {
-                    if (EditorUtility.DisplayDialog(L10n("Confirm", "确认"),
-                        string.Format(L10n("Apply changes to {0} prefabs?", "确定将改动应用到 {0} 个预制体吗？"), Modified.Count),
-                        L10n("Yes", "确定"), L10n("Cancel", "取消")))
-                        ApplyAll();
+                    _scrollPos = Vector2.zero;
+                    Scan();
                 }
-                GUI.backgroundColor = Color.white;
             }
-            EditorGUILayout.EndVertical();
 
-            if (Modified.Count == 0) return;
-
-            EditorGUILayout.Space(10);
-            EditorGUILayout.LabelField(string.Format(L10n("Modified List ({0})", "改动列表 ({0})"), Modified.Count), EditorStyles.boldLabel);
-
-            _scrollPos = EditorGUILayout.BeginScrollView(_scrollPos, "box", GUILayout.ExpandHeight(true));
-            for (int i = 0; i < Modified.Count; i++)
+            Modified.RemoveAll(node => node == null || !node.Obj);
+            int count = Modified.Count;
+            if (count == 0)
             {
-                var n = Modified[i];
-                if (!n.Obj) continue;
-                EditorGUILayout.BeginHorizontal(EditorStyles.helpBox);
-                GUILayout.Label(EditorGUIUtility.IconContent("console.warnicon"), GUILayout.Width(25));
-                EditorGUILayout.BeginVertical();
-                EditorGUILayout.LabelField(n.Obj.name, EditorStyles.boldLabel);
-                EditorGUILayout.LabelField(n.Path, EditorStyles.centeredGreyMiniLabel);
-                EditorGUILayout.EndVertical();
-                GUILayout.FlexibleSpace();
-                if (GUILayout.Button(L10n("Apply", "应用"), GUILayout.Width(60)))
-                { ApplyPrefabNode(n.Obj); Scan(); }
-                if (GUILayout.Button(L10n("Revert", "还原"), GUILayout.Width(50)))
-                { RevertPrefabNode(n.Obj); Scan(); }
-                EditorGUILayout.EndHorizontal();
+                EmberOdinToolGUI.Message(L10n("No modified instances to display.", "暂无有改动的预制体实例。"));
+                return;
             }
-            EditorGUILayout.EndScrollView();
+
+            EmberOdinToolGUI.Title(L10n($"Modified instances: {count}", $"改动实例：{count}"));
+            GameObject pending = null;
+            bool revert = false;
+            using (var scroll = new EditorGUILayout.ScrollViewScope(_scrollPos))
+            {
+                _scrollPos = scroll.scrollPosition;
+                foreach (var node in Modified)
+                {
+                    using var row = new EmberOdinToolGUI.Section(null);
+                    EditorGUILayout.LabelField(new GUIContent(node.Obj.name, node.Obj.name), EditorStyles.boldLabel);
+                    EditorGUILayout.LabelField(new GUIContent(node.Path, node.Path), EditorStyles.wordWrappedLabel);
+                    using var actions = new EditorGUILayout.HorizontalScope();
+                    if (GUILayout.Button(L10n("Apply", "应用"))) pending = node.Obj;
+                    if (GUILayout.Button(L10n("Revert", "还原")))
+                    {
+                        pending = node.Obj;
+                        revert = true;
+                    }
+                }
+            }
+
+            var applyAll = new GUIContent(L10n($"Apply All Changes ({count})", $"应用所有改动（{count}）"),
+                EditorGUIUtility.IconContent("SaveActive").image);
+            bool apply = EmberOdinToolGUI.PrimaryButton(applyAll);
+            // 应用或还原都会重建列表，等所有行绘制完再处理。
+            if (pending)
+            {
+                if (revert) RevertPrefabNode(pending);
+                else ApplyPrefabNode(pending);
+                Scan();
+            }
+            else if (apply && EditorUtility.DisplayDialog(L10n("Confirm", "确认"),
+                L10n($"Apply changes to {count} prefabs?", $"确定将改动应用到 {count} 个预制体吗？"),
+                L10n("Yes", "确定"), L10n("Cancel", "取消")))
+                ApplyAll();
         }
 
         // ======== 核心逻辑 ========
