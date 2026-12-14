@@ -21,8 +21,6 @@ namespace Game.HiddenObject.Editor
         #region 内部参数
         private const string CONFIG = "Assets/GameResource/Resources/Config/HiddenObject/";
         private const string ART = "Assets/GameResource/HiddenObject/";
-        [Serializable] private sealed class ArtData { public ArtItem[] items; }
-        [Serializable] private sealed class ArtItem { public string id; public string title; public string[] tags; public float[][] outline; }
         #endregion
         // --------------------------------------------------------
         #region 内部方法

@@ -1,15 +1,15 @@
 {
     "formatVersion": 1,
     "templateId": "hidden-object",
-    "templateVersion": "0.2.0",
+    "templateVersion": "0.2.1",
     "frameworkVersion": "0.34.0",
     "hashVersion": 1,
-    "treeHash": "1e27b7ca498d894c9dfdfca98efc57da",
+    "treeHash": "816a86e8f26f47b13e9e66fa20c260da",
     "source": {
-        "packageVersion": "0.34.1",
-        "packageContentHash": "1e27b7ca498d894c9dfdfca98efc57da"
+        "packageVersion": "0.34.2",
+        "packageContentHash": "816a86e8f26f47b13e9e66fa20c260da"
     },
-    "createdAt": "2026-12-14T22:08:38.1486968Z",
+    "createdAt": "2026-12-14T22:33:16.1818251Z",
     "directories": [
         "Ember",
         "Ember/Editor",
@@ -1444,9 +1444,9 @@
         },
         {
             "path": "Game/Module/HiddenObject/Editor/HiddenObjectSampleBuilder.cs",
-            "hash": "99f5dc6f8cacd2af3ad9d762612845b3",
+            "hash": "5cfd07f647ee7fe054b4b5284ccd3590",
             "guid": "3d74692b2c817544094a7508c28945da",
-            "size": 11089
+            "size": 10864
         },
         {
             "path": "Game/Module/HiddenObject/Editor/HiddenObjectSampleBuilder.cs.meta",
@@ -1504,9 +1504,9 @@
         },
         {
             "path": "Game/Module/HiddenObject/Editor/HiddenObjectUIBuilder.cs",
-            "hash": "3e56c261c32501dfadd8bbfffa768adf",
+            "hash": "31b91c8b3339574fbeace64d100fa53e",
             "guid": "a48a8bd697f8e2a479601aa765c9d49a",
-            "size": 20245
+            "size": 20263
         },
         {
             "path": "Game/Module/HiddenObject/Editor/HiddenObjectUIBuilder.cs.meta",

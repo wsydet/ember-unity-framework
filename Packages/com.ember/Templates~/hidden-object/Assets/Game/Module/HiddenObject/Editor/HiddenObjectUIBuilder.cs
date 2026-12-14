@@ -52,7 +52,7 @@ namespace Game.HiddenObject.Editor
         private static TMPEx Text(string name,Transform parent,string text,float x,float y,float w,float h,float size,Color color)
         {
             var label=Rect(name,parent,x,y,w,h).gameObject.AddComponent<TMPEx>();label.font=_font;label.SetFontSkin(-1,0);label.fontSize=size;
-            label.color=color;label.raycastTarget=false;label.enableWordWrapping=true;label.SetSource(text);return label;
+            label.color=color;label.raycastTarget=false;label.textWrappingMode=TextWrappingModes.Normal;label.SetSource(text);return label;
         }
         private static void Bind(string name,Component component)
         {
