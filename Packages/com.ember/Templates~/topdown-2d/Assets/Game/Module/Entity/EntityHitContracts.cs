@@ -97,7 +97,7 @@ namespace Game.Entity
             if (Resolved != null)
                 foreach (Action<EntityHitResult> handler in Resolved.GetInvocationList())
                     try { handler(result); }
-                    catch (Exception error) { Ember.Basic.EmberDebug.LogError("Game.Entity", "命中观察者失败：" + error); }
+                    catch (Exception error) { Ember.Basic.EmberDebug.LogException("Game.Entity", error); }
             return result;
         }
     }

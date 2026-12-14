@@ -1,15 +1,15 @@
 {
     "formatVersion": 1,
     "templateId": "visual-novel",
-    "templateVersion": "0.23.10",
-    "frameworkVersion": "0.32.0",
+    "templateVersion": "0.23.12",
+    "frameworkVersion": "0.33.0",
     "hashVersion": 1,
-    "treeHash": "14d603ce1bf0ba659b38bf54e34c1b32",
+    "treeHash": "39944a96db184168ac348fd9f3146a59",
     "source": {
-        "packageVersion": "0.32.1",
-        "packageContentHash": "14d603ce1bf0ba659b38bf54e34c1b32"
+        "packageVersion": "0.33.0",
+        "packageContentHash": "39944a96db184168ac348fd9f3146a59"
     },
-    "createdAt": "2026-12-12T18:23:53.8322664Z",
+    "createdAt": "2026-12-14T15:48:57.8429810Z",
     "directories": [
         "Ember",
         "Ember/Editor",
@@ -6021,9 +6021,9 @@
         },
         {
             "path": "Game/UI/Editor/UIFoundation/GMControlCenterAuthoring.cs",
-            "hash": "628a713e47066cdb498495db70dbdbbc",
+            "hash": "f2768ca1f777c6186d3d4ecfee03cdef",
             "guid": "72e47974831ffb34284557b70200b22a",
-            "size": 27391
+            "size": 36138
         },
         {
             "path": "Game/UI/Editor/UIFoundation/GMControlCenterAuthoring.cs.meta",
@@ -7419,9 +7419,9 @@
         },
         {
             "path": "Game/UI/Runtime/Module/UIFoundation/EUISoftGlassGMActionItem.cs",
-            "hash": "8354b3c3fd475051aab9d971bc2367a2",
+            "hash": "f63d9975764b147971a77e0e817b7771",
             "guid": "0724c7b16fa2bab448c793e4ed0e798a",
-            "size": 4064
+            "size": 4271
         },
         {
             "path": "Game/UI/Runtime/Module/UIFoundation/EUISoftGlassGMActionItem.cs.meta",
@@ -7443,9 +7443,9 @@
         },
         {
             "path": "Game/UI/Runtime/Module/UIFoundation/EUISoftGlassGMCenterItem.cs",
-            "hash": "5ef51e919a0937a653b6be6af614bf2c",
+            "hash": "64992c35b86b8a10b468abcf9925965c",
             "guid": "6bac92b1dbafa164eb280a6a135cd0a9",
-            "size": 4486
+            "size": 7183
         },
         {
             "path": "Game/UI/Runtime/Module/UIFoundation/EUISoftGlassGMCenterItem.cs.meta",
@@ -7851,9 +7851,9 @@
         },
         {
             "path": "Game/UI/Runtime/Module/UIFoundation/GMControlLayout.cs",
-            "hash": "1fd9b72f0040fe5279e55ce49d051fc7",
+            "hash": "ccfc3d6b6f4a1f2e334f4aacc8d2d722",
             "guid": "9254ff37225419a47990af32ecd325fd",
-            "size": 4716
+            "size": 5378
         },
         {
             "path": "Game/UI/Runtime/Module/UIFoundation/GMControlLayout.cs.meta",
@@ -7899,9 +7899,9 @@
         },
         {
             "path": "Game/UI/Runtime/Module/UIFoundation/GMPanelDragHandle.cs",
-            "hash": "2d493e6b785277442d508d7cf79ec857",
+            "hash": "bc62fdcf7042538c8009208751394234",
             "guid": "91f61bd0aa5949e4792a2e3366902bc0",
-            "size": 3302
+            "size": 3380
         },
         {
             "path": "Game/UI/Runtime/Module/UIFoundation/GMPanelDragHandle.cs.meta",
@@ -9849,9 +9849,9 @@
         },
         {
             "path": "GameResource/Resources/UI/Common/Prefabs/EUILoadingPage.prefab",
-            "hash": "8686482ef6046ec7bc0264b4326c3a25",
+            "hash": "8b794a7b2bdc3c27724d977a4585fbef",
             "guid": "2ddab893e6d6e3248935b57e43ee4063",
-            "size": 37716
+            "size": 38072
         },
         {
             "path": "GameResource/Resources/UI/Common/Prefabs/EUILoadingPage.prefab.meta",
@@ -11013,9 +11013,9 @@
         },
         {
             "path": "GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUISoftGlassGMActionItem.prefab",
-            "hash": "3146340c4c4e35a70d68f618302291ce",
+            "hash": "864b8c8a43b336fadbbf86f483136466",
             "guid": "2d6f3c559cb9a5f448d0a5c941ab06d3",
-            "size": 23763
+            "size": 23799
         },
         {
             "path": "GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUISoftGlassGMActionItem.prefab.meta",
@@ -11025,9 +11025,9 @@
         },
         {
             "path": "GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUISoftGlassGMCenterItem.prefab",
-            "hash": "b317679fb5da0e3bf9981af1162a1c94",
+            "hash": "9094d2d3664aea2bb2ec073326d01ed5",
             "guid": "2917b7c2ba74daf4ca511dfc6b67d83a",
-            "size": 90196
+            "size": 117272
         },
         {
             "path": "GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUISoftGlassGMCenterItem.prefab.meta",
@@ -11037,9 +11037,9 @@
         },
         {
             "path": "GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUISoftGlassGMEntryItem.prefab",
-            "hash": "835ae3faa91adfb756a2b053391c41dd",
+            "hash": "0fe8744618fa67adf16104c112d15d1e",
             "guid": "825853067942e184094daf048cea1f6b",
-            "size": 15198
+            "size": 17397
         },
         {
             "path": "GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUISoftGlassGMEntryItem.prefab.meta",
@@ -11049,7 +11049,7 @@
         },
         {
             "path": "GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUISoftGlassGMPage.prefab",
-            "hash": "c1d2b58e1ea046f36e021e6fd32089a5",
+            "hash": "da898a7249aeaf089adbec24565c9bfc",
             "guid": "e420b347aa489e140a22e07af74e7f0c",
             "size": 52467
         },
@@ -11061,9 +11061,9 @@
         },
         {
             "path": "GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUISoftGlassGMStateItem.prefab",
-            "hash": "704aec6ade68f5221cfdfd5d61851bb8",
+            "hash": "fe225a425a352cc6ef0b92846037c5a4",
             "guid": "8ad3905634c277945a34ca91834b14e2",
-            "size": 24851
+            "size": 24900
         },
         {
             "path": "GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUISoftGlassGMStateItem.prefab.meta",
@@ -11085,9 +11085,9 @@
         },
         {
             "path": "GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUISoftGlassGMTimeItem.prefab",
-            "hash": "7ab478dd347d7899a1b9bdc6f8bb5a1c",
+            "hash": "0c750250b52d30c6be805e643fdfca2a",
             "guid": "26e2480bb19da8a48ad69f2dacef929a",
-            "size": 32816
+            "size": 40155
         },
         {
             "path": "GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUISoftGlassGMTimeItem.prefab.meta",

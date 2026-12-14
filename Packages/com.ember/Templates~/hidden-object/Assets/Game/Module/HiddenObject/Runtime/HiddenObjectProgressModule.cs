@@ -179,7 +179,7 @@ namespace Game.HiddenObject
                 if (read.Status == ReadStatus.NotFound) _progress = new HiddenObjectProgress();
                 else if (read.Succeeded) _progress = read.Progress;
                 else throw new InvalidOperationException("读取失败，未重置旧档：" + read.Status + " " + read.Error);
-                EmberDebug.LogEvent("Game.HiddenObject", "progress loaded " + read.Status + " records=" + _progress.records.Count);
+                EmberDebug.LogData("Game.HiddenObject", "progress loaded " + read.Status + " records=" + _progress.records.Count);
             }
             catch (Exception e) { if (_active && epoch == _epoch) Error = e.Message; }
             finally { if (_active && epoch == _epoch) { _loading = false; Changed?.Invoke(); } }
@@ -201,7 +201,7 @@ namespace Game.HiddenObject
                 if (saved.Succeeded)
                 {
                     _progress = _pending; _pending = null; _pendingId = null; SaveMessage = "已保存";
-                    EmberDebug.LogEvent("Game.HiddenObject", "save committed level=" + session.Plan.LevelId + " completion=" + session.CompletionId + " commit=" + saved.CommitId
+                    EmberDebug.LogData("Game.HiddenObject", "save committed level=" + session.Plan.LevelId + " completion=" + session.CompletionId + " commit=" + saved.CommitId
                         + " activeSeconds=" + session.ActiveElapsedSeconds.ToString("F3") + " misclicks=" + session.Misclicks + " count=" + _progress.Find(session.Plan.LevelId).completions);
                 }
                 else { _uncertain = saved.Status == SaveStatus.CommitUncertain; SaveMessage = "保存失败：" + saved.Status + (_uncertain ? "；提交状态不明，请重启后核对" : "，请重试"); }

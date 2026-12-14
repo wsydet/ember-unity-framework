@@ -319,7 +319,7 @@ namespace Game.Module.Guide
                 _progress = new GuideProgress();
             _progress.finishedOtherId ??= new List<int>();
 
-            EmberDebug.LogInit(TAG, $"引导进度已加载：顺序完成 id={_progress.finishedSequentialId}");
+            EmberDebug.LogData(TAG, $"引导进度已加载：顺序完成 id={_progress.finishedSequentialId}");
         }
 
         /// <summary>落盘引导进度。</summary>

@@ -57,7 +57,7 @@ namespace Game.Entity
             {
                 foreach (Action handler in handlers)
                     try { handler(); }
-                    catch (Exception error) { EmberDebug.LogError("Game.Entity", "效果订阅失败：" + error); }
+                    catch (Exception error) { EmberDebug.LogException("Game.Entity", error); }
             }
             finally { _notifying = false; }
         }

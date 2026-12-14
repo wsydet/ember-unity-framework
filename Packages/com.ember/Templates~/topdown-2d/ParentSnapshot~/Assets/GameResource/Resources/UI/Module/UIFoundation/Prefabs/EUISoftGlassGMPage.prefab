@@ -673,6 +673,9 @@ MonoBehaviour:
   deletionProtected: 0
   baseBindingUUID: 
   codePathMode: 1
+  delivery: 0
+  deliveryOwner: 
+  deliveryGroup: 
   classPath: Module/UIFoundation
   className: EUISoftGlassGMPage
   prefabName: EUISoftGlassGMPage
@@ -1274,11 +1277,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7369656175919398502, guid: 825853067942e184094daf048cea1f6b, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 76
+      value: 48
       objectReference: {fileID: 0}
     - target: {fileID: 7369656175919398502, guid: 825853067942e184094daf048cea1f6b, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 76
+      value: 48
       objectReference: {fileID: 0}
     - target: {fileID: 7369656175919398502, guid: 825853067942e184094daf048cea1f6b, type: 3}
       propertyPath: m_LocalPosition.x

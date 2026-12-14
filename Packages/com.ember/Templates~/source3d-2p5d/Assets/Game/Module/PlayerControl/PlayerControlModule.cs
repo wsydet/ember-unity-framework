@@ -141,7 +141,7 @@ namespace Game.Module
             if (!_moduleActive) return;
 
             _acceptingInput = true;
-            EmberDebug.Log(TAG, "Loading fully exited; player input enabled.");
+            EmberDebug.LogState(TAG, "Loading fully exited; player input enabled.");
         }
 
         private void MoveByKeyboard(Vector2 input)

@@ -30,8 +30,10 @@ namespace Game.UI
             Icon.text=string.Empty;Icon.gameObject.SetActive(false);Glyph.SetKey(action.Icon);
             bool light=selected||_key=="ember.gm.reset-time";
             Surface.color=action.Dangerous?new UnityEngine.Color(.45f,.03f,.07f,.8f):light?new UnityEngine.Color(.91f,.96f,1,.92f):new UnityEngine.Color(.025f,.07f,.11f,.82f);
-            Label.color=light?new UnityEngine.Color(.035f,.1f,.18f):UnityEngine.Color.white;
-            Glyph.color=light?new UnityEngine.Color(.08f,.34f,.86f):UnityEngine.Color.white;
+            // 标题在圆面外，始终以面板底色为背景。
+            Label.color = Button.interactable ? UnityEngine.Color.white : new UnityEngine.Color(.74f, .8f, .86f, .68f);
+            Glyph.color = !Button.interactable ? new UnityEngine.Color(.62f, .68f, .74f)
+                : light && !action.Dangerous ? new UnityEngine.Color(.08f, .34f, .86f) : UnityEngine.Color.white;
         }
         public void SetShortcut(float visibleDiameter, float hitDiameter)
         { if (!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled) { return; }

@@ -109,7 +109,7 @@ namespace Game.HiddenObject
             if (!_started || _released) return;
             if(Session.Outcome!=HiddenObjectOutcome.Running){FinishTerminalFeedback();return;}
             SampleClock(); CancelGesture();SuspendEffects(); Session.SetPause(HiddenObjectPause.Focus | HiddenObjectPause.ResumeConfirmation, true);
-            EmberDebug.LogEvent("Game.HiddenObject", "focus lost level=" + Session.Plan.LevelId + " remaining=" + Session.RemainingSeconds.ToString("F2"));
+            EmberDebug.LogState("Game.HiddenObject", "focus lost level=" + Session.Plan.LevelId + " remainingSeconds=" + Session.RemainingSeconds.ToString("F2"));
         }
         private void Availability(GameInputChannel channel) { if (!channel.IsAvailable){CancelGesture();if(Session.Outcome==HiddenObjectOutcome.Running)SuspendEffects();} }
         private bool TryBeginPlay()
@@ -129,8 +129,8 @@ namespace Game.HiddenObject
             if((ActualCameraCenter()-_pointer.CenterWorld).sqrMagnitude>1e-8f)return false;
             if (!Session.BeginPlay()) return false;
             FirstPlayableFrame = Time.frameCount; RemainingAtStart = Session.RemainingSeconds; ActiveAtStart = Session.ActiveElapsedSeconds;
-            EmberDebug.LogEvent("Game.HiddenObject", "playable request=" + EntryId + " frame=" + FirstPlayableFrame +
-                " remaining=" + RemainingAtStart.ToString("R") + " active=" + ActiveAtStart.ToString("R"));
+            EmberDebug.LogState("Game.HiddenObject", "playable request=" + EntryId + " frame=" + FirstPlayableFrame +
+                " remainingSeconds=" + RemainingAtStart.ToString("R") + " activeSeconds=" + ActiveAtStart.ToString("R"));
             return true;
         }
         private void Changed()

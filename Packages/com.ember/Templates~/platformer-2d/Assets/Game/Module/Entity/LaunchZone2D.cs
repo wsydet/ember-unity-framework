@@ -64,7 +64,7 @@ namespace Game.Entity
                 if (Launched != null)
                     foreach (Action<ILaunchTarget2D> callback in Launched.GetInvocationList())
                         try { callback(target); }
-                        catch (Exception error) { EmberDebug.LogError("Game.Entity", "弹射机关表现通知失败：" + error); }
+                        catch (Exception error) { EmberDebug.LogException("Game.Entity", error); }
                 return true;
             }
             return false;

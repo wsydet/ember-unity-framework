@@ -166,7 +166,7 @@ namespace Game.HiddenObject
             capturePhase?.Invoke("adaptive/capture/canonical");
             var conditions=FrozenConditions(plan.Properties);var tasks=new HiddenObjectTaskPlan[level.Tasks.Count];var taskIds=new HashSet<string>(StringComparer.Ordinal);var sourceGuards=new List<Action>();
             var canonical=StartCanonical(plan,level);yield return false;
-            int canonicalOrdinal=0;foreach(var it in items)
+            foreach(var it in items)
             {
                 canonical.Append(it.Id).Append('|').Append(it.Title).Append('|').Append(it.ResourceSignature).Append('|').Append(it.Weight).Append('|').Append((int)it.SizeClass);
                 foreach(var tag in it.Tags.OrderBy(t=>t,StringComparer.Ordinal))canonical.Append('|').Append(tag);

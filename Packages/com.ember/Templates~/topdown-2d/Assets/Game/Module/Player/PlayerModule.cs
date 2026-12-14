@@ -54,7 +54,7 @@ namespace Game.Player
             if (callbacks == null) return;
             foreach (Action<PlayerController> callback in callbacks.GetInvocationList())
                 try { callback(controller); }
-                catch (Exception error) { EmberDebug.LogError("Game.Player", "会话观察者失败：" + error); }
+                catch (Exception error) { EmberDebug.LogException("Game.Player", error); }
         }
         #endregion
 
@@ -110,13 +110,13 @@ namespace Game.Player
                 if(_session.Runtime.Context.IsDead&&_deathInput==null)
                     _deathInput=_session.Input.Service.Request(_session,60,new GameInputRule("gameplay",GameInputPermission.Deny));
             }
-            catch(Exception error){StopSession();EmberDebug.LogError("Game.Player","运行会话失败："+error);}
+            catch(Exception error){StopSession();EmberDebug.LogException("Game.Player", error);}
         }
         void IEmberFixedUpdate.FixedUpdate()
         {
             if(!IsActive||_session==null||IsPaused)return;
             try{_session.Validate();_session.Runtime.FixedTick(Time.fixedDeltaTime);_session.Combat.Step(Time.fixedDeltaTime);}
-            catch(Exception error){StopSession();EmberDebug.LogError("Game.Player","物理会话失败："+error);}
+            catch(Exception error){StopSession();EmberDebug.LogException("Game.Player", error);}
         }
 
         public async UniTask<PreparedPlayerSession> PrepareAsync(PlayerController controller,

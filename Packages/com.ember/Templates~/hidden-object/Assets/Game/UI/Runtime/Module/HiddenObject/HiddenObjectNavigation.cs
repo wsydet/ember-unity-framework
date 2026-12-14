@@ -83,7 +83,7 @@ namespace Game.UI
             plan.ValidateResources();
             if(!HiddenObjectProgressModule.Instance.CanEnter(plan.LevelId,out string reason)){LastError=reason;return;}
             var request=new HiddenObjectStartRequest(plan,presentation);_briefing=request;
-            EmberDebug.LogEvent("Game.HiddenObject","briefing prepared request="+request.Id+" level="+plan.LevelId+" seed="+plan.Seed+" plan="+plan.PlanHash);
+            EmberDebug.LogFlow("Game.HiddenObject","briefing prepared request="+request.Id+" level="+plan.LevelId+" seed="+plan.Seed+" plan="+plan.PlanHash);
             EUIManager.Instance.ShowMainPage(GamePages.EUIHiddenObjectBriefingPage,request,isCurrent:()=>IsBriefingCurrent(request)&&GameLauncher.Instance.Fsm.Is<MainState>());
         }
         internal static bool IsBriefingCurrent(HiddenObjectStartRequest request)
@@ -99,7 +99,7 @@ namespace Game.UI
         {
             if(_navigating||!IsBriefingCurrent(request)||!GameLauncher.Instance.Fsm.Is<MainState>()||GameLauncher.Instance.Fsm.IsTransitioning||!request.TryConfirm())return;
             _navigating=true;int epoch=_epoch;
-            EmberDebug.LogEvent("Game.HiddenObject","briefing confirmed request="+request.Id+" frame="+Time.frameCount);
+            EmberDebug.LogFlow("Game.HiddenObject","briefing confirmed request="+request.Id+" frame="+Time.frameCount);
             try
             {
                 var result=await GameLauncher.Instance.Fsm.RequestTransitionTo<GameplayState>(request).Completion;await UniTask.SwitchToMainThread();

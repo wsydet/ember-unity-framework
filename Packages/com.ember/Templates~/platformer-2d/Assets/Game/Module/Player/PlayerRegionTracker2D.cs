@@ -44,7 +44,7 @@ namespace Game.Player
             if (Changed != null)
                 foreach (Action<EntityRegion2D, EntityRegion2D> callback in Changed.GetInvocationList())
                     try { callback(old, region); }
-                    catch (Exception error) { EmberDebug.LogError("Game.Player", "区域变更通知失败：" + error); }
+                    catch (Exception error) { EmberDebug.LogException("Game.Player", error); }
         }
 
         #endregion

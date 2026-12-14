@@ -60,7 +60,7 @@ namespace Game.UI.Editor
             }
             catch (Exception ex)
             {
-                EmberDebug.LogError(TAG, $"注入失败: {ex.Message}");
+                EmberDebug.LogError(TAG, $"注入编辑器 UI 资源提供器失败 | 原因={ex.Message}");
             }
         }
     }

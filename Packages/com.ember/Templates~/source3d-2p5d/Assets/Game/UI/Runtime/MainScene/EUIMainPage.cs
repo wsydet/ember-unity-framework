@@ -47,13 +47,13 @@ namespace Game.UI
         public override void OnPause()
         {
             base.OnPause();
-            EmberDebug.Log(TAG, "EUIMainPage 被遮挡");
+            EmberDebug.LogState(TAG, "EUIMainPage 被遮挡");
         }
 
         public override void OnResume()
         {
             base.OnResume();
-            EmberDebug.Log(TAG, "EUIMainPage 恢复可见");
+            EmberDebug.LogState(TAG, "EUIMainPage 恢复可见");
         }
 
         public override void OnHide()

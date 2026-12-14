@@ -14,7 +14,7 @@ namespace Game.UI
         {
             public IReadOnlyList<GMActionDescriptor> Actions { get; }=new[] {
                 new GMActionDescriptor{Key="sample.background",Group="1 Consumer sample",Order=0,Title="Background",Icon="◇",Execute=CycleBackground},
-                new GMActionDescriptor{Key="sample.verbose",Group="1 Consumer sample",Order=1,Title="Verbose log",Icon="≡",ReadToggle=()=>_verbose,WriteToggle=value=>{if (!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled) return; _verbose=value;EmberDebug.LogEvent(LogTags.Game,"Sample verbose logging: "+value);}}
+                new GMActionDescriptor{Key="sample.verbose",Group="1 Consumer sample",Order=1,Title="Verbose log",Icon="≡",ReadToggle=()=>_verbose,WriteToggle=value=>{if (!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled) return; _verbose=value;EmberDebug.LogState(LogTags.Game,"Sample verbose logging: "+value);}}
             };
         }
         [HasGC]

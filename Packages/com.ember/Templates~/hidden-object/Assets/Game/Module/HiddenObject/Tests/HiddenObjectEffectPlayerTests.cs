@@ -10,9 +10,6 @@ namespace Game.HiddenObject.Tests
 {
     public sealed class HiddenObjectEffectPlayerTests
     {
-        #region 内部参数
-        private static readonly string ROOT=System.IO.Path.Combine(TestContext.CurrentContext.WorkDirectory,"HiddenObjectTests","HiddenObjectEffectPlayerTests")+System.IO.Path.DirectorySeparatorChar;
-        #endregion
         #region 外部方法
         [Test] public void PageHide_InvalidatesResultOwnerBeforeSynchronousTerminalSignalCompletion()
         {
@@ -73,7 +70,11 @@ namespace Game.HiddenObject.Tests
                 player.Dispose();player.Dispose();
             }
             Assert.Greater(captures,0);Assert.AreEqual(baseline,HiddenObjectEffectPlayer.ActiveDrivers);
-            Directory.CreateDirectory(ROOT);File.WriteAllText(ROOT+"default-certificate-recapture.txt","samples="+samples+"; captures="+captures+"; maximumFraction="+maximumFraction+"; maximumPinError="+maximumPinError+"; maximumDrift="+maximumDrift+"; scales=.5/1/2.5; rates=30/60/120; certificate="+recipe.EnvelopeCertificate+"; recipe="+HiddenObjectEffects.RecipeSignature(recipe));
+            var workDirectory = TestContext.CurrentContext.WorkDirectory;
+            if (string.IsNullOrWhiteSpace(workDirectory)) workDirectory = Path.GetTempPath();
+            var reportDirectory = Path.Combine(workDirectory, "HiddenObjectTests", nameof(HiddenObjectEffectPlayerTests));
+            Directory.CreateDirectory(reportDirectory);
+            File.WriteAllText(Path.Combine(reportDirectory, "default-certificate-recapture.txt"),"samples="+samples+"; captures="+captures+"; maximumFraction="+maximumFraction+"; maximumPinError="+maximumPinError+"; maximumDrift="+maximumDrift+"; scales=.5/1/2.5; rates=30/60/120; certificate="+recipe.EnvelopeCertificate+"; recipe="+HiddenObjectEffects.RecipeSignature(recipe));
         }
 
         [Test] public void CorrectTail_LogicalDeathIsImmediateAndTerminalDisposalBounded()

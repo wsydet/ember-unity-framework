@@ -14,41 +14,96 @@ namespace Game.UI
         private RectTransform _rect, _parent;
         private Vector2 _parentSize;
         private bool _placed;
+        private int _actionCount = -1;
+
         #endregion
         #region 生命周期
-        private void OnEnable() { if (!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled) { return; }  _rect = (RectTransform)transform; _parent = _rect.parent as RectTransform; Refresh(); }
-        private void LateUpdate() { if (!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled) { return; }  if (_parent && _parent.rect.size != _parentSize) Refresh(); }
+        private void OnEnable()
+        {
+            if (!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled) return;
+            _rect = (RectTransform)transform;
+            _parent = _rect.parent as RectTransform;
+            Refresh();
+        }
+
+        private void LateUpdate()
+        {
+            if (!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled || !_parent) return;
+            // 延迟销毁的旧操作项在下一帧才离开布局。
+            if (_parent.rect.size != _parentSize || _actionCount != _actions.childCount) Refresh();
+        }
         #endregion
+
         #region 内部方法
-        private static void Box(RectTransform r, float x, float y, float w, float h)
-        { if (!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled) { return; }  r.anchorMin = r.anchorMax = r.pivot = new Vector2(0, 1); r.anchoredPosition = new Vector2(x, -y); r.sizeDelta = new Vector2(w, h); }
+        private static void Box(RectTransform rect, float x, float y, float width, float height)
+        {
+            rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.up;
+            rect.anchoredPosition = new Vector2(x, -y);
+            rect.sizeDelta = new Vector2(width, height);
+        }
+
+        private void LayoutActions(float inner)
+        {
+            const float gap = 10;
+            const float rowHeight = 84;
+            int columns = Mathf.Clamp(Mathf.FloorToInt((inner + gap) / 74), 2, 4);
+            var grid = _actions.GetComponent<GridLayoutGroup>();
+            grid.constraintCount = columns;
+            grid.spacing = Vector2.one * gap;
+            grid.cellSize = new Vector2((inner + gap) / columns - gap, rowHeight);
+            _actionCount = _actions.childCount;
+            int rows = (_actionCount + columns - 1) / columns;
+            float content = Mathf.Max(0, rows * (rowHeight + gap) - gap);
+            _actions.sizeDelta = new Vector2(0, content);
+
+        }
         #endregion
+
         #region 外部方法
         public void Refresh()
-        { if (!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled) { return; }
-            if (!_parent) return;
-            _parentSize = _parent.rect.size; bool portrait = _parentSize.y > _parentSize.x;
-            float width = Mathf.Min(_parentSize.x - 32, portrait ? _parentSize.x * .88f : Mathf.Max(420, _parentSize.x * .36f));
-            float height = Mathf.Min(_parentSize.y - 32, portrait ? _parentSize.y * .62f : _parentSize.y * .86f);
-            _rect.anchorMin = _rect.anchorMax = _rect.pivot = Vector2.one * .5f; _rect.sizeDelta = new Vector2(width, height);
-            if (!_placed) { _rect.anchoredPosition = new Vector2((_parentSize.x - width) * .5f - 24, (portrait ? -1 : 1) * ((_parentSize.y - height) * .5f - 24)); _placed = true; }
-            else { var limit = Vector2.Max(Vector2.zero, (_parentSize - _rect.sizeDelta) * .5f - Vector2.one * 12); _rect.anchoredPosition = new Vector2(Mathf.Clamp(_rect.anchoredPosition.x, -limit.x, limit.x), Mathf.Clamp(_rect.anchoredPosition.y, -limit.y, limit.y)); }
-            float inner = width - 40, unit = (inner - 36) / 4, square = unit * 2 + 12, circle = Mathf.Min(64, unit), header = circle + 20;
-            Box(_title, 20, 16, square, circle); Box(_drag, 20 + 2 * (unit + 12) + (unit - circle) * .5f, 16, circle, circle); Box(_close, width - 20 - (unit + circle) * .5f, 16, circle, circle);
-            Box(_state, 20, header + 12, square, square); Box(_time, 20 + 2 * (unit + 12), header + 12, unit * 2 + 12, square);
-            var enable = (RectTransform)_time.Find("Enable"); var reset = (RectTransform)_time.Find("Reset"); var slider = _time.GetComponentInChildren<Slider>(true);
-            Box(enable, (unit - circle) * .5f, (unit - circle) * .5f, circle, circle); Box(reset, (unit - circle) * .5f, unit + 12 + (unit - circle) * .5f, circle, circle);
-            Box((RectTransform)slider.transform, unit + 12 + (unit - circle) * .5f, 0, circle, square);
-            float frameTop = header + square + 24; Box(_frame, 20, frameTop, inner, 100);
-            _viewport.anchorMin = Vector2.zero; _viewport.anchorMax = Vector2.one; _viewport.offsetMin = new Vector2(20, 42); _viewport.offsetMax = new Vector2(-20, -frameTop - 112);
-            Box(_notice, 20, height - 34, inner, 26); RefreshActions();
+        {
+            if (!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled || !_parent) return;
+            _parentSize = _parent.rect.size;
+            if (_parentSize.x <= 24 || _parentSize.y <= 24) return;
+
+            bool portrait = _parentSize.y > _parentSize.x;
+            const float height = 494;
+            const float top = 282;
+            const float footer = 34;
+            float scale = Mathf.Min(1, (_parentSize.x - 24) / 284, (_parentSize.y - 24) / height);
+            float width = Mathf.Min((_parentSize.x - 24) / scale,
+                Mathf.Clamp(_parentSize.x * (portrait ? .85f : .28f), 320, 380));
+            float inner = width - 32;
+            LayoutActions(inner);
+            _rect.anchorMin = _rect.anchorMax = _rect.pivot = Vector2.one * .5f;
+            _rect.sizeDelta = new Vector2(width, height);
+            _rect.localScale = Vector3.one * scale;
+
+            var limit = Vector2.Max(Vector2.zero, (_parentSize - _rect.sizeDelta * scale) * .5f - Vector2.one * 12);
+            var position = _placed ? _rect.anchoredPosition : new Vector2(limit.x, portrait ? -limit.y : limit.y);
+            _rect.anchoredPosition = Vector2.Min(limit, Vector2.Max(-limit, position));
+            _placed = true;
+
+            Box(_title, 18, 12, inner - 94, 34);
+            Box(_drag, width - 94, 12, 34, 34);
+            Box(_close, width - 50, 12, 34, 34);
+            float cardWidth = inner - 124;
+            Box(_state, 16, 54, cardWidth, 56);
+            Box(_frame, 16 + cardWidth + 12, 54, 112, 56);
+            Box(_time, 16 + cardWidth + 12, 120, 112, 104);
+            Box((RectTransform)_time.Find("RateCard"), -cardWidth - 12, 0, cardWidth, 104);
+            Box((RectTransform)_time.Find("TimeScale/Value"), -cardWidth - 12, 42, cardWidth, 40);
+            Box((RectTransform)transform.Find("Tabs"), 16, 232, inner, 40);
+            Box((RectTransform)transform.Find("GeneralControls"), 16, top, inner, height - top - footer);
+            _viewport.anchorMin = Vector2.zero;
+            _viewport.anchorMax = Vector2.one;
+            _viewport.offsetMin = new Vector2(16, footer);
+            _viewport.offsetMax = new Vector2(-16, -top);
+            Box(_notice, 16, height - 32, inner, 24);
         }
-        public void RefreshActions()
-        { if (!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled) { return; }
-            if (!_actions) return;
-            float width = _viewport.rect.width; var grid = _actions.GetComponent<GridLayoutGroup>();
-            grid.cellSize = new Vector2(Mathf.Max(100, (width - 12) * .5f), 82); _actions.sizeDelta = new Vector2(0, Mathf.Ceil(_actions.childCount / 2f) * 94);
-        }
+
+        public void RefreshActions() => Refresh();
+
         #endregion
     }
 }

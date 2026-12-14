@@ -7,7 +7,7 @@ namespace Game.UI
         public bool IsEnhanced => Enhanced.isOn;
         public override void OnInit() { if (!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled) { return; }  base.OnInit(); Enhanced.onValueChanged.AddListener(OnEnhanced); Scroll.verticalNormalizedPosition=1; }
         public override void OnDispose() { if (!Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled) { return; }  Enhanced.onValueChanged.RemoveListener(OnEnhanced); base.OnDispose(); }
-        private void OnEnhanced(bool value) => EmberDebug.LogEvent(LogTags.Game, "增强开关状态: " + value);
+        private void OnEnhanced(bool value) => EmberDebug.LogState(LogTags.Game, "增强开关状态: " + value);
         public void SetEnhanced(bool value) => Enhanced.isOn=value;
     }
 }

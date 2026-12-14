@@ -57,6 +57,7 @@ namespace Game.UI.Editor
                 dialogStyle.name="SoftGlassDialog"; var styleSO=new SerializedObject(dialogStyle);styleSO.FindProperty("_tint").colorValue=new Color(.42f,.66f,.92f,.14f);styleSO.ApplyModifiedPropertiesWithoutUndo();
                 AssetDatabase.CreateAsset(dialogStyle,Config+"SoftGlassDialog.asset");
             }
+            Edit(Root + "EUISoftGlassGMEntryItem.prefab", CompactEntry);
             Edit(Root + "EUISoftGlassGMStateItem.prefab", State);
             Edit(Root + "EUISoftGlassGMTimeItem.prefab", TimeCard);
             Edit(Root + "EUISoftGlassGMActionItem.prefab", ActionCard);
@@ -144,6 +145,172 @@ namespace Game.UI.Editor
         }
         private static GameObject Nest(string name, Transform parent)
         { return (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(Root + "EUISoftGlass" + name + ".prefab"), parent); }
+        // 与正式制作入口共用，同步已有资源时保留节点和绑定。
+        private static void CompactGlyph(Transform root, string path, float inset)
+        {
+            var glyph = root.Find(path).GetComponent<EUIControlGlyph>();
+            Stretch(glyph.rectTransform, inset);
+            var serialized = new SerializedObject(glyph);
+            serialized.FindProperty("_stroke").floatValue = 1.55f;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void CompactEntry(GameObject go)
+        {
+            var root = (RectTransform)go.transform;
+            root.sizeDelta = Vector2.one * 48;
+            root.localScale = Vector3.one;
+            var face = Rect("Face", root);
+            Stretch(face, 7);
+            face.SetAsFirstSibling();
+            var surface = Glass(face, 17);
+            surface.EdgeLight = .22f;
+            surface.Gloss = .18f;
+            var old = go.GetComponent<EUIGlassImage>();
+            var button = go.GetComponent<EUIButtonEx>();
+            button.targetGraphic = surface;
+            if (old) UnityEngine.Object.DestroyImmediate(old);
+            var hit = go.GetComponent<Image>() ?? go.AddComponent<Image>();
+            hit.color = Color.clear;
+            hit.raycastTarget = true;
+            var fps = root.Find("FrameRate").GetComponent<TMP_Text>();
+            fps.fontSize = 12;
+            fps.rectTransform.sizeDelta = new Vector2(32, 16);
+            fps.rectTransform.anchoredPosition = new Vector2(0, 4);
+            var unit = root.Find("FPSLabel").GetComponent<TMP_Text>();
+            unit.fontSize = 7;
+            unit.rectTransform.anchoredPosition = new Vector2(0, -8);
+        }
+
+        private static void CompactState(GameObject go)
+        {
+            var root = go.transform;
+            root.GetComponent<EUIGlassImage>().Radius = 19;
+            root.Find("Eyebrow").gameObject.SetActive(false);
+            var state = root.Find("State").GetComponent<TMP_Text>();
+            state.fontSizeMin = 11;
+            state.fontSizeMax = 18;
+            state.overflowMode = TextOverflowModes.Ellipsis;
+            Top(state.rectTransform, 4, 25, 8);
+            var caption = root.Find("Caption").GetComponent<TMP_Text>();
+            caption.enableAutoSizing = true;
+            caption.fontSizeMin = 9;
+            caption.fontSizeMax = 11;
+            Top(caption.rectTransform, 28, 24, 5);
+        }
+
+        private static void CompactTime(GameObject go)
+        {
+            var root = go.transform;
+            Box((RectTransform)root.Find("Enable"), 64, 0, 44, 44);
+            Box((RectTransform)root.Find("Reset"), 64, 60, 44, 44);
+            CompactGlyph(root, "Enable/Glyph", 11);
+            CompactGlyph(root, "Reset/Glyph", 11);
+            var slider = root.GetComponentInChildren<Slider>(true);
+            Box((RectTransform)slider.transform, 0, 0, 46, 104);
+            slider.transform.Find("Track").GetComponent<EUIGlassImage>().Radius = 23;
+            // 滑块中心在两端圆心之间移动。最小值是圆，最大值保留内边距。
+            var fill = slider.fillRect;
+            Stretch((RectTransform)fill.parent, 23);
+            ((RectTransform)fill.parent).offsetMin = new Vector2(0, 23);
+            ((RectTransform)fill.parent).offsetMax = new Vector2(0, -23);
+            fill.anchorMin = Vector2.zero;
+            fill.anchorMax = new Vector2(1, slider.normalizedValue);
+            fill.offsetMin = new Vector2(3, -20);
+            fill.offsetMax = new Vector2(-3, 20);
+            var surface = fill.GetComponent<EUIGlassImage>();
+            surface.SquareTop = false;
+            surface.Radius = 20;
+            var value = slider.transform.Find("Value").GetComponent<TMP_Text>();
+            value.fontSize = 24;
+            value.color = White;
+            value.alignment = TextAlignmentOptions.Center;
+            var card = Rect("RateCard", root);
+            Glass(card, 18);
+            card.SetAsFirstSibling();
+            var title = Text("Title", card, "时间倍率", 13);
+            Top(title.rectTransform, 16, 24, 4);
+        }
+
+        private static void CompactAction(GameObject go)
+        {
+            var button = (RectTransform)go.transform.Find("Action");
+            button.anchorMin = button.anchorMax = button.pivot = new Vector2(.5f, 1);
+            button.anchoredPosition = Vector2.zero;
+            button.sizeDelta = Vector2.one * 48;
+            button.GetComponent<EUIGlassImage>().Radius = 24;
+            CompactGlyph(button, "Glyph", 12);
+            var selectable = button.GetComponent<Button>();
+            selectable.transition = Selectable.Transition.ColorTint;
+            var colors = selectable.colors;
+            colors.fadeDuration = .12f;
+            colors.pressedColor = new Color(.65f, .82f, 1);
+            selectable.colors = colors;
+            var label = button.Find("Label").GetComponent<TMP_Text>();
+            Top(label.rectTransform, 51, 32, -8);
+            label.alignment = TextAlignmentOptions.Top;
+            label.fontSize = 13;
+            label.enableAutoSizing = true;
+            label.fontSizeMin = 10;
+            label.fontSizeMax = 13;
+            label.overflowMode = TextOverflowModes.Ellipsis;
+            Box((RectTransform)button.Find("Favorite"), 33, 0, 16, 16);
+        }
+
+        private static void CompactCenter(GameObject go)
+        {
+            var root = go.transform;
+            root.GetComponent<EUIGlassImage>().Radius = 26;
+            var title = root.Find("Title").GetComponent<TMP_Text>();
+            title.fontSize = 20;
+            title.alignment = TextAlignmentOptions.MidlineLeft;
+            CompactGlyph(root, "Drag/Glyph", 8);
+            root.Find("Notice").GetComponent<TMP_Text>().fontSize = 12;
+            var frame = root.Find("FrameRate");
+            frame.GetComponent<EUIGlassImage>().Radius = 18;
+            Top((RectTransform)frame.Find("FPS"), 4, 25, 4);
+            Top((RectTransform)frame.Find("FPSCaption"), 28, 24, 4);
+            frame.Find("FPS").GetComponent<TMP_Text>().fontSize = 18;
+            frame.Find("FPSCaption").GetComponent<TMP_Text>().fontSize = 11;
+            var general = Rect("GeneralControls", root);
+            var summary = (RectTransform)(frame.Find("Summary") ?? general.Find("Summary"));
+            summary.SetParent(general, false);
+            Top(summary, 16, 36, 6);
+            foreach (string name in new[] { "Economy", "Balanced", "Responsive" })
+            {
+                var rect = (RectTransform)(frame.Find(name) ?? general.Find(name));
+                rect.SetParent(general, false);
+                rect.offsetMin = new Vector2(4, 68);
+                rect.offsetMax = new Vector2(-4, 110);
+                rect.GetComponentInChildren<TMP_Text>(true).fontSize = 14;
+            }
+            general.gameObject.SetActive(false);
+            var tabs = Rect("Tabs", root);
+            Glass(tabs, 20);
+            var names = new[] { "Favorites", "General", "Project" };
+            var titles = new[] { "收藏", "通用", "项目" };
+            for (int i = 0; i < names.Length; i++)
+            {
+                var tab = tabs.Find(names[i]) ? tabs.Find(names[i]).GetComponent<EUIButtonEx>()
+                    : Button(names[i], tabs, titles[i]);
+                var rect = (RectTransform)tab.transform;
+                rect.anchorMin = new Vector2(i / 3f, 0);
+                rect.anchorMax = new Vector2((i + 1) / 3f, 1);
+                rect.offsetMin = new Vector2(4, 4);
+                rect.offsetMax = new Vector2(-4, -4);
+                tab.Label.fontSize = 14;
+            }
+            var grid = root.Find("Viewport/Actions").GetComponent<GridLayoutGroup>();
+            grid.constraintCount = 4;
+            grid.spacing = Vector2.one * 10;
+            foreach (var surface in root.GetComponentsInChildren<EUIGlassImage>(true))
+            {
+                if (PrefabUtility.IsPartOfPrefabInstance(surface)) continue;
+                surface.EdgeLight = .23f;
+                surface.Gloss = .2f;
+            }
+        }
+
         private static void State(GameObject go)
         {
             Clear(go.transform); Glass((RectTransform)go.transform, 26); var eyebrow = Text("Eyebrow", go.transform, "TOP LEVEL FSM", 14); Top(eyebrow.rectTransform, 24, 22);
@@ -151,6 +318,7 @@ namespace Game.UI.Editor
             var unity = Text("UnityTime", go.transform, "", 12); unity.gameObject.SetActive(false); var ember = Text("EmberTime", go.transform, "", 12); ember.gameObject.SetActive(false);
             var caption = Text("Caption", go.transform, "GameLauncher", 14); caption.rectTransform.anchorMin = Vector2.zero; caption.rectTransform.anchorMax = Vector2.right; caption.rectTransform.offsetMin = new Vector2(12, 16); caption.rectTransform.offsetMax = new Vector2(-12, 40);
             Bind(go, ("State", state), ("UnityTime", unity), ("EmberTime", ember));
+            CompactState(go);
         }
         private static void TimeCard(GameObject go)
         {
@@ -165,6 +333,7 @@ namespace Game.UI.Editor
             value.gameObject.SetActive(true);
             value.color=new Color(.035f,.12f,.2f);
             Bind(go, ("Enable", enable), ("Slider", slider), ("Value", value), ("Reset", reset));
+            CompactTime(go);
         }
         private static void ActionCard(GameObject go)
         {
@@ -175,6 +344,7 @@ namespace Game.UI.Editor
             var label = Text("Label", button.transform, "项目操作", 18); label.alignment = TextAlignmentOptions.MidlineLeft; label.rectTransform.anchorMin = Vector2.zero; label.rectTransform.anchorMax = Vector2.one; label.rectTransform.offsetMin = new Vector2(66, 6); label.rectTransform.offsetMax = new Vector2(-10, -6);
             var favorite = Text("Favorite", button.transform, "★", 14); Box(favorite.rectTransform, 8, 4, 20, 20); favorite.color = new Color(1, .8f, .2f); favorite.gameObject.SetActive(false);
             Bind(go, ("Button", button), ("Label", label), ("Icon", button.Label), ("Glyph", glyph), ("Surface", button.GetComponent<EUIGlassImage>()));
+            CompactAction(go);
         }
         private static void Frame(RectTransform root, bool full)
         {
@@ -220,6 +390,7 @@ namespace Game.UI.Editor
             var layout = Component(go, "GMControlLayout"); Assign(layout, ("_title", title.rectTransform), ("_drag", drag.transform), ("_close", close.transform), ("_state", state.transform), ("_time", time.transform), ("_frame", frame), ("_viewport", viewport), ("_actions", actions), ("_notice", notice.rectTransform));
             var handle = Component(drag.gameObject, "GMPanelDragHandle"); Assign(handle, ("_panel", go.transform), ("_surface", drag.targetGraphic));
             Bind(go, ("Close", close), ("Title", title), ("State", state.GetComponent<EUIBinding>()), ("Time", time.GetComponent<EUIBinding>()), ("Actions", actions), ("Scroll", scroll), ("Content", actions));
+            CompactCenter(go);
         }
         private static void Page(GameObject go)
         {
@@ -228,7 +399,7 @@ namespace Game.UI.Editor
             var hud = Rect("FavoriteHUD", center); Stretch(hud);
             var emptyCard=Rect("EmptyCard",hud);emptyCard.sizeDelta=new Vector2(260,60);Glass(emptyCard,22);
             var empty = Text("Empty", emptyCard, "长按或右键项目操作来收藏", 17); Stretch(empty.rectTransform,8);
-            var entry = Nest("GMEntryItem", center); ((RectTransform)entry.transform).sizeDelta = Vector2.one * 76;
+            var entry = Nest("GMEntryItem", center); ((RectTransform)entry.transform).sizeDelta = Vector2.one * 48;
             var host = Rect("CenterHost", center); Stretch(host); var panel = Nest("GMCenterItem", host);
             var controller = Component(go, "GMHudController"); Assign(controller, ("_entry", entry.GetComponent<EUIFloatingEntry>()), ("_container", hud), ("_outside", outside), ("_empty", empty), ("_actionPrefab", AssetDatabase.LoadAssetAtPath<GameObject>(Root + "EUISoftGlassGMActionItem.prefab")));
             Bind(go, ("Entry", entry.GetComponent<EUIBinding>()), ("Center", panel.GetComponent<EUIBinding>()), ("CenterHost", host)); host.gameObject.SetActive(false); hud.gameObject.SetActive(false); outside.gameObject.SetActive(false);

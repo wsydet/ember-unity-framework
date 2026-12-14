@@ -64,10 +64,10 @@ namespace Game.HiddenObject
                         frameP50Ms=Percent(.5f),frameP95Ms=Percent(.95f),frameP99Ms=Percent(.99f),mainCounterValid=_main.Valid,gcCounterValid=_gc.Valid,drawCounterValid=_draw.Valid,
                         mainMeanMs=_main.Valid?_mainTotal/_count:0,maxGcBytes=_maxGc,maxDrawCalls=_maxDraw};
                     string dir=Path.Combine(Application.persistentDataPath,"HiddenObjectEvidence");Directory.CreateDirectory(dir);string path=Path.Combine(dir,_session.CompletionId+"-performance.json");
-                    File.WriteAllText(path,JsonUtility.ToJson(record,true));EmberDebug.LogEvent("Game.HiddenObject","performance recorded "+path);
+                    File.WriteAllText(path,JsonUtility.ToJson(record,true));EmberDebug.LogSuccess("Game.HiddenObject","performance recorded "+path);
                 }
             }
-            catch(Exception e){EmberDebug.LogWarning("Game.HiddenObject","performance recording failed: "+e.Message);}
+            catch(Exception e){EmberDebug.LogWarning("Game.HiddenObject","性能记录写入失败，继续释放计数器 | 原因="+e.Message);}
             finally{_main.Dispose();_gc.Dispose();_draw.Dispose();}
         }
         #endregion

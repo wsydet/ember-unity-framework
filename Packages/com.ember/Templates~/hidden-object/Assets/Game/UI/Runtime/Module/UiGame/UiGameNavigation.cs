@@ -13,7 +13,11 @@ namespace Game.UI
             await UniTask.SwitchToMainThread();
             if (result.Status == EmberTransitionStatus.Completed) return;
             if (UiGameModule.Instance.IsCurrent(session)) session.CancelNavigation();
-            EmberDebug.LogWarning(LogTags.Game, "UI game return: " + result.Status + " " + result.Error);
+            var detail = $"RequestId={result.RequestId} | Status={result.Status} | Error={result.Error}";
+            if (result.Status == EmberTransitionStatus.Cancelled || result.Status == EmberTransitionStatus.Stopped)
+                EmberDebug.LogFlow(LogTags.Game, $"返回主界面已中止 | {detail}");
+            else
+                EmberDebug.LogError(LogTags.Game, $"返回主界面未完成 | {detail}");
         }
         #endregion
         #region 外部方法

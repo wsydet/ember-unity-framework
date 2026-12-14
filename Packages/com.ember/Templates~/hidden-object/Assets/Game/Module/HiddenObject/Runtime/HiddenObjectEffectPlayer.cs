@@ -71,9 +71,10 @@ namespace Game.HiddenObject
         private void Fault(string reason)
         {
             LastDiagnostic="EffectPoseOutOfEnvelope · generation="+_generation+" instance="+_spawn.InstanceId+" recipe="+_recipe.Id+" · "+reason;
+            var faultDiagnostic = LastDiagnostic;
             DisposeDriver();_pinned=false;_transitionDuration=0;WorldMatrix=_basis;WorldInverse=_basis.inverse;Pose=HiddenObjectVisualPose.Identity;
             if(!Alive)Phase=HiddenObjectEffectPhase.Hidden;else Phase=HiddenObjectEffectPhase.Rest;_sleeping=true;
-            EmberDebug.LogWarning("Game.HiddenObject.Effects",LastDiagnostic);
+            EmberDebug.LogWarning("Game.HiddenObject.Effects", faultDiagnostic + " | 动效已停止，姿态已重置");
         }
         private HiddenObjectVisualPose Describe(in Matrix4x4 matrix,Color tint)
         {

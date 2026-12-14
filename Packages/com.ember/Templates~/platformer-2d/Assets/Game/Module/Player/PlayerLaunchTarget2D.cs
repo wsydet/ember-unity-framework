@@ -54,7 +54,7 @@ namespace Game.Player
             if (Accepted != null)
                 foreach (Action<LaunchRequest2D> callback in Accepted.GetInvocationList())
                     try { callback(request); }
-                    catch (Exception error) { EmberDebug.LogError("Game.Player", "弹射表现/项目动作通知失败：" + error); }
+                    catch (Exception error) { EmberDebug.LogException("Game.Player", error); }
             return LaunchResult2D.Accepted;
         }
         #endregion

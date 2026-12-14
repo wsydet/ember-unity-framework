@@ -112,12 +112,12 @@ namespace Game.Module.Guide
             if (blackboard != null)
             {
                 var group = blackboard.GuideGroup;
-                EmberDebug.Log(TAG,
+                EmberDebug.LogFlow(TAG,
                     $"define={group?.DefineName}, step={group?.CurStepDefine?.name}, frame={Time.frameCount}, {message}");
             }
             else
             {
-                EmberDebug.Log(TAG, $"{message}");
+                EmberDebug.LogFlow(TAG, $"{message}");
             }
         }
 

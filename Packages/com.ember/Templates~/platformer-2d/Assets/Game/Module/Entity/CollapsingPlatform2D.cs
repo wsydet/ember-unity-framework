@@ -74,7 +74,7 @@ namespace Game.Entity
             if (!changed || PhaseChanged == null) return;
             foreach (Action<CollapsingPlatformPhase> callback in PhaseChanged.GetInvocationList())
                 try { callback(phase); }
-                catch (Exception error) { EmberDebug.LogError("Game.Entity", "塌陷平台表现回调失败：" + error); }
+                catch (Exception error) { EmberDebug.LogException("Game.Entity", error); }
         }
         private void Advance(float dt, bool standing, bool occupied)
         {

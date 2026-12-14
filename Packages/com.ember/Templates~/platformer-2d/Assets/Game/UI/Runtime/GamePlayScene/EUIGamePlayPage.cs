@@ -57,7 +57,7 @@ namespace Game.UI
 
         public override void OnDispose()
         {
-            EmberDebug.Log(TAG, "EUIGamePlayPage 清理");
+            EmberDebug.LogCleanup(TAG, "EUIGamePlayPage 清理");
             Btn_Back.onClick.RemoveAllListeners();
             base.OnDispose();
             OnDisposeUser();

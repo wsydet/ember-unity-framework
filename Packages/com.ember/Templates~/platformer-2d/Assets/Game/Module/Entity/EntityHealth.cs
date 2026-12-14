@@ -21,7 +21,7 @@ namespace Game.Entity
             if (previous != Current && Changed != null)
                 foreach (Action<float, float> handler in Changed.GetInvocationList())
                     try { handler(previous, Current); }
-                    catch (Exception error) { Ember.Basic.EmberDebug.LogError("Game.Entity", "生命观察者失败：" + error); }
+                    catch (Exception error) { Ember.Basic.EmberDebug.LogException("Game.Entity", error); }
         }
         internal float Damage(float value, bool nonLethal)
         {

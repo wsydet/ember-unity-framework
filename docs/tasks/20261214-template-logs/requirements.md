@@ -1,0 +1,1 @@
+用户要求「其他模板里面的日志也按照这套规范统一一下」。R1/AC1 按 Packages/com.ember/Documentation~/maintenance/coding-conventions.md 日志规则核查并统一除 visual-novel 外七个模板自有运行时/编辑器日志，保留语义与调用条件。R2/AC2 正式项目中心维护，保护当前草稿和场景，禁止手改快照。切换保存升版同步待主对话核对授权，不提交发布。R3/AC3 验证模板差异、编译及相关增量验证，恢复原编辑环境，记录限制。

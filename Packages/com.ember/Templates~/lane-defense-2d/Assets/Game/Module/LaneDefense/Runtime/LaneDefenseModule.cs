@@ -27,7 +27,7 @@ namespace Game.LaneDefense
         {
             var handlers=SessionChanged;if(handlers==null)return;
             foreach(Action<BattleSession> callback in handlers.GetInvocationList())
-                try{callback(Current);}catch(Exception e){EmberDebug.LogError("Game.LaneDefense",e.ToString());}
+                try{callback(Current);}catch(Exception e){EmberDebug.LogException("Game.LaneDefense", e);}
         }
         #endregion
         // --------------------------------------------------------

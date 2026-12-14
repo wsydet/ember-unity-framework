@@ -205,7 +205,7 @@ namespace Game.SceneFlow
         internal void DisposeSafely()
         {
             try { Dispose(); }
-            catch (Exception failure) { EmberDebug.LogError("Game.SceneFlow", failure.ToString()); }
+            catch (Exception failure) { EmberDebug.LogException("Game.SceneFlow", failure); }
         }
 
         /// <summary>Module 激活或提交失败时，OnGameplayEnter 可能尚未调用，仍须回收本候选。</summary>

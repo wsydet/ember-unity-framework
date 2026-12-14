@@ -76,7 +76,7 @@ namespace Game.Player
             if (handlers == null) return;
             foreach (Action<PlayerController> handler in handlers.GetInvocationList())
                 try { handler(controller); }
-                catch (Exception error) { EmberDebug.LogError("Game.Player", "会话观察者失败：" + error); }
+                catch (Exception error) { EmberDebug.LogException("Game.Player", error); }
         }
 
         private void Drive(bool physics)

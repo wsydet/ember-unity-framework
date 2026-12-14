@@ -68,14 +68,14 @@ namespace Game.LaneDefense
             if(_advancing){if(callback!=null)_notifications.Add(()=>Notify(callback,value));return;}
             if(callback==null)return;
             foreach(Action<T> listener in callback.GetInvocationList())
-                try{listener(value);}catch(Exception e){EmberDebug.LogError("Game.LaneDefense","Observer failed: "+e);}
+                try{listener(value);}catch(Exception e){EmberDebug.LogException("Game.LaneDefense", e);}
         }
         private void Notify<T1,T2>(Action<T1,T2> callback,T1 first,T2 second)
         {
             if(_advancing){if(callback!=null)_notifications.Add(()=>Notify(callback,first,second));return;}
             if(callback==null)return;
             foreach(Action<T1,T2> listener in callback.GetInvocationList())
-                try{listener(first,second);}catch(Exception e){EmberDebug.LogError("Game.LaneDefense","Observer failed: "+e);}
+                try{listener(first,second);}catch(Exception e){EmberDebug.LogException("Game.LaneDefense", e);}
         }
         private PlacementRejection Check(string id,Cell cell)
         {
