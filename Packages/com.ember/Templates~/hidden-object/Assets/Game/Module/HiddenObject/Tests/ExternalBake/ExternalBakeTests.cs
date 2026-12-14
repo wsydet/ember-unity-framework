@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using Game.HiddenObject.Editor;
 using NUnit.Framework;
 using UnityEditor;
@@ -140,6 +141,14 @@ namespace Game.HiddenObject.ExternalBake.Tests
         }
 
         [Test]
+        public void UnmodifiedSampleGeneratesWithoutRebaking()
+        {
+            var level = AssetDatabase.LoadAssetAtPath<HiddenObjectLevel>(
+                "Assets/GameResource/Resources/Config/HiddenObject/c01-l01.asset");
+            Assert.Greater(HiddenObjectPlan.Generate(level, 1001).Spawns.Count, 0);
+        }
+
+        [Test]
         public void ReloadLargeItemAndGeneratePlanAfterResize()
         {
             string root = AssetDatabase.GUIDToAssetPath(AssetDatabase.CreateFolder("Assets", "BakeTest" + Guid.NewGuid().ToString("N")));
@@ -149,14 +158,21 @@ namespace Game.HiddenObject.ExternalBake.Tests
             var catalog = UnityEngine.Object.Instantiate(level.Catalog);
             try
             {
+                const string target = "red-disc";
+                Assert.That(level.Pool, Does.Contain(target));
+                int index = catalog.Items.ToList().FindIndex(i => i.Id == target);
+                Assert.GreaterOrEqual(index, 0);
+                foreach (var other in catalog.Items.Where(i => i.Id != target))
+                    HiddenObjectOutlineBaker.Bake(other, other.BakeLogicalPixelsPerWorld);
                 var sprite = Import(root + "/large.png", false, 256, 384);
                 using (var data = new SerializedObject(catalog))
                 {
-                    data.FindProperty("_items").GetArrayElementAtIndex(0).FindPropertyRelative("_sprite").objectReferenceValue = sprite;
+                    data.FindProperty("_items").GetArrayElementAtIndex(index).FindPropertyRelative("_sprite").objectReferenceValue = sprite;
                     data.ApplyModifiedPropertiesWithoutUndo();
                 }
-                var item = catalog.Items[0];
-                Resize(item, 1);
+                var item = catalog.Items.Single(i => i.Id == target);
+                // At size 1 the short edge is only 17.4375dp, below the 18dp click minimum.
+                Resize(item, 1.1f);
                 HiddenObjectOutlineBaker.Bake(item);
                 string path = root + "/large.asset";
                 AssetDatabase.CreateAsset(catalog, path);
@@ -168,8 +184,10 @@ namespace Game.HiddenObject.ExternalBake.Tests
                     data.FindProperty("_catalog").objectReferenceValue = catalog;
                     data.ApplyModifiedPropertiesWithoutUndo();
                 }
-                item = catalog.Items[0];
+                item = catalog.Items.Single(i => i.Id == target);
+                Assert.AreSame(catalog, level.Catalog);
                 Assert.AreEqual(sprite, item.Sprite);
+                Assert.Greater(HiddenObjectPlan.Generate(level, 1001).Spawns.Count, 0);
                 byte[] before = File.ReadAllBytes(path);
                 var draft = new HiddenObjectItem("draft", "draft", sprite, null, null);
                 Resize(draft, 10);
@@ -177,14 +195,23 @@ namespace Game.HiddenObject.ExternalBake.Tests
                     () => HiddenObjectOutlineBaker.Bake(draft)).Code);
                 CollectionAssert.AreEqual(before, File.ReadAllBytes(path));
                 Resize(item, 10);
-                Assert.AreEqual("GeometryNeedsBake", Assert.Throws<HiddenObjectDiagnostic>(
-                    () => HiddenObjectPlan.Generate(level, 1001)).Code);
+                var stale = Assert.Throws<HiddenObjectDiagnostic>(() => HiddenObjectPlan.Generate(level, 1001));
+                Assert.AreEqual("GeometryNeedsBake", stale.Code);
+                Assert.AreEqual("item/" + target, stale.Field);
                 Resize(item, 1.2f);
                 HiddenObjectOutlineBaker.Bake(item);
                 Assert.AreEqual(1.2f, item.BakeMaxScale);
                 var plan = HiddenObjectPlan.Generate(level, 1001);
                 Assert.Greater(plan.Spawns.Count, 0);
                 TestContext.WriteLine($"{plan.PlanHash} spawns={plan.Spawns.Count}");
+
+                var replacement = Import(root + "/large.png", true, 256, 320);
+                Assert.AreEqual(replacement, item.Sprite);
+                var changed = Assert.Throws<HiddenObjectDiagnostic>(() => HiddenObjectPlan.Generate(level, 1001));
+                Assert.AreEqual("GeometrySignatureChanged", changed.Code);
+                Assert.AreEqual("item/" + target, changed.Field);
+                HiddenObjectOutlineBaker.Bake(item);
+                Assert.Greater(HiddenObjectPlan.Generate(level, 1001).Spawns.Count, 0);
             }
             finally
             {

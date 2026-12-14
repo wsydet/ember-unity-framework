@@ -88,11 +88,22 @@ namespace Game.HiddenObject.Editor
         internal static string Signature(Sprite sprite)
         {
             AssetDatabase.TryGetGUIDAndLocalFileIdentifier(sprite,out string guid,out long local);
-            var b=new StringBuilder(guid).Append('|').Append(local).Append('|').Append(AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(sprite)));
+            // Unity's dependency hash is project-local. Sign source, importer and imported content.
+            string path = FileUtil.GetPhysicalPath(AssetDatabase.GetAssetPath(sprite));
+            using var sha = System.Security.Cryptography.SHA256.Create();
+            using var source = System.IO.File.OpenRead(path);
+            string meta = System.IO.File.ReadAllText(path + ".meta").Replace("\r\n", "\n");
+            var texture = sprite.texture;
+            var b = new StringBuilder(guid).Append('|').Append(local.ToString(System.Globalization.CultureInfo.InvariantCulture))
+                .Append('|').Append(Convert.ToBase64String(sha.ComputeHash(source)))
+                .Append('|').Append(Convert.ToBase64String(sha.ComputeHash(Encoding.UTF8.GetBytes(meta))))
+                .Append('|').Append(texture.imageContentsHash).Append('|').Append(texture.format)
+                .Append('|').Append(texture.width).Append('|').Append(texture.height).Append('|').Append(texture.mipmapCount)
+                .Append('|').Append(texture.wrapModeU).Append('|').Append(texture.wrapModeV).Append('|');
             void F(float v)=>b.Append(v.ToString("R",System.Globalization.CultureInfo.InvariantCulture)).Append(',');
             F(sprite.pixelsPerUnit);F(sprite.pivot.x);F(sprite.pivot.y);F(sprite.rect.x);F(sprite.rect.y);F(sprite.rect.width);F(sprite.rect.height);
             foreach(var v in sprite.vertices){F(v.x);F(v.y);}foreach(var v in sprite.uv){F(v.x);F(v.y);}foreach(var t in sprite.triangles)b.Append(t).Append(',');
-            b.Append(sprite.texture.filterMode).Append('|').Append("bake2");return CryptographyUtils.GetMD5(b.ToString());
+            b.Append(sprite.texture.filterMode).Append('|').Append("bake3");return CryptographyUtils.GetMD5(b.ToString());
         }
         /// <summary>在编辑器主线程为可写物品草稿认证摆放包络与点击几何。不会保存资产或修改导入设置。</summary>
         /// <param name="item">已指定导入 Sprite、尺寸和缩放范围的物品。资源、尺寸或最大缩放变化后须重新烘焙。</param>

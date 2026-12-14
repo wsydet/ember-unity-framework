@@ -25,6 +25,28 @@ namespace Game.HiddenObject.Tests
             var level=UnityEngine.Object.Instantiate(source);_owned.Add(level);level.ConfigureDifficulty(difficulty);
             using var so=new SerializedObject(level);so.FindProperty("_region").rectValue=new Rect(-width/2,-2.75f,width,5.5f);so.ApplyModifiedPropertiesWithoutUndo();return level;
         }
+        private HiddenObjectLevel FixedLayoutFixture()
+        {
+            var level = Fixture();
+            var catalog = UnityEngine.Object.Instantiate(level.Catalog);
+            _owned.Add(catalog);
+            using var data = new SerializedObject(level);
+            data.FindProperty("_catalog").objectReferenceValue = catalog;
+            data.ApplyModifiedPropertiesWithoutUndo();
+
+            // The adaptive sample's authored sizes exceed the fixed viewport's 2px error budget.
+            // Use the same certified geometry at fixed scale. Allow a 20px square at any rotation
+            // plus half a pixel of margin, and keep narrow sprites above the 32px short-edge limit.
+            float core = 20.5f * Mathf.Sqrt(2f) / level.Viewport.LogicalPixelsPerWorld;
+            foreach (var item in catalog.Items)
+            {
+                float size = Mathf.Max(1.2f, core / item.HitShape.CoreSide);
+                item.ConfigureAppearance(size, item.SizeClass, Vector2.one, item.Rotation,
+                    item.SimilarityGroups.ToArray(), item.Weight);
+            }
+            return level;
+        }
+
         private void Save(string name,IEnumerable<string> lines){Directory.CreateDirectory(Path.GetDirectoryName(EVIDENCE+name));File.WriteAllLines(EVIDENCE+name,lines);}
         private static string F(double n)=>n.ToString("R",CultureInfo.InvariantCulture);
         private static string Row(string fixture,int seed,HiddenObjectPlan p)=>string.Join(",",fixture,seed,HiddenObjectPlan.ALGORITHM_VERSION,p.ContentHash,p.PlanHash,p.Spawns.Count,F(p.GenerationMilliseconds),p.Attempts,p.Report.EdgePairs,F(p.Density),F(p.MinimumLogicalPixels),F(p.MinimumCorePixels),p.Report.BspNodes,p.Report.Leaves.Count,p.Report.CrossLeafCount,F(p.Report.LocalCoverageCV),F(p.Report.LeafCoverageCV),F(p.Report.NonEmptyBandCoverageCV),F(p.SupplyMilliseconds),F(p.LayoutMilliseconds),F(p.Report.FinalValidationMilliseconds));
@@ -48,8 +70,22 @@ namespace Game.HiddenObject.Tests
         }
         [Test] public void PlanV4_ReproducesSnapshotAndStreams_AndRetryCreatesCompleteInitialSession()
         {
-            var level=Fixture();var global=JsonUtility.ToJson(UnityEngine.Random.state);var a=HiddenObjectPlan.Generate(level,1010);var b=HiddenObjectPlan.Generate(level,1010);Assert.AreEqual(a.PlanHash,b.PlanHash);Assert.AreEqual(global,JsonUtility.ToJson(UnityEngine.Random.state));
-            using var job=new HiddenObjectGenerationJob(level,1010);int steps=0;while(!job.Step(1,.01)){Assert.Less(++steps,300001);}Assert.AreEqual(a.PlanHash,job.Result.PlanHash);
+            var level=FixedLayoutFixture();var global=JsonUtility.ToJson(UnityEngine.Random.state);var a=HiddenObjectPlan.Generate(level,1010);var b=HiddenObjectPlan.Generate(level,1010);Assert.AreEqual(a.PlanHash,b.PlanHash);Assert.AreEqual(global,JsonUtility.ToJson(UnityEngine.Random.state));
+            using var job = new HiddenObjectGenerationJob(level, 1010);
+            // Compare synchronous generation with mixed slices. One trace row per atom
+            // throughout global placement would exhaust the bounded 8192-row trace.
+            int steps = 0;
+            bool done;
+            do
+            {
+                bool single = job.Slices.Count < 64;
+                done = single ? job.Step(1, .01) : job.Step(128, 4);
+                var slice = job.Slices[job.Slices.Count - 1];
+                if (single && !done) Assert.AreEqual(1, slice.atoms);
+                steps += slice.atoms;
+                Assert.Less(steps, 300001);
+            } while (!done);
+            Assert.AreEqual(a.PlanHash, job.Result.PlanHash);
             using var failed=new HiddenObjectSession(a,1);failed.TryAddTime(1);failed.TryClear(1);failed.Tick(10000);Assert.AreEqual(HiddenObjectOutcome.Lost,failed.Outcome);
             level.Overrides.Set(HiddenObjectSetting.InitialSeconds,true,1);using var retry=new HiddenObjectSession(a,2,prepared:true);Assert.AreSame(a,retry.Plan);Assert.AreEqual(a.InitialSeconds,retry.RemainingSeconds);Assert.AreEqual(0,retry.ActiveElapsedSeconds);Assert.AreEqual(a.Hints,retry.Hints);Assert.AreEqual(a.TimeProps,retry.TimeProps);Assert.AreEqual(a.Clears,retry.Clears);Assert.AreEqual(0,retry.Misclicks);for(int i=0;i<a.Spawns.Count;i++)Assert.IsTrue(retry.IsAlive(i));
             Assert.AreNotEqual(HiddenObjectSeedSource.FromEntropy(7),HiddenObjectSeedSource.FromEntropy(7));
@@ -110,7 +146,7 @@ namespace Game.HiddenObject.Tests
         }
         [Test] public void NativePngAlpha_AndRotatedTwentyPixelCore_AreIndependentlyCovered()
         {
-            var level=Fixture();var plan=HiddenObjectPlan.Generate(level,1001);int visible=0,coreSamples=0;
+            var level=FixedLayoutFixture();var plan=HiddenObjectPlan.Generate(level,1001);int visible=0,coreSamples=0;
             foreach(var item in level.Catalog.Items)
             {
                 var texture=new Texture2D(2,2,TextureFormat.RGBA32,false,true);_owned.Add(texture);

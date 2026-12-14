@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using UnityEditor;
@@ -191,11 +191,20 @@ namespace Game.HiddenObject.Editor
     [InitializeOnLoad]
     internal static class HiddenObjectGeometryGuard
     {
-        private static readonly System.Collections.Generic.Dictionary<Sprite,string> _signatures=new();
+        private static readonly System.Collections.Generic.Dictionary<Sprite,(Hash128 dependency,string signature)> _signatures=new();
         internal static void ClearCache()=>_signatures.Clear();
         static HiddenObjectGeometryGuard()
         {
-            HiddenObjectPlan.ResourceValidator=item=>{if(!_signatures.TryGetValue(item.Sprite,out var signature))_signatures[item.Sprite]=signature=HiddenObjectOutlineBaker.Signature(item.Sprite);return signature==item.ResourceSignature;};
+            HiddenObjectPlan.ResourceValidator = item =>
+            {
+                var sprite = item.Sprite;
+                if (!sprite) return false;
+                // Synchronous reimport can precede projectChanged.
+                var dependency = AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(sprite));
+                if (!_signatures.TryGetValue(sprite, out var cached) || cached.dependency != dependency)
+                    _signatures[sprite] = cached = (dependency, HiddenObjectOutlineBaker.Signature(sprite));
+                return cached.signature == item.ResourceSignature;
+            };
             EditorApplication.projectChanged+=()=>{_signatures.Clear();HiddenObjectPlan.NotifyResourcesChanged();};
         }
     }
