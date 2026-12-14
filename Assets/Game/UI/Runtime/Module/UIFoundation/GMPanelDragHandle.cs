@@ -38,7 +38,7 @@ namespace Game.UI
             var parent = (RectTransform)_panel.parent;
             RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, _startScreen, e.pressEventCamera, out var start);
             RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, e.position, e.pressEventCamera, out var end);
-            var p = _startPosition + end - start; var half = (parent.rect.size - _panel.rect.size) * .5f - Vector2.one * 12;
+            var p = _startPosition + end - start; var half = (parent.rect.size - _panel.rect.size * _panel.localScale.x) * .5f - Vector2.one * 12;
             half = Vector2.Max(Vector2.zero, half); _panel.anchoredPosition = new Vector2(Mathf.Clamp(p.x, -half.x, half.x), Mathf.Clamp(p.y, -half.y, half.y));
         }
         #endregion
