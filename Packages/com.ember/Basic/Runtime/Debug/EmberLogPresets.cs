@@ -155,20 +155,41 @@ namespace Ember.Basic
     // 消息级别颜色
     // ============================================================
 
-    /// <summary>
-    /// 日志消息文字颜色。
-    /// Warning/Error 用白色：Unity Console 自带黄/红背景。
-    /// Init/Event 用彩色：普通 Log 无背景色，靠文字颜色区分。
-    /// </summary>
+    /// <summary>控制台类别颜色，同时用于符号和正文。</summary>
     public static class LogColors
     {
-        public static string Info     = "#FFFFFF";
-        public static string Init     = "#a7f57a";
-        public static string Shutdown = "#fc3096";
-        public static string Event    = "#ae82f9";
-        public static string Cleanup  = "#999999";
-        public static string Warning  = "#FFFFFF";
-        public static string Error    = "#FFFFFF";
-        public static string FileInfo = "#888888";
+        public static string Info      = "#DDDDDD";
+        public static string Init      = "#A7F57A";
+        public static string Success   = "#50E3A4";
+        public static string Flow      = "#64B5FF";
+        public static string State     = "#56DCE8";
+        public static string Event     = "#BE95FF";
+        public static string Data      = "#E6B980";
+        public static string Resource  = "#91BFFF";
+        public static string Cleanup   = "#999999";
+        public static string Shutdown  = "#FC6BA7";
+        public static string Warning   = "#FFD166";
+        public static string Error     = "#FF6868";
+        public static string Exception = "#FF4545";
+        public static string FileInfo  = "#888888";
+    }
+
+    /// <summary>控制台前缀。由 EmberDebug 统一添加分隔空格。</summary>
+    public static class LogIcons
+    {
+        public const string Info      = "●";
+        public const string Init      = "▲";
+        public const string Success   = "✔";
+        public const string Flow      = "▶";
+        public const string State     = "⇄";
+        // 用文本样式选择符避免 Unity 将闪电和警告渲染为固定颜色的 Emoji。
+        public const string Event     = "⚡\uFE0E";
+        public const string Data      = "◆";
+        public const string Resource  = "▣";
+        public const string Cleanup   = "▽";
+        public const string Shutdown  = "■";
+        public const string Warning   = "⚠\uFE0E";
+        public const string Error     = "✖";
+        public const string Exception = "‼";
     }
 }

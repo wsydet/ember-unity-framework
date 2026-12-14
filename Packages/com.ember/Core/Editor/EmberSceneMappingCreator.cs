@@ -39,7 +39,7 @@ namespace Ember.Core.Editor
             AssetDatabase.CreateAsset(mapping, MappingAssetPath);
             AssetDatabase.SaveAssets();
 
-            EmberDebug.LogInit(TAG, $"EmberSceneMapping.asset auto-created at: {MappingAssetPath} " +
+            EmberDebug.LogSuccess(TAG, $"EmberSceneMapping.asset auto-created at: {MappingAssetPath} " +
                 $"({mapping.entries.Count} state entries populated).");
         }
 
@@ -54,7 +54,7 @@ namespace Ember.Core.Editor
             mapping.PopulateFromStates();
             EditorUtility.SetDirty(mapping);
             AssetDatabase.SaveAssets();
-            EmberDebug.LogInit(TAG, $"EmberSceneMapping 已重新扫描（{mapping.entries.Count} 个状态条目）。");
+            EmberDebug.LogSuccess(TAG, $"EmberSceneMapping 已重新扫描（{mapping.entries.Count} 个状态条目）。");
         }
 
         /// <summary>按 assetPath 逐级创建目录（AssetDatabase.CreateFolder 只支持单层且要求父目录已存在）。</summary>

@@ -160,7 +160,7 @@ namespace Game.UI.Editor
                     throw new InvalidOperationException(error);
                 AssetDatabase.SaveAssetIfDirty(savedBinding);
 
-                EmberDebug.LogInit(TAG, "语言选择行已加到设置面板，并重新生成了 EUISettingPage.Binding.cs；请编译后验收画面。");
+                EmberDebug.LogSuccess(TAG, "语言选择行已加到设置面板，并重新生成了 EUISettingPage.Binding.cs；请编译后验收画面。");
             }
             catch (Exception ex)
             {

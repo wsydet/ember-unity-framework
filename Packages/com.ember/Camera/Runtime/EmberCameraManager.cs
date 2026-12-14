@@ -131,7 +131,7 @@ namespace Ember.Camera
             if (vcam == null) return;
             _registry[key] = vcam;
             vcam.gameObject.SetActive(false);
-            EmberDebug.Log(TAG, $"Camera registered: {key} → {vcam.name}");
+            EmberDebug.LogInit(TAG, $"Camera registered: {key} → {vcam.name}");
         }
 
         /// <summary>注销。</summary>
@@ -147,7 +147,7 @@ namespace Ember.Camera
                 _active = null;
             }
 
-            EmberDebug.Log(TAG, $"Camera unregistered: {key}");
+            EmberDebug.LogCleanup(TAG, $"Camera unregistered: {key}");
         }
 
         /// <summary>是否已注册。</summary>
@@ -238,13 +238,13 @@ namespace Ember.Camera
 
             var removed = _overrideStack[_overrideStack.Count - 1];
             _overrideStack.RemoveAt(_overrideStack.Count - 1);
-            EmberDebug.Log(TAG, $"Camera OVERRIDE popped: {removed.Key} (remaining: {_overrideStack.Count})");
+            EmberDebug.LogState(TAG, $"Camera OVERRIDE popped: {removed.Key} (remaining: {_overrideStack.Count})");
 
             // 如果还有霸占者，流转给栈顶
             if (_overrideStack.Count > 0)
             {
                 var top = _overrideStack[_overrideStack.Count - 1];
-                EmberDebug.Log(TAG, $"Camera override resumed: {top.Key}");
+                EmberDebug.LogState(TAG, $"Camera override resumed: {top.Key}");
                 ActivateCamera(top.Camera);
                 return;
             }
@@ -256,7 +256,7 @@ namespace Ember.Camera
             }
             else
             {
-                EmberDebug.Log(TAG, "Camera override fully released. Normal switching restored.");
+                EmberDebug.LogState(TAG, "Camera override fully released. Normal switching restored.");
             }
         }
 
@@ -271,7 +271,7 @@ namespace Ember.Camera
 
             bool wasTop = (index == _overrideStack.Count - 1);
             _overrideStack.RemoveAt(index);
-            EmberDebug.Log(TAG, $"Camera OVERRIDE removed: {key} (remaining: {_overrideStack.Count})");
+            EmberDebug.LogState(TAG, $"Camera OVERRIDE removed: {key} (remaining: {_overrideStack.Count})");
 
             if (wasTop && _overrideStack.Count > 0)
             {
@@ -294,14 +294,14 @@ namespace Ember.Camera
         public void Lock()
         {
             _isLocked = true;
-            EmberDebug.Log(TAG, "Camera locked.");
+            EmberDebug.LogState(TAG, "Camera locked.");
         }
 
         /// <summary>解除锁定。</summary>
         public void Unlock()
         {
             _isLocked = false;
-            EmberDebug.Log(TAG, "Camera unlocked.");
+            EmberDebug.LogState(TAG, "Camera unlocked.");
         }
 
         #endregion
@@ -328,7 +328,7 @@ namespace Ember.Camera
             vcam.gameObject.SetActive(true);
             _active = vcam;
 
-            EmberDebug.Log(TAG, $"Camera activated: {vcam.name}");
+            EmberDebug.LogState(TAG, $"Camera activated: {vcam.name}");
             OnCameraSwitched?.Invoke(vcam);
         }
 

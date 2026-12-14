@@ -220,7 +220,7 @@ namespace Ember.UIExtension.Editor
                 if (added > 0)
                 {
                     EditorUtility.SetDirty(binding);
-                    EmberDebug.Log(TAG, $"已自动添加 {added} 个缺失绑定");
+                    EmberDebug.LogSuccess(TAG, $"已自动添加 {added} 个缺失绑定");
                 }
             }
         }

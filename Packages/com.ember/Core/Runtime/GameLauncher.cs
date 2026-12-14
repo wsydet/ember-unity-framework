@@ -128,7 +128,7 @@ namespace Ember.Core
             ConfigureStateMachine(Fsm);
 
             // Manager 初始化推迟到 InitState.OnEnter() 中执行（对齐 burner InitProcedure 模式）
-            EmberDebug.LogInit(TAG, "GameLauncher: state machine ready. Entering InitState...");
+            EmberDebug.LogFlow(TAG, "GameLauncher: state machine ready. Entering InitState...");
         }
 
         /// <inheritdoc />

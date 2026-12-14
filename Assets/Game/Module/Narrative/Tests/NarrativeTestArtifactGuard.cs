@@ -118,7 +118,7 @@ namespace Game.Narrative.Tests
                     AssetDatabase.ImportAsset(assetPath, ImportAssetOptions.ForceUpdate);
                 }
 
-                if (restored > 0) EmberDebug.Log(TAG, $"已还原 {restored} 个被测试改写的非业务文件。");
+                if (restored > 0) EmberDebug.LogSuccess(TAG, $"已还原 {restored} 个被测试改写的非业务文件。");
             }
             catch (Exception ex)
             {

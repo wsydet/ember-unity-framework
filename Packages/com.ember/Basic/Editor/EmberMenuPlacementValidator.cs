@@ -204,7 +204,7 @@ namespace Ember.Basic.Editor
                     + "\n  • <系统菜单>/Ember 或项目名\n  • Assets/Create/... 与 CONTEXT/<组件类型>/..."
                     + (unresolved.Count > 0 ? "\n\n有 " + unresolved.Count + " 处路径无法静态解析，详见 Console。" : "")),
                 "OK");
-            EmberDebug.Log(TAG, "菜单归属校验通过，0 处不合规。");
+            EmberDebug.LogSuccess(TAG, "菜单归属校验通过，0 处不合规。");
         }
 
         /// <summary>
@@ -325,7 +325,7 @@ namespace Ember.Basic.Editor
         {
             bool next = !EditorPrefs.GetBool(AUTO_KEY, true);
             EditorPrefs.SetBool(AUTO_KEY, next);
-            EmberDebug.Log(TAG, next
+            EmberDebug.LogState(TAG, next
                 ? "编译后自动校验菜单归属：已开启。"
                 : "编译后自动校验菜单归属：已关闭；仍可从 Ember/Diagnostics/校验菜单归属 手动运行。");
         }

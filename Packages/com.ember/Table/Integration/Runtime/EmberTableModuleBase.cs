@@ -102,7 +102,7 @@ namespace Ember.Table.Integration
 
                 _isReady = true;
                 OnTableModuleInitialized();
-                EmberDebug.LogInit(TAG, $"{typeof(TModule).Name} loaded {Database.Count} table(s).");
+                EmberDebug.LogData(TAG, $"{typeof(TModule).Name} loaded {Database.Count} table(s).");
             }
             catch
             {

@@ -65,7 +65,7 @@ namespace Game.UI.Editor
                     throw new InvalidOperationException("选项背景修复未通过 EUI 开发中心绑定校验");
                 PrefabUtility.SaveAsPrefabAsset(root, PREFAB, out bool saved);
                 if (!saved) throw new IOException("选项背景 Prefab 保存失败");
-                EmberDebug.Log("Narrative.UI", "选项已恢复独立半透明深色底框，请在 LastLight 分支选择处检查画面。");
+                EmberDebug.LogSuccess("Narrative.UI", "选项已恢复独立半透明深色底框，请在 LastLight 分支选择处检查画面。");
             }
             catch (Exception ex) { EmberDebug.LogError("Narrative.UI", "选项背景升级未完成：" + ex); }
             finally { if (root) PrefabUtility.UnloadPrefabContents(root); }

@@ -129,7 +129,7 @@ namespace Game.UI
         {
             Pgb_TimeScale.SetControlEnabled(isOn);
 
-            EmberDebug.LogEvent(TAG, $"时间条显示: {isOn}");
+            EmberDebug.LogState(TAG, $"时间条显示: {isOn}");
         }
 
         /// <summary>Slider 变化：设置全局时间缩放倍率</summary>
@@ -171,7 +171,7 @@ namespace Game.UI
         private void OnEnhancedToggleChanged(bool isOn)
         {
 
-            EmberDebug.LogEvent(TAG, $"增强开关状态: {isOn}");
+            EmberDebug.LogState(TAG, $"增强开关状态: {isOn}");
         }
         // [EmberManaged:end]
 

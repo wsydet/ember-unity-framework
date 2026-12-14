@@ -94,7 +94,7 @@ namespace Ember.Resource
                 {
                     _initialized = true;
                     EmberEventBus.OnNext(EmberBroadcastEvent.ResourceReady);
-                    EmberDebug.Log(TAG, "Resource system initialized successfully.");
+                    EmberDebug.LogInit(TAG, "Resource system initialized successfully.");
                 }
                 else
                 {

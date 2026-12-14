@@ -54,7 +54,7 @@ namespace Ember.Core
 
         public sealed override void OnEnter(object args)
         {
-            EmberDebug.LogInit(TAG, "MainState: entering lobby...");
+            EmberDebug.LogState(TAG, "MainState: entering lobby...");
             EmberEventBus.OnNext(EmberBroadcastEvent.SceneLoaded); // 语义复用：主界面已就绪
             OnMainEnter(args);
 
@@ -73,7 +73,7 @@ namespace Ember.Core
         public sealed override void OnExit()
         {
             OnMainExit();
-            EmberDebug.LogCleanup(TAG, "MainState: leaving lobby.");
+            EmberDebug.LogState(TAG, "MainState: leaving lobby.");
         }
 
         public sealed override UniTask PrepareEnterAsync()

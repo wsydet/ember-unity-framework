@@ -115,7 +115,7 @@ namespace Ember.Core
 
                 if (entry.EverInitialized)
                 {
-                    EmberDebug.LogEvent(TAG, $"Hot-restarting module: {entry.Name}");
+                    EmberDebug.LogFlow(TAG, $"Hot-restarting module: {entry.Name}");
                     try { entry.Module.ResetModuleData(); }
                     catch (Exception ex) { EmberDebug.LogError(TAG, $"Error resetting module {entry.Name}: {ex.Message}"); }
                 }

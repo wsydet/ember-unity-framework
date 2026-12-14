@@ -236,7 +236,7 @@ namespace Ember.UI
                 // 注入完成回调：动画真正结束时由 CompleteShow() 触发
                 page.SetShowCallback(() =>
                 {
-                    EmberDebug.LogEvent(TAG, $"页面已打开: {pageDef}");
+                    EmberDebug.LogState(TAG, $"页面已打开: {pageDef}");
                     onComplete?.Invoke();
 
                     // 过渡完成 → 调度挂起操作（对标 Burner ExecutePendingOperationIfAny）
@@ -457,7 +457,7 @@ namespace Ember.UI
                 // 已关闭页面重开：注入完成回调，动画真正结束时由 CompleteShow() 触发
                 page.SetShowCallback(() =>
                 {
-                    EmberDebug.LogEvent(TAG, $"页面已重新打开: {page.EUIPageDef}");
+                    EmberDebug.LogState(TAG, $"页面已重新打开: {page.EUIPageDef}");
                     onComplete?.Invoke();
 
                     // 过渡完成 → 调度挂起操作
@@ -484,7 +484,7 @@ namespace Ember.UI
             if (page.CloseRequested || page.IsDisposed || !page.GameObject) return false;
             if (page.State != PageState.ViewHidden) page.ViewportPresentationChanged?.Invoke(page, true);
             EUIObserver.NotifyReopened(page.EUIPageDef, args);
-            EmberDebug.LogEvent(TAG, $"页面数据已刷新: {page.EUIPageDef}");
+            EmberDebug.LogData(TAG, $"页面数据已刷新: {page.EUIPageDef}");
             return true;
         }
 
@@ -750,7 +750,7 @@ namespace Ember.UI
             {
                 _closingPages.Remove(prefabPath);
                 page.CancelClosing();
-                EmberDebug.Log(TAG, $"复用延迟销毁页面: {prefabPath}");
+                EmberDebug.LogResource(TAG, $"复用延迟销毁页面: {prefabPath}");
                 return page;
             }
             return null;
@@ -768,7 +768,7 @@ namespace Ember.UI
             if (current == _lastScreenResolution) return;
 
             _lastScreenResolution = current;
-            EmberDebug.Log(TAG, $"屏幕分辨率变化: {current.x}x{current.y}，重新适配 CanvasScaler。");
+            EmberDebug.LogEvent(TAG, $"屏幕分辨率变化: {current.x}x{current.y}，重新适配 CanvasScaler。");
 
             foreach (var page in _activePages)
             {
@@ -829,7 +829,7 @@ namespace Ember.UI
             var pendingArgs = page.PendingOpArgs;
             page.ClearPendingOp();
 
-            EmberDebug.Log(TAG, $"调度挂起操作: {page.Name} op={pendingOp}");
+            EmberDebug.LogFlow(TAG, $"调度挂起操作: {page.Name} op={pendingOp}");
 
             EnqueuePageOperation(() =>
             {

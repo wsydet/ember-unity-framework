@@ -51,7 +51,7 @@ namespace Ember.Core
             GameLauncher.Active?.Lifetime?.MarkReady();
             EmberEventBus.OnNext(EmberBroadcastEvent.CoreReady);
 
-            EmberDebug.LogInit(LogTags.CoreStateMachine, "InitState: framework ready. Loading MainScene...");
+            EmberDebug.LogFlow(LogTags.CoreStateMachine, "InitState: framework ready. Loading MainScene...");
 
             if (args is EmberStateMachine fsm)
             {
@@ -88,7 +88,7 @@ namespace Ember.Core
             if (EmberBootSplashBridge.WaitForFadeOut != null)
                 await EmberBootSplashBridge.WaitForFadeOut().AttachExternalCancellation(lifetime.Cancellation);
 
-            EmberDebug.LogInit(LogTags.CoreStateMachine, "InitState: transitioning to Main...");
+            EmberDebug.LogFlow(LogTags.CoreStateMachine, "InitState: transitioning to Main...");
             if (!lifetime.IsReady) return;
             fsm.TransitionTo<MainState>(skipSceneLoad: true);
         }

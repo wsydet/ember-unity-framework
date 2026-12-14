@@ -23,13 +23,54 @@
 - 避免 `GameObject.Find` 和 `FindObjectOfType`，使用依赖注入或注册机制
 - 所有 `MonoBehaviour` 生命周期方法使用 `private`，避免外部调用
 - 使用 `[SerializeField]` 暴露 Inspector 字段而非 `public` 字段
-- **禁止直接使用 `Debug.Log`**：全部日志通过 `EmberDebug` 输出（`Log`/`LogInit`/`LogEvent`/`LogCleanup`/`LogShutdown`/`LogWarning`/`LogError`），利用标签过滤和彩色输出。
-  - `LogInit`（绿色）：系统初始化、组件注册
-  - `LogEvent`（紫色）：事件播报、状态切换
-  - `LogCleanup`（灰色）：资源释放、模块卸载
-  - `LogShutdown`（淡紫色）：框架退出、最终清理（与 Init 呼应）
-  - `Log`（白色）：常规信息
-  - `LogWarning` / `LogError`：警告和错误
+
+### 日志编写规范
+
+框架和业务的运行时、编辑器日志统一调用 `EmberDebug`，禁止业务直接使用 `Debug.Log*`。**标签说明谁在输出，接口说明发生了什么，正文说明对象和结果。** 优先复用所属模块的 `LogTags` 常量或已有 `TAG`。对象 ID、路径等变化值放正文，保持标签稳定，方便过滤。符号、颜色、标签括号和源码位置由框架生成。
+
+#### 先判断结果，再选择动作
+
+1. **出现问题**时优先表达影响。可继续但发生降级用 `LogWarning`，写明回退措施。目标操作失败用 `LogError`，写明失败对象、原因和影响。需要报告异常堆栈时用 `LogException(TAG, ex)` 传原异常。由掌握处理结果的一层记录，同一次失败避免重复报错。正常取消、预期的缓存未命中无需报警。
+2. **正常运行**时按这条消息的目的选接口。同一次切场景中，开始推进用 `LogFlow`，状态实际改变用 `LogState`，广播通知用 `LogEvent`。只在对应动作发生后记录，不能把发起请求写成已完成。
+3. **动作完成**时保留有辨识度的生命周期分类。初始化完成仍用 `LogInit`，页面销毁用 `LogCleanup`，框架退出用 `LogShutdown`。需要突出独立操作已确认成功时用 `LogSuccess`。同一结果只写一条。其余普通诊断用 `Log`。
+
+#### 分类速查
+
+| 接口 | 符号 | 正文色 | 用途 |
+|---|---|---|---|
+| Log / LogInfo | ● | #DDDDDD | 常规诊断 |
+| LogInit | ▲ | #A7F57A | 初始化与注册 |
+| LogSuccess | ✔ | #50E3A4 | 操作成功 |
+| LogFlow | ▶ | #64B5FF | 流程推进 |
+| LogState | ⇄ | #56DCE8 | 状态切换 |
+| LogEvent | ⚡︎ | #BE95FF | 事件通知 |
+| LogData | ◆ | #E6B980 | 数据读写 |
+| LogResource | ▣ | #91BFFF | 资源加载与复用 |
+| LogCleanup | ▽ | #999999 | 局部释放 |
+| LogShutdown | ■ | #FC6BA7 | 框架退出 |
+| LogWarning | ⚠︎ | #FFD166 | 警告 |
+| LogError | ✖ | #FF6868 | 错误 |
+| LogException | ‼ | #FF4545 | 捕获的异常 |
+
+控制台按“符号 [模块标签] 正文”显示，源码位置另起灰色一行。在 `EmberDebugConfig.asset` 全局设置中可取消“显示日志符号”。Error 和 Exception 始终输出。详见 [日志 API](../../../../docs/dev/ember-api-reference.md#日志)。
+
+#### 正文与示例
+
+正文先写动作、对象和结果，按需追加 ` | 键=值`。同一操作沿用相同的定位字段，耗时带单位。状态变化写成 `旧状态 → 新状态`。存档内容读写用 `LogData`，资源加载或复用用 `LogResource`。只记录定位所需字段，避免输出凭证和完整存档。
+
+以下各行分别对应不同记录点，按实际需要选用。
+
+```csharp
+EmberDebug.LogFlow(LogTags.SceneManager, $"开始加载场景 | Scene={sceneName}");
+EmberDebug.LogState(LogTags.CoreStateMachine, $"{previous} → {current}");
+EmberDebug.LogEvent(LogTags.CoreEventBus, "已广播 GameStateChanged");
+EmberDebug.LogSuccess(LogTags.SceneManager, $"场景加载完成 | Scene={sceneName} | 耗时={elapsedMs}ms");
+EmberDebug.LogWarning(LogTags.ResourceManager, $"背景缺失，已使用默认背景 | Path={path}");
+EmberDebug.LogError(LogTags.SceneManager, $"场景未注册，无法切换 | Scene={sceneName}");
+EmberDebug.LogCleanup(LogTags.UIManager, $"已释放页面 | Page={pageName}");
+```
+
+**提交前自检**：只看这一行能否确定来源、动作、对象和结果？失败时能否判断是否继续？循环、每帧回调和重试路径优先记录变化或汇总，避免重复输出相同状态。
 
 ### XML 文档注释规范
 

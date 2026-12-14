@@ -186,7 +186,7 @@ namespace Ember.Core
             if (_isPaused) return;
             _isPaused = true;
             _deltaTime = 0f;
-            EmberDebug.LogEvent(TAG, "Time paused.");
+            EmberDebug.LogState(TAG, "Time paused.");
         }
 
         /// <summary>
@@ -196,7 +196,7 @@ namespace Ember.Core
         {
             if (!_isPaused) return;
             _isPaused = false;
-            EmberDebug.LogEvent(TAG, "Time resumed.");
+            EmberDebug.LogState(TAG, "Time resumed.");
         }
 
         #endregion

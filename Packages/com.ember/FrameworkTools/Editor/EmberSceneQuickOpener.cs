@@ -181,7 +181,7 @@ namespace Ember.Core.Editor
             for (int i = 0; i < paths.Count; i++)
                 EditorSceneManager.OpenScene(paths[i], i == 0 ? OpenSceneMode.Single : OpenSceneMode.Additive);
 
-            EmberDebug.Log(TAG, $"场景已打开: {string.Join(" + ", paths.Select(System.IO.Path.GetFileNameWithoutExtension))}");
+            EmberDebug.LogSuccess(TAG, $"场景已打开: {string.Join(" + ", paths.Select(System.IO.Path.GetFileNameWithoutExtension))}");
             Close();
         }
 

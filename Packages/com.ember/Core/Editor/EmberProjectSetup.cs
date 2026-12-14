@@ -126,7 +126,7 @@ namespace Ember.Core.Editor
                 StringComparison.Ordinal)
                 ? "已完整重新部署"
                 : $"已部署并替换原活动模板 [{active.templateId}]";
-            EmberDebug.LogInit(
+            EmberDebug.LogSuccess(
                 TAG,
                 $"模板 [{templateId}] {deploymentDescription}，共 {deployed} 个文件。消费项目内容未写回模板包。");
             return deployed;
@@ -338,7 +338,7 @@ namespace Ember.Core.Editor
                     resolutions,
                     versionBumpField));
 
-            EmberDebug.LogInit(TAG,
+            EmberDebug.LogSuccess(TAG,
                 $"模板 [{child.id}] 已同步父模板 [{parent.id}]，当前版本 v{updated.version}。");
             return EmberTemplateInheritanceEngine.Clone(updated);
         }
@@ -518,7 +518,7 @@ namespace Ember.Core.Editor
                 TryCleanTransactionPath(stageRoot);
             }
 
-            EmberDebug.LogInit(TAG,
+            EmberDebug.LogSuccess(TAG,
                 $"模板 [{templateId}] 已创建（{(parent == null ? "独立空模板" : $"派生自 {parent.id}，物化 {n} 文件")}）。");
             return n;
         }
@@ -627,7 +627,7 @@ namespace Ember.Core.Editor
                 Ember.UPMManager.Editor.EmberAISkillInstaller.ValidateTemplatePreview(skillPreview);
                 EmberTemplateTransaction.CommitPreparedTargets(targets);
 
-                EmberDebug.LogInit(TAG,
+                EmberDebug.LogSuccess(TAG,
                     $"当前编辑副本已另存为派生模板 [{templateId}]（{count} 文件）。");
                 return count;
             }
@@ -723,7 +723,7 @@ namespace Ember.Core.Editor
                 }
                 finally { if (commitOptions != null) AssetDatabase.AllowAutoRefresh(); }
 
-                EmberDebug.LogInit(TAG, $"模板 [{templateId}] 已保存（{n} 文件）。");
+                EmberDebug.LogSuccess(TAG, $"模板 [{templateId}] 已保存（{n} 文件）。");
                 return n;
             }
             finally
@@ -750,7 +750,7 @@ namespace Ember.Core.Editor
 
             int count = CommitTemplateDeployment(projectRoot, tplAssets, info, true, skillPreview, editing: true, preserveDirectoriesForLoad: true);
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
-            EmberDebug.LogInit(TAG, $"模板 [{templateId}] 已加载到项目业务层（{count} 文件）。");
+            EmberDebug.LogSuccess(TAG, $"模板 [{templateId}] 已加载到项目业务层（{count} 文件）。");
             return count;
         }
         /// <summary>
@@ -773,7 +773,7 @@ namespace Ember.Core.Editor
             var original = info;
             info = EmberTemplateInheritanceEngine.BuildBumpedMetadata(info, field);
             CommitVersionMetadata(packagePath, original, info);
-            EmberDebug.LogInit(TAG, $"模板 [{templateId}] 版本已更新为 v{info.version}。");
+            EmberDebug.LogSuccess(TAG, $"模板 [{templateId}] 版本已更新为 v{info.version}。");
         }
 
         /// <summary>只读：预览下一次封存（补丁位/次版/主版）的结构变化检查，不改模板、不写盘。</summary>
@@ -835,7 +835,7 @@ namespace Ember.Core.Editor
             var original = info;
             info = EmberTemplateInheritanceEngine.BuildVersionedMetadata(info, version);
             CommitVersionMetadata(packagePath, original, info);
-            EmberDebug.LogInit(TAG, $"模板 [{templateId}] 版本已设为 v{version}。");
+            EmberDebug.LogSuccess(TAG, $"模板 [{templateId}] 版本已设为 v{version}。");
         }
 
         /// <summary>更新模板显示名称/描述（不动版本、排序与模板内容）。</summary>
@@ -851,7 +851,7 @@ namespace Ember.Core.Editor
             info.displayName = string.IsNullOrEmpty(displayName) ? templateId : displayName;
             info.description = description ?? "";
             WriteTemplateJson(packagePath, info);
-            EmberDebug.LogInit(TAG, $"模板 [{templateId}] 元数据已更新。");
+            EmberDebug.LogSuccess(TAG, $"模板 [{templateId}] 元数据已更新。");
         }
 
         /// <summary>删除模板（连同 Templates~/ 下全部内容），不可恢复。</summary>
@@ -898,7 +898,7 @@ namespace Ember.Core.Editor
                 info,
                 GetFrameworkVersion());
             WriteTemplateJson(packagePath, info);
-            EmberDebug.LogInit(TAG, $"模板 [{templateId}] 已声明兼容框架 v{info.frameworkVersion}。");
+            EmberDebug.LogSuccess(TAG, $"模板 [{templateId}] 已声明兼容框架 v{info.frameworkVersion}。");
         }
 
         /// <summary>设置模板稳定频道：stable / preview / deprecated（deprecated 在消费端隐藏）。</summary>
@@ -916,7 +916,7 @@ namespace Ember.Core.Editor
 
             info.channel = channel;
             WriteTemplateJson(packagePath, info);
-            EmberDebug.LogInit(TAG, $"模板 [{templateId}] 频道已设为 {channel}。");
+            EmberDebug.LogSuccess(TAG, $"模板 [{templateId}] 频道已设为 {channel}。");
         }
 
         /// <summary>读取消费端已部署记录（模板从未部署或记录损坏返回 null）。</summary>
@@ -1232,7 +1232,7 @@ namespace Ember.Core.Editor
 
                 EmberTemplateTransaction.CommitPreparedTargets(targets);
                 if (!string.IsNullOrEmpty(sealCheck.Message))
-                    EmberDebug.LogInit(TAG, sealCheck.Message);
+                    EmberDebug.LogSuccess(TAG, sealCheck.Message);
             }
             finally
             {

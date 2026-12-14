@@ -27,7 +27,7 @@ namespace Game.Module.Editor
                 var config = Resources.Load<PlayerDataConfig>(PlayerDataModule.CONFIG_PATH);
                 var root = config.CreateOptions(Application.persistentDataPath).RootDirectory;
                 if (Directory.Exists(root)) EditorUtility.RevealInFinder(root);
-                else EmberDebug.Log(LogTags.Game, "存储目录尚未创建：" + root);
+                else EmberDebug.LogData(LogTags.Game, "存储目录尚未创建：" + root);
             }
             catch (Exception exception) { EmberDebug.LogError(LogTags.Game, exception.Message); }
         }

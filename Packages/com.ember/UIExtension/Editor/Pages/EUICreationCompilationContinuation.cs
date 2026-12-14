@@ -124,7 +124,7 @@ namespace Ember.UIExtension.Editor
             }
 
             AssetDatabase.OpenAsset(prefab);
-            EmberDebug.Log(TAG, $"编译完成，已打开新 UI Prefab：{prefabPath}");
+            EmberDebug.LogSuccess(TAG, $"编译完成，已打开新 UI Prefab：{prefabPath}");
         }
 
         private static bool TryCompleteCustomSettings(string prefabPath, out string error)

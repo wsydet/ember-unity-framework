@@ -39,7 +39,7 @@ namespace Ember.Basic
             }
             catch (Exception e)
             {
-                UnityEngine.Debug.LogError($"[Ember] DataSaver.Save failed: {fullPath}\n{e}");
+                EmberDebug.LogError(LogTags.EmberBasic, $"DataSaver.Save failed: {fullPath}\n{e}");
             }
         }
 
@@ -62,7 +62,7 @@ namespace Ember.Basic
             }
             catch (Exception e)
             {
-                UnityEngine.Debug.LogError($"[Ember] DataSaver.TryLoad failed: {fullPath}\n{e}");
+                EmberDebug.LogError(LogTags.EmberBasic, $"DataSaver.TryLoad failed: {fullPath}\n{e}");
                 return false;
             }
         }

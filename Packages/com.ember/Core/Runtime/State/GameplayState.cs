@@ -53,7 +53,7 @@ namespace Ember.Core
 
         public sealed override void OnEnter(object args)
         {
-            EmberDebug.LogEvent(TAG, "GameplayState: entering gameplay...");
+            EmberDebug.LogState(TAG, "GameplayState: entering gameplay...");
             EmberModuleCollector.Instance.InitPhase(ModulePhase.Gameplay);
             OnGameplayEnter(args);
         }
@@ -62,7 +62,7 @@ namespace Ember.Core
         {
             OnGameplayExit();
             EmberModuleCollector.Instance.DestroyPhase(ModulePhase.Gameplay);
-            EmberDebug.LogCleanup(TAG, "GameplayState: leaving gameplay.");
+            EmberDebug.LogState(TAG, "GameplayState: leaving gameplay.");
         }
 
         public sealed override void OnUpdate()
@@ -72,13 +72,13 @@ namespace Ember.Core
 
         public sealed override void OnPause()
         {
-            EmberDebug.Log(TAG, "GameplayState: paused (overlay on top).");
+            EmberDebug.LogState(TAG, "GameplayState: paused (overlay on top).");
             OnGameplayPause();
         }
 
         public sealed override void OnResume()
         {
-            EmberDebug.Log(TAG, "GameplayState: resumed.");
+            EmberDebug.LogState(TAG, "GameplayState: resumed.");
             OnGameplayResume();
         }
 

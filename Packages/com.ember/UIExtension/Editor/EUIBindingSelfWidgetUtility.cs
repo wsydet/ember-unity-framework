@@ -39,7 +39,7 @@ namespace Ember.UIExtension.Editor
             }
 
             EditorUtility.SetDirty(binding);
-            EmberDebug.Log(TAG, "自身控件类型已自动识别");
+            EmberDebug.LogSuccess(TAG, "自身控件类型已自动识别");
         }
 
         private static string[] HandleGetAvailableTypes(EUIBinding binding)

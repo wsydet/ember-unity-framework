@@ -452,7 +452,7 @@ namespace Ember.UIExtension.Editor
 
             string result = RenderTemplate(templateContent, BuildTemplateContext(binding, className, binding.Bindings));
             GUIUtility.systemCopyBuffer = result;
-            EmberDebug.Log(TAG, "代码已复制至剪贴板");
+            EmberDebug.LogSuccess(TAG, "代码已复制至剪贴板");
         }
 
         public override void GenerateCode(EUIBinding binding, string baseClsName, EUIBinding.BindingEntry[] declaredFields)
@@ -602,7 +602,7 @@ namespace Ember.UIExtension.Editor
 
                 if (refreshAssets)
                     AssetDatabase.Refresh();
-                EmberDebug.Log(TAG, "代码生成成功");
+                EmberDebug.LogSuccess(TAG, "代码生成成功");
                 return true;
             }
             catch (Exception exception)

@@ -1015,13 +1015,13 @@ namespace Ember.UI
             {
                 _loadTiming.ShowMs = (Time.realtimeSinceStartup - _showStartTime) * 1000f;
                 _loadTiming.TotalMs = _loadTiming.InitMs + _loadTiming.ShowMs;
-                EmberDebug.LogInit(TAG, $"页面加载完成: {Name} init={_loadTiming.InitMs:F1}ms show={_loadTiming.ShowMs:F1}ms total={_loadTiming.TotalMs:F1}ms");
+                EmberDebug.LogResource(TAG, $"页面加载完成: {Name} init={_loadTiming.InitMs:F1}ms show={_loadTiming.ShowMs:F1}ms total={_loadTiming.TotalMs:F1}ms");
             }
 
             // 动画真正结束 → 播报事件 + 日志 + 回调
             if (_pageDef != null)
                 EUIObserver.NotifyOpened(_pageDef, _showArgs);
-            EmberDebug.LogEvent(TAG, $"页面已打开: {_pageDef}");
+            EmberDebug.LogState(TAG, $"页面已打开: {_pageDef}");
             _onShowComplete?.Invoke();
             _onShowComplete = null;
             _showArgs = null;
@@ -1378,7 +1378,7 @@ namespace Ember.UI
         {
             if (_pendingOp == PagePendingOp.None) return;
 
-            EmberDebug.Log(TAG, $"页面 '{Name}' 完成过渡，挂起操作 '{_pendingOp}' 等待调度。");
+            EmberDebug.LogFlow(TAG, $"页面 '{Name}' 完成过渡，挂起操作 '{_pendingOp}' 等待调度。");
             // _pendingOp 保留，由 EUIViewEngine 的 CompleteShow/CompleteHide 回调检查并调度
         }
 

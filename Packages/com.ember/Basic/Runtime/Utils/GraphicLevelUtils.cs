@@ -79,7 +79,7 @@ namespace Ember.Basic
             var savedPhoneLevel = PlayerPrefs.GetInt(PhoneLevelKey, NotSet);
             if (IsValidPhoneLevel(savedPhoneLevel))
             {
-                EmberDebug.Log(TAG, $"使用已缓存的手机档位: {(PerformanceLevel)savedPhoneLevel}");
+                EmberDebug.LogData(TAG, $"使用已缓存的手机档位: {(PerformanceLevel)savedPhoneLevel}");
                 return;
             }
 
@@ -138,7 +138,7 @@ namespace Ember.Basic
             var curLevel = GetPerformanceLevel();
             if (curLevel != NotSet)
             {
-                EmberDebug.Log(TAG, $"GetPerformanceLevel: {(PerformanceLevel)curLevel}");
+                EmberDebug.LogData(TAG, $"GetPerformanceLevel: {(PerformanceLevel)curLevel}");
                 callback?.Invoke(curLevel, PlayerPrefs.GetInt(FpsKey, 60));
                 yield break;
             }
@@ -190,7 +190,7 @@ namespace Ember.Basic
 
             if (keepCurrentGraphicLevel && IsValidGraphicLevel(PlayerPrefs.GetInt(GraphicLevelKey, NotSet)))
             {
-                EmberDebug.Log(TAG, $"保持当前画质档位: {PlayerPrefs.GetInt(GraphicLevelKey, 0)}");
+                EmberDebug.LogData(TAG, $"保持当前画质档位: {PlayerPrefs.GetInt(GraphicLevelKey, 0)}");
                 return;
             }
 
@@ -214,7 +214,7 @@ namespace Ember.Basic
             PlayerPrefs.SetInt(GraphicLevelKey, graphicLevel);
             PlayerPrefs.Save();
 
-            EmberDebug.Log(TAG, $"保存手机档位: {(PerformanceLevel)phoneLevel}, 画质档位: {graphicLevel}");
+            EmberDebug.LogData(TAG, $"保存手机档位: {(PerformanceLevel)phoneLevel}, 画质档位: {graphicLevel}");
         }
 
         private static int GetPerformanceLevel()

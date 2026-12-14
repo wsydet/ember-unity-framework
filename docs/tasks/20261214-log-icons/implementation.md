@@ -1,0 +1,7 @@
+# 20261214-log-icons · 实施 r1
+
+2026-12-14 上海。核对 main b36f3fe8e，Unity 6000.5.4f1 embedded com.ember 0.33.0，visual-novel 0.23.11。84 项原有 Git 状态与 baseline.txt 一致。evidence/before 为工作树写前备份，changed.txt 列 66 个文件（含新增测试及 meta），calls.txt 为等行数文件逐行变更。未提交、切换、保存、升版或发布。
+
+- AC01 已实施。EmberLogPresets 的 LogColors 与 LogIcons 统一 13 类，EmberDebug 依用户最后确认输出“符号 [标签] 正文”，文件位置另起灰色斜体。EmberDebugConfigSO.showLogIcons 默认开启，编辑器创建器在延迟回调加载配置，预定义标签也可使用设置，不重写已有配置。CodeDom 调用真实 FormatMsg 后使用 Unity CN EntryInfo 样式在离屏 RenderTexture 渲染。before-text-style.png 发现闪电为橙色，glyphs.png 对照确认后为闪电与警告加 U+FE0E 文本选择符。最终 console-style.png 十三项均可见，无缺字，符号和正文同色。仅用离屏样例留证，未保存桌面截图。未验证其他操作系统字体。
+- AC02 已实施。保留原签名和外部定位，补全分类及上下文。异常上下文用泛型约束 Object，以免旧第三参数 null 歧义。Error 和 Exception 绕过过滤，异常保留类型、内部异常及堆栈。文件保持已有级别格式。迁移管理器、状态、UI、引导、工具和 VN 编辑器调用，保留一般诊断、条件汇总和原严重性。Basic.DataSaver、CollectionExtension 直接错误改走 EmberDebug，底层和缺配置引导仍用 Unity。无新增业务日志。排除第三方。templates.txt 只读清点 8 个模板中 62 处普通 Log 候选，含公共页面、GuideUtils、PlayerDataSaveTools、source3d 的 PlayerControlModule、VN 编辑器及测试。快照只继承公共显示，不执行批量语义迁移。
+- AC03 已实施。同步 coding-conventions.md、docs/dev/ember-api-reference.md，检查两份本地链接文件存在，核对日志锚点。相关路径 git diff --check 通过。evidence/unity.json 记录两次普通 Refresh 和显式 RequestScriptCompilation、编译完成/域重载证据、MVID、Console、定向测试、首轮自定义色及最终离屏探针。初轮查询包装解析异常后等候重查成功，辅助探针直接取空配置或未指定字体失败后已改为安全检查及实际样式渲染。末轮 MVID 2188a07b-e54c-4aac-a9cc-067e9a504fb4，空闲且无更新，Console 无错误，2 条无关 FSM 测试 UAC1001。EditMode 仅 EmberDebugTests，最终 4c26093ea96d4c85b13e855e0c8683c1 3/3 通过，覆盖开关、标签继承、上下文、严重性、过滤、堆栈、外部路径行号及纯文本格式。未实点 IDE 跳转，未运行文件后台 I/O、完整 VN 或全量测试。未统计引擎导入次数。等待主对话派发独立验收。

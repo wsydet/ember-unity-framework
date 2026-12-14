@@ -60,6 +60,11 @@ namespace Ember.Basic
         public bool globalOpen = true;
 
         [BoxGroup("$DEBUG_GROUP/全局设置")]
+        [LabelText("显示日志符号")]
+        [Tooltip("在控制台模块标签前显示与正文同色的分类符号，文件日志不受影响")]
+        public bool showLogIcons = true;
+
+        [BoxGroup("$DEBUG_GROUP/全局设置")]
         [Tooltip("开启后，新的类首次调用日志时自动加入列表")]
         public bool autoCollect = true;
 

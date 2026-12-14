@@ -955,19 +955,37 @@ EmberServiceLocator.ClearAll();
 ```csharp
 private const string TAG = LogTags.CoreEventBus;
 
-EmberDebug.Log(TAG, "常规消息");          // 白色
-EmberDebug.LogInit(TAG, "初始化完成");     // 绿色
-EmberDebug.LogEvent(TAG, "事件播报");      // 紫色
-EmberDebug.LogCleanup(TAG, "清理资源");    // 灰色
-EmberDebug.LogShutdown(TAG, "框架退出");   // 淡紫色
-EmberDebug.LogWarning(TAG, "警告");        // 白+黄底
-EmberDebug.LogError(TAG, "错误");          // 白+红底（不受开关控制）
+EmberDebug.LogInit(TAG, "事件总线已初始化");
+EmberDebug.LogFlow(LogTags.Game, "开始读取进度");
+EmberDebug.LogData(LogTags.Game, "已读取进度");
+EmberDebug.LogState(LogTags.CoreStateMachine, "Main → Gameplay");
+EmberDebug.LogEvent(TAG, "GameStateChanged");
+EmberDebug.LogResource(LogTags.UIManager, "复用预加载页面");
+// 在 catch (Exception ex) 中调用 EmberDebug.LogException(TAG, ex);
 
-// 过滤
-EmberDebug.Disable(LogTags.Audio);          // 父标签关闭 → 所有子标签静默
-EmberDebug.Enable(LogTags.CoreEventBus);    // 只开子标签
-EmberDebug.GlobalOpen = false;              // 全关（Error 除外）
+EmberDebug.Disable(LogTags.EmberAudio);   // 同时过滤子标签
+EmberDebug.Enable(LogTags.AudioManager);  // 父标签仍关闭时子标签仍静默
+EmberDebug.GlobalOpen = false;            // Error 和 Exception 仍输出
+EmberDebug.ShowLogIcons = false;          // 仅隐藏控制台分类符号
 ```
+
+| 接口 | 符号 | 正文色 | 用途 |
+|---|---|---|---|
+| Log / LogInfo | ● | #DDDDDD | 常规诊断 |
+| LogInit | ▲ | #A7F57A | 初始化与注册 |
+| LogSuccess | ✔ | #50E3A4 | 操作成功 |
+| LogFlow | ▶ | #64B5FF | 流程推进 |
+| LogState | ⇄ | #56DCE8 | 状态切换 |
+| LogEvent | ⚡︎ | #BE95FF | 事件通知 |
+| LogData | ◆ | #E6B980 | 数据读写 |
+| LogResource | ▣ | #91BFFF | 资源加载与复用 |
+| LogCleanup | ▽ | #999999 | 局部释放 |
+| LogShutdown | ■ | #FC6BA7 | 框架退出 |
+| LogWarning | ⚠︎ | #FFD166 | 警告 |
+| LogError | ✖ | #FF6868 | 错误 |
+| LogException | ‼ | #FF4545 | 捕获的异常 |
+
+`EmberLogPresets.cs` 集中定义 `LogIcons` 和 `LogColors`。Console 按“符号 [模块标签] 正文”显示，符号和正文同色，标签独立着色，下一行灰色显示调用文件及行号。`Assets/Resources/EmberDebugConfig.asset` 全局设置中的“显示日志符号”（`showLogIcons`）默认开启。可传第三个参数 `UnityEngine.Object context` 定位对象。Warning 受过滤且保留警告级别，Error 和 Exception 使用 Unity Error，后者输出异常类型、消息和原堆栈。
 
 ### LogTags
 
@@ -1009,7 +1027,7 @@ public class MyLogUploader : IEmberLogUploader
 ```
 
 日志文件输出纯文本格式：`HH:mm:ss.fff [LEVEL] [TAG] message (at path:line)`。
-LEVEL 缩写：`I`/`N`/`V`/`C`/`S`/`W`/`E`（对应 Info/Init/Event/Cleanup/Shutdown/Warning/Error）。
+LEVEL 缩写：`I`/`N`/`V`/`C`/`S`/`W`/`E`（对应 Info/Init/Event/Cleanup/Shutdown/Warning/Error）。Success、Flow、State、Data、Resource 沿用 I，Exception 沿用 E。文件中不添加分类符号或颜色，源码位置另起一行。
 
 ### IEmberLogUploader
 

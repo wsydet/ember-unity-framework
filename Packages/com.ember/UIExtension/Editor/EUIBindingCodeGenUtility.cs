@@ -357,7 +357,7 @@ namespace Ember.UIExtension.Editor
                 if (refreshAssets)
                     AssetDatabase.Refresh();
 
-                EmberDebug.Log(TAG, $"代码生成完成：{binding.ClassName}");
+                EmberDebug.LogSuccess(TAG, $"代码生成完成：{binding.ClassName}");
                 return true;
             }
             catch (Exception exception)
@@ -390,7 +390,7 @@ namespace Ember.UIExtension.Editor
                 .GetField("bindings", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
                 ?.SetValue(binding, list.ToArray());
             EditorUtility.SetDirty(binding);
-            EmberDebug.Log(TAG, $"已标记 {list.Count} 个框架子组件条目（受保护：清除操作会保留）");
+            EmberDebug.LogSuccess(TAG, $"已标记 {list.Count} 个框架子组件条目（受保护：清除操作会保留）");
         }
 
         /// <summary>
@@ -466,7 +466,7 @@ namespace Ember.UIExtension.Editor
                     return false;
                 }
 
-                EmberDebug.Log(TAG, $"预制体已生成：{prefabPath}");
+                EmberDebug.LogSuccess(TAG, $"预制体已生成：{prefabPath}");
                 return true;
             }
             catch (Exception exception)
@@ -532,7 +532,7 @@ namespace {namespaceName}
 }}
 ";
                 File.WriteAllText(filePath, template, System.Text.Encoding.UTF8);
-                EmberDebug.Log(TAG, $"已生成自定义参数模板：{binding.ClassName}Settings.cs");
+                EmberDebug.LogSuccess(TAG, $"已生成自定义参数模板：{binding.ClassName}Settings.cs");
                 return true;
             }
             catch (Exception exception)
@@ -740,7 +740,7 @@ namespace {namespaceName}
             File.WriteAllText(fullPath, string.Join("\n", lines), new UTF8Encoding(false));
             if (refreshAssets)
                 AssetDatabase.Refresh();
-            EmberDebug.Log(TAG, $"已同步页面可选覆写：{Path.GetFileName(fullPath)}");
+            EmberDebug.LogSuccess(TAG, $"已同步页面可选覆写：{Path.GetFileName(fullPath)}");
         }
 
         /// <summary>同步单个可选覆写；返回源码是否发生变化。</summary>
@@ -1166,7 +1166,7 @@ namespace {namespaceName}
 
             lines.InsertRange(classCloseIndex, stubs);
             File.WriteAllText(fullPath, string.Join("\n", lines), System.Text.Encoding.UTF8);
-            EmberDebug.Log(TAG, $"已注入 OnCustomEnter/OnCustomExit 到 {Path.GetFileName(fullPath)}");
+            EmberDebug.LogSuccess(TAG, $"已注入 OnCustomEnter/OnCustomExit 到 {Path.GetFileName(fullPath)}");
         }
 
         /// <summary>从 .cs 文件中移除 OnCustomEnter 和 OnCustomExit 方法（含签名和整个方法体）。</summary>
@@ -1179,7 +1179,7 @@ namespace {namespaceName}
             lines = RemoveMethodBlock(lines, "OnCustomExit");
 
             File.WriteAllText(fullPath, string.Join("\n", lines), System.Text.Encoding.UTF8);
-            EmberDebug.Log(TAG, $"已移除 OnCustomEnter/OnCustomExit 从 {Path.GetFileName(fullPath)}");
+            EmberDebug.LogCleanup(TAG, $"已移除 OnCustomEnter/OnCustomExit 从 {Path.GetFileName(fullPath)}");
         }
 
         /// <summary>从行列表中移除指定方法名的完整方法块（签名行→闭合括号）。</summary>
@@ -1401,10 +1401,10 @@ namespace {namespaceName}
             EditorUtility.SetDirty(binding);
             if (existingSettings != null)
             {
-                EmberDebug.Log(TAG,
+                EmberDebug.LogSuccess(TAG,
                     $"已替换不匹配的自定义参数: {existingSettings.GetType().FullName} → {expectedFullName}");
             }
-            EmberDebug.Log(TAG, $"已创建自定义参数：{expectedFullName}");
+            EmberDebug.LogSuccess(TAG, $"已创建自定义参数：{expectedFullName}");
             return true;
         }
 
@@ -1482,7 +1482,7 @@ namespace {namespaceName}
             forceSo.ApplyModifiedPropertiesWithoutUndo();
             forceSo.Dispose();
 
-            EmberDebug.Log(TAG,
+            EmberDebug.LogSuccess(TAG,
                 $"自动收集完成，共 {list.Count} 个绑定（field check: {(binding.Bindings?.Length ?? 0)}）");
         }
 
@@ -1606,7 +1606,7 @@ namespace {namespaceName}
                 ?.SetValue(binding, kept.ToArray());
             Undo.RecordObject(binding, "清除并重新收集");
             EditorUtility.SetDirty(binding);
-            EmberDebug.Log(TAG, $"清除完成：保留 {kept.Count} 个框架子组件条目");
+            EmberDebug.LogCleanup(TAG, $"清除完成：保留 {kept.Count} 个框架子组件条目");
 
             // 重新收集
             HandleAutoCollectBindings(binding);
@@ -1631,7 +1631,7 @@ namespace {namespaceName}
                 ?.SetValue(binding, kept.ToArray());
             Undo.RecordObject(binding, "清除用户绑定");
             EditorUtility.SetDirty(binding);
-            EmberDebug.Log(TAG, $"清除完成：保留 {kept.Count} 个框架子组件条目");
+            EmberDebug.LogCleanup(TAG, $"清除完成：保留 {kept.Count} 个框架子组件条目");
         }
 
         private static void HandleCopyGeneratedPath(EUIBinding binding)
@@ -1639,7 +1639,7 @@ namespace {namespaceName}
             var path = HandleGetGeneratedPath(binding);
             if (string.IsNullOrEmpty(path) || path == "—") return;
             GUIUtility.systemCopyBuffer = path;
-            EmberDebug.Log(TAG, $"已复制路径：{path}");
+            EmberDebug.LogSuccess(TAG, $"已复制路径：{path}");
         }
 
         private static LogicImplementationData GetCurrentLogic(EUIBinding binding)

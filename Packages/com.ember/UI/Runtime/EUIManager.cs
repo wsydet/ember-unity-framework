@@ -412,7 +412,7 @@ namespace Ember.UI
                         {
                             if (!IsCurrentPreload(request)) return;
                             request.Ready = true;
-                            EmberDebug.LogInit(TAG, $"预加载完成: {prefabPath}");
+                            EmberDebug.LogResource(TAG, $"预加载完成: {prefabPath}");
                             CompletePreload(request, request.Page);
                         });
                     }
@@ -783,7 +783,7 @@ namespace Ember.UI
                 var page = TakePreloadedPage(pageDef.PrefabPath, out var provider);
                 if (page != null)
                 {
-                    EmberDebug.Log(TAG, $"复用预加载页面: {pageDef.PrefabPath}");
+                    EmberDebug.LogResource(TAG, $"复用预加载页面: {pageDef.PrefabPath}");
                     RouteAndOpenPage(presentation, page, req, provider);
                     return;
                 }
@@ -1070,7 +1070,7 @@ namespace Ember.UI
             var preloadedPage = TakePreloadedPage(request.PrefabPath, out _);
             if (preloadedPage != null)
             {
-                EmberDebug.Log(TAG, $"复用预加载背景页: {request.PrefabPath}");
+                EmberDebug.LogResource(TAG, $"复用预加载背景页: {request.PrefabPath}");
                 OpenBackgroundPage(request, pageDef, preloadedPage);
                 return;
             }
@@ -1143,7 +1143,7 @@ namespace Ember.UI
                 {
                     if (!IsCurrentBackgroundRequest(request)) return;
 
-                    EmberDebug.Log(TAG, $"背景已设置: {request.PrefabPath}");
+                    EmberDebug.LogState(TAG, $"背景已设置: {request.PrefabPath}");
                     CompleteBackgroundRequest(request);
                 });
             }

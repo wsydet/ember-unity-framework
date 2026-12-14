@@ -94,7 +94,7 @@ namespace Game.UI.Editor
             EnsureFolder(Path.GetDirectoryName(OUTPUT_PATH));
             File.WriteAllText(OUTPUT_PATH, report.ToString().Replace("\r\n", "\n"), new UTF8Encoding(false));
             EditorGUIUtility.systemCopyBuffer = csv.ToString();
-            EmberDebug.Log(TAG, "皮肤图片清单已写入 " + OUTPUT_PATH + "（项目图片 " + addressable + "，空图 " + empty +
+            EmberDebug.LogData(TAG, "皮肤图片清单已写入 " + OUTPUT_PATH + "（项目图片 " + addressable + "，空图 " + empty +
                 "，内置 " + builtin + "）；待填 CSV 行已复制到剪贴板，把 SKINID 换成皮肤标识即可。");
             AssetDatabase.Refresh();
             var asset = AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(OUTPUT_PATH);

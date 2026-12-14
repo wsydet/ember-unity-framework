@@ -68,7 +68,7 @@ namespace Ember.UIExtension.Editor
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
-            Ember.Basic.EmberDebug.Log(TAG, $"模板已保存至：{path}");
+            Ember.Basic.EmberDebug.LogSuccess(TAG, $"模板已保存至：{path}");
         }
 
         /// <summary>通过文件对话框选择模板并加载</summary>
@@ -95,7 +95,7 @@ namespace Ember.UIExtension.Editor
                 return;
 
             ApplyTemplate(binding, template);
-            Ember.Basic.EmberDebug.Log(TAG, $"已从模板 \"{template.name}\" 加载配置");
+            Ember.Basic.EmberDebug.LogSuccess(TAG, $"已从模板 \"{template.name}\" 加载配置");
         }
 
         /// <summary>复制当前 binding 配置到内存剪贴板</summary>
@@ -110,7 +110,7 @@ namespace Ember.UIExtension.Editor
             _savedTemplate.CopyFromUIBinding(binding);
             EUIBinding.HasCopiedTemplate = true;
 
-            Ember.Basic.EmberDebug.Log(TAG,
+            Ember.Basic.EmberDebug.LogSuccess(TAG,
                 $"已复制模板（{_savedTemplate.Bindings?.Length ?? 0} 个绑定）");
         }
 
@@ -135,7 +135,7 @@ namespace Ember.UIExtension.Editor
                 return;
 
             ApplyTemplate(binding, _savedTemplate);
-            Ember.Basic.EmberDebug.Log(TAG,
+            Ember.Basic.EmberDebug.LogSuccess(TAG,
                 $"已粘贴模板 \"{className}\"（{count} 个绑定）");
         }
 

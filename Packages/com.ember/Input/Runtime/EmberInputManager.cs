@@ -111,7 +111,7 @@ namespace Ember.Input
             {
                 target.Enable();
                 _currentMap = mapName;
-                EmberDebug.Log(TAG, $"Input map switched to: {mapName}");
+                EmberDebug.LogState(TAG, $"Input map switched to: {mapName}");
             }
             else
             {
@@ -214,7 +214,7 @@ namespace Ember.Input
                 return;
             }
 
-            EmberDebug.LogInit(TAG, "EmberInputManager basic init (awaiting InputActionAsset).");
+            EmberDebug.LogState(TAG, "EmberInputManager basic init (awaiting InputActionAsset).");
         }
 
         /// <summary>

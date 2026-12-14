@@ -91,7 +91,7 @@ namespace Ember.Basic.Editor
             }
             else
             {
-                EmberDebug.Log(TAG, $"{CONFIG_PATH} not found. Creating with default exclusions.");
+                EmberDebug.LogInit(TAG, $"{CONFIG_PATH} not found. Creating with default exclusions.");
                 _excludedFolders = new List<string>(DefaultExclusions);
                 SaveDefault(fullPath);
             }

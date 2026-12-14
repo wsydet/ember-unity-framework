@@ -78,7 +78,7 @@ namespace Ember.Core.Editor
                     : RestageTemplateSkillTarget(target, ownedStageRoot, i);
                 targets.Add(new TemplateTransactionTarget(staged, target.DestinationPath, target.Remove));
             }
-            if (backup != null) EmberDebug.LogInit(TAG, "模板技能已暂存；旧副本备份：" + backup);
+            if (backup != null) EmberDebug.LogData(TAG, "模板技能已暂存；旧副本备份：" + backup);
             // Preparation only copies backups; commit remains owned by the template transaction.
         }
 

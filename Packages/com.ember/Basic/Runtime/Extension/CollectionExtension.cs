@@ -106,7 +106,7 @@ namespace Ember.Basic
             }
             catch (Exception e)
             {
-                UnityEngine.Debug.LogError($"[Ember] ConvertTo failed: {src} → {typeof(T)}, {e.Message}");
+                EmberDebug.LogError(LogTags.EmberBasic, $"ConvertTo failed: {src} → {typeof(T)}, {e.Message}");
             }
 
             return default;

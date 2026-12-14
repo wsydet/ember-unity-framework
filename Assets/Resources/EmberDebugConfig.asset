@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: EmberDebugConfig
   m_EditorClassIdentifier: Ember.Basic.Runtime::Ember.Basic.EmberDebugConfigSO
   globalOpen: 1
+  showLogIcons: 1
   autoCollect: 1
   frameworkEntries:
   - enabled: 1

@@ -52,7 +52,7 @@ namespace Ember.Basic.Editor
             AssetDatabase.CreateAsset(config, AssetPath);
             AssetDatabase.SaveAssets();
 
-            EmberDebug.Log(TAG,
+            EmberDebug.LogSuccess(TAG,
                 $"EmberPerformanceConfig.asset 已自动创建于: {AssetPath}\n"
                 + "可在 Inspector 中编辑 GPU 型号阈值，无需改代码。");
         }

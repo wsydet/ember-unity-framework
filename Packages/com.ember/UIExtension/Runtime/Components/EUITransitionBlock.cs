@@ -747,7 +747,7 @@ namespace Ember.UIExtension
             }
 
             EnsureGrid();
-            EmberDebug.Log(TAG, $"初始化完成：{_gridSize.x}×{_gridSize.y} 网格（方块按需创建）");
+            EmberDebug.LogInit(TAG, $"初始化完成：{_gridSize.x}×{_gridSize.y} 网格（方块按需创建）");
         }
 
         /// <summary>
@@ -777,7 +777,7 @@ namespace Ember.UIExtension
             }
 
             if (removed > 0)
-                EmberDebug.Log(TAG, $"清理孤儿方块 {removed} 个");
+                EmberDebug.LogCleanup(TAG, $"清理孤儿方块 {removed} 个");
         }
 
         [PropertyOrder(91)]

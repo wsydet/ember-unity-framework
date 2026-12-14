@@ -43,14 +43,14 @@ namespace Ember.Core
         public sealed override void OnEnter(object args)
         {
             var context = args is SettingsContext ctx ? ctx : SettingsContext.Main;
-            EmberDebug.Log(TAG, $"SettingsState: opened (context={context}).");
+            EmberDebug.LogState(TAG, $"SettingsState: opened (context={context}).");
             OnSettingsEnter(args);
         }
 
         public sealed override void OnExit()
         {
             OnSettingsExit();
-            EmberDebug.Log(TAG, "SettingsState: closed.");
+            EmberDebug.LogState(TAG, "SettingsState: closed.");
         }
 
         #endregion

@@ -1,6 +1,6 @@
 {
     "name": "Ember.Basic.Editor.Tests",
-    "references": ["Ember.Basic.Editor"],
+    "references": ["Ember.Basic.Runtime", "Ember.Basic.Editor", "Unity.TextMeshPro", "UnityEngine.UI"],
     "includePlatforms": ["Editor"],
     "optionalUnityReferences": ["TestAssemblies"],
     "autoReferenced": false,

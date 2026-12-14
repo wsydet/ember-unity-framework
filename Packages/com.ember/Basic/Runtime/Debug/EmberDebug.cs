@@ -1,5 +1,4 @@
 ﻿using System.Collections.Generic;
-using System.IO;
 using System.Runtime.CompilerServices;
 using UnityEngine;
 
@@ -26,7 +25,7 @@ namespace Ember.Basic
     /// // 过滤
     /// EmberDebug.Disable(TAG);
     /// EmberDebug.Enable(TAG);
-    /// EmberDebug.SetGlobalOpen(false);  // 全关
+    /// EmberDebug.GlobalOpen = false;  // 全关
     /// </code>
     /// </summary>
     [System.Diagnostics.DebuggerStepThrough]
@@ -38,6 +37,7 @@ namespace Ember.Basic
         private static EmberDebugConfigSO _config;
         private static bool _globalOpen = true;
         private static bool _loaded;
+        private static bool _showLogIcons = true;
 
         private class ClassEntry
         {
@@ -114,6 +114,17 @@ namespace Ember.Basic
             {
                 _globalOpen = value;
                 if (_config != null) _config.globalOpen = value;
+            }
+        }
+
+        /// <summary>仅控制 Console 的类别符号，默认开启。</summary>
+        public static bool ShowLogIcons
+        {
+            get => _config != null ? _config.showLogIcons : _showLogIcons;
+            set
+            {
+                _showLogIcons = value;
+                if (_config != null) _config.showLogIcons = value;
             }
         }
 
@@ -194,166 +205,159 @@ namespace Ember.Basic
             return true; // 都没有 → 默认允许
         }
 
-        // ======== Info（白色） ========
-
-        [HideInCallstack]
+        /// <summary>常规诊断。</summary>
+        [HasGC, HideInCallstack]
         public static void Log(string tag, string message,
-            [CallerFilePath] string filePath = "",
-            [CallerLineNumber] int lineNumber = 0)
-        {
-            if (!CanLog(tag)) return;
-            Debug.Log(FormatMsg(tag, message, LogColors.Info, filePath, lineNumber));
-            EmberFileLog.Enqueue(FormatMsgPlain(tag, message, "I", filePath, lineNumber));
-        }
+            [CallerFilePath] string filePath = "", [CallerLineNumber] int lineNumber = 0)
+            => Write(tag, message, null, filePath, lineNumber, LogColors.Info, LogIcons.Info, "I");
 
-        [HideInCallstack]
+        [HasGC, HideInCallstack]
         public static void Log(string tag, string message, Object context,
-            [CallerFilePath] string filePath = "",
-            [CallerLineNumber] int lineNumber = 0)
-        {
-            if (!CanLog(tag)) return;
-            Debug.Log(FormatMsg(tag, message, LogColors.Info, filePath, lineNumber), context);
-            EmberFileLog.Enqueue(FormatMsgPlain(tag, message, "I", filePath, lineNumber));
-        }
+            [CallerFilePath] string filePath = "", [CallerLineNumber] int lineNumber = 0)
+            => Write(tag, message, context, filePath, lineNumber, LogColors.Info, LogIcons.Info, "I");
 
-        // ======== Init（绿色） ========
+        /// <summary>常规诊断。</summary>
+        [HasGC, HideInCallstack]
+        public static void LogInfo(string tag, string message,
+            [CallerFilePath] string filePath = "", [CallerLineNumber] int lineNumber = 0)
+            => Write(tag, message, null, filePath, lineNumber, LogColors.Info, LogIcons.Info, "I");
 
-        [HideInCallstack]
+        [HasGC, HideInCallstack]
+        public static void LogInfo(string tag, string message, Object context,
+            [CallerFilePath] string filePath = "", [CallerLineNumber] int lineNumber = 0)
+            => Write(tag, message, context, filePath, lineNumber, LogColors.Info, LogIcons.Info, "I");
+
+        /// <summary>初始化与注册。</summary>
+        [HasGC, HideInCallstack]
         public static void LogInit(string tag, string message,
-            [CallerFilePath] string filePath = "",
-            [CallerLineNumber] int lineNumber = 0)
-        {
-            if (!CanLog(tag)) return;
-            Debug.Log(FormatMsg(tag, message, LogColors.Init, filePath, lineNumber));
-            EmberFileLog.Enqueue(FormatMsgPlain(tag, message, "N", filePath, lineNumber));
-        }
+            [CallerFilePath] string filePath = "", [CallerLineNumber] int lineNumber = 0)
+            => Write(tag, message, null, filePath, lineNumber, LogColors.Init, LogIcons.Init, "N");
 
-        [HideInCallstack]
+        [HasGC, HideInCallstack]
         public static void LogInit(string tag, string message, Object context,
-            [CallerFilePath] string filePath = "",
-            [CallerLineNumber] int lineNumber = 0)
-        {
-            if (!CanLog(tag)) return;
-            Debug.Log(FormatMsg(tag, message, LogColors.Init, filePath, lineNumber), context);
-            EmberFileLog.Enqueue(FormatMsgPlain(tag, message, "N", filePath, lineNumber));
-        }
+            [CallerFilePath] string filePath = "", [CallerLineNumber] int lineNumber = 0)
+            => Write(tag, message, context, filePath, lineNumber, LogColors.Init, LogIcons.Init, "N");
 
-        // ======== Event（紫色） ========
+        /// <summary>操作成功。</summary>
+        [HasGC, HideInCallstack]
+        public static void LogSuccess(string tag, string message,
+            [CallerFilePath] string filePath = "", [CallerLineNumber] int lineNumber = 0)
+            => Write(tag, message, null, filePath, lineNumber, LogColors.Success, LogIcons.Success, "I");
 
-        [HideInCallstack]
+        [HasGC, HideInCallstack]
+        public static void LogSuccess(string tag, string message, Object context,
+            [CallerFilePath] string filePath = "", [CallerLineNumber] int lineNumber = 0)
+            => Write(tag, message, context, filePath, lineNumber, LogColors.Success, LogIcons.Success, "I");
+
+        /// <summary>流程推进。</summary>
+        [HasGC, HideInCallstack]
+        public static void LogFlow(string tag, string message,
+            [CallerFilePath] string filePath = "", [CallerLineNumber] int lineNumber = 0)
+            => Write(tag, message, null, filePath, lineNumber, LogColors.Flow, LogIcons.Flow, "I");
+
+        [HasGC, HideInCallstack]
+        public static void LogFlow(string tag, string message, Object context,
+            [CallerFilePath] string filePath = "", [CallerLineNumber] int lineNumber = 0)
+            => Write(tag, message, context, filePath, lineNumber, LogColors.Flow, LogIcons.Flow, "I");
+
+        /// <summary>状态切换。</summary>
+        [HasGC, HideInCallstack]
+        public static void LogState(string tag, string message,
+            [CallerFilePath] string filePath = "", [CallerLineNumber] int lineNumber = 0)
+            => Write(tag, message, null, filePath, lineNumber, LogColors.State, LogIcons.State, "I");
+
+        [HasGC, HideInCallstack]
+        public static void LogState(string tag, string message, Object context,
+            [CallerFilePath] string filePath = "", [CallerLineNumber] int lineNumber = 0)
+            => Write(tag, message, context, filePath, lineNumber, LogColors.State, LogIcons.State, "I");
+
+        /// <summary>事件通知。</summary>
+        [HasGC, HideInCallstack]
         public static void LogEvent(string tag, string message,
-            [CallerFilePath] string filePath = "",
-            [CallerLineNumber] int lineNumber = 0)
-        {
-            if (!CanLog(tag)) return;
-            Debug.Log(FormatMsg(tag, message, LogColors.Event, filePath, lineNumber));
-            EmberFileLog.Enqueue(FormatMsgPlain(tag, message, "V", filePath, lineNumber));
-        }
+            [CallerFilePath] string filePath = "", [CallerLineNumber] int lineNumber = 0)
+            => Write(tag, message, null, filePath, lineNumber, LogColors.Event, LogIcons.Event, "V");
 
-        [HideInCallstack]
+        [HasGC, HideInCallstack]
         public static void LogEvent(string tag, string message, Object context,
-            [CallerFilePath] string filePath = "",
-            [CallerLineNumber] int lineNumber = 0)
-        {
-            if (!CanLog(tag)) return;
-            Debug.Log(FormatMsg(tag, message, LogColors.Event, filePath, lineNumber), context);
-            EmberFileLog.Enqueue(FormatMsgPlain(tag, message, "V", filePath, lineNumber));
-        }
+            [CallerFilePath] string filePath = "", [CallerLineNumber] int lineNumber = 0)
+            => Write(tag, message, context, filePath, lineNumber, LogColors.Event, LogIcons.Event, "V");
 
-        // ======== Cleanup（灰色） ========
+        /// <summary>数据读写。</summary>
+        [HasGC, HideInCallstack]
+        public static void LogData(string tag, string message,
+            [CallerFilePath] string filePath = "", [CallerLineNumber] int lineNumber = 0)
+            => Write(tag, message, null, filePath, lineNumber, LogColors.Data, LogIcons.Data, "I");
 
-        [HideInCallstack]
+        [HasGC, HideInCallstack]
+        public static void LogData(string tag, string message, Object context,
+            [CallerFilePath] string filePath = "", [CallerLineNumber] int lineNumber = 0)
+            => Write(tag, message, context, filePath, lineNumber, LogColors.Data, LogIcons.Data, "I");
+
+        /// <summary>资源加载与复用。</summary>
+        [HasGC, HideInCallstack]
+        public static void LogResource(string tag, string message,
+            [CallerFilePath] string filePath = "", [CallerLineNumber] int lineNumber = 0)
+            => Write(tag, message, null, filePath, lineNumber, LogColors.Resource, LogIcons.Resource, "I");
+
+        [HasGC, HideInCallstack]
+        public static void LogResource(string tag, string message, Object context,
+            [CallerFilePath] string filePath = "", [CallerLineNumber] int lineNumber = 0)
+            => Write(tag, message, context, filePath, lineNumber, LogColors.Resource, LogIcons.Resource, "I");
+
+        /// <summary>局部释放。</summary>
+        [HasGC, HideInCallstack]
         public static void LogCleanup(string tag, string message,
-            [CallerFilePath] string filePath = "",
-            [CallerLineNumber] int lineNumber = 0)
-        {
-            if (!CanLog(tag)) return;
-            Debug.Log(FormatMsg(tag, message, LogColors.Cleanup, filePath, lineNumber));
-            EmberFileLog.Enqueue(FormatMsgPlain(tag, message, "C", filePath, lineNumber));
-        }
+            [CallerFilePath] string filePath = "", [CallerLineNumber] int lineNumber = 0)
+            => Write(tag, message, null, filePath, lineNumber, LogColors.Cleanup, LogIcons.Cleanup, "C");
 
-        [HideInCallstack]
+        [HasGC, HideInCallstack]
         public static void LogCleanup(string tag, string message, Object context,
-            [CallerFilePath] string filePath = "",
-            [CallerLineNumber] int lineNumber = 0)
-        {
-            if (!CanLog(tag)) return;
-            Debug.Log(FormatMsg(tag, message, LogColors.Cleanup, filePath, lineNumber), context);
-            EmberFileLog.Enqueue(FormatMsgPlain(tag, message, "C", filePath, lineNumber));
-        }
+            [CallerFilePath] string filePath = "", [CallerLineNumber] int lineNumber = 0)
+            => Write(tag, message, context, filePath, lineNumber, LogColors.Cleanup, LogIcons.Cleanup, "C");
 
-        // ======== Shutdown（淡紫色） ========
-
-        [HideInCallstack]
+        /// <summary>框架退出。</summary>
+        [HasGC, HideInCallstack]
         public static void LogShutdown(string tag, string message,
-            [CallerFilePath] string filePath = "",
-            [CallerLineNumber] int lineNumber = 0)
-        {
-            if (!CanLog(tag)) return;
-            Debug.Log(FormatMsg(tag, message, LogColors.Shutdown, filePath, lineNumber));
-            EmberFileLog.Enqueue(FormatMsgPlain(tag, message, "S", filePath, lineNumber));
-        }
+            [CallerFilePath] string filePath = "", [CallerLineNumber] int lineNumber = 0)
+            => Write(tag, message, null, filePath, lineNumber, LogColors.Shutdown, LogIcons.Shutdown, "S");
 
-        [HideInCallstack]
+        [HasGC, HideInCallstack]
         public static void LogShutdown(string tag, string message, Object context,
-            [CallerFilePath] string filePath = "",
-            [CallerLineNumber] int lineNumber = 0)
-        {
-            if (!CanLog(tag)) return;
-            Debug.Log(FormatMsg(tag, message, LogColors.Shutdown, filePath, lineNumber), context);
-            EmberFileLog.Enqueue(FormatMsgPlain(tag, message, "S", filePath, lineNumber));
-        }
+            [CallerFilePath] string filePath = "", [CallerLineNumber] int lineNumber = 0)
+            => Write(tag, message, context, filePath, lineNumber, LogColors.Shutdown, LogIcons.Shutdown, "S");
 
-        // ======== Warning（橙色） ========
-
-        [HideInCallstack]
+        /// <summary>警告。</summary>
+        [HasGC, HideInCallstack]
         public static void LogWarning(string tag, string message,
-            [CallerFilePath] string filePath = "",
-            [CallerLineNumber] int lineNumber = 0)
-        {
-            if (!GlobalOpen || !IsEnabled(tag)) return;
-            Debug.LogWarning(FormatMsg(tag, message, LogColors.Warning, filePath, lineNumber));
-            EmberFileLog.Enqueue(FormatMsgPlain(tag, message, "W", filePath, lineNumber));
-        }
+            [CallerFilePath] string filePath = "", [CallerLineNumber] int lineNumber = 0)
+            => Write(tag, message, null, filePath, lineNumber, LogColors.Warning, LogIcons.Warning, "W");
 
-        [HideInCallstack]
+        [HasGC, HideInCallstack]
         public static void LogWarning(string tag, string message, Object context,
-            [CallerFilePath] string filePath = "",
-            [CallerLineNumber] int lineNumber = 0)
-        {
-            if (!GlobalOpen || !IsEnabled(tag)) return;
-            Debug.LogWarning(FormatMsg(tag, message, LogColors.Warning, filePath, lineNumber), context);
-            EmberFileLog.Enqueue(FormatMsgPlain(tag, message, "W", filePath, lineNumber));
-        }
+            [CallerFilePath] string filePath = "", [CallerLineNumber] int lineNumber = 0)
+            => Write(tag, message, context, filePath, lineNumber, LogColors.Warning, LogIcons.Warning, "W");
 
-        // ======== Error（红色） ========
-
-        [HideInCallstack]
+        /// <summary>错误。</summary>
+        [HasGC, HideInCallstack]
         public static void LogError(string tag, string message,
-            [CallerFilePath] string filePath = "",
-            [CallerLineNumber] int lineNumber = 0)
-        {
-            Debug.LogError(FormatMsg(tag, message, LogColors.Error, filePath, lineNumber));
-            EmberFileLog.Enqueue(FormatMsgPlain(tag, message, "E", filePath, lineNumber));
-        }
+            [CallerFilePath] string filePath = "", [CallerLineNumber] int lineNumber = 0)
+            => Write(tag, message, null, filePath, lineNumber, LogColors.Error, LogIcons.Error, "E");
 
-        [HideInCallstack]
+        [HasGC, HideInCallstack]
         public static void LogError(string tag, string message, Object context,
-            [CallerFilePath] string filePath = "",
-            [CallerLineNumber] int lineNumber = 0)
-        {
-            Debug.LogError(FormatMsg(tag, message, LogColors.Error, filePath, lineNumber), context);
-            EmberFileLog.Enqueue(FormatMsgPlain(tag, message, "E", filePath, lineNumber));
-        }
+            [CallerFilePath] string filePath = "", [CallerLineNumber] int lineNumber = 0)
+            => Write(tag, message, context, filePath, lineNumber, LogColors.Error, LogIcons.Error, "E");
 
-        [HideInCallstack]
+        /// <summary>捕获的异常。</summary>
+        [HasGC, HideInCallstack]
         public static void LogException(string tag, System.Exception ex,
-            [CallerFilePath] string filePath = "",
-            [CallerLineNumber] int lineNumber = 0)
-        {
-            Debug.LogError(FormatMsg(tag, ex.Message, LogColors.Error, filePath, lineNumber));
-            EmberFileLog.Enqueue(FormatMsgPlain(tag, ex.Message, "E", filePath, lineNumber));
-        }
+            [CallerFilePath] string filePath = "", [CallerLineNumber] int lineNumber = 0)
+            => Write(tag, ex.ToString(), null, filePath, lineNumber, LogColors.Exception, LogIcons.Exception, "E");
+
+        [HasGC, HideInCallstack]
+        public static void LogException<T>(string tag, System.Exception ex, T context,
+            [CallerFilePath] string filePath = "", [CallerLineNumber] int lineNumber = 0) where T : Object
+            => Write(tag, ex.ToString(), context, filePath, lineNumber, LogColors.Exception, LogIcons.Exception, "E");
 
         #endregion
 
@@ -361,15 +365,25 @@ namespace Ember.Basic
 
         #region 内部方法
 
-        private static bool CanLog(string tag)
+        [HideInCallstack]
+        private static void Write(string tag, string message, Object context, string filePath, int lineNumber,
+            string color, string icon, string level)
         {
-            // 直接从 SO 读取（反映 Inspector 实时修改），SO 不可用时回退缓存
-            bool global = _config != null ? _config.globalOpen : _globalOpen;
-            if (!global) return false;
-            return IsEnabled(tag);
+            if (level != "E" && (!GlobalOpen || !IsEnabled(tag))) return;
+
+            string text = FormatMsg(tag, message, color, icon, filePath, lineNumber);
+            switch (level)
+            {
+                case "E": Debug.LogError(text, context); break;
+                case "W": Debug.LogWarning(text, context); break;
+                default: Debug.Log(text, context); break;
+            }
+
+            if (EmberFileLog.IsRunning)
+                EmberFileLog.Enqueue(FormatMsgPlain(tag, message, level, filePath, lineNumber));
         }
 
-        private static string FormatMsg(string tag, string message, string msgColor,
+        private static string FormatMsg(string tag, string message, string msgColor, string icon,
             string filePath, int lineNumber)
         {
             // 预定义标签动态计算颜色（子标签继承父标签，代码修改实时生效）
@@ -377,7 +391,8 @@ namespace Ember.Basic
             Color tagColor = LogTagColors.GetColor(tag) ?? GetOrCreate(tag).Color;
             string tagHex = ColorUtility.ToHtmlStringRGB(tagColor);
 
-            return $"<color=#{tagHex}><b>[{tag}]</b></color> <color={msgColor}>{message}</color>\n"
+            string prefix = ShowLogIcons ? $"<color={msgColor}>{icon}</color> " : string.Empty;
+            return $"{prefix}<color=#{tagHex}><b>[{tag}]</b></color> <color={msgColor}>{message}</color>\n"
                  + $"<color={LogColors.FileInfo}><i>(at {filePath}:{lineNumber})</i></color>";
         }
 

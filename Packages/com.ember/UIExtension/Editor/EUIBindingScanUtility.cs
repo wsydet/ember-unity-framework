@@ -52,7 +52,7 @@ namespace Ember.UIExtension.Editor
             if (unbound.Count == 0)
             {
                 EUIBinding.ScanUnboundResult = null;
-                EmberDebug.Log(TAG, "扫描完成：所有子组件已绑定 ✓");
+                EmberDebug.LogSuccess(TAG, "扫描完成：所有子组件已绑定");
                 EditorUtility.DisplayDialog("扫描子组件",
                     "所有子组件都已绑定，未发现遗漏。", "确定");
                 return;

@@ -4,6 +4,10 @@
 
 新项目、较大功能和跨对话接续先读[公共工作流规范](Packages/com.ember/Documentation~/maintenance/ai-workflow.md)。调用 `ember-dev-workflow` 并说明需求后，先按工程量推荐完整模式（主对话调度隔离子智能体分阶段）或简化模式（当前对话完成），由用户选择；已有指定或接续任务沿用。完整模式由主对话统一派发阶段子智能体、收取结果和安排返工；简化模式在当前对话实施并自检。验收地点独立于模式，消费端待验收时保留任务与证据；满足所选验收条件后由主对话归档清理。未调用技能的普通小修复和连续调试可简化，已有授权不重复审批。
 
+## 日志编写
+
+新增或修改运行时、编辑器日志时，按[日志编写规范](Packages/com.ember/Documentation~/maintenance/coding-conventions.md#日志编写规范)选择 `EmberDebug` 接口。评审时核对标签来源、分类、关键上下文和重复输出。
+
 ## 项目测试与 Unity MCP（强制）
 
 理解简化用语时先读[通用术语字典](Packages/com.ember/Documentation~/maintenance/glossary.md)，再按真实活动模板读取 `Assets/Game/Documentation/<template-id>/glossary.md`（若存在）。代码修改完成后必须主动通过 Unity MCP 请求重编译并确认本轮编译/域重载完成；详情见下方公共规则。

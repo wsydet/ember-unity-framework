@@ -120,7 +120,7 @@ namespace Ember.Basic.Editor
                         "All code standards checks passed.\n\nChecks:\n  • Debug.Log* → EmberDebug\n  • GameObject.Find → EmberServiceLocator\n  • FindObjectOfType → EmberServiceLocator",
                         "代码规范校验通过，未发现违规。\n\n检查项：\n  • Debug.Log* → EmberDebug\n  • GameObject.Find → EmberServiceLocator\n  • FindObjectOfType → EmberServiceLocator"),
                     "OK");
-                EmberDebug.Log(TAG, EditorToolUtility.L10n(lang,
+                EmberDebug.LogSuccess(TAG, EditorToolUtility.L10n(lang,
                     "Code standards validation passed — 0 violations.",
                     "代码规范校验通过，0 处违规。"));
             }

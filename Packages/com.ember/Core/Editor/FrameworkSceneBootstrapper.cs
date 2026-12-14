@@ -81,7 +81,7 @@ namespace Ember.Core.Editor
             }
             var joined = string.Join("|", others);
             SessionState.SetString(SavedScenesKey, joined);
-            EmberDebug.Log(TAG, $"进入 Play Mode：已保存 {others.Count} 个场景并关闭。");
+            EmberDebug.LogFlow(TAG, $"进入 Play Mode：已保存 {others.Count} 个场景并关闭。");
         }
 
         private static void RestoreScenes()
@@ -99,7 +99,7 @@ namespace Ember.Core.Editor
                     if (System.IO.File.Exists(path))
                         EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
                 }
-                EmberDebug.Log(TAG, $"退出 Play Mode：已恢复 {paths.Length} 个场景。");
+                EmberDebug.LogFlow(TAG, $"退出 Play Mode：已恢复 {paths.Length} 个场景。");
             };
         }
 
@@ -192,7 +192,7 @@ namespace Ember.Core.Editor
                 return;
 
             EditorBuildSettings.globalScenes = result.ToArray();
-            EmberDebug.LogInit(TAG, $"Build Settings synced: {result.Count} scene(s) from {ScenesFolder}");
+            EmberDebug.LogSuccess(TAG, $"Build Settings synced: {result.Count} scene(s) from {ScenesFolder}");
         }
 
         private static bool ScenesEqual(EditorBuildSettingsScene[] a, List<EditorBuildSettingsScene> b)

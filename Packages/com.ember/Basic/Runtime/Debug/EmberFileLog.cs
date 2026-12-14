@@ -319,7 +319,7 @@ namespace Ember.Basic
             }
             else
             {
-                EmberDebug.LogEvent(LOG_TAG, $"Rotated to: {Path.GetFileName(_currentFilePath)}");
+                EmberDebug.LogData(LOG_TAG, $"Rotated to: {Path.GetFileName(_currentFilePath)}");
             }
         }
 

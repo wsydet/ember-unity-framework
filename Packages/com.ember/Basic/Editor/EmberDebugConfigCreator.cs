@@ -14,6 +14,8 @@ namespace Ember.Basic.Editor
         static EmberDebugConfigCreator()
         {
             EditorApplication.delayCall += EnsureConfigExists;
+            // 预定义标签无需创建缓存条目，也要应用编辑器的过滤与符号设置。
+            EditorApplication.delayCall += EmberDebug.LoadConfig;
         }
 
         private static void EnsureConfigExists()
@@ -37,7 +39,7 @@ namespace Ember.Basic.Editor
             AssetDatabase.CreateAsset(config, Path);
             AssetDatabase.SaveAssets();
 
-            EmberDebug.Log(TAG, $"EmberDebugConfig.asset auto-created at: {Path} " +
+            EmberDebug.LogSuccess(TAG, $"EmberDebugConfig.asset auto-created at: {Path} " +
                 $"({config.frameworkEntries.Count} framework tags pre-populated).");
     
         }

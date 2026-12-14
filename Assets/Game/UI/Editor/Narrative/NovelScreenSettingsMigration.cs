@@ -79,7 +79,7 @@ namespace Game.UI.Editor
                 if (!EUIBindingCodeGenUtility.TryRegenerateCode(savedBinding, out string error)) throw new InvalidOperationException(error);
                 AssetDatabase.SaveAssetIfDirty(savedBinding);
                 AssetDatabase.Refresh();
-                EmberDebug.Log("Narrative.E2", "震动/闪光偏好已通过 EUI 开发中心 API 更新。仍需完成 Unity 编译和画面验收。");
+                EmberDebug.LogSuccess("Narrative.E2", "震动/闪光偏好已通过 EUI 开发中心 API 更新。仍需完成 Unity 编译和画面验收。");
             }
             catch (Exception ex) { EmberDebug.LogError("Narrative.E2", "设置升级未完成，请在 EUI 开发中心检查：" + ex); }
             finally { if (root) PrefabUtility.UnloadPrefabContents(root); }
