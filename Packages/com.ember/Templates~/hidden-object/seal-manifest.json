@@ -1,15 +1,15 @@
 {
     "formatVersion": 1,
     "templateId": "hidden-object",
-    "templateVersion": "0.2.3",
+    "templateVersion": "0.3.0",
     "frameworkVersion": "0.34.0",
     "hashVersion": 1,
-    "treeHash": "51216270a046e4c731ae8ab3e2acaa4f",
+    "treeHash": "46a7bdf44bf6966b85acd18b628c0e14",
     "source": {
-        "packageVersion": "0.34.3",
-        "packageContentHash": "51216270a046e4c731ae8ab3e2acaa4f"
+        "packageVersion": "0.34.4",
+        "packageContentHash": "46a7bdf44bf6966b85acd18b628c0e14"
     },
-    "createdAt": "2026-12-14T23:38:38.3799352Z",
+    "createdAt": "2026-12-15T01:06:54.8401290Z",
     "directories": [
         "Ember",
         "Ember/Editor",
@@ -604,9 +604,9 @@
         },
         {
             "path": "Game/Documentation/hidden-object/rules-generation.md",
-            "hash": "b149d0dda92a8d823fb815b755a9fd7c",
+            "hash": "f6901e3d558cb3e1f9cb5d6b5e9c8eb4",
             "guid": "3d333a841809e0c47967278d6b8a4509",
-            "size": 9741
+            "size": 10249
         },
         {
             "path": "Game/Documentation/hidden-object/rules-generation.md.meta",
@@ -1204,9 +1204,9 @@
         },
         {
             "path": "Game/Module/HiddenObject/Editor/HiddenObjectAuthoringWindow.Distribution.cs",
-            "hash": "32921edaba98fac85d3a7a6079e3d6cb",
+            "hash": "720b8e9cd3977787744ac92884e919c3",
             "guid": "c06cb01d1bb6e694ea58ed4b13062ea3",
-            "size": 21313
+            "size": 21316
         },
         {
             "path": "Game/Module/HiddenObject/Editor/HiddenObjectAuthoringWindow.Distribution.cs.meta",
@@ -1323,6 +1323,18 @@
             "size": 59
         },
         {
+            "path": "Game/Module/HiddenObject/Editor/HiddenObjectBoundaryTracer.cs",
+            "hash": "a62e7756f7ddb443d9c8a45f037beb4c",
+            "guid": "ff7d40fd3da407a4a9f5d895d8d04682",
+            "size": 6382
+        },
+        {
+            "path": "Game/Module/HiddenObject/Editor/HiddenObjectBoundaryTracer.cs.meta",
+            "hash": "eb3ba241580a9514fbfecb82878b4869",
+            "guid": "ff7d40fd3da407a4a9f5d895d8d04682",
+            "size": 59
+        },
+        {
             "path": "Game/Module/HiddenObject/Editor/HiddenObjectDistributionMigration.cs",
             "hash": "5f9ff9c7a1d620328d1d3730c86d3443",
             "guid": "2c38de77804f1fb46803926357349adb",
@@ -1348,9 +1360,9 @@
         },
         {
             "path": "Game/Module/HiddenObject/Editor/HiddenObjectOutlineBaker.cs",
-            "hash": "1088b3347df6d3bea8014a3143840a3f",
+            "hash": "843fa2f45f5f6d8dc7556179ea0215f7",
             "guid": "b3fb4893934ee884281a64a622e01b09",
-            "size": 13990
+            "size": 13801
         },
         {
             "path": "Game/Module/HiddenObject/Editor/HiddenObjectOutlineBaker.cs.meta",
@@ -2530,9 +2542,9 @@
         },
         {
             "path": "Game/Module/HiddenObject/Tests/ExternalBake/ExternalBakeTests.cs",
-            "hash": "f9216e7702ae49170f7ce2481b6a7fe4",
+            "hash": "449356d678b81101518bc2a10b57c802",
             "guid": "649495f5c228a8e4591024d1a25569df",
-            "size": 16298
+            "size": 16301
         },
         {
             "path": "Game/Module/HiddenObject/Tests/ExternalBake/ExternalBakeTests.cs.meta",
@@ -2598,6 +2610,18 @@
             "path": "Game/Module/HiddenObject/Tests/HiddenObjectAuthoringTests.cs.meta",
             "hash": "679b00b094c327dbe961793a5077f92d",
             "guid": "ed15b4353e617a14ba85ebb4ec9c9e76",
+            "size": 59
+        },
+        {
+            "path": "Game/Module/HiddenObject/Tests/HiddenObjectBoundaryTests.cs",
+            "hash": "08aca6affc489fa19a73b8cefa608ed5",
+            "guid": "8d6b1a4c02c840044a0d3bf4785e04da",
+            "size": 9154
+        },
+        {
+            "path": "Game/Module/HiddenObject/Tests/HiddenObjectBoundaryTests.cs.meta",
+            "hash": "d7f0c5da85d2df2896c7ee2e6dedbcf3",
+            "guid": "8d6b1a4c02c840044a0d3bf4785e04da",
             "size": 59
         },
         {

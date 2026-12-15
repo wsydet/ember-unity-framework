@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -31,6 +31,7 @@ namespace Game.HiddenObject.Editor
         private static Vector2[] Simplify(List<Vector2> points,double tolerance,ref int work,ref int vertices)
         {
             vertices+=2;
+            if(vertices>512)return null;
             var closed=new List<Vector2>(points);closed.Add(points[0]);
             int split=1;float far=0;for(int i=1;i<points.Count;i++){float d=(points[i]-points[0]).sqrMagnitude;if(d>far){far=d;split=i;}}
             var keep=new bool[closed.Count];keep[0]=keep[split]=keep[closed.Count-1]=true;
@@ -42,45 +43,47 @@ namespace Game.HiddenObject.Editor
                 if(work<0)throw new InvalidOperationException("简化比较超过8000000次");
                 for(int i=segment.a+1;i<segment.b;i++){double d=SegmentDistance(closed[i],closed[segment.a],closed[segment.b]);if(d>distance){best=i;distance=d;}}
                 if(best>=0){
-                    if(++vertices>512)throw new InvalidOperationException("外环顶点超过512");
+                    if(++vertices>512)return null;
                     keep[best]=true;stack.Push((segment.a,best));stack.Push((best,segment.b));}
             }
             return Enumerable.Range(0,points.Count).Where(i=>keep[i]).Select(i=>points[i]).ToArray();
         }
         private static List<Vector2[]> Trace(bool[] occupied,int width,int height,Vector2 origin,Vector2 step,double tolerance)
         {
-            int count=0,work=8000000,vertices=0;
-            var edges=new SortedDictionary<int,List<int>>();
-            bool At(int x,int y)=>x>=0&&y>=0&&x<width&&y<height&&occupied[y*width+x];
-            int Key(int x,int y)=>y*(width+1)+x;
-            void Edge(int ax,int ay,int bx,int by){
-                if(++count>65536)throw new InvalidOperationException("边界边数超过65536");
-                int k=Key(ax,ay);if(!edges.TryGetValue(k,out var list))edges[k]=list=new List<int>();list.Add(Key(bx,by));}
-            for(int y=0;y<height;y++)for(int x=0;x<width;x++)if(At(x,y))
-            {if(!At(x,y-1))Edge(x,y,x+1,y);if(!At(x+1,y))Edge(x+1,y,x+1,y+1);if(!At(x,y+1))Edge(x+1,y+1,x,y+1);if(!At(x-1,y))Edge(x,y+1,x,y);}
-            var paths=new List<Vector2[]>();int budget=4*width*height;
-            while(edges.Count>0)
+            var rings = HiddenObjectBoundaryTracer.Trace(occupied, width, height);
+            int stride = width + 1, work = 8000000;
+            var attempts = new List<string>();
+            // 先沿用原起点。仅顶点超限时尝试最右、最高起点，所有候选共用比较预算。
+            for (int candidate = 0; candidate < 3; candidate++)
             {
-                int start=edges.First().Key,current=start;
-                var path=new List<Vector2>();
-                long twiceArea=0;
-                do
+                int vertices = 0;
+                var paths = new List<Vector2[]>();
+                foreach (var ring in rings)
                 {
-                    if(--budget<0||!edges.TryGetValue(current,out var next)||next.Count!=1)throw new InvalidOperationException("GeometryComplexityExceeded: 对角接触或不闭合边界");
-                    int x=current%(width+1),y=current/(width+1),following=next[0];
-                    twiceArea+=(long)x*(following/(width+1))-(long)y*(following%(width+1));
-                    path.Add(origin+Vector2.Scale(new Vector2(x-3,y-3),step));
-                    edges.Remove(current);
-                    current=following;
-                }while(current!=start);
-                if(twiceArea>0) // clockwise holes are conservatively filled
-                {
-                    if(paths.Count==16)throw new InvalidOperationException("外环达到17，限制16");
-                    paths.Add(Simplify(path,tolerance,ref work,ref vertices));
-                    if(vertices>512)throw new InvalidOperationException("外环顶点超过512");
+                    int start = 0;
+                    if (candidate != 0)
+                    {
+                        int Axis(int key) => candidate == 1 ? key % stride : key / stride;
+                        for (int i = 1; i < ring.Length; i++)
+                        {
+                            int d = Axis(ring[i]) - Axis(ring[start]);
+                            if (d > 0 || d == 0 && ring[i] < ring[start]) start = i;
+                        }
+                    }
+                    var points = new List<Vector2>(ring.Length);
+                    for (int i = 0; i < ring.Length; i++)
+                    {
+                        int key = ring[(start + i) % ring.Length];
+                        points.Add(origin + Vector2.Scale(new Vector2(key % stride - 3, key / stride - 3), step));
+                    }
+                    var simplified = Simplify(points, tolerance, ref work, ref vertices);
+                    if (simplified == null) break;
+                    paths.Add(simplified);
                 }
+                if (paths.Count == rings.Count) return paths;
+                attempts.Add($"第{paths.Count + 1}环累计≥{vertices}");
             }
-            return paths;
+            throw new InvalidOperationException("外环顶点超过512，原始/最右/最高起点 " + string.Join("，", attempts));
         }
         #endregion
         // --------------------------------------------------------
