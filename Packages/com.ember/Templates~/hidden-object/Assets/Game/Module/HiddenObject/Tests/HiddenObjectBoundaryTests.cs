@@ -101,6 +101,74 @@ namespace Game.HiddenObject.Tests
                 () => HiddenObjectBoundaryTracer.Trace(grid, 256, 256)).Message);
         }
 
+        [TestCase(1021, 2, 8, 512)]
+        [TestCase(1022, 2, 8, 513)]
+        [TestCase(1100, 1, 6, 370)]
+        public void SegmentLimit(int width, int depth, int period, int expected)
+        {
+            var cells = new bool[width * 20];
+            for (int x = 0; x < width; x++)
+            for (int y = 0; y < 10 + (x % period < 5 ? depth : 0); y++)
+                cells[x + y * width] = true;
+            Vector2[] Run(out string report) => HiddenObjectOutlineBaker.TraceMeasured(
+                cells, width, 20, Vector2.zero, Vector2.one, .8, out report).Single();
+            if (expected > 512)
+            {
+                var reason = Assert.Throws<InvalidOperationException>(() => Run(out _)).Message;
+                StringAssert.Contains("513顶点", reason);
+                StringAssert.Contains("候选外环顶点超过512", reason);
+                return;
+            }
+            var first = Run(out string status);
+            Assert.AreEqual(expected, first.Length);
+            StringAssert.Contains(expected == 512 ? "RDP0" : "DAG K=32", status);
+            CollectionAssert.AreEqual(first, Run(out string repeat));
+            Assert.AreEqual(status, repeat);
+        }
+
+        [Test]
+        public void BakeCombWithTransparentHole()
+        {
+            const int width = 1096, height = 16;
+            var pixels = new Color32[width * height];
+            for (int x = 0; x < width; x++)
+            for (int y = 0; y < 6 + (x % 6 == 0 ? 1 : 0); y++)
+                if (x != 50 || y != 3) pixels[x + width * y].a = 1;
+            string root = AssetDatabase.GUIDToAssetPath(AssetDatabase.CreateFolder("Assets", "BakeTest" + Guid.NewGuid().ToString("N")));
+            Assert.IsTrue(root.StartsWith("Assets/BakeTest", StringComparison.Ordinal));
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
+            try
+            {
+                texture.SetPixels32(pixels);
+                texture.Apply();
+                string path = root + "/comb.png";
+                File.WriteAllBytes(path, texture.EncodeToPNG());
+                var item = Draft(Import(path));
+                HiddenObjectOutlineBaker.Bake(item);
+                Assert.IsTrue(item.GeometryCertified);
+                var points = item.Contours.Single().Points.ToArray();
+                // 最后一齿止于第 1092 列，扩张后的右端比完整周期短。
+                Assert.AreEqual(367, points.Length);
+                string signature = item.ResourceSignature;
+                HiddenObjectOutlineBaker.Bake(item);
+                CollectionAssert.AreEqual(points, item.Contours.Single().Points);
+                Assert.AreEqual(signature, item.ResourceSignature);
+                for (int i = 0; i < pixels.Length; i++)
+                {
+                    var p = new Vector2(i % width + .5f - width / 2, i / width + .5f - height / 2) / 256;
+                    Assert.AreEqual(pixels[i].a > 0, HiddenObjectGeometry.ContainsVisible(item, p, Vector2.zero, 0, 1));
+                    if (pixels[i].a == 0) continue;
+                    for (int j = 0; j < 4; j++)
+                        Assert.IsTrue(HiddenObjectGeometry.Contains(points, p + new Vector2(j % 2 * 3 - 1.5f, j / 2 * 3 - 1.5f) / 256));
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(texture);
+                AssetDatabase.DeleteAsset(root);
+            }
+        }
+
         [TestCase("pixels", 2)]
         [TestCase("rectangles", 2)]
         [TestCase("arms", 1)]

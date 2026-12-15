@@ -1,15 +1,15 @@
 {
     "formatVersion": 1,
     "templateId": "hidden-object",
-    "templateVersion": "0.3.0",
+    "templateVersion": "0.3.1",
     "frameworkVersion": "0.34.0",
     "hashVersion": 1,
-    "treeHash": "46a7bdf44bf6966b85acd18b628c0e14",
+    "treeHash": "57d032d7e93841cbb8248c776ef2d515",
     "source": {
-        "packageVersion": "0.34.4",
-        "packageContentHash": "46a7bdf44bf6966b85acd18b628c0e14"
+        "packageVersion": "0.34.5",
+        "packageContentHash": "57d032d7e93841cbb8248c776ef2d515"
     },
-    "createdAt": "2026-12-15T01:06:54.8401290Z",
+    "createdAt": "2026-12-15T02:50:06.8946334Z",
     "directories": [
         "Ember",
         "Ember/Editor",
@@ -532,9 +532,9 @@
         },
         {
             "path": "Game/Documentation/hidden-object/authoring.md",
-            "hash": "8ff4e8fcec9921af20db8a03712bb8ca",
+            "hash": "1fe56fce308fa42e9c5212b7c146423e",
             "guid": "81b041e3a88169042b8c8ba61f093e4d",
-            "size": 12111
+            "size": 13001
         },
         {
             "path": "Game/Documentation/hidden-object/authoring.md.meta",
@@ -1360,9 +1360,9 @@
         },
         {
             "path": "Game/Module/HiddenObject/Editor/HiddenObjectOutlineBaker.cs",
-            "hash": "843fa2f45f5f6d8dc7556179ea0215f7",
+            "hash": "fae823832ee8877344f7145c4885d16e",
             "guid": "b3fb4893934ee884281a64a622e01b09",
-            "size": 13801
+            "size": 17688
         },
         {
             "path": "Game/Module/HiddenObject/Editor/HiddenObjectOutlineBaker.cs.meta",
@@ -2614,9 +2614,9 @@
         },
         {
             "path": "Game/Module/HiddenObject/Tests/HiddenObjectBoundaryTests.cs",
-            "hash": "08aca6affc489fa19a73b8cefa608ed5",
+            "hash": "03e883734d646012d0f531a30061268e",
             "guid": "8d6b1a4c02c840044a0d3bf4785e04da",
-            "size": 9154
+            "size": 12624
         },
         {
             "path": "Game/Module/HiddenObject/Tests/HiddenObjectBoundaryTests.cs.meta",

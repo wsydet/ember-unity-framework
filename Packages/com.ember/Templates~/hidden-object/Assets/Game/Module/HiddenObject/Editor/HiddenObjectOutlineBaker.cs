@@ -49,6 +49,10 @@ namespace Game.HiddenObject.Editor
             return Enumerable.Range(0,points.Count).Where(i=>keep[i]).Select(i=>points[i]).ToArray();
         }
         private static List<Vector2[]> Trace(bool[] occupied,int width,int height,Vector2 origin,Vector2 step,double tolerance)
+            => TraceMeasured(occupied, width, height, origin, step, tolerance, out _);
+
+        internal static List<Vector2[]> TraceMeasured(bool[] occupied, int width, int height, Vector2 origin,
+            Vector2 step, double tolerance, out string report)
         {
             var rings = HiddenObjectBoundaryTracer.Trace(occupied, width, height);
             int stride = width + 1, work = 8000000;
@@ -80,10 +84,78 @@ namespace Game.HiddenObject.Editor
                     if (simplified == null) break;
                     paths.Add(simplified);
                 }
-                if (paths.Count == rings.Count) return paths;
-                attempts.Add($"第{paths.Count + 1}环累计≥{vertices}");
+                if (paths.Count == rings.Count)
+                {
+                    report = $"RDP{candidate} 剩余{work}";
+                    return paths;
+                }
+                attempts.Add($"第{paths.Count + 1}环累计≥{vertices} 剩余{work}");
             }
-            throw new InvalidOperationException("外环顶点超过512，原始/最右/最高起点 " + string.Join("，", attempts));
+            string prefix = "原始/最右/最高起点 " + string.Join("，", attempts);
+            int edges = rings.Sum(r => r.Length);
+            int window = 32;
+            // 每个起点检查跨度 1..K，另加 2K、4K、8K 和直线段末端（每段仅一次）。
+            while (window > 0 && (long)edges * (window * (window - 1) / 2 + 14 * window + 1) > work)
+                window--;
+            var result = new List<Vector2[]>();
+            int total = 0;
+            string Status() => $"{prefix}；DAG K={window} 已处理{result.Count}环 {total}顶点 剩余{work}";
+            if (window < 2) throw new InvalidOperationException(Status() + "，比较预算不足");
+            foreach (var ring in rings)
+            {
+                var points = new Vector2[ring.Length + 1];
+                for (int i = 0; i < ring.Length; i++)
+                    points[i] = origin + Vector2.Scale(new Vector2(ring[i] % stride - 3, ring[i] / stride - 3), step);
+                points[ring.Length] = points[0];
+                var path = ShortestChain(points, ring, window, tolerance, ref work);
+                total += path.Length;
+                result.Add(path);
+                if (total > 512) throw new InvalidOperationException(Status() + "，候选外环顶点超过512");
+                if (!(HiddenObjectGeometry.Area(path) > 1e-6f) || !HiddenObjectGeometry.IsSimple(path))
+                    throw new InvalidOperationException(Status() + "，候选退化或自交");
+                long pairs = 0;
+                for (int i = 0; i < result.Count - 1; i++)
+                    if (!(HiddenObjectGeometry.Distance(new[] { result[i] }, new[] { path }, ref pairs) > 0))
+                        throw new InvalidOperationException(Status() + "，候选跨环接触、交叉或嵌套");
+            }
+            report = Status();
+            return result;
+        }
+
+        // 固定首点展开闭环。按前驱升序松弛，等长时保留最早前驱。
+        private static Vector2[] ShortestChain(Vector2[] points, int[] ring, int window, double tolerance, ref int work)
+        {
+            int n = ring.Length;
+            var cost = Enumerable.Repeat(int.MaxValue, n + 1).ToArray();
+            var previous = new int[n + 1];
+            cost[0] = 0;
+            int remaining = work;
+            for (int i = 0; i < n; i++)
+            {
+                void TryChord(int end)
+                {
+                    if (end > n || cost[i] + 1 >= cost[end]) return;
+                    for (int j = i + 1; j < end; j++)
+                    {
+                        if (remaining == 0) throw new InvalidOperationException("DAG 简化比较超过8000000次");
+                        remaining--;
+                        if (SegmentDistance(points[j], points[i], points[end]) > tolerance) return;
+                    }
+                    cost[end] = cost[i] + 1;
+                    previous[end] = i;
+                }
+                for (int d = 1; d <= window; d++) TryChord(i + d);
+                for (int d = 2 * window; d <= 8 * window; d *= 2) TryChord(i + d);
+                int direction = ring[(i + 1) % n] - ring[i];
+                if (i > 0 && ring[i] - ring[i - 1] == direction) continue;
+                int last = i + 1;
+                while (last < n && ring[(last + 1) % n] - ring[last] == direction) last++;
+                TryChord(last);
+            }
+            work = remaining;
+            var path = new Vector2[cost[n]];
+            for (int end = n; end > 0; end = previous[end]) path[cost[end] - 1] = points[previous[end]];
+            return path;
         }
         #endregion
         // --------------------------------------------------------
