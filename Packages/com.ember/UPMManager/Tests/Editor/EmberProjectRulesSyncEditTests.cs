@@ -66,6 +66,13 @@ namespace Ember.UPMManager.Editor.Tests
             {
                 string text = File.ReadAllText(Target(name));
                 StringAssert.Contains(EmberProjectRulesSync.BEGIN, text);
+                StringAssert.Contains("新任务仅自动分级", text);
+                StringAssert.Contains("小型由当前对话", text);
+                StringAssert.Contains("中型由一个主对话", text);
+                StringAssert.Contains("大型由总对话", text);
+                StringAssert.Contains("主责工程", text);
+                StringAssert.DoesNotContain("完整模式", text);
+                StringAssert.DoesNotContain("简化模式", text);
                 StringAssert.Contains("Library/PackageCache/com.ember@old/" + EmberProjectRulesSync.RULES_PATH, text);
                 StringAssert.Contains("必须完整阅读并遵守", text);
                 StringAssert.Contains("主动通过 Unity MCP 请求重编译", text);
