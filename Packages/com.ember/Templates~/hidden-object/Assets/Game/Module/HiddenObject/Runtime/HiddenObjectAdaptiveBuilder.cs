@@ -108,10 +108,9 @@ namespace Game.HiddenObject
             for(int k=0;k<count;k++)angles[k]=range.Sample(_plan.Seed,item.Id,fill?100000+id:id,k);
             float smallest=_plan.EffectRecipe.Limits.Capture.ScaleMin*Mathf.Min(1,_plan.EffectRecipe.Limits.PressScaleMin);
             float shortWorld=Mathf.Min(item.HitShape.VisibleBounds.width,item.HitShape.VisibleBounds.height)*item.Size*lo*smallest;
-            float coreWorld=item.HitShape.CoreSide*item.Size*lo*smallest/range.WorstCoreDenominator(_plan.EffectRecipe.Limits.Capture.RotationMax);
-            float dp=shortWorld*_plan.Viewport.LogicalPixelsPerWorld,core=coreWorld*_plan.Viewport.LogicalPixelsPerWorld;
-            Require(dp>=18&&core>=8&&shortWorld*_plan.Viewport.ActualPixelsPerWorld>=24&&coreWorld*_plan.Viewport.ActualPixelsPerWorld>=12,"RotationClickSizeConflict","item/"+item.Id,"全许可最坏显示/核心="+dp+"/"+core+"dp360；实际="+shortWorld*_plan.Viewport.ActualPixelsPerWorld+"/"+coreWorld*_plan.Viewport.ActualPixelsPerWorld+"px");
-            _plan.MinimumLogicalPixels=Mathf.Min(_plan.MinimumLogicalPixels,dp);_plan.MinimumCorePixels=Mathf.Min(_plan.MinimumCorePixels,core);
+            float original=item.HitShape.CoreSide*item.Size*lo*smallest/range.WorstCoreDenominator(_plan.EffectRecipe.Limits.Capture.RotationMax);
+            float coreWorld=item.EffectiveCoreSide*item.Size*lo*smallest/range.WorstCoreDenominator(_plan.EffectRecipe.Limits.Capture.RotationMax);
+            _plan.RecordClickSize(item.Id,fill?-1:id,range,shortWorld,coreWorld,original);
             var p=new Pose{angles=angles,shapes=new HiddenObjectShape[count],bounds=new Rect[count],target=_plan.Tasks.Any(t=>t.MatchesItem(itemIndex))};
             foreach(var c in item.Contours)p.area+=Mathf.Abs(HiddenObjectGeometry.Area(c.Points))*scale*scale;
             foreach(var angle in angles)
@@ -189,7 +188,7 @@ namespace Game.HiddenObject
             // Pay the entire prefix before reset, matching, scratch zeroing or sorting.
             Fee(TargetPrefixUpper(_poses.Count,_plan.Tasks.Count,_zones.Count),"adaptive/target-prefix-upper");
             Fee(ScheduleUpper(_baseCount),"adaptive/largest-first-schedule");
-            Require(_plan.CaptureOwnedBytesUpper+(_plan.Properties?.CaptureBytesUpper??0)+8L*1024*1024+ScheduleBytes(_baseCount)+TargetPrefixBytes(_poses.Count,_plan.Tasks.Count,_zones.Count)<=64L*1024*1024,"AdaptiveMemoryBudget","schedule","Stable schedule scratch exceeds owned capacity");
+            Require(_plan.GeometryOwnedBytes+_plan.CaptureOwnedBytesUpper+(_plan.Properties?.CaptureBytesUpper??0)+8L*1024*1024+ScheduleBytes(_baseCount)+TargetPrefixBytes(_poses.Count,_plan.Tasks.Count,_zones.Count)<=64L*1024*1024,"AdaptiveMemoryBudget","schedule","Stable schedule scratch exceeds owned capacity");
             foreach(var step in AllocateTargetPrefix())yield return step;
             var keys=new ScheduleKey[_baseCount];var parents=new int[_baseCount];
             for(int i=0;i<_baseCount;i++){keys[i]=new ScheduleKey(i,_poses[i].footprint,_poses[i].target,HiddenObjectRandom.Mix((uint)i^(uint)_plan.Seed));parents[i]=_poses[i].near;if((i&31)==31)yield return false;}
@@ -272,7 +271,7 @@ namespace Game.HiddenObject
             Require((long)sizing.FineColumns*sizing.FineRows<=262144&&HiddenObjectContinuity.WindowViews(_plan.ScrollFrame).Count<=64,"AdaptiveResolutionBudget","grid/windows","上限262144格/64窗，不能降精度");
             HiddenObjectContinuity.FullCostBound bound=null;
             foreach(var step in sizing.CertifyFullMeasure(all,angles,v=>bound=v,false))yield return step;
-            long finish=20000+all.Length*2048L;
+            long finish=_plan.ProofUpper(all)+20000+all.Length*2048L;
             foreach(var pose in _poses){Fee(1,"adaptive/build-upper/item-lookup");finish+=_buildCost.Get(_itemVertices[pose.spawn.ItemIndex]);}
             if(finalKnown)for(int i=0;i<_placed.Count;i++)for(int j=0;j<i;j++)
             {
@@ -283,7 +282,7 @@ namespace Game.HiddenObject
             }
             // Pure capacity bound: initial zones do not exist yet, growth zones may be stale.
             // Legal H/V have at most5 screens; Both SearchZones explicitly caps its count at24.
-            Report.OwnedBytesUpper=8L*1024*1024+16384+ScheduleBytes(_baseCount)+TargetPrefixBytes(_poses.Count,_plan.Tasks.Count,24)+HiddenObjectShape.BuildSourceUpperCache.CapacityBytesUpper+_itemVertices.Length*4L+_plan.CaptureOwnedBytesUpper+(_plan.Properties?.CaptureBytesUpper??0)+_poses.Sum(p=>p.angles.Length*_itemVertices[p.spawn.ItemIndex]*320L)+(long)sizing.FineColumns*sizing.FineRows*32;
+            Report.OwnedBytesUpper=8L*1024*1024+16384+ScheduleBytes(_baseCount)+TargetPrefixBytes(_poses.Count,_plan.Tasks.Count,24)+HiddenObjectShape.BuildSourceUpperCache.CapacityBytesUpper+_itemVertices.Length*4L+_plan.GeometryOwnedBytes+_plan.CaptureOwnedBytesUpper+(_plan.Properties?.CaptureBytesUpper??0)+_poses.Sum(p=>p.angles.Length*_itemVertices[p.spawn.ItemIndex]*320L)+(long)sizing.FineColumns*sizing.FineRows*32;
             Require(Report.OwnedBytesUpper<=64L*1024*1024,"AdaptiveMemoryBudget","ownedBytes","当前自有缓冲/几何/缓存保守容量超过64MiB");
             Require(bound.total+finish+24<=_ledger.Free,"AdaptiveWorkBudgetExhausted","finalReserve","当前完整终验/封口储备不能支付；used="+_ledger.Used+" upper="+(bound.total+finish)+" free="+_ledger.Free);
             _reserve=_ledger.ReserveNamed("adaptive/final-native-and-seal",bound.total+finish);Snapshot();
@@ -501,6 +500,7 @@ namespace Game.HiddenObject
         yield return false;
         _plan.Spawns=Array.AsReadOnly(_poses.Take(_placed.Count).Select(p=>p.spawn).ToArray());_plan.VisualOccupancy=_occupancy;
         _plan.Report=new HiddenObjectDistributionReport{Leaves=Array.AsReadOnly(_leaves.Select((l,i)=>new HiddenObjectBspLeaf(l.rect,l.weight,0,_placed.Count(id=>Leaf(_poses[id].spawn.Position)==i),l.depth,_placed.Where(id=>Leaf(_poses[id].spawn.Position)==i).Sum(id=>_poses[id].area))).ToArray()),LayoutRounds=_round+1,EdgePairs=_edges,ContinuityValidations=_ledger.FullMeasures,SearchZones=Array.AsReadOnly(Enumerable.Range(0,_zones.Count).Select(i=>_zones[i]).ToArray()),FirstAngleAcceptanceFraction=(float)_plan.Spawns.Count(s=>s.SelectedProposal==0)/_plan.Spawns.Count};
+        foreach(var step in _plan.ProveClicks(_plan.Viewport,_ledger))yield return step;
         _plan.Attempts=_ledger.Candidates;yield return false;_plan.FinishWithLedger(n=>Fee(n,"adaptive/final/canonical"));yield return false;_occupancy.Freeze();yield return false;
     }
     _reserve.Dispose();_reserve=null;Stage="adaptive/accepted";Snapshot();complete(true);yield break;

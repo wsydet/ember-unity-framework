@@ -36,8 +36,20 @@ namespace Game.HiddenObject.Editor
             for(int i=0;i<Players.Length;i++)
             {var p=Players[i];if(!_session.IsAlive(i)&&p.Alive)p.Hide();p.Step(dt,velocity,NormalizedVelocity);}
         }
+        internal bool UseAssist { get; set; }
         internal int Hit(Vector2 world)
-        {for(int i=Players.Length-1;i>=0;i--)if(Players[i].Contains(world))return i;return -1;}
+        {
+            int extra=-1;
+            for(int i=Players.Length-1;i>=0;i--)
+            {
+                var player=Players[i];
+                if(!player.Alive||player.Hidden||!_session.IsAlive(i))continue;
+                if(player.Contains(world))return i;
+                if(UseAssist&&extra<0&&_plan.Items[_plan.Spawns[i].ItemIndex].ClassifyLocal(player.WorldInverse.MultiplyPoint3x4(world))==HiddenObjectHitKind.Assist)
+                    extra=i;
+            }
+            return extra;
+        }
         internal void Down(int pointer,Vector2 logical,Vector2 world,double time)
         {
             int hit=Hit(world);bool accepted=_pointer.Down(pointer,logical,hit,time);
@@ -50,7 +62,7 @@ namespace Game.HiddenObject.Editor
         {
             int hit=Hit(world),selected=_pointer.Up(pointer,logical,hit),captured=_capture;_capture=-1;
             if(captured<0)return;var player=Players[captured];
-            if(selected!=captured||!player.Contains(world)){player.Cancel(true);return;}
+            if(selected!=captured||hit!=captured){player.Cancel(true);return;}
             player.ReleaseForCollection();var delta=_session.TryCollect(1,captured);
             if(!delta.Accepted)player.Cancel(true);else if(delta.Misclick)player.Wrong();else player.Correct();
         }

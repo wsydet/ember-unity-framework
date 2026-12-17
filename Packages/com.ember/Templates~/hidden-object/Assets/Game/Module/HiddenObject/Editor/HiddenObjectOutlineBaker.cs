@@ -183,13 +183,19 @@ namespace Game.HiddenObject.Editor
         /// <summary>在编辑器主线程为可写物品草稿认证摆放包络与点击几何。不会保存资产或修改导入设置。</summary>
         /// <param name="item">已指定导入 Sprite、尺寸和缩放范围的物品。资源、尺寸或最大缩放变化后须重新烘焙。</param>
         /// <param name="logicalPixelsPerWorld">每世界单位的逻辑像素数，非正值使用 PLAYFIELD_LOGICAL_HEIGHT / 5.5，与 Sprite PPU 无关。</param>
-        /// <remarks>失败抛出异常，旧认证数据可能仍在。丢弃失败草稿，不要仅凭 GeometryCertified 保存。</remarks>
+        /// <remarks>完整认证后一次提交，失败抛出异常且保持调用前数据。</remarks>
         public static void Bake(HiddenObjectItem item,float logicalPixelsPerWorld=0)
         {
             if(item==null)throw new ArgumentNullException(nameof(item));
             var sprite=item.Sprite;if(sprite==null)throw new ArgumentException("Sprite缺失");var texture=sprite.texture;
             if(!float.IsFinite(item.Size)||item.Size<=0||!float.IsFinite(item.ScaleRange.x)||!float.IsFinite(item.ScaleRange.y)||item.ScaleRange.x<=0||item.ScaleRange.y<item.ScaleRange.x)throw Error("TransformRangeInvalid",sprite,"请设置有限正尺寸与合法缩放范围");
             if(texture.mipmapCount>1||texture.filterMode==FilterMode.Trilinear)throw Error("GeometryUnsupportedImport",sprite,"请使用无mipmap的Point/Bilinear普通alpha Sprite");
+            var settings=item.AssistSettings;
+            var signature=Signature(sprite);
+            if(!settings.Empty&&(item.ResourceSignature!=signature||
+                item.AssistData.sprite!=null&&item.AssistData.sprite!=sprite))
+                throw Error("AssistSourceChanged",sprite,"资源已变化，请清除辅助并确认原生坐标后重新配置");
+            var draft=item.CreateBakeDraft();
             var bounds=sprite.bounds;int w=Mathf.CeilToInt(bounds.size.x*sprite.pixelsPerUnit),h=Mathf.CeilToInt(bounds.size.y*sprite.pixelsPerUnit);
             if(w<1||h<1||w>2048||h>2048)throw Error("HitShapeSamplingUnsupported",sprite,"原生采样大小须1–2048");
             var step=new Vector2(bounds.size.x/w,bounds.size.y/h);var origin=(Vector2)bounds.min;
@@ -266,7 +272,9 @@ namespace Game.HiddenObject.Editor
             if(paths.Count==0||paths.Any(p=>!(HiddenObjectGeometry.Area(p)>1e-6f)||!HiddenObjectGeometry.IsSimple(p)))
                 throw Reject("外环退化或自交");
             float area=paths.Sum(p=>Mathf.Abs(HiddenObjectGeometry.Area(p))),visible=alpha.Count(a=>a>0)*step.x*step.y;
-            item.SetGeometry(paths.Select(p=>new HiddenObjectContour(p)).ToArray(),hit,Signature(sprite),error,Mathf.Max(0,area-visible),logicalPixelsPerWorld);
+            draft.SetGeometry(paths.Select(p=>new HiddenObjectContour(p)).ToArray(),hit,signature,error,Mathf.Max(0,area-visible),logicalPixelsPerWorld);
+            HiddenObjectAssistBaker.Build(draft,settings);
+            item.CommitBake(draft);
         }
         #endregion
     }

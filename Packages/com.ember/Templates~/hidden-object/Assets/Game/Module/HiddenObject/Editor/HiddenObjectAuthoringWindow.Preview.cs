@@ -116,6 +116,7 @@ namespace Game.HiddenObject.Editor
         private void Generate()
         {
             if (!Allowed || _draftLevel == null) return;
+            CheckClickWindow();
             CancelGeneration();_preview?.Dispose(); _preview = null; _plan = null;
             try { RequireEffectDependency();RequirePropertyDependency();_draftChapters.Validate();_generationJob=new HiddenObjectGenerationJob(_draftLevel,_seed);_diagnostic="正在有界分片生成，可修改参数取消……";EditorApplication.update+=GenerateStep; }
             catch (Exception e) { GenerationFailed(e); }
@@ -125,6 +126,8 @@ namespace Game.HiddenObject.Editor
         {
             using (new EditorGUILayout.HorizontalScope())
             {
+                _interactionPreview=GUILayout.Toggle(_interactionPreview,"辅助命中",GUILayout.Width(85));
+                if(_motionPreview!=null)_motionPreview.UseAssist=_interactionPreview;
                 int nextSeed=EditorGUILayout.IntField("固定 Seed",_seed);if(nextSeed!=_seed){CancelGeneration();_preview?.Dispose();_preview=null;_plan=null;_diagnostic="Seed已变更，请重新生成";_seed=nextSeed;} if (GUILayout.Button("生成", GUILayout.Width(80))) Generate();
                 if (GUILayout.Button("下一个 Seed", GUILayout.Width(100))) { _seed++; Generate(); }
                 if (GUILayout.Button("任务 / 参数", GUILayout.Width(100))) _tab = 1;
@@ -223,14 +226,14 @@ namespace Game.HiddenObject.Editor
             if (Event.current.type == EventType.MouseDown && Event.current.button == 0 && new Rect(0, 0, canvas.width, canvas.height).Contains(Event.current.mousePosition))
             {
                 var world = HiddenObjectPreviewGeometry.FromCanvas(Event.current.mousePosition, _plan.Region.center, offset, scale);
-                int selected = HiddenObjectPreviewGeometry.Hit(_plan, _preview, world);
+                int selected = HiddenObjectPreviewGeometry.Hit(_plan, _preview, world,_interactionPreview);
                 if (selected >= 0) { var delta = _preview.TryCollect(1, selected); _message = InstanceDetails(selected)+" · 当前推进mask=" + delta.AdvancedTasks + " · 完成mask=" + delta.CompletedTasks; }
                 Event.current.Use();
             }
             }
             if (Event.current.type == EventType.MouseDrag && Event.current.button == 1) { _pan += Event.current.delta; Event.current.Use(); Repaint(); }
             GUI.EndClip();
-            EditorGUILayout.LabelField((_motionPreview==null?"静态：左键收集；右键平移。状态 ":"动态：左键按压/抬起收集，按所选模式拖动相机；透明孔洞不结算。状态 ") + _preview.Outcome + " · 剩余 " + _preview.RemainingSeconds.ToString("F1"));
+            EditorGUILayout.LabelField((_motionPreview==null?"静态：左键收集；右键平移。状态 ":"动态：左键按压/抬起收集，按所选模式拖动相机；辅助命中按开关判定。状态 ") + _preview.Outcome + " · 剩余 " + _preview.RemainingSeconds.ToString("F1"));
             _detailScroll = EditorGUILayout.BeginScrollView(_detailScroll, GUILayout.Height(150));
             for (int i = 0; i < _plan.Tasks.Count; i++)
             { var t = _plan.Tasks[i]; EditorGUILayout.LabelField((_preview.IsActive(i) ? "▶ " : _preview.Count(i) == t.Required ? "✓ " : "· ") + t.Title + " · " + _preview.Count(i) + "/" + t.Required + " · 保证=" + t.Guarantee + " 实际=" + t.Supply + " · 带="+_plan.Report.TargetBands[i]+" 首屏="+_plan.Report.FirstScreen[i]+" 代表邻域="+_plan.Report.Neighbours[i]+" · " + t.Id); }

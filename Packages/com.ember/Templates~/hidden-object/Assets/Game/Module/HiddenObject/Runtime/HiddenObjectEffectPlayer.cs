@@ -122,7 +122,7 @@ namespace Game.HiddenObject
         [NoGC] public bool Contains(Vector2 point)=>!Hidden&&Alive&&HiddenObjectMotionEnvelope.Contains(_item.HitShape,WorldInverse,point);
         public bool Press(Vector2 worldPoint,long gestureSerial)
         {
-            if(_disposed||_suspended||_terminal||!Alive||gestureSerial<=_gesture||!Contains(worldPoint))return false;
+            if(_disposed||_suspended||_terminal||!Alive||gestureSerial<=_gesture||Hidden||_item.ClassifyLocal(WorldInverse.MultiplyPoint3x4(worldPoint))==HiddenObjectHitKind.None)return false;
             _gesture=gestureSerial;_captured=WorldMatrix;_pin=worldPoint;_pinned=true;_pressRatio=1;
             // A new capture during recovery gets an explicit remaining budget. It cannot accumulate scale/translation indefinitely.
             float capturedScale=Pose.UniformScaleRatio;float remaining=Mathf.Max(0,_padding-Bound(Pose)-1e-5f);

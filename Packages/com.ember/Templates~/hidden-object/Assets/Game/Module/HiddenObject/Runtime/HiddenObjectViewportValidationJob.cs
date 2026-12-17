@@ -20,10 +20,7 @@ namespace Game.HiddenObject
         public HiddenObjectViewportValidationJob(HiddenObjectPlan plan,HiddenObjectViewportSpec actual)
         {
             _plan=plan??throw new ArgumentNullException(nameof(plan));_actual=actual??throw new ArgumentNullException(nameof(actual));
-            float ratio=actual.LogicalPixelsPerWorld/plan.Viewport.LogicalPixelsPerWorld;
-            bool adaptive=plan.LayoutMode==HiddenObjectLayoutMode.AdaptiveLegacy;
-            plan.Require(plan.MinimumLogicalPixels*ratio>=(adaptive?18:32)&&plan.MinimumCorePixels*ratio>=(adaptive?8:20),"ViewportClickSize","viewport","冻结="+plan.Viewport+"；实际="+actual+"；点击底线不满足");
-            if(adaptive)plan.Require(actual.ActualPixelHeight>0&&plan.MinimumLogicalPixels/plan.Viewport.LogicalPixelsPerWorld*actual.ActualPixelsPerWorld>=24&&plan.MinimumCorePixels/plan.Viewport.LogicalPixelsPerWorld*actual.ActualPixelsPerWorld>=12,"ViewportClickSize","viewport/pixels","实际24/12px双门不满足");
+            plan.ValidateClickViewport(actual);
             plan.Require(actual.Mode==plan.ScrollMode,"ViewportSpecMismatch","viewport/mode","运行窗口模式须与冻结Plan相同");
             bool same=Mathf.Abs(actual.ReferenceAspect-plan.Viewport.ReferenceAspect)<1e-6f&&Mathf.Abs(actual.VisibleWorldHeight-plan.Viewport.VisibleWorldHeight)<1e-6f;
             if(!same)_measurement=plan.VisualOccupancy.CreateMeasurement();
@@ -35,6 +32,7 @@ namespace Game.HiddenObject
             _plan.Require(_plan.SafetyBounds!=null&&_plan.SafetyBounds.Count==_plan.Spawns.Count,"ViewportFootprintMissing","viewport","冻结Plan缺少最终包络");
             for(int i=0;i<_plan.SafetyBounds.Count;i++)
             {_plan.Require(frame.TryNearestCenter(_plan.SafetyBounds[i],frame.InitialCenter,out _),"ViewportUnreachable","instance/"+i,"完整运动包络不能在有限地图中完整显示");yield return false;}
+            foreach(var step in _plan.ProveClicks(_actual,null))yield return step;
             for(int t=0;t<_plan.Tasks.Count;t++)
             {
                 bool first=_plan.Mode==HiddenObjectQueueMode.Grouped?_plan.Tasks[t].Group==0:t<_plan.Slots;

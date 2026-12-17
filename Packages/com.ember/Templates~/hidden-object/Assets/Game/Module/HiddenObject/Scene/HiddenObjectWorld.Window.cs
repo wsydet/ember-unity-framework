@@ -26,7 +26,7 @@ namespace Game.HiddenObject
         private bool _lastAttemptHasInputRoute;
         private Vector2 _lastAttemptDisplay;
         private long _lastAttemptOwner;
-        private readonly Dictionary<string,HiddenObjectContinuityReport> _windowValidationCache=new();
+        private readonly Dictionary<(float aspect,float logicalHeight,float worldHeight,float actualHeight,float safeHeight,HiddenObjectScrollMode mode),HiddenObjectContinuityReport> _windowValidationCache=new();
         private HiddenObjectViewportValidationJob _windowValidation;
         private WindowCandidate _windowCandidate;
         private sealed class WindowCandidate
@@ -37,7 +37,7 @@ namespace Game.HiddenObject
             internal Rect Safe;
             internal Rect InputRoute;
             internal Vector2 Display;
-            internal string Key;
+            internal (float aspect,float logicalHeight,float worldHeight,float actualHeight,float safeHeight,HiddenObjectScrollMode mode) Key;
         }
         private string _windowDiagnostic;
         public Rect PlayableScreenRect=>_viewport;
@@ -102,6 +102,18 @@ namespace Game.HiddenObject
             _windowDiagnostic=diagnostic;_windowValid=false;_awaitWindowNeutral=true;_viewportClip?.SetWindow(default,false);
             CancelGesture();SuspendEffects();Session?.SetPause(HiddenObjectPause.Viewport,true);
         }
+        private static (float aspect,float logicalHeight,float worldHeight,float actualHeight,float safeHeight,HiddenObjectScrollMode mode) WindowKey(HiddenObjectViewportSpec view)
+            =>(view.ReferenceAspect,view.LogicalPlayableSize.y,view.VisibleWorldHeight,view.ActualPixelHeight,view.SafePixelHeight,view.Mode);
+
+        private static HiddenObjectViewportSpec ProjectWindow(HiddenObjectPlan plan,HiddenObjectWindowContext context,HiddenObjectWindowResult resolved)
+        {
+            if(plan.LayoutMode!=HiddenObjectLayoutMode.AdaptiveLegacy)
+                return HiddenObjectViewportSpec.FromScreenRect(resolved.ScreenRect,context.SafeArea.height,plan.Region,plan.ScrollMode,plan.Viewport.VisibleWorldHeight,resolved.SourceId);
+            var snapshot=plan.WindowSnapshot;
+            return (snapshot==null?new HiddenObjectWindowSnapshot(context,resolved):
+                new HiddenObjectWindowSnapshot(context,resolved,snapshot.SafeWorldHeight)).Viewport(plan.ScrollMode);
+        }
+
         private void RefreshWindow(bool force)
         {
             if(_released||Session==null||_output==null)return;
@@ -121,9 +133,8 @@ namespace Game.HiddenObject
                 CancelWindowValidation();_viewportClip?.SetWindow(default,false);_windowValid=false;
                 if(!hasRoute||route.xMin>rect.xMin+.1f||route.yMin>rect.yMin+.1f||route.xMax<rect.xMax-.1f||route.yMax<rect.yMax-.1f)
                     throw new HiddenObjectDiagnostic("ViewportInputCoverage",Session.Plan.LevelId,"window/input","输入Graphic须完整覆盖所选窗口，窗外由同一raycast filter放行HUD");
-                var actual=HiddenObjectViewportSpec.FromScreenRect(rect,safe.height,Session.Plan.Region,Session.Plan.ScrollMode,Session.Plan.Viewport.VisibleWorldHeight,resolved.SourceId);
-                if(Session.Plan.LayoutMode==HiddenObjectLayoutMode.AdaptiveLegacy)actual=new HiddenObjectViewportSpec(rect.width/rect.height,rect.size*(360/safe.height),rect.height*20/safe.height,resolved.SourceId,resolved.Revision,Session.Plan.ScrollMode,rect.height);
-                string key=actual.ReferenceAspect.ToString("R",System.Globalization.CultureInfo.InvariantCulture)+"|"+actual.LogicalPixelsPerWorld.ToString("R",System.Globalization.CultureInfo.InvariantCulture);
+                var actual=ProjectWindow(Session.Plan,context,resolved);
+                var key=WindowKey(actual);
                 var candidate=new WindowCandidate{Owner=_windowOwner,Resolved=resolved,Spec=actual,Safe=safe,InputRoute=route,Display=display,Key=key};
                 if(_windowValidationCache.TryGetValue(key,out var report))PublishWindow(candidate,report);
                 else {_windowCandidate=candidate;_windowValidation=new HiddenObjectViewportValidationJob(Session.Plan,actual);_windowDiagnostic="ViewportValidating: 正在分片复核当前窗口";}

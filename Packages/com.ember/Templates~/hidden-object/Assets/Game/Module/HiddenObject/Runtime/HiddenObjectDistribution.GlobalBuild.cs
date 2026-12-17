@@ -119,7 +119,8 @@ namespace Game.HiddenObject
         #region 外部方法
         internal IEnumerator<bool> Run()
         {
-            var watch=Stopwatch.StartNew();_globalLedger=new HiddenObjectLayoutLedger(_plan.LevelId,(long)_plan.Settings[HiddenObjectSetting.ContinuityCellBudget],_candidateBudget);_globalTrace=new GlobalBuildTrace();var live=new List<Prefix>();
+            var watch=Stopwatch.StartNew();_globalLedger=new HiddenObjectLayoutLedger(_plan.LevelId,(long)_plan.Settings[HiddenObjectSetting.ContinuityCellBudget],_candidateBudget);if(_plan.AssistWork>0)_globalLedger.Visit(_plan.AssistWork,"capture/assist");
+            _globalTrace=new GlobalBuildTrace();var live=new List<Prefix>();
             try
             {
                 Stage("global/capture");_globalLedger.Visit(_plan.Items.GroupBy(i=>i.ResourceSignature,StringComparer.Ordinal).Sum(g=>(long)g.First().HitShape.ByteCount),"capture/frozen-alpha-copy");
@@ -128,7 +129,7 @@ namespace Game.HiddenObject
                 Stage("global/frozen-input");foreach(var step in FreezeLayoutInput(_nativeCache))yield return step;
                 _windowDemand=new HiddenObjectWindowDemand(_plan,_globalLedger);foreach(var step in _windowDemand.BuildAssociations())yield return step;foreach(var step in _windowDemand.CertifyMembership())yield return step;
                 Stage("global/certificate");HiddenObjectContinuity.FullCostBound bound=null;foreach(var step in _nativeCache.CertifyFullMeasure(_frozenLayout.spawns,_proposals,v=>bound=v))yield return step;foreach(var step in CertifyHandoff())yield return step;
-                long oneFull=bound.total,finalReserve=FinalMetadataReserve()+_finishUpper;_roundUpper=_activationUpper+oneFull+_nativeReportUpper;
+                long oneFull=bound.total,finalReserve=FinalMetadataReserve()+_finishUpper+_plan.ProofUpper(_spawns);_roundUpper=_activationUpper+oneFull+_nativeReportUpper;
                 _globalTrace.certificate=new CostCertificate{cacheAndPreparation=_globalLedger.Used,projectionUpper=bound.projection,windowUpper=bound.windows,oneFullUpper=oneFull,threeFullReserve=3*_roundUpper,finalReserve=finalReserve,handoffUpper=_activationUpper,nativeReportUpper=_nativeReportUpper,roundUpper=_roundUpper,finishUpper=_finishUpper,columns=_nativeCache.FineColumns,rows=_nativeCache.FineRows,windows=_windowDemand.Windows.Length,edgePolicy="Original shared20M; independent final exact geometry cannot borrow another ledger",units="Original visit metric plus explicit native pixels/vertices, cell/array/window/control/report copies and named lifecycle metadata"};
                 _roundTokens=new HiddenObjectLayoutLedger.Reservation[3];for(int round=0;round<3;round++)_roundTokens[round]=_globalLedger.ReserveNamed("round"+round+"/handoff-native-report",_roundUpper);
                 _finalToken=_globalLedger.ReserveNamed("final/geometry-business-finish",finalReserve);_stopToken=_globalLedger.ReserveNamed("stop/four-fixed-records",512);_diagnosticToken=_globalLedger.ReserveNamed("diagnostic/checkpoints-first-difference",2048);_globalTrace.certificate.softLimit=_globalLedger.SoftCeiling;Point("reserved");yield return false;

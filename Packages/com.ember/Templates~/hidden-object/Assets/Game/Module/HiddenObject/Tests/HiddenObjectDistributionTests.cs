@@ -58,6 +58,21 @@ namespace Game.HiddenObject.Tests
         #endregion
         // --------------------------------------------------------
         #region 外部方法
+        [Test] public void ClickLimits_GenerationRejectsBothProfiles()
+        {
+            var adaptive=UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<HiddenObjectLevel>("Assets/GameResource/Resources/Config/HiddenObject/c01-l01.asset"));
+            _owned.Add(adaptive);
+            foreach(var level in new[]{FixedLayoutFixture(),adaptive})
+            {
+                var limits=HiddenObjectClickLimits.Defaults;
+                limits.fixedLogicalShort=limits.adaptiveActualShort=16384;
+                level.ConfigureClickLimits(limits);
+                var error=Assert.Throws<HiddenObjectDiagnostic>(()=>HiddenObjectPlan.Generate(level,1001));
+                Assert.AreEqual("RotationClickSizeConflict",error.Code,error.Message);
+                StringAssert.Contains(level==adaptive?"池预检":"instance=0",error.Message);
+            }
+        }
+
         [Test] public void Difficulty_ResolveAndOverrides_KeepUnselectedFieldsAndLegacyBytes()
         {
             var level=Fixture();string before=JsonUtility.ToJson(level);var easy=HiddenObjectEffectiveSettings.Resolve(level);Assert.AreEqual(60,easy.Total);

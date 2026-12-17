@@ -8,6 +8,145 @@ namespace Game.HiddenObject.Tests
     public sealed class HiddenObjectScrollFrameTests
     {
         #region 外部方法
+        [Test] public void ClickLimits_DefaultsAndProjection()
+        {
+            var limits=default(HiddenObjectClickLimits).Resolve("test");
+            var view=new HiddenObjectViewportSpec(2,new Vector2(200,100),10,"test",actualPixelHeight:100);
+            Assert.IsNull(limits.Evaluate(false,3.2f,2,view));
+            StringAssert.Contains("logicalShort",limits.Evaluate(false,3.199f,2,view));
+            StringAssert.Contains("logicalCore",limits.Evaluate(false,3.2f,1.999f,view));
+            Assert.IsNull(limits.Evaluate(true,2.4f,1.2f,view));
+            StringAssert.Contains("actualShort actualCore",limits.Evaluate(true,2.399f,1.199f,view));
+            var large=new HiddenObjectViewportSpec(2,new Vector2(200,100),10,"test",actualPixelHeight:200);
+            Assert.IsNull(limits.Evaluate(true,1.8f,.8f,large));
+            StringAssert.Contains("logicalShort logicalCore",limits.Evaluate(true,1.799f,.799f,large));
+            var screen=HiddenObjectViewportSpec.FromScreenRect(new Rect(0,0,1920,754),1080,10,"screen");
+            Assert.AreEqual(25.13333f,screen.LogicalPixelsPerWorld,.0001f);
+            Assert.AreEqual(75.4f,screen.ActualPixelsPerWorld,.0001f);
+            var missing=new HiddenObjectViewportSpec(2,new Vector2(200,100),10,"test");
+            Assert.IsNull(limits.Evaluate(false,4,3,missing));
+            StringAssert.Contains("未提供",limits.Evaluate(true,4,3,missing));
+        }
+
+        [Test] public void ClickLimits_ResizeRestoreAndAdjacentFloat()
+        {
+            const System.Reflection.BindingFlags flags=System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.NonPublic;
+            var project=typeof(HiddenObjectWorld).GetMethod("ProjectWindow",flags);
+            var key=typeof(HiddenObjectWorld).GetMethod("WindowKey",flags);
+            var plan=new HiddenObjectPlan{LayoutMode=HiddenObjectLayoutMode.AdaptiveLegacy};
+            HiddenObjectViewportSpec ScreenView(float height)
+            {
+                var rect=new Rect(0,0,height*16/9,height);
+                var context=new HiddenObjectWindowContext(rect.size,rect,0,1);
+                return (HiddenObjectViewportSpec)project.Invoke(null,new object[]{plan,context,new HiddenObjectWindowResult(rect,"resize")});
+            }
+            plan.Viewport=ScreenView(720);
+            var limits=HiddenObjectClickLimits.Defaults;
+            float below=BitConverter.Int32BitsToSingle(BitConverter.SingleToInt32Bits(1f)-1);
+            Assert.IsNull(limits.Evaluate(true,1,.5f,plan.Viewport));
+            StringAssert.Contains("logicalShort",limits.Evaluate(true,below,.5f,plan.Viewport));
+            plan.RecordClickSize("probe",-1,new HiddenObjectOrientationProfile().Resolve(0,0),1,.5f);
+            var cache=new System.Collections.Generic.HashSet<object>();
+            foreach(int height in new[]{720,360,720,360})
+            {
+                var view=ScreenView(height);
+                var token=key.Invoke(null,new object[]{view});
+                if(height==720)
+                {
+                    if(cache.Add(token))plan.ValidateClickViewport(view);
+                }
+                else
+                {
+                    Assert.IsFalse(cache.Contains(token));
+                    var error=Assert.Throws<HiddenObjectDiagnostic>(()=>new HiddenObjectViewportValidationJob(plan,view));
+                    StringAssert.Contains("actualShort actualCore",error.Message);
+                    StringAssert.Contains("safeH=360",error.Message);
+                    StringAssert.Contains("池预检",error.Message);
+                }
+            }
+            Assert.AreEqual(1,cache.Count);
+            plan.WindowSnapshot=new HiddenObjectWindowSnapshot(default,default,15);
+            Assert.AreEqual(15,ScreenView(720).VisibleWorldHeight);
+        }
+
+        [Test] public void ClickLimits_InvalidValues()
+        {
+            var limits=HiddenObjectClickLimits.Defaults;
+            foreach(float value in new[]{0,-1,.99f,16385,float.NaN,float.PositiveInfinity,float.NegativeInfinity})
+            {
+                limits.adaptiveActualCore=value;
+                Assert.AreEqual("clickLimits/adaptiveActualCore",Assert.Throws<HiddenObjectDiagnostic>(()=>limits.Resolve("test")).Field);
+            }
+            limits.adaptiveActualCore=16384;
+            limits.fixedLogicalShort=1;
+            Assert.AreEqual(limits,limits.Resolve("test"));
+            foreach(int schema in new[]{0,2})
+            {
+                limits.schema=schema;
+                Assert.Throws<HiddenObjectDiagnostic>(()=>limits.Resolve("test"));
+            }
+        }
+
+        [Test] public void ClickLimits_FrozenSourceAndWitnesses()
+        {
+            var level=UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<HiddenObjectLevel>("Assets/GameResource/Resources/Config/HiddenObject/c01-l01.asset"));
+            try
+            {
+                level.ConfigureClickLimits(default);
+                var legacy=HiddenObjectPlan.Capture(level,1001,out _);
+                var limits=HiddenObjectClickLimits.Defaults;
+                level.ConfigureClickLimits(limits);
+                Assert.AreEqual(legacy.ContentHash,HiddenObjectPlan.Capture(level,1001,out _).ContentHash);
+                HiddenObjectStartRequest Prepare()
+                {
+                    var captured=HiddenObjectPlan.Capture(level,1001,out _);
+                    captured.Spawns=Array.Empty<HiddenObjectSpawn>();
+                    return new HiddenObjectStartRequest(captured);
+                }
+                var stale=Prepare();
+                var pending=Prepare();
+                var claimed=Prepare();
+                Assert.IsTrue(pending.TryConfirm());
+                Assert.IsTrue(claimed.TryConfirm()&&claimed.TryClaim());
+                limits.adaptiveLogicalCore=10.5f;
+                level.ConfigureClickLimits(limits);
+                const System.Reflection.BindingFlags flags=System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.NonPublic;
+                var navigation=Array.Find(AppDomain.CurrentDomain.GetAssemblies(),a=>a.GetType("Game.UI.HiddenObjectNavigation")!=null).GetType("Game.UI.HiddenObjectNavigation");
+                var message=navigation.GetField("LastError",flags);
+                var prior=message.GetValue(null);
+                try
+                {
+                    Action<HiddenObjectStartRequest,bool> cancel=(request,back)=>{Assert.IsTrue(back);Assert.IsTrue(request.Cancel());};
+                    var confirm=navigation.GetMethod("ConfirmCurrent",flags);
+                    Assert.IsFalse((bool)confirm.Invoke(null,new object[]{stale,cancel}));
+                    Assert.IsTrue(stale.IsCancelled);
+                    StringAssert.Contains("ClickLimitsChanged",(string)message.GetValue(null));
+                    Assert.IsTrue((bool)confirm.Invoke(null,new object[]{Prepare(),cancel}));
+                }
+                finally{message.SetValue(null,prior);}
+                Assert.AreEqual("ClickLimitsChanged",Assert.Throws<HiddenObjectDiagnostic>(()=>pending.TryClaim()).Code);
+                var retry=new HiddenObjectStartRequest(claimed.Plan);
+                Assert.IsTrue(retry.TryConfirm()&&retry.TryClaim());
+                var plan=HiddenObjectPlan.Capture(level,1001,out _);
+                Assert.AreNotEqual(legacy.ContentHash,plan.ContentHash);
+                Assert.AreEqual("ClickLimitsChanged",Assert.Throws<HiddenObjectDiagnostic>(()=>legacy.ValidateClickSource(level)).Code);
+                Assert.AreEqual(20,legacy.ClickLimits.fixedLogicalCore);
+                var range=new HiddenObjectOrientationProfile().Resolve(0,0);
+                float unit=1/plan.Viewport.LogicalPixelsPerWorld;
+                plan.RecordClickSize("short",1,range,40*unit,25*unit);
+                plan.RecordClickSize("core",2,range,50*unit,12*unit);
+                Assert.AreEqual("short",plan.MinimumShortItemId);
+                Assert.AreEqual("core",plan.MinimumCoreItemId);
+                var v=plan.Viewport;
+                var smaller=new HiddenObjectViewportSpec(v.ReferenceAspect,v.LogicalPlayableSize*.85f,v.VisibleWorldHeight,"smaller",actualPixelHeight:v.ActualPixelHeight);
+                var error=Assert.Throws<HiddenObjectDiagnostic>(()=>plan.ValidateClickViewport(smaller));
+                Assert.AreEqual("ViewportClickSize",error.Code);
+                StringAssert.Contains("item/core",error.Field);
+                Assert.AreEqual("RotationClickSizeConflict",Assert.Throws<HiddenObjectDiagnostic>(()=>plan.RecordClickSize("tiny",3,range,unit,unit)).Code);
+            }
+            finally{UnityEngine.Object.DestroyImmediate(level);}
+        }
+
         [Test] public void OrientationStream_RetainsR3GoldenProposalsIndependentlyOfLayoutVersion()
         {
             var profile=new HiddenObjectOrientationProfile();profile.ConfigureRange(true,new Vector2(-180,180));var range=profile.Resolve(12,8);

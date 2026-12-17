@@ -77,10 +77,10 @@ namespace Game.HiddenObject.Editor
         // --------------------------------------------------------
         #region 生命周期
         static HiddenObjectAuthoringWindow()
-        { EmberConditionalMenu.Register("Ember/HiddenObject/寻物制作中心", () => Visible, () => Open(), () => Allowed, 140); }
+        { EmberConditionalMenu.Register("Ember/HiddenObject/寻物制作中心", () => Visible && ModuleEnabled, () => Open(), () => Allowed, 140); }
         private void OnEnable() { minSize = new Vector2(1000, 680); EditorApplication.projectChanged += Changed; Undo.undoRedoPerformed += UndoPerformed; }
-        private void OnDisable() { CancelGeneration(); EditorApplication.projectChanged -= Changed; Undo.undoRedoPerformed -= UndoPerformed; _preview?.Dispose(); _preview = null; _previewSprites?.Dispose(); _previewSprites = null; }
-        private void Changed() { ClearPropertyCaches();CancelGeneration();_preview?.Dispose();_preview=null;_plan=null;_diagnostic="配置或资源已变更，请重新预览";_thumbnails.Clear(); _previewSprites?.Clear(); Repaint(); }
+        private void OnDisable() { ReleaseClickPreview(); CancelGeneration(); EditorApplication.projectChanged -= Changed; Undo.undoRedoPerformed -= UndoPerformed; _preview?.Dispose(); _preview = null; _previewSprites?.Dispose(); _previewSprites = null; }
+        private void Changed() { ReleaseClickPreview(); ClearPropertyCaches();CancelGeneration();_preview?.Dispose();_preview=null;_plan=null;_diagnostic="配置或资源已变更，请重新预览";_thumbnails.Clear(); _previewSprites?.Clear(); Repaint(); }
         private void UndoPerformed()
         {
             FollowOwnSourceUndo();
@@ -93,6 +93,7 @@ namespace Game.HiddenObject.Editor
             EditorGUILayout.LabelField("hidden-object → ui-game · " + (_dirty ? "有未保存制作草稿" : SourcesHavePendingChanges() ? "源资产有未保存修改" : "与源基线同步") + " · " + (_diagnostic.Length == 0 ? "预览无错误" : "存在诊断"), EditorStyles.miniLabel);
             if (!Allowed) { StopMotionPreview();_preview?.Dispose(); _preview = null; _plan = null; EditorGUILayout.HelpBox("当前模板身份、模块或编辑器状态不允许操作。草稿保留，返回有效身份后继续。", MessageType.Warning); return; }
             if (_sourceChapters == null) LoadDefaults();
+            CheckClickWindow();
             using (new EditorGUILayout.HorizontalScope(EditorStyles.toolbar))
             {
                 _tab = GUILayout.Toolbar(_tab, new[] { "物品库", "关卡任务", "章节", "种子预览 / 诊断" }, EditorStyles.toolbarButton);
@@ -137,8 +138,10 @@ namespace Game.HiddenObject.Editor
         }
         private void SelectLevel(HiddenObjectLevel level)
         {
+            if (_sourceLevel == level && _draftLevel != null) return;
             if (_dirty && _sourceLevel != null && _sourceLevel != level) { _message = "切关前请保存草稿，或保留备份后重载。"; return; }
             if(_sourceLevel!=null){string conflict=PropertyDependencyConflict();if(conflict.Length>0){_message="切关前请先备份并处理属性资源依赖："+conflict;return;}}
+            ReleaseClickPreview();
             if (_draftLevel != null) DestroyImmediate(_draftLevel);
             _sourceLevel = level; _draftLevel = Instantiate(level); _draftLevel.name = level.name; _draftLevel.hideFlags = DRAFT_FLAGS; _levelHash = Hash(level); _levelMemoryHash = MemoryHash(level); _seed = level.Seed;
             using var so = new SerializedObject(_draftLevel); so.FindProperty("_catalog").objectReferenceValue = _draftCatalog; so.ApplyModifiedPropertiesWithoutUndo();
@@ -270,6 +273,7 @@ namespace Game.HiddenObject.Editor
                 if (GUILayout.Button("所选移出当前关卡池")) ChangePool(false);
                 if (_selection.Count == 1)
                 {
+                    EditClick(_selection[0]);
                     OrientationEditor(_selection[0]);
                     using var so = new SerializedObject(_draftCatalog); var item = so.FindProperty("_items").GetArrayElementAtIndex(_selection[0]);
                     EditorGUI.BeginChangeCheck(); EditorGUILayout.PropertyField(item, new GUIContent("物品详情 / Sprite / 轮廓"), true);
@@ -299,7 +303,7 @@ namespace Game.HiddenObject.Editor
             }
             so.ApplyModifiedProperties();Dirty();
         }
-        private void Dirty() { ClearPropertyCaches();CancelGeneration();_preview?.Dispose();_preview=null;_dirty = true; _followingUndoDraftHash = null; _plan = null; _diagnostic = "配置已变更，请重新预览"; Repaint(); }
+        private void Dirty() { ReleaseClickPreview(); ClearPropertyCaches();CancelGeneration();_preview?.Dispose();_preview=null;_dirty = true; _followingUndoDraftHash = null; _plan = null; _diagnostic = "配置已变更，请重新预览"; Repaint(); }
         private void BatchTags(bool add)
         {
             var tags = _batchTags.Split(',').Select(t => t.Trim()).Where(t => t.Length > 0).Distinct(StringComparer.Ordinal).ToArray();
@@ -339,7 +343,7 @@ namespace Game.HiddenObject.Editor
         {
             var item = _draftCatalog.Items[index]; if (item.Sprite == null) return;
             Undo.RecordObject(_draftCatalog,"烘焙可见几何");
-            try{BakeDraftItem(item);EditorUtility.SetDirty(_draftCatalog);Dirty();_message="已认证保守摆放包络和原生alpha点击；孔洞保持透明。";}
+            try{BakeDraftItem(item);EditorUtility.SetDirty(_draftCatalog);Dirty();_message="已认证摆放包络、原生 Alpha 与配置的辅助区域。";}
             catch(Exception error){_message=error.Message;}
         }
         private void ImportDropArea()

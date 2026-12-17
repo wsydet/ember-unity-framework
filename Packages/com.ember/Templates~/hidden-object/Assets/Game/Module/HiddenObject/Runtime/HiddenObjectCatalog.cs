@@ -7,7 +7,7 @@ using UnityEngine;
 namespace Game.HiddenObject
 {
     [Serializable]
-    public sealed class HiddenObjectItem
+    public sealed partial class HiddenObjectItem
     {
         #region 编辑器面板参数
         [SerializeField] private string _id;
@@ -70,14 +70,42 @@ namespace Game.HiddenObject
         public bool HasProperty(string propertyId) => HasTag(propertyId);
         internal void ReplaceProperties(string[] properties)
         { if(_frozen)throw new InvalidOperationException("冻结Plan物品不可修改");_tags=(string[])properties.Clone();_tagsView=null; }
-        internal HiddenObjectItem Freeze(HiddenObjectHitShape sharedHit=null, string[] groups=null) => new(_id, _title, _sprite, (string[])_tags.Clone(), (Vector2[])_outline.Clone())
+        internal HiddenObjectItem Freeze(HiddenObjectHitShape sharedHit=null, string[] groups=null, HiddenObjectAssist? sharedAssist=null) => new(_id, _title, _sprite, (string[])_tags.Clone(), (Vector2[])_outline.Clone())
         { _weight = _weight, _size = _size, _rotation = _rotation, _orientation=Orientation.Copy(true), _sizeClass=_sizeClass, _scaleRange=ScaleRange,
             _similarityGroups=groups??(string[])_similarityGroups.Clone(), _contours=Array.ConvertAll(_contours,c=>new HiddenObjectContour(c.Copy())),
-            _hitShape=sharedHit??_hitShape?.Freeze(), _resourceSignature=_resourceSignature, _geometrySeal=_geometrySeal, _bakeError=_bakeError, _filledArea=_filledArea, _geometrySchema=_geometrySchema, _bakeMaxScale=_bakeMaxScale, _bakeLogicalPixelsPerWorld=_bakeLogicalPixelsPerWorld, _frozen=true };
+            _assistSettings=_assistSettings.Copy(), _assist=sharedAssist??_assist.Copy(), _hitShape=sharedHit??_hitShape?.Freeze(), _resourceSignature=_resourceSignature, _geometrySeal=_geometrySeal, _bakeError=_bakeError, _filledArea=_filledArea, _geometrySchema=_geometrySchema, _bakeMaxScale=_bakeMaxScale, _bakeLogicalPixelsPerWorld=_bakeLogicalPixelsPerWorld, _frozen=true };
         public void ConfigureOrientation(HiddenObjectOrientationProfile profile)
         { if(_frozen)throw new InvalidOperationException("冻结Plan物品不可修改");_orientation=profile.Copy(); }
         public void ConfigureAppearance(float size, HiddenObjectSizeClass sizeClass, Vector2 scaleRange, float rotation, string[] similarityGroups, int weight=1)
         { if(_frozen)throw new InvalidOperationException("冻结Plan物品不可修改");_size=size; _sizeClass=sizeClass; _scaleRange=scaleRange; _rotation=rotation; _similarityGroups=(string[])similarityGroups.Clone(); _weight=weight; _groupsView=null; }
+        // 工作副本只替换几何与辅助字段，不改共享的作者参数和旧数组。
+        internal HiddenObjectItem CreateBakeDraft()
+        {
+            if(_frozen)throw new InvalidOperationException("冻结Plan物品不可修改");
+            return (HiddenObjectItem)MemberwiseClone();
+        }
+
+        internal void CommitBake(HiddenObjectItem draft)
+        {
+            if(_frozen)throw new InvalidOperationException("冻结Plan物品不可修改");
+            if(_sprite!=draft._sprite||!draft.VerifyGeometry()||!draft.VerifyAssist())
+                throw new InvalidOperationException("烘焙结果认证失败");
+            _outline=draft._outline;
+            _contours=draft._contours;
+            _hitShape=draft._hitShape;
+            _resourceSignature=draft._resourceSignature;
+            _geometrySeal=draft._geometrySeal;
+            _geometrySchema=draft._geometrySchema;
+            _bakeError=draft._bakeError;
+            _filledArea=draft._filledArea;
+            _bakeMaxScale=draft._bakeMaxScale;
+            _bakeLogicalPixelsPerWorld=draft._bakeLogicalPixelsPerWorld;
+            _assistSettings=draft._assistSettings;
+            _assist=draft._assist;
+            _outlineView=null;
+            _contoursView=null;
+        }
+
         internal void SetGeometry(HiddenObjectContour[] contours, HiddenObjectHitShape hitShape, string resourceSignature, float error, float filledArea,float logicalPixelsPerWorld=0)
         { if(_frozen)throw new InvalidOperationException("冻结Plan物品不可修改");_bakeMaxScale=_size*ScaleRange.y;_bakeLogicalPixelsPerWorld=logicalPixelsPerWorld;_contours=Array.ConvertAll(contours,c=>new HiddenObjectContour(c.Copy())); _outline=contours[0].Copy(); _hitShape=hitShape.Freeze(); _resourceSignature=resourceSignature; _bakeError=error; _filledArea=filledArea; _geometrySchema=2; _contoursView=null; _outlineView=null; _geometrySeal=GeometrySeal(); }
         internal bool VerifyGeometry() => GeometryCertified && _geometrySeal==GeometrySeal();

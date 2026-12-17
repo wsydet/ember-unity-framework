@@ -6,6 +6,53 @@ using UnityEngine;
 
 namespace Game.HiddenObject
 {
+    [Serializable]
+    public struct HiddenObjectClickLimits
+    {
+        public int schema;
+        public float fixedLogicalShort,fixedLogicalCore,adaptiveLogicalShort,adaptiveLogicalCore,adaptiveActualShort,adaptiveActualCore;
+
+        public static HiddenObjectClickLimits Defaults=>new()
+        {
+            schema=1,fixedLogicalShort=32,fixedLogicalCore=20,adaptiveLogicalShort=18,adaptiveLogicalCore=8,
+            adaptiveActualShort=24,adaptiveActualCore=12
+        };
+
+        internal HiddenObjectClickLimits Resolve(string level)
+        {
+            if(schema==0&&Equals(default(HiddenObjectClickLimits)))return Defaults;
+            if(schema!=1)throw new HiddenObjectDiagnostic("ClickLimitsInvalid",level,"clickLimits/schema","仅支持空旧配置或完整版本 1");
+            void Check(float value,string field)
+            {
+                if(!float.IsFinite(value)||value<1||value>16384)
+                    throw new HiddenObjectDiagnostic("ClickLimitsInvalid",level,"clickLimits/"+field,$"要求有限值 [1,16384]，收到 {value:R}");
+            }
+            Check(fixedLogicalShort,nameof(fixedLogicalShort));
+            Check(fixedLogicalCore,nameof(fixedLogicalCore));
+            Check(adaptiveLogicalShort,nameof(adaptiveLogicalShort));
+            Check(adaptiveLogicalCore,nameof(adaptiveLogicalCore));
+            Check(adaptiveActualShort,nameof(adaptiveActualShort));
+            Check(adaptiveActualCore,nameof(adaptiveActualCore));
+            return this;
+        }
+
+        internal string Evaluate(bool adaptive,float shortWorld,float coreWorld,HiddenObjectViewportSpec view)
+        {
+            float side=adaptive?adaptiveLogicalShort:fixedLogicalShort,core=adaptive?adaptiveLogicalCore:fixedLogicalCore;
+            float logical=view.LogicalPixelsPerWorld,actual=view.ActualPixelsPerWorld;
+            static bool Meets(float value,float limit)=>float.IsFinite(value)&&value>=limit;
+            string failures="";
+            if(!Meets(shortWorld*logical,side))failures+=" logicalShort";
+            if(!Meets(coreWorld*logical,core))failures+=" logicalCore";
+            if(adaptive&&!Meets(shortWorld*actual,adaptiveActualShort))failures+=" actualShort";
+            if(adaptive&&!Meets(coreWorld*actual,adaptiveActualCore))failures+=" actualCore";
+            if(failures.Length==0)return null;
+            string screen=view.ActualPixelHeight>0?$"{shortWorld*actual:R}/{coreWorld*actual:R}px playableH={view.ActualPixelHeight:R}px safeH={view.SafePixelHeight:R}px":"未提供";
+            string required=adaptive?$"{adaptiveActualShort:R}/{adaptiveActualCore:R}px":"固定模式不限制";
+            return $"失败项={failures}；短边/有效内核={shortWorld:R}/{coreWorld:R}U，{shortWorld*logical:R}/{coreWorld*logical:R}dp360 要求 {side:R}/{core:R}dp360；实际={screen} 要求 {required}；{view}";
+        }
+    }
+
     public sealed class HiddenObjectLevel : EmberBaseSO
     {
         #region 编辑器面板参数
@@ -57,6 +104,14 @@ namespace Game.HiddenObject
             :(_viewport??new HiddenObjectViewportSettings()).Freeze(region,mode);
         public HiddenObjectDifficultyOverrides Overrides => _overrides;
         public HiddenObjectEffectOverrides EffectOverrides => _effectOverrides ??= new();
+        [SerializeField] private HiddenObjectClickLimits _clickLimits;
+        public HiddenObjectClickLimits ClickLimits=>_clickLimits.Resolve(Id);
+        public bool UsesLegacyClickLimits=>_clickLimits.schema==0;
+        public void ConfigureClickLimits(HiddenObjectClickLimits limits)
+        {
+            limits.Resolve(Id);
+            _clickLimits=limits;
+        }
         public string Id => _id;
         public string Title => _title;
         public HiddenObjectCatalog Catalog => _catalog;

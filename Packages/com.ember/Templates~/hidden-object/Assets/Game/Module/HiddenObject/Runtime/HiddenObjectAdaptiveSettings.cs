@@ -63,7 +63,7 @@ namespace Game.HiddenObject
         public float SafeWorldHeight {get;}
         public HiddenObjectWindowSnapshot(HiddenObjectWindowContext context,HiddenObjectWindowResult window,float safeWorldHeight=20)
         {Context=context;Window=window;SafeWorldHeight=safeWorldHeight;}
-        public HiddenObjectViewportSpec Viewport(HiddenObjectScrollMode mode)=>new(Window.ScreenRect.width/Window.ScreenRect.height,Window.ScreenRect.size*(360/Context.SafeArea.height),Window.ScreenRect.height*SafeWorldHeight/Context.SafeArea.height,Window.SourceId,Window.Revision,mode,Window.ScreenRect.height);
+        public HiddenObjectViewportSpec Viewport(HiddenObjectScrollMode mode)=>new(Window.ScreenRect.width/Window.ScreenRect.height,Window.ScreenRect.size*(360/Context.SafeArea.height),Window.ScreenRect.height*SafeWorldHeight/Context.SafeArea.height,Window.SourceId,Window.Revision,mode,Window.ScreenRect.height,Context.SafeArea.height);
         public bool MatchesContext(HiddenObjectWindowContext context)=>context.DisplaySize==Context.DisplaySize&&context.SafeArea==Context.SafeArea&&context.TargetDisplay==Context.TargetDisplay;
         public bool Matches(HiddenObjectWindowContext context,HiddenObjectWindowResult window)=>MatchesContext(context)&&window.ScreenRect==Window.ScreenRect&&window.SourceId==Window.SourceId&&window.Revision==Window.Revision&&window.TargetDisplay==Window.TargetDisplay;
         internal void AppendCanonical(StringBuilder b)

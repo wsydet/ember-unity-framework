@@ -155,20 +155,34 @@ namespace Game.HiddenObject
         }
         private void ConfigureViewport()=>RefreshWindow(true);
         private void ApplyCamera() => _camera.transform.position = new Vector3(_pointer.CenterWorld.x + _cameraOffset.x, _pointer.CenterWorld.y + _cameraOffset.y, -10);
+        public int HitOverflowCount { get; private set; }
         private int Hit(Vector2 screen)
         {
             using var marker=HIT.Auto();
             if (!_viewport.Contains(screen)) return -1;
             var point = _output.ScreenToWorldPoint(new Vector3(screen.x, screen.y, 10));
             var filter = new ContactFilter2D { useLayerMask = true, layerMask = 1 << gameObject.layer, useTriggers = true };
-            int count = Physics2D.OverlapPoint(point, filter, _hits), best = -1;
-            if(count>=_hits.Length)throw new InvalidOperationException("HitCandidateOverflow");
-            for (int i = 0; i < count; i++)
+            int count = Physics2D.OverlapPoint(point, filter, _hits);
+            bool full = count == _hits.Length;
+            if (full) HitOverflowCount++;
+            int visible = -1, assist = -1;
+            // A full buffer can omit the winner. Reclassify every owned item in that case.
+            for (int i = 0; i < (full ? _items.Length : count); i++)
             {
-                var item = _hits[i].GetComponent<HiddenObjectWorldItem>();
-                if (item != null && item.InstanceId>=0&&item.InstanceId<_items.Length&&ReferenceEquals(_items[item.InstanceId],item)&&Session.IsAlive(item.InstanceId) && item.ContainsVisible(point) && item.InstanceId > best) best = item.InstanceId;
+                var item = full ? _items[i] : _hits[i].GetComponent<HiddenObjectWorldItem>();
+                if (item == null || !item.isActiveAndEnabled || item.gameObject.layer != gameObject.layer ||
+                    item.Collider == null || !item.Collider.enabled || (!full && item.Collider != _hits[i]) ||
+                    item.Visual == null || !item.Visual.enabled || !item.Visual.gameObject.activeInHierarchy ||
+                    item.Presentation == null || item.Presentation.Player.Hidden || !item.Presentation.Player.Alive) continue;
+                int id = item.InstanceId;
+                if (id < 0 || id >= _items.Length || !ReferenceEquals(_items[id], item) || !Session.IsAlive(id)) continue;
+                switch (item.Classify(point))
+                {
+                    case HiddenObjectHitKind.Visible: visible = Mathf.Max(visible, id); break;
+                    case HiddenObjectHitKind.Assist: assist = Mathf.Max(assist, id); break;
+                }
             }
-            return best;
+            return visible >= 0 ? visible : assist;
         }
         private Vector2 ActualCameraCenter()=>_output==null?_pointer.CenterWorld:(Vector2)_output.transform.position-_cameraOffset;
         private void ResetEffectSample(){_effectSample=Time.realtimeSinceStartupAsDouble;_effectCenter=ActualCameraCenter();}
@@ -274,16 +288,18 @@ namespace Game.HiddenObject
         }
         public void PointerDown(int id,Vector2 position)
         {
-            SampleClock();if(!CanInput||!_presentationReady||!_viewport.Contains(position))return;ResumeEffects();AdvanceEffects(_hintMoving);_hintMoving=false;
+            SampleClock();if(!CanInput||!_presentationReady||!_viewport.Contains(position)||!_inputSurface.ReceivesPoint(position)){CancelGesture();return;}ResumeEffects();AdvanceEffects(_hintMoving);_hintMoving=false;
             if(!_pointer.IsDown){_pointer.SetCenter(ActualCameraCenter());ApplyCamera();}
             int hit=Hit(position);bool started=_pointer.Down(id,Logical(position),hit,Time.realtimeSinceStartupAsDouble);
             if(!started){if(_pointer.Blocked)CancelCapture();return;}
             _gestureSerial++;if(hit<0)return;
-            _capture=hit;var pin=_output.ScreenToWorldPoint(new Vector3(position.x,position.y,10));_items[hit].Presentation.Press(pin,_gestureSerial);
+            var pin=_output.ScreenToWorldPoint(new Vector3(position.x,position.y,10));
+            if(_items[hit].Presentation.TryPress(pin,_gestureSerial))_capture=hit;
+            else CancelGesture();
         }
         public void PointerMove(int id,Vector2 position)
         {
-            SampleClock();if(!CanInput||!_presentationReady||!_viewport.Contains(position)){CancelGesture();return;}
+            SampleClock();if(!CanInput||!_presentationReady||!_viewport.Contains(position)||!_inputSurface.ReceivesPoint(position)){CancelGesture();return;}
             var before=_pointer.CenterWorld;
             _pointer.Move(id,Logical(position),Time.realtimeSinceStartupAsDouble,ActualViewportSpec.VisibleWorldHeight/(_viewport.height*720f/Mathf.Max(1,Screen.safeArea.height)),Session.Plan.Sensitivity);
             if(_pointer.IsDragging||_pointer.Blocked||!_viewport.Contains(position))CancelCapture();
@@ -291,7 +307,7 @@ namespace Game.HiddenObject
         }
         public void PointerUp(int id,Vector2 position)
         {
-            SampleClock();if(!CanInput||!_presentationReady||!_viewport.Contains(position)){CancelGesture();return;}AdvanceEffects(false);
+            SampleClock();if(!CanInput||!_presentationReady||!_viewport.Contains(position)||!_inputSurface.ReceivesPoint(position)){CancelGesture();return;}AdvanceEffects(false);
             int hit=_pointer.Up(id,Logical(position),Hit(position));
             if(hit>=0&&hit==_capture&&Session.IsAlive(hit))
             {

@@ -29,6 +29,11 @@ namespace Game.HiddenObject
         [SerializeField] private int[] _triangles = Array.Empty<int>();
         [SerializeField] private Vector2 _core;
         [SerializeField] private float _coreSide;
+        internal byte AlphaByte(int i)=>_alpha[i];
+        internal bool SameSource(HiddenObjectHitShape other)=>_width==other._width&&_height==other._height&&
+            _origin.Equals(other._origin)&&_step.Equals(other._step)&&_bilinear==other._bilinear&&
+            _core.Equals(other._core)&&_coreSide==other._coreSide&&_alpha.SequenceEqual(other._alpha)&&
+            _vertices.SequenceEqual(other._vertices)&&_triangles.SequenceEqual(other._triangles);
         internal bool NativeVisible(int x,int y)=>_alpha[y*_width+x]>0;
         internal bool Bilinear=>_bilinear;
         internal Vector2[] MeshVertices=>_vertices;

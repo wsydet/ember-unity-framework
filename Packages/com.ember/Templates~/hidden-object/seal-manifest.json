@@ -1,15 +1,15 @@
 {
     "formatVersion": 1,
     "templateId": "hidden-object",
-    "templateVersion": "0.3.1",
-    "frameworkVersion": "0.34.0",
+    "templateVersion": "0.4.0",
+    "frameworkVersion": "0.35.0",
     "hashVersion": 1,
-    "treeHash": "57d032d7e93841cbb8248c776ef2d515",
+    "treeHash": "1a90e60e74ffb0920a6215f5ccad675b",
     "source": {
-        "packageVersion": "0.34.5",
-        "packageContentHash": "57d032d7e93841cbb8248c776ef2d515"
+        "packageVersion": "0.35.0",
+        "packageContentHash": "1a90e60e74ffb0920a6215f5ccad675b"
     },
-    "createdAt": "2026-12-15T02:50:06.8946334Z",
+    "createdAt": "2026-12-17T07:05:20.0496624Z",
     "directories": [
         "Ember",
         "Ember/Editor",
@@ -532,9 +532,9 @@
         },
         {
             "path": "Game/Documentation/hidden-object/authoring.md",
-            "hash": "1fe56fce308fa42e9c5212b7c146423e",
+            "hash": "e7dd7ed1f424e3012853b892929d400a",
             "guid": "81b041e3a88169042b8c8ba61f093e4d",
-            "size": 13001
+            "size": 16513
         },
         {
             "path": "Game/Documentation/hidden-object/authoring.md.meta",
@@ -1203,10 +1203,34 @@
             "size": 59
         },
         {
+            "path": "Game/Module/HiddenObject/Editor/HiddenObjectAssistBaker.cs",
+            "hash": "4d7fd9adba3f7a32bab6df78c77d415d",
+            "guid": "c66e35c7e5f349644b8d492ae231976e",
+            "size": 11813
+        },
+        {
+            "path": "Game/Module/HiddenObject/Editor/HiddenObjectAssistBaker.cs.meta",
+            "hash": "8de7f8d0ec3a27a325b3aa0d92728311",
+            "guid": "c66e35c7e5f349644b8d492ae231976e",
+            "size": 59
+        },
+        {
+            "path": "Game/Module/HiddenObject/Editor/HiddenObjectAuthoringWindow.Click.cs",
+            "hash": "078d1db5d1caa3355c8857030617377c",
+            "guid": "5beb18248a2e30940870ef622110abfa",
+            "size": 10144
+        },
+        {
+            "path": "Game/Module/HiddenObject/Editor/HiddenObjectAuthoringWindow.Click.cs.meta",
+            "hash": "6bfdca40192f7ece8ba321d36e861cff",
+            "guid": "5beb18248a2e30940870ef622110abfa",
+            "size": 59
+        },
+        {
             "path": "Game/Module/HiddenObject/Editor/HiddenObjectAuthoringWindow.Distribution.cs",
-            "hash": "720b8e9cd3977787744ac92884e919c3",
+            "hash": "b45eafd16116e04c3b204e3b84caa41d",
             "guid": "c06cb01d1bb6e694ea58ed4b13062ea3",
-            "size": 21316
+            "size": 21251
         },
         {
             "path": "Game/Module/HiddenObject/Editor/HiddenObjectAuthoringWindow.Distribution.cs.meta",
@@ -1240,9 +1264,9 @@
         },
         {
             "path": "Game/Module/HiddenObject/Editor/HiddenObjectAuthoringWindow.Persistence.cs",
-            "hash": "dcea4e7ce32988e82a7ec55d50832011",
+            "hash": "c04624a4efba76c14be867cc39e29a38",
             "guid": "44b0b36e2794bd142a4712fa86bdefd3",
-            "size": 15043
+            "size": 15762
         },
         {
             "path": "Game/Module/HiddenObject/Editor/HiddenObjectAuthoringWindow.Persistence.cs.meta",
@@ -1252,9 +1276,9 @@
         },
         {
             "path": "Game/Module/HiddenObject/Editor/HiddenObjectAuthoringWindow.Preview.cs",
-            "hash": "a34bb0ec3de3728c5981d9cac4b14167",
+            "hash": "fdccb7d6593af97759c32d7fadf937a4",
             "guid": "0d9fa526c9b82c04ca916b7cb7357e7d",
-            "size": 24821
+            "size": 25075
         },
         {
             "path": "Game/Module/HiddenObject/Editor/HiddenObjectAuthoringWindow.Preview.cs.meta",
@@ -1312,9 +1336,9 @@
         },
         {
             "path": "Game/Module/HiddenObject/Editor/HiddenObjectAuthoringWindow.cs",
-            "hash": "3319d2ec69e6d6e735ca530ae3184885",
+            "hash": "daa4f6edcf79f3fbd6046c636d5ce70a",
             "guid": "3a4e0e002dccdff45a62e0871ed58443",
-            "size": 28575
+            "size": 28837
         },
         {
             "path": "Game/Module/HiddenObject/Editor/HiddenObjectAuthoringWindow.cs.meta",
@@ -1332,6 +1356,30 @@
             "path": "Game/Module/HiddenObject/Editor/HiddenObjectBoundaryTracer.cs.meta",
             "hash": "eb3ba241580a9514fbfecb82878b4869",
             "guid": "ff7d40fd3da407a4a9f5d895d8d04682",
+            "size": 59
+        },
+        {
+            "path": "Game/Module/HiddenObject/Editor/HiddenObjectClickAuthoring.cs",
+            "hash": "f818579ce56898d599453a86705bd446",
+            "guid": "9deb55bf7746de3469b97c19b6b8b88b",
+            "size": 9705
+        },
+        {
+            "path": "Game/Module/HiddenObject/Editor/HiddenObjectClickAuthoring.cs.meta",
+            "hash": "3f83fd52f786beea825bdd3908b0161e",
+            "guid": "9deb55bf7746de3469b97c19b6b8b88b",
+            "size": 59
+        },
+        {
+            "path": "Game/Module/HiddenObject/Editor/HiddenObjectClickBuildGuard.cs",
+            "hash": "aa17c832f35e6d5a3ff454f7edf8a264",
+            "guid": "aa21bd0733486cd4e9f5546e9ae0545d",
+            "size": 1426
+        },
+        {
+            "path": "Game/Module/HiddenObject/Editor/HiddenObjectClickBuildGuard.cs.meta",
+            "hash": "ff101cd759f3df8480c4b1294459f084",
+            "guid": "aa21bd0733486cd4e9f5546e9ae0545d",
             "size": 59
         },
         {
@@ -1360,9 +1408,9 @@
         },
         {
             "path": "Game/Module/HiddenObject/Editor/HiddenObjectOutlineBaker.cs",
-            "hash": "fae823832ee8877344f7145c4885d16e",
+            "hash": "de7b54714bc2a8255ee786944145513b",
             "guid": "b3fb4893934ee884281a64a622e01b09",
-            "size": 17688
+            "size": 18435
         },
         {
             "path": "Game/Module/HiddenObject/Editor/HiddenObjectOutlineBaker.cs.meta",
@@ -1384,9 +1432,9 @@
         },
         {
             "path": "Game/Module/HiddenObject/Editor/HiddenObjectPreviewGeometry.cs",
-            "hash": "95f5dcfdc07e1f8ab0ff9dc51cd83970",
+            "hash": "a0befcdbb04cc2f496ae6f3d4e0c5639",
             "guid": "71b0f223cb814f54eb8c985fc9d36b40",
-            "size": 3292
+            "size": 3640
         },
         {
             "path": "Game/Module/HiddenObject/Editor/HiddenObjectPreviewGeometry.cs.meta",
@@ -1396,9 +1444,9 @@
         },
         {
             "path": "Game/Module/HiddenObject/Editor/HiddenObjectPreviewMotion.cs",
-            "hash": "5965d802e5f3bdc6fda87c75d99dbe85",
+            "hash": "d8ff8fb192253556564852d645549b1c",
             "guid": "12f4dcda03711644689ceccec311c72f",
-            "size": 4647
+            "size": 5102
         },
         {
             "path": "Game/Module/HiddenObject/Editor/HiddenObjectPreviewMotion.cs.meta",
@@ -1582,9 +1630,9 @@
         },
         {
             "path": "Game/Module/HiddenObject/Runtime/HiddenObjectAdaptiveBuilder.cs",
-            "hash": "1dab394d926fcc3650b80c5049a39d75",
+            "hash": "503beb42ef1ffab34d4dab67e7661cba",
             "guid": "970136ec91d43644a80ec9020b2f2db5",
-            "size": 46857
+            "size": 46640
         },
         {
             "path": "Game/Module/HiddenObject/Runtime/HiddenObjectAdaptiveBuilder.cs.meta",
@@ -1594,9 +1642,9 @@
         },
         {
             "path": "Game/Module/HiddenObject/Runtime/HiddenObjectAdaptiveSettings.cs",
-            "hash": "5b6832c38b59d757aeba8b9025f6569f",
+            "hash": "253b40d2a2740c77a7bffc15a32bf43c",
             "guid": "291e66ee968bad54a9fa04bff50da2a6",
-            "size": 6721
+            "size": 6745
         },
         {
             "path": "Game/Module/HiddenObject/Runtime/HiddenObjectAdaptiveSettings.cs.meta",
@@ -1605,10 +1653,22 @@
             "size": 59
         },
         {
+            "path": "Game/Module/HiddenObject/Runtime/HiddenObjectAssist.cs",
+            "hash": "0ed6da582ff109dc53b1c2ee53fdbe47",
+            "guid": "872e79232a4fa70418756f452c15d828",
+            "size": 6641
+        },
+        {
+            "path": "Game/Module/HiddenObject/Runtime/HiddenObjectAssist.cs.meta",
+            "hash": "b87018fefaa17c46289e54b53fd13388",
+            "guid": "872e79232a4fa70418756f452c15d828",
+            "size": 59
+        },
+        {
             "path": "Game/Module/HiddenObject/Runtime/HiddenObjectCatalog.cs",
-            "hash": "1dd0c56deecfdf644c97eaa3cb735c2f",
+            "hash": "560eb04b5c6eca47ed24aa5ee99f5f0e",
             "guid": "736edace47482f5489d21eefab5efbe3",
-            "size": 12351
+            "size": 13785
         },
         {
             "path": "Game/Module/HiddenObject/Runtime/HiddenObjectCatalog.cs.meta",
@@ -1626,6 +1686,18 @@
             "path": "Game/Module/HiddenObject/Runtime/HiddenObjectChapters.cs.meta",
             "hash": "ee13fbeacd1f7b0330b739fa15199b41",
             "guid": "c616459501434d746aba182c5eaf1ecf",
+            "size": 59
+        },
+        {
+            "path": "Game/Module/HiddenObject/Runtime/HiddenObjectClickReachability.cs",
+            "hash": "98c45845dcda90c946bb9bc65126841d",
+            "guid": "2e9f3013b467fa443bb29ca9dfd0dbe5",
+            "size": 5568
+        },
+        {
+            "path": "Game/Module/HiddenObject/Runtime/HiddenObjectClickReachability.cs.meta",
+            "hash": "211e94d01c4b8ac07de6fe6cd0215549",
+            "guid": "2e9f3013b467fa443bb29ca9dfd0dbe5",
             "size": 59
         },
         {
@@ -1774,9 +1846,9 @@
         },
         {
             "path": "Game/Module/HiddenObject/Runtime/HiddenObjectDistribution.GlobalBuild.cs",
-            "hash": "44bed9b83379eb9a7c4049d8fa7edf1d",
+            "hash": "b4a89ac4c36a4beb09ab8e608b0d0e71",
             "guid": "16ebd7dd9fa09f14f9244df9e95f95f9",
-            "size": 20898
+            "size": 21015
         },
         {
             "path": "Game/Module/HiddenObject/Runtime/HiddenObjectDistribution.GlobalBuild.cs.meta",
@@ -1858,9 +1930,9 @@
         },
         {
             "path": "Game/Module/HiddenObject/Runtime/HiddenObjectDistribution.cs",
-            "hash": "8b25e238d3a9ceef35eb7c327dace7f7",
+            "hash": "d301b94684c8cdf7b43a24da3d474328",
             "guid": "c103c913b5bb8e740bfb394dc83b35ed",
-            "size": 134727
+            "size": 134392
         },
         {
             "path": "Game/Module/HiddenObject/Runtime/HiddenObjectDistribution.cs.meta",
@@ -1870,9 +1942,9 @@
         },
         {
             "path": "Game/Module/HiddenObject/Runtime/HiddenObjectEffectPlayer.cs",
-            "hash": "9790f0b8c76d7b3dc00cdde919d28276",
+            "hash": "058d56f57dc7ad4c474a1c36a9f8463e",
             "guid": "20f8c2b1a218fc747a72061cf6009df2",
-            "size": 16452
+            "size": 16527
         },
         {
             "path": "Game/Module/HiddenObject/Runtime/HiddenObjectEffectPlayer.cs.meta",
@@ -1918,9 +1990,9 @@
         },
         {
             "path": "Game/Module/HiddenObject/Runtime/HiddenObjectGenerationJob.cs",
-            "hash": "89856e978e16b259448a9d9736c16893",
+            "hash": "c9af0e0e3f776a1f4f70fea7ef6e0804",
             "guid": "7125bf3f8da5d34489a8a9bbcb3ed48a",
-            "size": 19726
+            "size": 20019
         },
         {
             "path": "Game/Module/HiddenObject/Runtime/HiddenObjectGenerationJob.cs.meta",
@@ -1930,9 +2002,9 @@
         },
         {
             "path": "Game/Module/HiddenObject/Runtime/HiddenObjectGeometry.cs",
-            "hash": "7762b030fb3a2e180c55a0c7455ed317",
+            "hash": "ecae6c54acd9ff2ab88f782a26d91a2c",
             "guid": "f869c2bb82cb88c43b6de0864ed7ca51",
-            "size": 12157
+            "size": 12623
         },
         {
             "path": "Game/Module/HiddenObject/Runtime/HiddenObjectGeometry.cs.meta",
@@ -1966,9 +2038,9 @@
         },
         {
             "path": "Game/Module/HiddenObject/Runtime/HiddenObjectLevel.cs",
-            "hash": "6541f13a05d9d543132303fbf1e6153f",
+            "hash": "7532e98943529eaebcd5790e200a7c5f",
             "guid": "2134ac4baf3538349884fd8184a3ea0e",
-            "size": 6327
+            "size": 9649
         },
         {
             "path": "Game/Module/HiddenObject/Runtime/HiddenObjectLevel.cs.meta",
@@ -2050,9 +2122,9 @@
         },
         {
             "path": "Game/Module/HiddenObject/Runtime/HiddenObjectPlan.cs",
-            "hash": "0f7196b1518ae58a8d1e301c78644cf4",
+            "hash": "2e7d11fea502d35c84db76d90b99e03c",
             "guid": "6e3f73b25e202214782453a3bc0ac2ae",
-            "size": 46901
+            "size": 53153
         },
         {
             "path": "Game/Module/HiddenObject/Runtime/HiddenObjectPlan.cs.meta",
@@ -2206,9 +2278,9 @@
         },
         {
             "path": "Game/Module/HiddenObject/Runtime/HiddenObjectStartRequest.cs",
-            "hash": "a6f6a9f33102d70e1a719f35e8c40624",
+            "hash": "f6694953c3ad4d3fe2b0ede81ba580a3",
             "guid": "c85a17980e929a04e9c8f4f76d5ed09f",
-            "size": 2062
+            "size": 2154
         },
         {
             "path": "Game/Module/HiddenObject/Runtime/HiddenObjectStartRequest.cs.meta",
@@ -2230,9 +2302,9 @@
         },
         {
             "path": "Game/Module/HiddenObject/Runtime/HiddenObjectViewportSpec.cs",
-            "hash": "e7a82f4cf512a38001f9848dba741603",
+            "hash": "c7dc4cb51a5dc7eb07e29cb9ab34d085",
             "guid": "6f6fbaddcb428944197fef71c89d2a6b",
-            "size": 4996
+            "size": 5454
         },
         {
             "path": "Game/Module/HiddenObject/Runtime/HiddenObjectViewportSpec.cs.meta",
@@ -2242,9 +2314,9 @@
         },
         {
             "path": "Game/Module/HiddenObject/Runtime/HiddenObjectViewportValidationJob.cs",
-            "hash": "ba4844cb81d4687938504040afdfa853",
+            "hash": "73601bcefeac0cb3098109da993be51f",
             "guid": "2d958d6c0e44f7145be94afbbc2588a3",
-            "size": 5198
+            "size": 4609
         },
         {
             "path": "Game/Module/HiddenObject/Runtime/HiddenObjectViewportValidationJob.cs.meta",
@@ -2398,9 +2470,9 @@
         },
         {
             "path": "Game/Module/HiddenObject/Scene/HiddenObjectInputSurface.cs",
-            "hash": "22d1787a7cce7f6cd78b712d8a4464a3",
+            "hash": "366a58e2e062d16a365f2b86ece63755",
             "guid": "f374d0aac0b511d4c801a3df0043100e",
-            "size": 3447
+            "size": 3640
         },
         {
             "path": "Game/Module/HiddenObject/Scene/HiddenObjectInputSurface.cs.meta",
@@ -2410,9 +2482,9 @@
         },
         {
             "path": "Game/Module/HiddenObject/Scene/HiddenObjectItemPresentation.cs",
-            "hash": "bd14b21a04219ed6dc6dde42bd0dbe65",
+            "hash": "097ed915a354786a2a031601ed54427a",
             "guid": "38d64aefc790ec44eaa887659e0ba944",
-            "size": 1928
+            "size": 2097
         },
         {
             "path": "Game/Module/HiddenObject/Scene/HiddenObjectItemPresentation.cs.meta",
@@ -2494,9 +2566,9 @@
         },
         {
             "path": "Game/Module/HiddenObject/Scene/HiddenObjectWorld.Window.cs",
-            "hash": "921b1135f77cb18da6742d9219c2702a",
+            "hash": "b2f94a509d305fafaf9af47b9e77790a",
             "guid": "8d95a676ad1fade4e8051d6a243c1ac9",
-            "size": 13228
+            "size": 13911
         },
         {
             "path": "Game/Module/HiddenObject/Scene/HiddenObjectWorld.Window.cs.meta",
@@ -2506,9 +2578,9 @@
         },
         {
             "path": "Game/Module/HiddenObject/Scene/HiddenObjectWorld.cs",
-            "hash": "f5a8c134a3f3a8baa8e610958c8af010",
+            "hash": "621cc9eef785e9b5fce44cdbdcd87430",
             "guid": "5b09dd05c6b15b74eabca8a528b76d95",
-            "size": 23240
+            "size": 24337
         },
         {
             "path": "Game/Module/HiddenObject/Scene/HiddenObjectWorld.cs.meta",
@@ -2518,9 +2590,9 @@
         },
         {
             "path": "Game/Module/HiddenObject/Scene/HiddenObjectWorldItem.cs",
-            "hash": "5112ceeba311a5fe7964d67ad2786074",
+            "hash": "192c3d3c731a0ecb5876ae3d9c21bb57",
             "guid": "faaeea85977fcb045956bbc7e77c127f",
-            "size": 6647
+            "size": 7072
         },
         {
             "path": "Game/Module/HiddenObject/Scene/HiddenObjectWorldItem.cs.meta",
@@ -2539,6 +2611,18 @@
             "hash": "2d2c9fc910057362d94b0f972ce4e8b0",
             "guid": "3fb93db93e8cbef4b9361ecbea1cfa5c",
             "size": 172
+        },
+        {
+            "path": "Game/Module/HiddenObject/Tests/ExternalBake/ClickAuthoringTests.cs",
+            "hash": "d4c7829c84f46eb116b5866777a41133",
+            "guid": "25d8878faafd032488bee49ee5477b3b",
+            "size": 2257
+        },
+        {
+            "path": "Game/Module/HiddenObject/Tests/ExternalBake/ClickAuthoringTests.cs.meta",
+            "hash": "9d7169add237dc783ec929bd32d9d06a",
+            "guid": "25d8878faafd032488bee49ee5477b3b",
+            "size": 59
         },
         {
             "path": "Game/Module/HiddenObject/Tests/ExternalBake/ExternalBakeTests.cs",
@@ -2601,10 +2685,22 @@
             "size": 59
         },
         {
+            "path": "Game/Module/HiddenObject/Tests/HiddenObjectAssistTests.cs",
+            "hash": "6d1c72d8fc2b5e51fa06c5266355b487",
+            "guid": "2e4ca9581d9f1f5428a31d4aa189cbd7",
+            "size": 26563
+        },
+        {
+            "path": "Game/Module/HiddenObject/Tests/HiddenObjectAssistTests.cs.meta",
+            "hash": "d484d0bd8ca41f6983d0a03b2a4517ef",
+            "guid": "2e4ca9581d9f1f5428a31d4aa189cbd7",
+            "size": 59
+        },
+        {
             "path": "Game/Module/HiddenObject/Tests/HiddenObjectAuthoringTests.cs",
-            "hash": "379175dd215769e710d4b0b49a8d5b1c",
+            "hash": "a70e6e0325d663cc104fe5d579dcda93",
             "guid": "ed15b4353e617a14ba85ebb4ec9c9e76",
-            "size": 34616
+            "size": 40848
         },
         {
             "path": "Game/Module/HiddenObject/Tests/HiddenObjectAuthoringTests.cs.meta",
@@ -2638,9 +2734,9 @@
         },
         {
             "path": "Game/Module/HiddenObject/Tests/HiddenObjectDistributionTests.cs",
-            "hash": "0cdb673203463b40ef155b3a8b5cf600",
+            "hash": "82279465d62453f5d55a1f7433f922c8",
             "guid": "934996d6ecc29884e9397a2b62ec128d",
-            "size": 25979
+            "size": 26894
         },
         {
             "path": "Game/Module/HiddenObject/Tests/HiddenObjectDistributionTests.cs.meta",
@@ -2710,9 +2806,9 @@
         },
         {
             "path": "Game/Module/HiddenObject/Tests/HiddenObjectMotionTests.cs",
-            "hash": "e93a63c0c37bb9b1aa6b40af49c586fa",
+            "hash": "8117ec3250515c806a844b12ae228bee",
             "guid": "bc2714427063318439d2ae06d9e4ba84",
-            "size": 12623
+            "size": 12633
         },
         {
             "path": "Game/Module/HiddenObject/Tests/HiddenObjectMotionTests.cs.meta",
@@ -2794,9 +2890,9 @@
         },
         {
             "path": "Game/Module/HiddenObject/Tests/HiddenObjectScrollFrameTests.cs",
-            "hash": "696f43a0a35568fde689ccec584c514a",
+            "hash": "9d4537963ec6dde2a10b17c5f3acad7b",
             "guid": "d08490fddbeafbb4d81d93954229a2a0",
-            "size": 19398
+            "size": 28097
         },
         {
             "path": "Game/Module/HiddenObject/Tests/HiddenObjectScrollFrameTests.cs.meta",
@@ -2842,9 +2938,9 @@
         },
         {
             "path": "Game/Module/HiddenObject/Tests/HiddenObjectWindowTests.cs",
-            "hash": "d0d38632a87a24f2d5810af15c6136c6",
+            "hash": "9aa22f6faeeafc8eb75503f561e5faf5",
             "guid": "15dca2a077312494ca26253bf240128d",
-            "size": 20534
+            "size": 20710
         },
         {
             "path": "Game/Module/HiddenObject/Tests/HiddenObjectWindowTests.cs.meta",
@@ -4558,9 +4654,9 @@
         },
         {
             "path": "Game/UI/Runtime/Module/HiddenObject/HiddenObjectNavigation.cs",
-            "hash": "93329ea0be20c842f28bc53db9f1116b",
+            "hash": "5b62bb2747e2ed631662eecf819b8dda",
             "guid": "48d681c13f429d14ca9ca685ff6c47b9",
-            "size": 10986
+            "size": 11461
         },
         {
             "path": "Game/UI/Runtime/Module/HiddenObject/HiddenObjectNavigation.cs.meta",

@@ -116,7 +116,8 @@ namespace Game.HiddenObject.Tests
             {
                 level.Overrides.Set(HiddenObjectSetting.ContinuityEnabled,true,0);
                 var reference=new HiddenObjectViewportSpec(2,new Vector2(200,100),5,"owned.reference");
-                var plan=new HiddenObjectPlan{LevelId="owned.window-validation",Region=new Rect(0,0,30,5),Viewport=reference,Settings=HiddenObjectEffectiveSettings.Resolve(level),MinimumLogicalPixels=40,MinimumCorePixels=25};
+                var plan=new HiddenObjectPlan{LevelId="owned.window-validation",Region=new Rect(0,0,30,5),Viewport=reference,Settings=HiddenObjectEffectiveSettings.Resolve(level),Spawns=Array.Empty<HiddenObjectSpawn>(),SafetyBounds=Array.Empty<Rect>(),Tasks=Array.Empty<HiddenObjectTaskPlan>()};
+                plan.RecordClickSize("test",0,new HiddenObjectOrientationProfile().Resolve(0,0),2,1.25f);
                 var occupancy=new HiddenObjectContinuity(plan,0);var counts=(ushort[])typeof(HiddenObjectContinuity).GetField("_counts",PRIVATE).GetValue(occupancy);
                 for(int i=0;i<counts.Length;i++)counts[i]=(ushort)(i%7==0?0:1);
                 foreach(var step in occupancy.Measure(reference)){}plan.VisualOccupancy=occupancy;plan.Continuity=occupancy.Report;var frozen=occupancy.Report;

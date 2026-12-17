@@ -41,25 +41,29 @@ namespace Game.HiddenObject
         public string Source {get;}
         public int Version {get;}
         public HiddenObjectScrollMode Mode {get;}
+        public float SafePixelHeight {get;}
         public float ActualPixelHeight {get;}
         public float ActualPixelsPerWorld=>ActualPixelHeight/VisibleWorldHeight;
         public Vector2 VisibleWorldSize=>new(VisibleWorldWidth,VisibleWorldHeight);
         public HiddenObjectScrollFrame Frame(Rect region)=>new(Mode,region,VisibleWorldSize);
         #endregion
         #region 外部方法
-        public HiddenObjectViewportSpec(float aspect,Vector2 logical,float worldHeight,string source,int version=1,HiddenObjectScrollMode mode=HiddenObjectScrollMode.Horizontal,float actualPixelHeight=0)
+        public HiddenObjectViewportSpec(float aspect,Vector2 logical,float worldHeight,string source,int version=1,HiddenObjectScrollMode mode=HiddenObjectScrollMode.Horizontal,float actualPixelHeight=0,float safePixelHeight=0)
         {
             if(!float.IsFinite(aspect)||aspect<=0||aspect>20||!float.IsFinite(logical.x)||!float.IsFinite(logical.y)||logical.x<=0||logical.y<=0||!float.IsFinite(worldHeight)||worldHeight<=0||string.IsNullOrWhiteSpace(source)||version<1||Mathf.Abs(logical.x/logical.y-aspect)>.002f)
                 throw new HiddenObjectDiagnostic("ViewportSpecInvalid","?","viewport","可玩区比例/逻辑尺寸/world高度/来源须一致且有限正值");
             if((int)mode<0||(int)mode>2)throw new HiddenObjectDiagnostic("ScrollModeInvalid","?","viewport/mode","请选择H/V/Both");
+            if(!float.IsFinite(actualPixelHeight)||actualPixelHeight<0||!float.IsFinite(safePixelHeight)||safePixelHeight<0)
+                throw new HiddenObjectDiagnostic("ViewportSpecInvalid","?","viewport/pixels","实际高度须有限且非负");
+            SafePixelHeight=safePixelHeight;
             ReferenceAspect=aspect;LogicalPlayableSize=logical;VisibleWorldHeight=worldHeight;Source=source;Version=version;Mode=mode;ActualPixelHeight=actualPixelHeight;
         }
         [HasGC] public static HiddenObjectViewportSpec FromScreenRect(Rect playable,float safeHeight,float worldHeight,string source)
-        {float factor=360/Mathf.Max(1,safeHeight);return new HiddenObjectViewportSpec(playable.width/playable.height,playable.size*factor,worldHeight,source);}
+        {float factor=360/Mathf.Max(1,safeHeight);return new HiddenObjectViewportSpec(playable.width/playable.height,playable.size*factor,worldHeight,source,actualPixelHeight:playable.height,safePixelHeight:safeHeight);}
         [HasGC] public static HiddenObjectViewportSpec FromScreenRect(Rect playable,float safeHeight,Rect region,HiddenObjectScrollMode mode,float fixedWorldHeight,string source)
         {
             float aspect=playable.width/playable.height,height=mode==HiddenObjectScrollMode.Both?fixedWorldHeight:mode==HiddenObjectScrollMode.Vertical?region.width/aspect:region.height;
-            return new(aspect,playable.size*(360/Mathf.Max(1,safeHeight)),height,source,2,mode);
+            return new(aspect,playable.size*(360/Mathf.Max(1,safeHeight)),height,source,2,mode,playable.height,safeHeight);
         }
         internal void AppendCanonical(StringBuilder builder)
         {builder.Append(Source).Append('|').Append(Version).Append('|').Append((int)Mode).Append('|');HiddenObjectGeometry.Append(builder,ReferenceAspect);HiddenObjectGeometry.Append(builder,LogicalPlayableSize);HiddenObjectGeometry.Append(builder,VisibleWorldHeight);}

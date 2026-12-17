@@ -64,10 +64,18 @@ namespace Game.HiddenObject
             _visual.sprite=item.Sprite;_visual.sortingOrder=spawn.InstanceId;_pinned=false;ApplyMatrix(_basis,Color.white);
             // One static candidate box in root-local units covers every certified pose.
             var b=HiddenObjectGeometry.Bounds(HiddenObjectGeometry.Transform(item,Vector2.zero,0,1));
+            if(item.HasAssist)
+            {
+                var a=item.AssistBounds;
+                b=Rect.MinMaxRect(Mathf.Min(b.xMin,a.xMin),Mathf.Min(b.yMin,a.yMin),
+                    Mathf.Max(b.xMax,a.xMax),Mathf.Max(b.yMax,a.yMax));
+            }
             float d=padding/spawn.Scale;_collider.autoTiling=false;_collider.pathCount=1;
             _collider.SetPath(0,new[]{new Vector2(b.xMin-d,b.yMin-d),new Vector2(b.xMax+d,b.yMin-d),new Vector2(b.xMax+d,b.yMax+d),new Vector2(b.xMin-d,b.yMax+d)});
         }
         [NoGC] public bool ContainsVisible(Vector2 point) => HiddenObjectMotionEnvelope.Contains(_item.HitShape,_inverse,point);
+        [NoGC] public HiddenObjectHitKind Classify(Vector2 point)
+            => _item.ClassifyLocal(_inverse.MultiplyPoint3x4(point));
         public void ApplyPose(in HiddenObjectVisualPose pose)
         {
             if(!_limits.Capture.Contains(pose))throw new InvalidOperationException("EffectPoseOutOfEnvelope: 常规姿态超限");
@@ -75,7 +83,7 @@ namespace Game.HiddenObject
         }
         public void CapturePress(Vector2 worldPoint)
         {
-            if(!ContainsVisible(worldPoint))throw new InvalidOperationException("PressPinInvalid: 必须捕获当前可见点");
+            if(Classify(worldPoint)==HiddenObjectHitKind.None)throw new InvalidOperationException("PressPinInvalid: 必须捕获当前有效点击点");
             _captured=_current;_pin=worldPoint;_pinned=true;
         }
         public void ApplyPress(float ratio,Color tint,bool tail=false)

@@ -152,7 +152,7 @@ namespace Game.HiddenObject
         }
         private IEnumerable<bool> Initialize()
         {
-            var plan=_plan;var inventory=_inventory;int n=_spawns.Length;var random=new HiddenObjectRandom(plan.Seed,0x4af209b7);float density=0,minPixels=float.MaxValue,minCore=float.MaxValue;
+            var plan=_plan;var inventory=_inventory;int n=_spawns.Length;var random=new HiddenObjectRandom(plan.Seed,0x4af209b7);float density=0;
             var snapshots=plan.Items.Select(item=>item.Orientation.Resolve(item.Rotation,plan.Settings[HiddenObjectSetting.Rotation],plan.RotationDifficultyPolicy)).ToArray();
             for(int i=0;i<n;i++)
             {
@@ -170,15 +170,16 @@ namespace Game.HiddenObject
                 foreach(var proposal in _proposals[i])
                 {float a=proposal.Rotation*Mathf.Deg2Rad,c=Mathf.Abs(Mathf.Cos(a)),sn=Mathf.Abs(Mathf.Sin(a)),margin=_spacing+2*_padding[i];_priorityFootprints[i]=Mathf.Max(_priorityFootprints[i],(native.width*c+native.height*sn+margin)*(native.width*sn+native.height*c+margin));}
                 float minScale=plan.EffectRecipe.Limits.Capture.ScaleMin*Mathf.Min(1,plan.EffectRecipe.Limits.PressScaleMin),authorScale=item.Size*low;
-                var visibleBounds=item.HitShape.VisibleBoundsForLayout(_globalLedger);float pixels=Mathf.Min(visibleBounds.width,visibleBounds.height)*authorScale*minScale*plan.Viewport.LogicalPixelsPerWorld;
+                var visibleBounds=item.HitShape.VisibleBoundsForLayout(_globalLedger);float side=Mathf.Min(visibleBounds.width,visibleBounds.height)*authorScale*minScale;
                 float denominator=snapshot.WorstCoreDenominator(plan.EffectRecipe.Limits.Capture.RotationMax);
-                float core=item.HitShape.CoreSide*authorScale*minScale/denominator*plan.Viewport.LogicalPixelsPerWorld;
-                plan.Require(pixels>=32&&core>=20,"RotationClickSizeConflict","item/"+item.Id+"/rotationRange","全许可范围最坏短边="+pixels.ToString("F2")+"px，完整可点内核="+core.ToString("F2")+"px；所需内核world="+(20/plan.Viewport.LogicalPixelsPerWorld)+" / "+snapshot.Source+" / recipe="+plan.EffectRecipeSignature);
-                minPixels=Mathf.Min(minPixels,pixels);minCore=Mathf.Min(minCore,core);density+=_areas[i];
+                float original=item.HitShape.CoreSide*authorScale*minScale/denominator;
+                float core=item.EffectiveCoreSide*authorScale*minScale/denominator;
+                plan.RecordClickSize(item.Id,i,snapshot,side,core,original);
+                density+=_areas[i];
                 _target[i]=plan.Tasks.Any(t=>t.MatchesItem(inventory[i]));_spawns[i]=new HiddenObjectSpawn(i,inventory[i],Vector2.zero,pose.Rotation,_radii[i],scale,-1,pose.BaseAngle,pose.JitterAngle,pose.Choice,item.Orientation.VisualRole,_padding[i],0,0,pose.Rotation);
                 SelectVariant(i,0);yield return false;
             }
-            density/=plan.Region.width*plan.Region.height;plan.Density=density;plan.MinimumLogicalPixels=minPixels;plan.MinimumCorePixels=minCore;
+            density/=plan.Region.width*plan.Region.height;plan.Density=density;
             if(density<plan.Settings.Density.x||density>plan.Settings.Density.y)throw new HiddenObjectDiagnostic("DensityOutsideRange",plan.LevelId,"density/region/totalInstances","实际可见保守覆盖="+density.ToString("F4")+"，期望="+plan.Settings.Density+"；请显式调整实例数/范围"){ActualArea=density*plan.Region.width*plan.Region.height,InstanceCount=n};
             MakeBsp();MakeCompositionFields();AllocateTargets();
             // D11 owns its private window graph; the old donor/initial-guide path is not a default prepass.
@@ -1369,6 +1370,7 @@ namespace Game.HiddenObject
             for(int i=0;i<boxes.Length;i++){var b=boxes[i];float p=_padding[i];boxes[i]=Rect.MinMaxRect(b.xMin-p,b.yMin-p,b.xMax+p,b.yMax+p);_plan.Require(_plan.ScrollFrame.TryNearestCenter(boxes[i],_plan.ScrollFrame.InitialCenter,out _),"ItemUnreachable","instance/"+i,"完整运动包络不能在声明的可玩视窗内显示");yield return false;}
             _plan.SafetyBounds=Array.AsReadOnly(boxes);
             _continuity.Freeze();_plan.Attempts=_attempts;_plan.Spawns=Array.AsReadOnly(_spawns);_plan.LayoutMilliseconds=watch.Elapsed.TotalMilliseconds;
+            foreach(var step in _plan.ProveClicks(_plan.Viewport,_globalLedger))yield return step;
             yield break;
         }
         #endregion

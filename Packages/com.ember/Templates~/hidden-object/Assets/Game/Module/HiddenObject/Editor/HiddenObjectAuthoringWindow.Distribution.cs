@@ -24,6 +24,7 @@ namespace Game.HiddenObject.Editor
         {CancelGeneration();_diagnostic=error.Message;if(error is HiddenObjectDiagnostic diagnostic){_failedArea=diagnostic.ActualArea;_failedCount=diagnostic.InstanceCount;_failureDetails=diagnostic.Details??"";}}
         private void GenerateStep()
         {
+            CheckClickWindow();
             if(_generationJob==null)return;
             if(!Allowed){CancelGeneration();_diagnostic="编辑器状态已变化，生成已取消；草稿保留。";return;}
             try
@@ -81,7 +82,7 @@ namespace Game.HiddenObject.Editor
                 var effective=HiddenObjectEffectiveSettings.ResolveForEditing(_draftLevel);string invalid="";
                 try{HiddenObjectEffectiveSettings.Resolve(_draftLevel);}catch(Exception error){invalid=error.Message;EditorGUILayout.HelpBox(invalid+"；可在下方修正或取消覆盖，修正前不能生成。",MessageType.Error);}
                 EditorGUILayout.LabelField(invalid.Length==0?"有效值":"原始配置值（无效，不能用于生成）",effective.Difficulty+" · "+(effective[HiddenObjectSetting.CountMode]==0?"固定 "+effective[HiddenObjectSetting.Total]+"实例":"由供给B与干扰比例 "+effective[HiddenObjectSetting.DistractorRatio]+" 确定总数")+" · 覆盖 "+effective.Density+" · 间距 "+effective.Spacing.ToString("F3"));
-                EditorGUILayout.LabelField("实际像素底线","短边32px / 完整内核20px / 间距6px；预设不自动扩图");
+                ClickLimitsEditor();
                 if(invalid.Length==0)AreaAdvice(effective);
                 _advancedDifficulty=EditorGUILayout.Foldout(_advancedDifficulty,"高级：逐项覆盖 / 最终有效值与来源",true);
                 if(_advancedDifficulty)for(int i=0;i<(int)HiddenObjectSetting.Count;i++)

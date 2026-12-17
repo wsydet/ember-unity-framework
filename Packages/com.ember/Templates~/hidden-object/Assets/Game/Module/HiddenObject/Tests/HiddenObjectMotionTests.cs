@@ -10,7 +10,7 @@ namespace Game.HiddenObject.Tests
     public sealed class HiddenObjectMotionTests
     {
         #region 内部参数
-        private static readonly string EVIDENCE=System.IO.Path.Combine(TestContext.CurrentContext.WorkDirectory,"HiddenObjectTests","HiddenObjectMotionTests")+System.IO.Path.DirectorySeparatorChar;
+        private static readonly string EVIDENCE=System.IO.Path.Combine(TestContext.CurrentContext.WorkDirectory ?? "Temp","HiddenObjectTests","HiddenObjectMotionTests")+System.IO.Path.DirectorySeparatorChar;
         #endregion
         #region 外部方法
         [Test] public void VisualPose_WorldOffsetsAndPivotComposition()

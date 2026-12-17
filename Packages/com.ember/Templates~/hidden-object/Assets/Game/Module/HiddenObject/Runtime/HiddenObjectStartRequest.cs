@@ -32,11 +32,13 @@ namespace Game.HiddenObject
         public bool TryConfirm()
         {
             if (_state != EntryState.Prepared) return false;
+            Plan.CheckPendingClickSource();
             _state = EntryState.Confirmed; return true;
         }
         public bool TryClaim()
         {
             if (_state != EntryState.Confirmed) return false;
+            Plan.CheckPendingClickSource(true);
             _state = EntryState.Claimed; return true;
         }
         public bool Cancel()

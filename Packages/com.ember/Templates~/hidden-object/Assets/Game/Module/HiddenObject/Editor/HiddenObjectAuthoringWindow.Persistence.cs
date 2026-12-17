@@ -59,6 +59,7 @@ namespace Game.HiddenObject.Editor
 
         private void SyncDraftsFromSources()
         {
+            _editingItem=null;
             if (_draftCatalog == null) _draftCatalog = Instantiate(_sourceCatalog);
             else CopyContent(_sourceCatalog, _draftCatalog);
             if (_draftLevel == null) _draftLevel = Instantiate(_sourceLevel);
@@ -88,6 +89,8 @@ namespace Game.HiddenObject.Editor
                 // Freeze both memory versions before ImportAsset can replace a source object.
                 RequireEffectDependency(true);
                 RequirePropertyDependency(true);_draftCatalog.ValidatePropertyConfiguration();
+                _=_draftLevel.ClickLimits;
+
                 backup = BackupBothVersions();
                 var paths = Sources.Select(AssetDatabase.GetAssetPath).ToArray();
                 var disk = Sources.Select(Hash).ToArray();
@@ -95,6 +98,17 @@ namespace Game.HiddenObject.Editor
                 before = Snapshots(Sources); candidates = Snapshots(Drafts);
                 for (int i = 0; i < candidates.Length; i++)
                 { candidates[i].name = before[i].name; candidates[i].hideFlags = before[i].hideFlags; }
+                using(var check=new SerializedObject(candidates[1]))
+                {
+                    check.FindProperty("_catalog").objectReferenceValue=_sourceCatalog;
+                    check.ApplyModifiedPropertiesWithoutUndo();
+                }
+                if(!SourcesHavePendingChanges()&&Signature(candidates)==Signature(before))
+                {
+                    _dirty=false;
+                    _message="内容未变，未改写源资产";
+                    return;
+                }
                 foreach (string path in paths) AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
                 ReloadSourceReferences(paths);
                 var sources = Sources;
@@ -122,6 +136,7 @@ namespace Game.HiddenObject.Editor
                 writing = true;
                 for (int i = 0; i < sources.Length; i++)
                 {
+                    if(expected[i]==MemoryHash(before[i])&&expected[i]==DiskMemoryHash(paths[i],candidates[i].GetType())) continue;
                     CopyContent(candidates[i], sources[i]);
                     EditorUtility.SetDirty(sources[i]); AssetDatabase.SaveAssetIfDirty(sources[i]);
                 }
@@ -134,7 +149,7 @@ namespace Game.HiddenObject.Editor
                 RequirePropertyDependency(true);
                 CaptureSourceBaselines(); _ownSaveAfter = Signature(sources);
                 _dirty = false; _sourceConflict = false; _followingUndoDraftHash = null;
-                _message = "三份具名资产已写入并独立回读核验；Undo可恢复。备份：" + backup + "。本操作不保存模板快照。";
+                _message = "已保存修改并独立回读核验三份资产；Undo可恢复。备份：" + backup + "。本操作不保存模板快照。";
                 Generate();
             }
             catch (Exception error)

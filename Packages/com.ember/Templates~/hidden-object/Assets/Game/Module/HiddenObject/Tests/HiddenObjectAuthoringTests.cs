@@ -54,6 +54,129 @@ namespace Game.HiddenObject.Tests
             _owned.AddRange(new UnityEngine.Object[] { Get<HiddenObjectCatalog>("_draftCatalog"), Get<HiddenObjectLevel>("_draftLevel"), Get<HiddenObjectChapters>("_draftChapters") });
             Assert.IsTrue(HiddenObjectAuthoringWindow.Allowed);
         }
+        [Test] public void SameLevelInspectorSelectionKeepsDraft()
+        {
+            var level=Get<HiddenObjectLevel>("_draftLevel");
+            var limits=HiddenObjectClickLimits.Defaults;
+            limits.fixedLogicalShort=37;
+            level.ConfigureClickLimits(limits);
+            Call("Dirty");
+            string baseline=Get<string>("_levelMemoryHash");
+            // 调用 Inspector Open 定位同关时使用的实例方法，避免接管用户已开的窗口。
+            typeof(HiddenObjectAuthoringWindow).GetMethod("SelectLevel",PRIVATE).Invoke(_window,new object[]{_level});
+            Assert.AreSame(level,Get<HiddenObjectLevel>("_draftLevel"));
+            Assert.AreEqual(baseline,Get<string>("_levelMemoryHash"));
+            Call("SaveDrafts");
+            Assert.IsFalse(Get<bool>("_sourceConflict"),Get<string>("_message"));
+            Call("ReloadFromDiskWithBackup");
+            Assert.AreEqual(limits,Get<HiddenObjectLevel>("_draftLevel").ClickLimits);
+        }
+
+        [Test] public void ClickInputRejectsReplacementAndReimport()
+        {
+            var catalog=Get<HiddenObjectCatalog>("_draftCatalog");
+            int index=catalog.Items.ToList().FindIndex(i=>i.Id=="yellow-star");
+            var item=catalog.Items[index];
+            string source=AssetDatabase.GetAssetPath(item.Sprite);
+            string path=_root+"/copy"+Path.GetExtension(source);
+            Assert.IsTrue(AssetDatabase.CopyAsset(source,path));
+            _window.SyncClickInput(item);
+            var input=new HiddenObjectAssistSettings{width=2};
+            Set("_clickEdit",input);
+            void AssignCopy()
+            {
+                using var so=new SerializedObject(catalog);
+                so.FindProperty("_items").GetArrayElementAtIndex(index).FindPropertyRelative("_sprite")
+                    .objectReferenceValue=AssetDatabase.LoadAssetAtPath<Sprite>(path);
+                so.ApplyModifiedPropertiesWithoutUndo();
+                Call("Dirty");
+            }
+            void CheckRejected()
+            {
+                Call("Changed");
+                _window.SyncClickInput(catalog.Items[index]);
+                _window.ApplyClick(index,Get<HiddenObjectAssistSettings>("_clickEdit"));
+                StringAssert.Contains("AssistSourceChanged",Get<string>("_clickReport"));
+                Assert.IsFalse(catalog.Items[index].HasAssist);
+                Assert.IsFalse(HiddenObjectClickAuthoring.TryBuildDraft(catalog.Items[index],input).Success);
+                _window.ApplyClick(index,default);
+                Assert.AreEqual(HiddenObjectOutlineBaker.Signature(catalog.Items[index].Sprite),catalog.Items[index].ResourceSignature);
+            }
+            AssignCopy();
+            CheckRejected();
+            Set("_clickEdit",input);
+            var importer=(TextureImporter)AssetImporter.GetAtPath(path);
+            importer.filterMode=importer.filterMode==FilterMode.Point?FilterMode.Bilinear:FilterMode.Point;
+            importer.SaveAndReimport();
+            AssignCopy();
+            CheckRejected();
+            _window.ApplyClick(index,input);
+            Assert.IsTrue(catalog.Items[index].HasAssist,Get<string>("_clickReport"));
+        }
+
+        [Test] public void ClickInputUndoPreservesEarlierSeedAndTracksAppliedDraft()
+        {
+            var catalog=Get<HiddenObjectCatalog>("_draftCatalog");
+            int index=catalog.Items.ToList().FindIndex(i=>i.Id=="yellow-star");
+            HiddenObjectAssistSettings Input()
+            {
+                _window.SyncClickInput(catalog.Items[index]);
+                return Get<HiddenObjectAssistSettings>("_clickEdit");
+            }
+            void Step(Action action)
+            {
+                Undo.IncrementCurrentGroup();
+                action();
+                Undo.FlushUndoRecordObjects();
+            }
+            Input();
+            Step(()=>_window.AddClickSeed(Vector2Int.one,true));
+            Step(()=>_window.AddClickSeed(new Vector2Int(2,2),true));
+            Undo.PerformUndo();
+            CollectionAssert.AreEqual(new[]{Vector2Int.one},Input().fill);
+            Call("Changed");
+            Assert.AreEqual(1,Input().fill.Length);
+            Undo.PerformRedo();
+            Assert.AreEqual(2,Input().fill.Length);
+            Step(()=>_window.ApplyClick(index,new HiddenObjectAssistSettings{width=2}));
+            Assert.AreEqual(2,Input().width);
+            Undo.PerformUndo();
+            Assert.IsTrue(Input().Empty);
+            Undo.PerformRedo();
+            Assert.AreEqual(2,Input().width);
+            Step(()=>_window.ApplyClick(index,default));
+            Assert.IsTrue(Input().Empty);
+            Undo.PerformUndo();
+            Assert.AreEqual(2,Input().width);
+            Undo.PerformRedo();
+            Assert.IsTrue(Input().Empty);
+        }
+
+        [Test] public void ClickDraftPreviewSaveReloadClear()
+        {
+            var catalog=Get<HiddenObjectCatalog>("_draftCatalog");
+            var level=Get<HiddenObjectLevel>("_draftLevel");
+            var limits=HiddenObjectClickLimits.Defaults;
+            limits.fixedLogicalCore=22.5f;
+            limits.adaptiveActualShort=31;
+            level.ConfigureClickLimits(limits);
+            int index=catalog.Items.ToList().FindIndex(i=>i.Id=="yellow-star");
+            _window.ApplyClick(index,new HiddenObjectAssistSettings{width=2});
+            Assert.IsTrue(catalog.Items[index].HasAssist,Get<string>("_clickReport"));
+            Assert.NotNull(Get<Texture2D>("_overlay"));
+            StringAssert.Contains("有效核",Get<string>("_clickReport"));
+            Assert.IsFalse(_catalog.Items[index].HasAssist);
+            Call("SaveDrafts");
+            Assert.IsFalse(Get<bool>("_sourceConflict"),Get<string>("_message"));
+            Call("ReloadFromDiskWithBackup");
+            Assert.AreEqual(limits,Get<HiddenObjectLevel>("_draftLevel").ClickLimits);
+            Assert.IsTrue(Get<HiddenObjectCatalog>("_draftCatalog").Items[index].HasAssist);
+            _window.ApplyClick(index,default);
+            Call("SaveDrafts");
+            Assert.IsFalse(Get<bool>("_sourceConflict"),Get<string>("_message"));
+            Assert.IsFalse(_catalog.Items[index].HasAssist);
+        }
+
         [Test] public void BakeSingleAndAllUseDraftViewportWithoutWritingSources()
         {
             var catalog = Get<HiddenObjectCatalog>("_draftCatalog");

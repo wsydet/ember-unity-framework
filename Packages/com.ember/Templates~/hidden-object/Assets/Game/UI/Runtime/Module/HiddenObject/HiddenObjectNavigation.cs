@@ -95,9 +95,20 @@ namespace Game.UI
             EUIManager.Instance.ClosePageByDef(GamePages.EUIHiddenObjectBriefingPage);
             if(returnToChapters&&GameLauncher.Instance.Fsm.Is<MainState>())Chapters();
         }
+        private static bool ConfirmCurrent(HiddenObjectStartRequest request,Action<HiddenObjectStartRequest,bool> cancel)
+        {
+            try{return request.TryConfirm();}
+            catch(HiddenObjectDiagnostic error)
+            {
+                LastError="关卡配置已变化，请重新选择关卡。"+error.Message;
+                cancel(request,true);
+                return false;
+            }
+        }
         internal static async UniTask ConfirmAsync(HiddenObjectStartRequest request)
         {
-            if(_navigating||!IsBriefingCurrent(request)||!GameLauncher.Instance.Fsm.Is<MainState>()||GameLauncher.Instance.Fsm.IsTransitioning||!request.TryConfirm())return;
+            if(_navigating||!IsBriefingCurrent(request)||!GameLauncher.Instance.Fsm.Is<MainState>()||GameLauncher.Instance.Fsm.IsTransitioning)return;
+            if(!ConfirmCurrent(request,CancelBriefing))return;
             _navigating=true;int epoch=_epoch;
             EmberDebug.LogFlow("Game.HiddenObject","briefing confirmed request="+request.Id+" frame="+Time.frameCount);
             try

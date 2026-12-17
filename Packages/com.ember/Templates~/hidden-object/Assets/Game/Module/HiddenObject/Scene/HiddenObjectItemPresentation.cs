@@ -16,7 +16,13 @@ namespace Game.HiddenObject
         public void Apply(){if(_body!=null)_body.ApplyPresentation(Player.WorldMatrix,Player.Pose.Tint,Player.Alive,Player.Hidden);}
         public void Step(float dt,float speed){if(Player.Step(dt,speed))Apply();}
         public void Step(float dt,Vector2 actualVelocity,Vector2 normalizedVelocity){if(Player.Step(dt,actualVelocity,normalizedVelocity))Apply();}
-        public void Press(Vector2 pin,long serial){Player.Press(pin,serial);Apply();}
+        public void Press(Vector2 pin,long serial)=>TryPress(pin,serial);
+        public bool TryPress(Vector2 pin,long serial)
+        {
+            if(!Player.Press(pin,serial))return false;
+            Apply();
+            return true;
+        }
         public void Cancel(bool released=false){Player.Cancel(released);Apply();}
         public void ReleaseForCollection()=>Player.ReleaseForCollection();
         public void Correct(){Player.Correct();Apply();}

@@ -50,16 +50,19 @@ namespace Game.HiddenObject.Editor
         }
 
         [NoGC]
-        internal static int Hit(HiddenObjectPlan plan, HiddenObjectSession session, Vector2 world)
+        internal static int Hit(HiddenObjectPlan plan, HiddenObjectSession session, Vector2 world,bool assist=false)
         {
-            int selected = -1;
+            int selected = -1, extra=-1;
             for (int i = 0; i < plan.Spawns.Count; i++)
             {
                 var spawn = plan.Spawns[i]; if (!session.IsAlive(spawn.InstanceId)) continue;
                 var item = plan.Items[spawn.ItemIndex];
                 if (spawn.InstanceId > selected && HiddenObjectGeometry.ContainsVisible(item, world, spawn.Position, spawn.Rotation, spawn.Scale)) selected = spawn.InstanceId;
+                else if(assist&&selected<0&&item.HasAssist&&spawn.Scale>0&&
+                    item.ClassifyLocal(HiddenObjectGeometry.Transform(world-spawn.Position,Vector2.zero,-spawn.Rotation,1/spawn.Scale))==HiddenObjectHitKind.Assist)
+                    extra=Mathf.Max(extra,spawn.InstanceId);
             }
-            return selected;
+            return selected>=0?selected:extra;
         }
         #endregion
     }

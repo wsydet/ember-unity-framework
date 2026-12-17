@@ -65,7 +65,7 @@ namespace Game.HiddenObject
 
 
     /// <summary>预览、确认、重试与正式世界共用的不可变配置和实例快照。</summary>
-    public sealed class HiddenObjectPlan
+    public sealed partial class HiddenObjectPlan
     {
         #region 内部参数
         public const int ALGORITHM_VERSION = 7;
@@ -108,6 +108,70 @@ namespace Game.HiddenObject
         public double SupplyMilliseconds { get; internal set; }
         public double LayoutMilliseconds { get; internal set; }
         public float Density { get; internal set; }
+        public HiddenObjectClickLimits ClickLimits {get;private set;}=HiddenObjectClickLimits.Defaults;
+        public bool UsesLegacyClickLimits {get;private set;}
+        internal readonly Dictionary<string,(float side,float core)> ClickWorldSizes=new();
+        private (string id,int instance,HiddenObjectOrientationSnapshot range) _shortWitness,_coreWitness;
+        public string MinimumShortItemId=>_shortWitness.id;
+        public string MinimumCoreItemId=>_coreWitness.id;
+
+        private HiddenObjectLevel _pendingClickSource;
+        internal void CheckPendingClickSource(bool claimed=false)
+        {
+            if(ReferenceEquals(_pendingClickSource,null))return;
+            ValidateClickSource(_pendingClickSource);
+            // 领取后重试沿用冻结值，结束对作者关卡的依赖。
+            if(claimed)_pendingClickSource=null;
+        }
+
+        public void ValidateClickSource(HiddenObjectLevel source)
+        {
+            Require(source!=null&&source.ClickLimits.Equals(ClickLimits)&&source.UsesLegacyClickLimits==UsesLegacyClickLimits,
+                "ClickLimitsChanged","clickLimits","关卡点击配置已变更，请重新生成");
+            VerifySourceItems(source);
+        }
+
+        internal void RecordClickSize(string id,int instance,HiddenObjectOrientationSnapshot range,float side,float core,float original=float.NaN)
+        {
+            var witness=(id,instance,range);
+            ClickWorldSizes[id]=(side,core);
+            _originalCore[id]=float.IsNaN(original)?core:original;
+            CheckClickSize(witness,Viewport,"RotationClickSizeConflict");
+            if(_shortWitness.id==null||side<ClickWorldSizes[_shortWitness.id].side)
+            {
+                _shortWitness=witness;
+                MinimumLogicalPixels=side*Viewport.LogicalPixelsPerWorld;
+            }
+            if(_coreWitness.id==null||core<ClickWorldSizes[_coreWitness.id].core)
+            {
+                _coreWitness=witness;
+                MinimumCorePixels=core*Viewport.LogicalPixelsPerWorld;
+            }
+        }
+
+        internal void ValidateClickViewport(HiddenObjectViewportSpec view)
+        {
+            Require(_shortWitness.id!=null&&_coreWitness.id!=null,"ViewportClickSize","viewport","缺少冻结点击尺寸");
+            CheckClickSize(_shortWitness,view,"ViewportClickSize");
+            if(_coreWitness.id!=_shortWitness.id)CheckClickSize(_coreWitness,view,"ViewportClickSize");
+        }
+
+        private void CheckClickSize((string id,int instance,HiddenObjectOrientationSnapshot range) witness,HiddenObjectViewportSpec view,string code)
+        {
+            var size=ClickWorldSizes[witness.id];
+            var failure=ClickLimits.Evaluate(LayoutMode==HiddenObjectLayoutMode.AdaptiveLegacy,size.side,size.core,view);
+            if(failure==null)return;
+            int instance=witness.instance;
+            // 自适应整池预检还没有实例。只在失败时从最终提交列表取真实编号，排除回滚的补位。
+            if(instance<0&&Spawns!=null)
+                foreach(var spawn in Spawns)
+                    if(Items[spawn.ItemIndex].Id==witness.id){instance=spawn.InstanceId;break;}
+            string identity=instance<0?"池预检":$"instance={instance}";
+            var source=UsesLegacyClickLimits?"旧版默认":"关卡覆盖";
+            Require(false,code,"item/"+witness.id+"/rotationRange",
+                $"{failure}；原始内核={_originalCore[witness.id]:R}U 有效内核={size.core:R}U；{source} {LayoutMode} {identity} angle={witness.range.EffectiveRange} {witness.range.Source} recipe={EffectRecipeSignature}");
+        }
+
         public float MinimumLogicalPixels { get; internal set; }
         public float MinimumCorePixels { get; internal set; }
         public int Attempts { get; internal set; }
@@ -174,6 +238,7 @@ namespace Game.HiddenObject
                 it.Orientation.AppendCanonical(canonical);
                 HiddenObjectGeometry.Append(canonical,it.Size);HiddenObjectGeometry.Append(canonical,it.Rotation);HiddenObjectGeometry.Append(canonical,it.ScaleRange);
                 foreach(var c in it.Contours){canonical.Append(';');foreach(var p in c.Points)HiddenObjectGeometry.Append(canonical,p);}it.HitShape.AppendCanonical(canonical);
+                if(it.HasAssist)canonical.Append("|assist/1|").Append(it.AssistSeal);
                 yield return false;
             }
             capturePhase?.Invoke("adaptive/capture/tasks");
@@ -211,6 +276,7 @@ namespace Game.HiddenObject
             foreach(var guard in sourceGuards){guard();yield return false;}
             foreach(var task in tasks)foreach(var step in task.Presentation.VerifyResourceSteps(ledger))yield return step;
             foreach(var step in plan.Properties.VerifySourceSteps(ledger,true))yield return step;
+            plan.ValidateClickSource(level);
             complete(plan,inventory);
         }
 
@@ -236,6 +302,7 @@ namespace Game.HiddenObject
                 InitialSeconds=settings[HiddenObjectSetting.InitialSeconds],MisclickPenalty=settings[HiddenObjectSetting.MisclickPenalty],ExtraSeconds=settings[HiddenObjectSetting.ExtraSeconds],
                 Hints=(int)settings[HiddenObjectSetting.Hints],TimeProps=(int)settings[HiddenObjectSetting.TimeProps],Clears=(int)settings[HiddenObjectSetting.Clears],ClearCount=(int)settings[HiddenObjectSetting.ClearCount],
                 Sensitivity=level.Sensitivity,Damping=level.Damping,Tutorial=level.Tutorial,Viewport=viewport,RotationDifficultyPolicy=level.RotationDifficultyPolicy};
+            plan._pendingClickSource=level;plan.ClickLimits=level.ClickLimits;plan.UsesLegacyClickLimits=level.UsesLegacyClickLimits;
             plan.LayoutMode=level.LayoutMode;plan.Adaptive=level.Adaptive.Copy(true);plan.WindowSnapshot=window;
             void Check(bool c,string code,string field,string reason)=>plan.Require(c,code,field,reason);
             Check(!string.IsNullOrWhiteSpace(level.Id)&&level.Catalog!=null,"CatalogMissing","catalog/id","设置稳定ID并引用物品库");
@@ -273,7 +340,14 @@ namespace Game.HiddenObject
         {
             var catalog=level.Catalog;var settings=plan.Settings;var region=plan.Region;
             var canonical=new StringBuilder(plan.EffectRecipeSignature).Append(plan.EffectDependencySignature);plan.EffectSettings.AppendCanonical(canonical);plan.Viewport.AppendCanonical(canonical);canonical.Append((int)level.RotationDifficultyPolicy).Append('|');canonical.Append(settings.PresetRevision).Append('|');canonical.Append(plan.AlgorithmVersion).Append('|').Append(level.Id).Append('|').Append(level.Title).Append('|').Append((int)level.Mode).Append('|').Append(level.Slots).Append('|');
-            if(plan.LayoutMode==HiddenObjectLayoutMode.AdaptiveLegacy){canonical.Append("|adaptive-strategy|").Append(HiddenObjectAdaptiveBuilder.STRATEGY_REVISION);plan.Adaptive.AppendCanonical(canonical);plan.WindowSnapshot?.AppendCanonical(canonical);canonical.Append("|click:18/8dp360:24/12px|");}
+            if(plan.LayoutMode==HiddenObjectLayoutMode.AdaptiveLegacy){canonical.Append("|adaptive-strategy|").Append(HiddenObjectAdaptiveBuilder.STRATEGY_REVISION);plan.Adaptive.AppendCanonical(canonical);plan.WindowSnapshot?.AppendCanonical(canonical);if(plan.ClickLimits.Equals(HiddenObjectClickLimits.Defaults))canonical.Append("|click:18/8dp360:24/12px|");}
+            var limits=plan.ClickLimits;
+            if(!limits.Equals(HiddenObjectClickLimits.Defaults))
+            {
+                canonical.Append("|click-v1|");
+                foreach(float value in new[]{limits.fixedLogicalShort,limits.fixedLogicalCore,limits.adaptiveLogicalShort,limits.adaptiveLogicalCore,limits.adaptiveActualShort,limits.adaptiveActualCore})
+                    canonical.Append(value.ToString("R",CultureInfo.InvariantCulture)).Append('|');
+            }
             if(catalog.PropertySchema==1)plan.Properties.AppendCanonical(canonical);
             HiddenObjectGeometry.Append(canonical,region.position);HiddenObjectGeometry.Append(canonical,region.size);HiddenObjectGeometry.Append(canonical,level.Sensitivity);HiddenObjectGeometry.Append(canonical,level.Damping);canonical.Append(level.Tutorial);
             canonical.Append("|position-strategy|").Append(HiddenObjectDistribution.POSITION_STRATEGY_REVISION);
@@ -290,7 +364,7 @@ namespace Game.HiddenObject
             // Stable ID order decouples all streams from catalog/pool presentation order.
             capturePhase?.Invoke("adaptive/capture/item-list");yield return false;
             var ids=level.Pool.OrderBy(x=>x,StringComparer.Ordinal).ToArray();
-            var resourceIds=new HashSet<string>(StringComparer.Ordinal);
+            var frozenAssists=new Dictionary<(string resource,string seal),HiddenObjectAssist>();
             var frozenHits=new Dictionary<string,HiddenObjectHitShape>(StringComparer.Ordinal);
             yield return false;
             for(int i=0;i<items.Length;i++)
@@ -315,14 +389,35 @@ namespace Game.HiddenObject
                 Check(it.VerifyGeometry(),"GeometrySealInvalid","item/"+it.Id,"认证后几何数据已变化，请重新烘焙；不能用较小Collider冒充像素覆盖");
                 yield return false;
                 capturePhase?.Invoke("adaptive/capture/item-freeze");
-                if(resourceIds.Add(it.ResourceSignature))bytes+=it.HitShape.ByteCount;
-                if(!frozenHits.TryGetValue(it.ResourceSignature,out var sharedHit))frozenHits[it.ResourceSignature]=sharedHit=it.HitShape.Freeze();
+                long extra=it.AssistBytes;
+                if(extra>0)
+                {
+                    long work=checked(extra*16+it.HitShape.ByteCount*4L);
+                    ledger?.Visit(work,"adaptive/capture/assist");
+                    plan.AssistWork+=work;
+                }
+                Check(it.VerifyAssist(),"AssistSealInvalid","item/"+it.Id,"辅助数据缺失或与来源不符，请检查配置并重新烘焙");
+                bool fresh=!frozenHits.TryGetValue(it.ResourceSignature,out var sharedHit);
+                Check(fresh||sharedHit.SameSource(it.HitShape),"HitShapeSourceConflict","item/"+it.Id,"相同资源的原生点击数据不一致");
+                var key=(it.ResourceSignature,it.AssistSeal);
+                bool duplicate=frozenAssists.TryGetValue(key,out var sharedAssist);
+                long hitBytes=it.HitShape.ByteCount;
+                long meshBytes=256L+8L*it.HitShape.MeshVertices.Length+4L*it.HitShape.MeshTriangles.Length;
+                bytes=checked(bytes+(fresh?hitBytes:0)+(duplicate?0:extra));
+                Check(FitsHitBudget(bytes),"HitShapeBudgetExceeded","catalog/hitShapes","去重Alpha和辅助数据超过32MiB");
+                plan.HitDataBytes=bytes;
+                plan.GeometryOwnedBytes=checked(plan.GeometryOwnedBytes+hitBytes+meshBytes+extra+
+                    (fresh?hitBytes+meshBytes:0)+(duplicate?it.AssistSettings.Bytes:extra));
+                Check(plan.LayoutMode!=HiddenObjectLayoutMode.AdaptiveLegacy||plan.GeometryOwnedBytes<=64L*1024*1024,
+                    "AdaptiveMemoryBudget","catalog/hitShapes","源、冻结与网格容量超过64MiB");
+                if(fresh)frozenHits[it.ResourceSignature]=sharedHit=it.HitShape.Freeze();
+                if(it.HasAssist&&!duplicate)frozenAssists[key]=sharedAssist=it.AssistData.Copy();
                 var groups=it.SimilarityGroups.ToList();
                 if(catalog.PropertySchema==0)
                 {foreach(var definition in catalog.TagDefinitions)if(definition.Category!=HiddenObjectTagCategory.Other&&(catalog.SimilarityCategoryMask&(1<<(int)definition.Category))!=0&&it.HasTag(definition.Id))groups.Add("tag/"+(int)definition.Category+"/"+definition.Id);}
                 else foreach(var definition in plan.Properties.Definitions)if(it.HasProperty(definition.Id))
                 {var group=plan.Properties.Groups.FirstOrDefault(g=>g.Id==definition.GroupId);if(group!=null&&group.UseForSimilarity)groups.Add(group.LegacyCategory!=HiddenObjectTagCategory.Other?"tag/"+(int)group.LegacyCategory+"/"+definition.Id:"property/"+group.Id+"/"+definition.Id);}
-                items[i]=it.Freeze(sharedHit,groups.Distinct(StringComparer.Ordinal).OrderBy(g=>g,StringComparer.Ordinal).ToArray());
+                items[i]=it.Freeze(sharedHit,groups.Distinct(StringComparer.Ordinal).OrderBy(g=>g,StringComparer.Ordinal).ToArray(),sharedAssist);
                 yield return false;
             }
             Check(bytes<=32*1024*1024,"HitShapeBudgetExceeded","catalog/hitShapes","去重alpha数据超过32MiB");
@@ -460,7 +555,7 @@ namespace Game.HiddenObject
             while(!job.Step(int.MaxValue,double.MaxValue)){}return job.Result;
         }
         public void ValidateResources()
-        {Require(EffectRecipeSignature==HiddenObjectEffects.RecipeSignature(EffectRecipe),"EffectDefinitionInvalid","effects/recipe","冻结Recipe被修改");Require((!_hadEffectDefinition||_effectDefinition!=null)&&EffectDependencySignature==HiddenObjectEffects.DefinitionSignature(_effectDefinition),"EffectDependencyChanged","effects/definition","效果依赖磁盘/内存已变化，请重新生成");Require(Properties==null||Properties.ResourcesValid(),"PropertyResourceChanged","properties/resources","属性图标或例子资源已变化，请重新生成");foreach(var task in Tasks)Require(task.Presentation==null||task.Presentation.ResourcesValid(),"PropertyResourceChanged","tasks/"+task.Id+"/presentation","任务展示资源已变化，请重新生成");foreach(var item in Items)Require(ResourceValidator==null||ResourceValidator(item),"GeometrySignatureChanged","item/"+item.Id,"资源导入身份已变化，请返回选关重新烘焙配置");}
+        {Require(EffectRecipeSignature==HiddenObjectEffects.RecipeSignature(EffectRecipe),"EffectDefinitionInvalid","effects/recipe","冻结Recipe被修改");Require((!_hadEffectDefinition||_effectDefinition!=null)&&EffectDependencySignature==HiddenObjectEffects.DefinitionSignature(_effectDefinition),"EffectDependencyChanged","effects/definition","效果依赖磁盘/内存已变化，请重新生成");Require(Properties==null||Properties.ResourcesValid(),"PropertyResourceChanged","properties/resources","属性图标或例子资源已变化，请重新生成");foreach(var task in Tasks)Require(task.Presentation==null||task.Presentation.ResourcesValid(),"PropertyResourceChanged","tasks/"+task.Id+"/presentation","任务展示资源已变化，请重新生成");foreach(var item in Items)Require(item.Sprite!=null&&item.VerifyAssist()&&(ResourceValidator==null||ResourceValidator(item)),"GeometrySignatureChanged","item/"+item.Id,"资源导入身份已变化，请返回选关重新烘焙配置");}
         [HasGC] public static HiddenObjectPlan Generate(HiddenObjectLevel level,int seed)
             =>Generate(level,seed,null);
         [HasGC] public static HiddenObjectPlan Generate(HiddenObjectLevel level,int seed,HiddenObjectEntryOptions options)

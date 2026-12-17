@@ -40,8 +40,13 @@ namespace Game.HiddenObject
         {
             if (!isActiveAndEnabled || EventSystem.current == null) return false;
             var rect = ScreenRect(); if (rect.width <= 1 || rect.height <= 1) return false;
+            return ReceivesPoint(rect.center);
+        }
+        internal bool ReceivesPoint(Vector2 point)
+        {
+            if(!isActiveAndEnabled||EventSystem.current==null)return false;
             _readinessPointer ??= new PointerEventData(EventSystem.current);
-            _readinessPointer.position = rect.center; _raycasts.Clear();
+            _readinessPointer.position = point; _raycasts.Clear();
             EventSystem.current.RaycastAll(_readinessPointer, _raycasts);
             return _raycasts.Count > 0 && _raycasts[0].gameObject.GetComponentInParent<HiddenObjectInputSurface>() == this;
         }

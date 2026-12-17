@@ -24,6 +24,7 @@ namespace Game.HiddenObject
         private HiddenObjectAdaptiveBuilder _adaptive;
         private string _captureStage="adaptive/capture/settings";
         private string Stage=>_adaptive?.Stage??_layout?.CurrentStage??_captureStage;
+        private readonly HiddenObjectLevel _sourceLevel;
         private readonly string _levelId;
         private readonly bool _isAdaptive;
         private double _captureMilliseconds;
@@ -60,11 +61,19 @@ namespace Game.HiddenObject
         public double ConstructionMilliseconds {get;}
         public double WorkMilliseconds {get;private set;}
         public double MaximumSliceMilliseconds {get;private set;}
-        public HiddenObjectPlan Result => _done ? _candidate : throw new InvalidOperationException("生成尚未完整成功");
+        public HiddenObjectPlan Result
+        {
+            get
+            {
+                if(!_done)throw new InvalidOperationException("生成尚未完整成功");
+                _candidate.ValidateClickSource(_sourceLevel);
+                return _candidate;
+            }
+        }
         public HiddenObjectGenerationJob(HiddenObjectLevel level,int seed,HiddenObjectEntryOptions options=null)
             :this(level,seed,options,null){}
         internal HiddenObjectGenerationJob(HiddenObjectLevel level,int seed,HiddenObjectEntryOptions options,HiddenObjectLayoutLedger prepaidEntry)
-        {var construction=Stopwatch.StartNew();_levelId=level==null?"?":level.Id;_isAdaptive=level!=null&&level.LayoutMode==HiddenObjectLayoutMode.AdaptiveLegacy;
+        {var construction=Stopwatch.StartNew();_sourceLevel=level;_levelId=level==null?"?":level.Id;_isAdaptive=level!=null&&level.LayoutMode==HiddenObjectLayoutMode.AdaptiveLegacy;
             if(_isAdaptive){int candidates=(int)HiddenObjectEffectiveSettings.Resolve(level)[HiddenObjectSetting.CandidateBudget];if(prepaidEntry!=null)RequirePrepaidEntry(_levelId,candidates,prepaidEntry);_adaptiveLedger=prepaidEntry??new HiddenObjectLayoutLedger(_levelId,AdaptiveWorkBudget,candidates);_adaptiveLedger.OwnCleanup(4096);_adaptiveLedger.Visit(2L*(TraceRows*2+TraceStages)+TraceRows*32L+TraceStages*(TraceLabel*2L+16),"adaptive/trace-capacity");_steps=CaptureAndBuild(level,seed,options).GetEnumerator();}
             else{if(prepaidEntry!=null)throw new HiddenObjectDiagnostic("EntryLedgerOwner",_levelId,"entry/ledger","Shared prepaid entry is Adaptive only");_candidate=HiddenObjectPlan.Capture(level,seed,out var inventory,options);_instanceCount=inventory.Count;_layout=new HiddenObjectDistribution(_candidate,inventory);_steps=_layout.Run();}
             _slices=new List<HiddenObjectGenerationSlice>(TraceRows);_slowAtoms=new List<HiddenObjectGenerationAtom>(TraceRows);_stages=new Dictionary<string,HiddenObjectGenerationStage>(TraceStages);_sliceView=_slices.AsReadOnly();_slowAtomView=_slowAtoms.AsReadOnly();ConstructionMilliseconds=construction.Elapsed.TotalMilliseconds;}
@@ -202,7 +211,7 @@ namespace Game.HiddenObject
                 if(_isAdaptive&&ConstructionMilliseconds+WorkMilliseconds+slice.Elapsed.TotalMilliseconds>8000)throw new HiddenObjectDiagnostic("AdaptiveTimeBudgetExceeded",_levelId,Stage,"全job active达到8s止损");
                 string stage=Stage;long allocation=GC.GetAllocatedBytesForCurrentThread();int g0=GC.CollectionCount(0),g1=GC.CollectionCount(1),g2=GC.CollectionCount(2);long atom=Stopwatch.GetTimestamp();bool next;
                 try{next=_steps.MoveNext();}finally{RecordAtom(stage==Stage?stage:stage+"→"+Stage,atom,trace,GC.GetAllocatedBytesForCurrentThread()-allocation,GC.CollectionCount(0)-g0,GC.CollectionCount(1)-g1,GC.CollectionCount(2)-g2);}
-                if(!next){atom=Stopwatch.GetTimestamp();try{_layout?.CompletePlanFinish();}finally{RecordAtom("finish/canonical",atom,trace);}_candidate.GenerationMilliseconds=_watch.Elapsed.TotalMilliseconds;_done=true;_steps.Dispose();_steps=null;return true;}
+                if(!next){atom=Stopwatch.GetTimestamp();try{_layout?.CompletePlanFinish();}finally{RecordAtom("finish/canonical",atom,trace);}_candidate.ValidateClickSource(_sourceLevel);_candidate.GenerationMilliseconds=_watch.Elapsed.TotalMilliseconds;_done=true;_steps.Dispose();_steps=null;return true;}
                 if((_isAdaptive&&_steps.Current)||slice.Elapsed.TotalMilliseconds>=maxMilliseconds)break;
             }}catch(HiddenObjectDiagnostic error){long atom=Stopwatch.GetTimestamp();try{_adaptive?.UpdateEvidence();}finally{RecordAtom("failure/serialization",atom,trace);}if(error.ActualArea<=0&&_candidate!=null&&_candidate.Density>0)error.ActualArea=_candidate.Density*_candidate.Region.width*_candidate.Region.height;error.InstanceCount=_adaptive?.CandidateSpawns.Count??_instanceCount;throw;}
             finally
