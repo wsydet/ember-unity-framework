@@ -12,6 +12,9 @@ using UnityEngine;
 using UnityEngine.Profiling;
 using UnityEngine.UI;
 
+#if UNITY_EDITOR
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Ember.RuntimeBlueprint.Editor")]
+#endif
 namespace Ember.UI
 {
     /// <summary>
@@ -143,6 +146,53 @@ namespace Ember.UI
         internal bool IsPreloadOnly { get; set; }
         internal bool ModalInputBlocked => _modalInputBlocked;
         internal bool RenderingCovered => _fullscreenCovered;
+#if UNITY_EDITOR
+        internal long Presentation { get; private set; }
+        internal long CompletedPresentation { get; private set; }
+        internal bool PopupCover => _fullscreenPopupCovered;
+        internal bool ViewportCover => _viewportCovered;
+        internal bool? ViewportOwner { get; set; }
+        internal bool WantsInteraction => InteractionIntent;
+        internal float ClosedAt => _closeTime;
+        internal event System.Action<string> Observed;
+
+        // 路由请求先于显示。队列和动画只传递本次凭据，绝不从当前页面猜旧回调所属的请求。
+        internal sealed class OpenAttempt
+        {
+            internal readonly long Request;
+            internal long Presentation;
+            internal long? Binding;
+            internal string Result { get; private set; }
+            internal event Action<EUIPage, OpenAttempt> Finished;
+
+            internal OpenAttempt(long request) => Request = request;
+
+            internal void Finish(EUIPage page, string result)
+            {
+                if (Result != null) return;
+                Result = result;
+                var notify = Finished;
+                Finished = null;
+                notify?.Invoke(page, this);
+            }
+        }
+
+        internal OpenAttempt RouteAttempt { get; private set; }
+        internal bool RouteRemoved { get; private set; }
+
+        internal void BeginRoute(long request)
+        {
+            RouteAttempt?.Finish(this, "Invalidated");
+            RouteRemoved = false;
+            RouteAttempt = request == 0 ? null : new OpenAttempt(request);
+        }
+
+        internal void LeaveRoute()
+        {
+            RouteRemoved = true;
+            RouteAttempt?.Finish(this, "Cancelled");
+        }
+#endif
 
         private bool InteractionIntent => _modalInputBlocked || _fullscreenCovered
             ? _interactionEnabled : _canvasGroup.interactable;
@@ -152,6 +202,9 @@ namespace Ember.UI
             if (_modalInputBlocked == blocked) return;
             if (blocked && _canvasGroup && !_fullscreenCovered) _interactionEnabled = _canvasGroup.interactable;
             _modalInputBlocked = blocked;
+#if UNITY_EDITOR
+            Observed?.Invoke(blocked ? "Blocked" : "Unblocked");
+#endif
             ApplyInteraction();
         }
 
@@ -491,9 +544,17 @@ namespace Ember.UI
         /// <inheritdoc />
         public void PlayShow()
         {
+#if UNITY_EDITOR
+            var attempt = RouteAttempt;
+            if (attempt != null && (CloseRequested || _disposed || !_gameObject))
+                attempt.Finish(this, "Cancelled");
+#endif
             if (CloseRequested || _disposed || !_gameObject) return;
             if (_state != PageState.Loaded)
             {
+#if UNITY_EDITOR
+                attempt?.Finish(this, "Failed");
+#endif
                 EmberDebug.LogWarning(TAG, $"EUIPage.PlayShow: '{Name}' state={_state}, expected Loaded.");
                 return;
             }
@@ -503,10 +564,25 @@ namespace Ember.UI
             RefreshSafeAreaBeforeShow();
             if (CloseRequested || _disposed || !_gameObject)
             {
+#if UNITY_EDITOR
+                attempt?.Finish(this, "Cancelled");
+#endif
                 Profiler.EndSample();
                 return;
             }
             _state = PageState.Showing;
+#if UNITY_EDITOR
+            Presentation++;
+            var shown = Presentation;
+            if (attempt != null && attempt.Presentation != 0)
+                attempt.Finish(this, "Invalidated");
+            if (attempt != null && attempt.Result == null)
+            {
+                attempt.Presentation = shown;
+                attempt.Binding = DataBinding.CurrentVersion;
+            }
+            Observed?.Invoke("Showing");
+#endif
             ViewportPresentationChanged?.Invoke(this, true);
 
             try { _logic?.BroadcastShow(); }
@@ -515,11 +591,17 @@ namespace Ember.UI
             RebuildPresentationLayout();
             if (!CanCompleteTransition)
             {
+#if UNITY_EDITOR
+                attempt?.Finish(this, "Invalidated");
+#endif
                 Profiler.EndSample();
                 return;
             }
             if (CloseRequested && _state == PageState.Showing)
             {
+#if UNITY_EDITOR
+                attempt?.Finish(this, "Cancelled");
+#endif
                 _state = PageState.Loaded;
                 NotifyHide();
                 Profiler.EndSample();
@@ -528,11 +610,19 @@ namespace Ember.UI
             PrepareShowTransition();
             if (!HasTransition)
             {
+#if UNITY_EDITOR
+                CompleteObservedShow(attempt, shown);
+#else
                 CompleteShow();
+#endif
             }
             else
             {
+#if UNITY_EDITOR
+                RunObservedShow(attempt, shown).Forget();
+#else
                 RunShowAnimationSequence().Forget();
+#endif
             }
             Profiler.EndSample();
         }
@@ -544,6 +634,9 @@ namespace Ember.UI
             _pausedInteraction = InteractionIntent;
             _pausedRaycasts = _fullscreenCovered ? _coveredRaycasts : _canvasGroup.blocksRaycasts;
             _state = PageState.Paused;
+#if UNITY_EDITOR
+            Observed?.Invoke("Paused");
+#endif
             SetInteractionEnabled(false);
             SetViewRaycasts(false);
             OnPaused();
@@ -695,6 +788,9 @@ namespace Ember.UI
             Profiler.BeginSample("EUIPage.PlayHide");
             bool wasPresented = _state == PageState.Opened || _state == PageState.Paused || _state == PageState.Showing;
             _state = PageState.Hiding;
+#if UNITY_EDITOR
+            Observed?.Invoke("Hiding");
+#endif
             // 退出阶段立即禁止重复交互，但保留 blocksRaycasts 拦截下层点击，
             // 直到 CompleteHide 再完全放行。
             SetInteractionEnabled(false);
@@ -714,6 +810,9 @@ namespace Ember.UI
         /// <inheritdoc />
         public void Cleanup()
         {
+#if UNITY_EDITOR
+            RouteAttempt?.Finish(this, "Cancelled");
+#endif
             if (_state == PageState.Unloaded && _logic == null) return;
             Profiler.BeginSample("EUIPage.Cleanup");
             _state = PageState.Unloaded;
@@ -930,6 +1029,11 @@ namespace Ember.UI
         }
 
         private async UniTask RunShowAnimationSequence()
+#if UNITY_EDITOR
+            => await RunObservedShow(RouteAttempt, Presentation);
+
+        private async UniTask RunObservedShow(OpenAttempt attempt, long shown)
+#endif
         {
             try
             {
@@ -964,21 +1068,37 @@ namespace Ember.UI
             }
             catch (OperationCanceledException) when (!CanCompleteTransition || _curtainSession?.IsReleased == true)
             {
+#if UNITY_EDITOR
+                attempt?.Finish(this, "Cancelled");
+#endif
                 // 页面随 UI 系统关闭而销毁时，过渡任务会被正常取消。
             }
             catch (Exception ex)
             {
+#if UNITY_EDITOR
+                attempt?.Finish(this, ex is OperationCanceledException ? "Cancelled" : "Failed");
+#endif
                 if (_curtainSession != null) _curtainSession.AnimationError = ex;
                 EmberDebug.LogError(TAG, $"页面 '{Name}' 打开过渡异常，已强制完成: {ex}");
             }
             finally
             {
                 if (CanCompleteTransition)
+#if UNITY_EDITOR
+                    CompleteObservedShow(attempt, shown);
+                else attempt?.Finish(this, "Invalidated");
+#else
                     CompleteShow();
+#endif
             }
         }
 
         private void CompleteShow()
+#if UNITY_EDITOR
+            => CompleteObservedShow(RouteAttempt, Presentation);
+
+        private void CompleteObservedShow(OpenAttempt attempt, long shown)
+#endif
         {
             if (!CanCompleteTransition) return;
 
@@ -1009,6 +1129,17 @@ namespace Ember.UI
             _canvasGroup.blocksRaycasts = shouldBlockRaycasts;
             SetInteractionEnabled(true);
             _state = PageState.Opened;
+#if UNITY_EDITOR
+            if (shown == Presentation && ReferenceEquals(attempt, RouteAttempt))
+            {
+                CompletedPresentation = shown;
+                attempt?.Finish(this, CloseRequested || _curtainSession?.IsReleased == true ? "Cancelled" :
+                    attempt.Presentation == shown && attempt.Binding.HasValue && attempt.Binding == DataBinding.CurrentVersion
+                        ? "Opened" : "Invalidated");
+                Observed?.Invoke("Opened");
+            }
+            else attempt?.Finish(this, "Invalidated");
+#endif
 
             // 加载计时（对标 Burner PageLoadTiming）
             if (_loadTiming.IsFirstOpen)
@@ -1157,6 +1288,9 @@ namespace Ember.UI
             _canvasGroup.blocksRaycasts = false;
             SetInteractionEnabled(false);
             _state = PageState.Closed;
+#if UNITY_EDITOR
+            Observed?.Invoke("Closed");
+#endif
 
             ViewportPresentationChanged?.Invoke(this, false);
 
@@ -1511,6 +1645,10 @@ namespace Ember.UI
         private void MarkDisposed()
         {
             _disposed = true;
+#if UNITY_EDITOR
+            RouteAttempt?.Finish(this, "Invalidated");
+            Observed?.Invoke("Disposed");
+#endif
             ViewportPresentationChanged?.Invoke(this, false);
             ViewportPresentationChanged = null;
             _state = PageState.Closed;

@@ -96,7 +96,10 @@ namespace Ember.Core.Editor
         internal static EmberExtensionResolution ResolveConfiguration(Configuration config, string templateId, string version)
             => EmberExtensionCatalog.Resolve(PrepareConfiguration(config, templateId, version), config.enabled);
 
-        private static EmberExtensionDefinition[] PrepareConfiguration(Configuration config, string templateId, string version)
+        internal static EmberExtensionResolution ReviewSource(Configuration config, string templateId, string version) =>
+            EmberExtensionCatalog.Resolve(PrepareConfiguration(config, templateId, version, true), config.enabled);
+
+        private static EmberExtensionDefinition[] PrepareConfiguration(Configuration config, string templateId, string version, bool sourceOnly = false)
         {
             string reason = config.schemaVersion != 2 ? "旧扩展配置尚未签收版本/hash，请在项目中心检查并保存组合。"
                 : (config.ownerTemplateId ?? "") != (templateId ?? "") || (config.ownerTemplateVersion ?? "") != (version ?? "")
@@ -109,6 +112,8 @@ namespace Ember.Core.Editor
                 d.Compatibility, () =>
                 {
                     if (stableProblem != null) return stableProblem;
+                    if (sourceOnly && d.CheckCompatibility != null && d.Id != Core)
+                        return "自定义兼容条件待目标重载复核";
                     return d.CheckCompatibility?.Invoke();
                 }, d.ContractVersion, d.SourceRoots);
             }).ToArray();

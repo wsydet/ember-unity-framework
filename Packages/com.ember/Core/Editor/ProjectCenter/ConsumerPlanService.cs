@@ -1,0 +1,278 @@
+﻿// Copyright (c) 2026 Ember Unity Framework. All rights reserved.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using Ember.UPMManager.Editor;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using Gate = Ember.UPMManager.Editor.EmberProjectOperationGate;
+
+namespace Ember.Core.Editor
+{
+    public static partial class EmberProjectSetup
+    {
+        /// <summary>消费端单次审阅。临时目录不跨帧，最终投影只返回字节副本。</summary>
+        internal static partial class ConsumerPlanService
+        {
+            [ThreadStatic] internal static Action<string> VerifyStaging;
+
+            internal enum Mode { First, Repair, Switch, Replace, Reinstall, Patch }
+
+            internal sealed class Projection
+            {
+                private readonly Dictionary<string, byte[]> _files = new(StringComparer.Ordinal);
+                internal IReadOnlyList<string> Paths { get; }
+                internal string Digest { get; }
+                internal byte[] Read(string path) => (byte[])_files[path].Clone();
+
+                internal Projection(string assets, SortedDictionary<string, string> nodes)
+                {
+                    foreach (var entry in nodes.Where(x => x.Value.StartsWith("F:")))
+                        _files.Add(entry.Key, EmberTemplateFileSystem.File.ReadAllBytes(Path.Combine(assets, entry.Key)));
+                    Paths = Array.AsReadOnly(_files.Keys.ToArray());
+                    Digest = Hash(nodes);
+                }
+            }
+
+            internal sealed class Plan
+            {
+                internal string Root, Source, Input, Scene, Title, Skills, Token, Layers;
+                internal readonly string Id = Guid.NewGuid().ToString("N");
+                internal bool Live => Scene != null;
+                internal bool Closed;
+                internal string StaleReason;
+                internal SortedDictionary<string, string> Snapshot;
+                internal Mode Action;
+                internal TemplateInfo Target;
+                internal TemplatePatchPlan Patch;
+                internal Dictionary<string, TemplateConflictChoice> Choices;
+                internal Projection Candidate;
+                internal string[] Impact;
+                internal bool Replace => Action == Mode.Switch || Action == Mode.Replace || Action == Mode.Reinstall;
+                internal void Cancel() { Closed = true; Candidate = null; Choices?.Clear(); }
+                internal void Expire(string reason)
+                {
+                    StaleReason ??= reason;
+                    Cancel();
+                }
+                internal Projection Final()
+                {
+                    Verify(this);
+                    return Candidate ?? throw new InvalidOperationException("仍有未解决冲突。");
+                }
+            }
+
+            internal static Mode Classify(DeployedTemplateRecord old, TemplateInfo target, bool replace)
+            {
+                if (!StrictVersion(target.version) || string.IsNullOrWhiteSpace(target.contentHash))
+                    throw new InvalidOperationException("目标版本非法或缺少 hash。");
+                if (old == null && !replace) return Mode.First;
+                if (old == null || !StrictVersion(old.version) || string.IsNullOrWhiteSpace(old.contentHash))
+                    throw new InvalidOperationException("部署身份、版本或历史 hash 无效。");
+                if (old.templateId != target.id)
+                    return replace ? Mode.Switch : throw new InvalidOperationException("更换模板须明确选择完整替换。");
+                if (IsForwardTemplatePatch(old.version, target.version))
+                {
+                    if (replace) throw new InvalidOperationException("前向补丁不能降级为完整替换。");
+                    ValidatePatchVersion(old, target);
+                    return Mode.Patch;
+                }
+                bool same = old.version == target.version && old.contentHash == target.contentHash;
+                if (replace) return same ? Mode.Reinstall : Mode.Replace;
+                if (!same) throw new InvalidOperationException("同版异 hash、倒退或跨版本不能补齐或增量升级。");
+                return Mode.Repair;
+            }
+
+            internal static void CheckEditor()
+            {
+                Gate.EnsureAvailable();
+                if (IsEmbeddedPackage() || EditorApplication.isCompiling || EditorApplication.isUpdating ||
+                    EditorApplication.isPlayingOrWillChangePlaymode || PrefabStageUtility.GetCurrentPrefabStage() != null)
+                    throw new InvalidOperationException("仅限消费工程空闲编辑态，请退出 Prefab Stage。");
+                for (int i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCount; i++)
+                {
+                    var scene = UnityEngine.SceneManagement.SceneManager.GetSceneAt(i);
+                    if (scene.isDirty) throw new InvalidOperationException("请先保存场景：" + scene.path);
+                }
+                foreach (var asset in Resources.FindObjectsOfTypeAll<UnityEngine.Object>())
+                    if (asset != null && EditorUtility.IsPersistent(asset) && EditorUtility.IsDirty(asset)
+                        && AssetDatabase.GetAssetPath(asset).StartsWith("Assets/", StringComparison.Ordinal))
+                        throw new InvalidOperationException("请先处理未保存资源：" + AssetDatabase.GetAssetPath(asset));
+            }
+
+            private static string EditorInput(string id)
+            {
+                CheckEditor();
+                EmberEditorMetadataCache.ValidateNow();
+                var reader = new EmberProjectCenterReader();
+                if (reader.Error != null || reader.Ambiguous || !reader.Compatible.Contains(id))
+                    throw new InvalidOperationException(reader.Error ?? "模板或当前身份不可用。");
+                return reader.Scope + "|" + GetTemplateAssetsPath(id) + "|" +
+                    string.Join("|", EditorSceneManager.GetSceneManagerSetup().Select(s => s.path + s.isLoaded + s.isActive)) +
+                    string.Join("|", EditorBuildSettings.scenes.Select(s => s.path + s.enabled));
+            }
+
+            private static string Hash(IEnumerable<KeyValuePair<string, string>> nodes)
+            {
+                using var sha = SHA256.Create();
+                var text = string.Concat(nodes.Select(x => x.Key.Length + ":" + x.Key + x.Value.Length + ":" + x.Value));
+                return BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(text))).Replace("-", "");
+            }
+
+            private static SortedDictionary<string, string> Managed(string assets)
+            {
+                var items = new SortedDictionary<string, string>(StringComparer.Ordinal);
+                foreach (string root in TemplateDirNames)
+                    foreach (var node in EmberTemplateRawTree.Capture(Path.Combine(assets, root)).Nodes)
+                        items.Add(node.Key == "" ? root : root + "/" + node.Key, node.Value);
+                return items;
+            }
+
+            private static SortedDictionary<string, string> Inputs(Plan p)
+            {
+                var paths = TemplateDirNames.Select(x => Path.Combine(p.Root, "Assets", x))
+                    .Concat(PatchOutsidePaths(p.Root)).Concat(new[] { p.Source, Path.Combine(p.Root, DeploymentBaselinePath) })
+                    .Concat(new[] { DeployedRecordsPath, EditingRecordPath, TAG_MANAGER, "ProjectSettings/EmberExtensions.json",
+                        "ProjectSettings/EmberProjectSkills", ".agents/ember-ai-skills.json", ".agents/skills",
+                        "Packages/manifest.json", "Packages/packages-lock.json" }.Select(x => Path.Combine(p.Root, x)));
+                if (p.Live)
+                {
+                    string package = GetResolvedPath(PACKAGE);
+                    paths = paths.Append(Path.Combine(package, "package.json")).Concat(
+                        Directory.GetDirectories(Path.Combine(package, "Templates~")).Select(x => Path.Combine(x, "template.json")));
+                }
+                var inputs = new SortedDictionary<string, string>(StringComparer.Ordinal)
+                    { ["template"] = JsonUtility.ToJson(p.Target), ["hashVersion"] = EmberContentHash.CurrentVersion.ToString() };
+                foreach (string path in paths)
+                    foreach (var node in EmberTemplateRawTree.Capture(path).Nodes)
+                        inputs[Path.GetFullPath(EmberTemplateRawTree.At(path, node.Key))] = node.Value;
+                return inputs;
+            }
+
+            internal static string FirstDifference(Plan p)
+            {
+                var current = Inputs(p);
+                return p.Snapshot.SequenceEqual(current) ? null : DescribeFirstNodeChange(p.Snapshot, current);
+            }
+
+            internal static void Verify(Plan p)
+            {
+                if (p.Closed) throw new IOException(p.StaleReason ?? "计划已取消或已使用，请重新预览。");
+                try
+                {
+                    string difference = FirstDifference(p);
+                    if (difference != null) throw new IOException(difference);
+                    if (p.Live && EditorInput(p.Target.id) != p.Scene)
+                        throw new IOException("正式身份、目录代次、场景或 Build Settings 变化。");
+                    if (p.Patch != null) ValidatePatchPlan(p.Patch, p.Target);
+                }
+                catch (Exception ex)
+                {
+                    p.Expire("预览已失效，请重新预览。首差：" + ex.Message);
+                    throw new IOException(p.StaleReason, ex);
+                }
+            }
+
+            internal static Plan Preview(string id, bool replace)
+            {
+                string scene = EditorInput(id);
+                return Build(Directory.GetParent(Application.dataPath).FullName, GetTemplateAssetsPath(id),
+                    GetCompatibleTemplates().Single(t => t.id == id), replace, scene);
+            }
+
+            internal static Plan Fixture(string root, string source, TemplateInfo target, bool replace = false)
+            {
+                string prefix = Path.GetFullPath("Library") + Path.DirectorySeparatorChar + "EmberPatchTests-";
+                if (!Path.GetFullPath(root).StartsWith(prefix, StringComparison.Ordinal) ||
+                    !Path.GetFullPath(source).StartsWith(prefix, StringComparison.Ordinal)) throw new ArgumentException();
+                EmberTemplateTransaction.ValidatePathLinks(root);
+                return Build(root, source, target, replace, null);
+            }
+
+            private static Plan Build(string root, string source, TemplateInfo target, bool replace, string scene)
+            {
+                var data = File.Exists(Path.Combine(root, DeployedRecordsPath)) ? ReadPatchDeploymentData(root) : new DeployedTemplatesData();
+                string reason = replace ? GetReplacementDeploymentBlockReason(data, target.id) : GetDeploymentBlockReason(data, target.id);
+                if (reason != null) throw new InvalidOperationException(reason);
+                var old = ResolveActiveDeployment(data);
+                var mode = Classify(old, target, replace);
+                string label = new[] { "首次部署", "补齐缺失", "更换模板", "完整替换", "完整重新部署", "前向 Patch" }[(int)mode];
+                var p = new Plan { Root = root, Source = source, Target = target,
+                    Action = mode, Scene = scene, Token = Latest(root)?.id,
+                    Title = $"{label}     {old?.templateId ?? "未部署"} {old?.version}   →   {target.id} {target.version}" };
+                p.Snapshot = Inputs(p);
+                p.Input = Hash(p.Snapshot);
+                EnsureStoredContentMatchesMetadata(target, source, "部署预览");
+                if (mode == Mode.Patch) p.Patch = BuildTemplatePatchPlan(root, source, target);
+                Resolve(p, new Dictionary<string, TemplateConflictChoice>());
+                return p;
+            }
+
+            internal static void Resolve(Plan p, IDictionary<string, TemplateConflictChoice> choices)
+            {
+                Verify(p);
+                p.Candidate = null;
+                p.Choices = new Dictionary<string, TemplateConflictChoice>(choices);
+                if (p.Patch != null && p.Patch.Changes.Any(c => c.IsConflict &&
+                    (!choices.TryGetValue(c.UnitPath, out var v) || v == TemplateConflictChoice.Unresolved))) return;
+                if (p.Patch != null && p.Patch.Changes.Any(c => c.IsConflict &&
+                    choices[c.UnitPath] != TemplateConflictChoice.AcceptParent && choices[c.UnitPath] != TemplateConflictChoice.KeepChild))
+                    throw new InvalidOperationException("冲突选择无效。");
+                var projection = EmberTemplateTemporaryDirectory.Run(p.Root, "EmberPatchPreview", stage =>
+                {
+                    string assets = Path.Combine(stage, "Assets");
+                    Directory.CreateDirectory(assets);
+                    string local = Path.Combine(p.Root, "Assets");
+                    var targets = new List<TemplateTransactionTarget>();
+                    if (p.Patch != null)
+                    {
+                        CopyPatchAssets(local, assets, false);
+                        ApplyPatchChanges(p.Patch, assets, p.Choices, p.Target);
+                        if (!EmberTemplateInheritanceEngine.TryValidateTemplateAssets(assets, out _, out string error))
+                            throw new InvalidDataException(error);
+                    }
+                    else
+                    {
+                        EnsureNoTemplateGuidCollisions(p.Root, p.Source, p.Replace);
+                        StageDeployment(p.Root, p.Source, p.Target, p.Replace, false, stage, targets);
+                    }
+                    EmberTemplateInheritanceEngine.ValidateCaseInsensitivePathUniqueness(Managed(assets).Keys);
+                    EnsureNoTemplateGuidCollisions(p.Root, assets, true);
+                    int before = targets.Count;
+                    PrepareRenderingLayers(targets, stage, p.Root, assets)();
+                    p.Layers = targets.Count == before ? "渲染层保持" : "补入渲染层";
+                    var skills = SkillsFor(p, p.Patch == null ? p.Source : assets);
+                    p.Skills = string.Join("\n", skills.Differences);
+                    var current = Managed(local);
+                    var final = Managed(assets);
+                    var incoming = Managed(p.Source);
+                    p.Impact = current.Keys.Union(final.Keys).OrderBy(x => x, StringComparer.Ordinal).Select(key =>
+                    {
+                        current.TryGetValue(key, out var c);
+                        final.TryGetValue(key, out var f);
+                        incoming.TryGetValue(key, out var n);
+                        return (f == null ? "删除" : c == null ? "新增" : c == f ? "保留" : "修改") +
+                            "    " + key + (c != null && n != c ? "    · 本地与目标不同" : "");
+                    }).ToArray();
+                    return new Projection(assets, final);
+                });
+                Verify(p);
+                p.Candidate = projection;
+            }
+
+            private static EmberAISkillInstaller.TemplatePreview SkillsFor(Plan p, string assets)
+            {
+                string previous = p.Action == Mode.First ? null : ResolveActiveDeployment(ReadPatchDeploymentData(p.Root)).templateId;
+                var skills = PreviewSkills(p.Root, assets, p.Target, previous);
+                EmberAISkillInstaller.ValidateTemplatePreview(skills);
+                if (skills.Differences.Count > 0 && p.Target.contentHash != p.Target.versionedContentHash)
+                    throw new InvalidOperationException("模板 Skill 变更需要已封存目标。");
+                return skills;
+            }
+        }
+    }
+}

@@ -26,6 +26,9 @@ namespace Ember.Core
         public EmberStopReason? StopReason { get; private set; }
         public CancellationToken Cancellation { get; }
         public bool IsReady => State == EmberLifetimeState.Ready;
+#if UNITY_EDITOR
+        internal event System.Action ObservationStopping;
+#endif
         #endregion
 
         #region 外部方法
@@ -85,6 +88,9 @@ namespace Ember.Core
         {
             if (State != EmberLifetimeState.Starting && State != EmberLifetimeState.Ready) return false;
             State = EmberLifetimeState.Stopping;
+#if UNITY_EDITOR
+            ObservationStopping?.Invoke();
+#endif
             StopReason = reason;
             return true;
         }

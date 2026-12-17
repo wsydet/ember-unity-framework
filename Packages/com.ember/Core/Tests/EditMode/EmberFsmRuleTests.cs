@@ -19,6 +19,7 @@ namespace Ember.Core.Fsm.Tests
     }
     public sealed class EmberFsmRuleDefinition : EmberFsmStateDefinition<EmberFsmRuleContext, EmberFsmRuleState>
     {
+        [NonSerialized]
         public EmberFsmTransition[] Edges = Array.Empty<EmberFsmTransition>();
         public override EmberFsmRuleState CreateState() => new();
         public override IReadOnlyList<EmberFsmTransition> GetTransitions() => Edges;

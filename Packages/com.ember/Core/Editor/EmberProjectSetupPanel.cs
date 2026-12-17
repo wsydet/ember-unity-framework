@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 
 using Ember.Basic;
+using Plans = Ember.Core.Editor.EmberProjectSetup.ConsumerPlanService;
 
 using UnityEditor;
 using UnityEngine;
@@ -13,7 +14,7 @@ using UnityEngine;
 namespace Ember.Core.Editor
 {
     /// <summary>统一项目中心的消费端初始化页。</summary>
-    internal sealed class EmberProjectSetupPanel
+    internal sealed partial class EmberProjectSetupPanel
     {
         #region 内部参数
 
@@ -21,7 +22,6 @@ namespace Ember.Core.Editor
 
         private readonly EmberSetupWindowContext _context;
         private string _lastResult;
-        private int _legacyActiveIndex;
         private string _selectedTemplateId;
         private Vector2 _templateScroll;
         private Vector2 _detailScroll;
@@ -31,10 +31,7 @@ namespace Ember.Core.Editor
         /// <summary>预览失效判定的去抖间隔：每次重绘最多 0.5 秒做一次 stat 扫描。</summary>
         private const double PatchStaleDebounceSeconds = 0.5;
 
-        private int _patchPlanToken;
-        private string _patchStaleReason;
         private double _patchStaleNextAt;
-        private bool _patchStaleKnown;
         private bool _patchAutoFoldout;
 
         private static GUIStyle _patchStyle;
@@ -77,166 +74,55 @@ namespace Ember.Core.Editor
             _context = context;
         }
 
-        internal void Draw()
-        {
-            var packageVersion = GetPackageVersion();
-            DrawStatusRow(
-                "com.ember（框架）",
-                string.IsNullOrEmpty(packageVersion) ? "未安装" : "v" + packageVersion,
-                !string.IsNullOrEmpty(packageVersion));
-
-            DrawActiveTemplateState();
-
-            if (GUILayout.Button("检查项目生成物与引用", GUILayout.Width(210)))
-                EmberSetupWindow.ShowProjectValidation(true);
-
-            GUILayout.Space(8);
-            var templates = EmberProjectSetup.GetCompatibleTemplates();
-            if (templates.Count == 0)
-            {
-                EditorGUILayout.HelpBox(
-                    "包内没有与当前框架兼容的可部署模板。",
-                    MessageType.Warning);
-            }
-            else
-            {
-                var editing = EmberProjectSetup.IsEmbeddedPackage() ? EmberProjectSetup.GetEditingTemplate() : null;
-                string currentId = editing?.templateId ?? EmberProjectSetup.GetActiveDeployedTemplate()?.templateId;
-                if (!templates.Any(t => t.id == _selectedTemplateId))
-                    _selectedTemplateId = templates.Any(t => t.id == currentId) ? currentId : templates[0].id;
-                EditorGUILayout.BeginHorizontal();
-                EditorGUILayout.BeginVertical(GUILayout.Width(270));
-                EditorGUILayout.LabelField("可用模板", EditorStyles.boldLabel);
-                _templateScroll = EditorGUILayout.BeginScrollView(_templateScroll);
-                var rowStyle = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleLeft, wordWrap = true };
-                foreach (var template in templates)
-                {
-                    string marker = template.id == currentId ? "当前 · " : "";
-                    string status = template.id == currentId ? GetCurrentStatus(template) : "可用模板";
-                    if (GUILayout.Toggle(_selectedTemplateId == template.id,
-                            $"{marker}{template.displayName}\n{template.id} · v{template.version}\n{status}",
-                            rowStyle, GUILayout.MinHeight(66)) && _selectedTemplateId != template.id)
-                    {
-                        _selectedTemplateId = template.id;
-                        _patchPlan = null;
-                        _patchChoices.Clear();
-                        _detailScroll = Vector2.zero;
-                    }
-                }
-                EditorGUILayout.EndScrollView();
-                EditorGUILayout.EndVertical();
-                GUILayout.Space(8);
-                EditorGUILayout.BeginVertical();
-                _detailScroll = EditorGUILayout.BeginScrollView(_detailScroll);
-                DrawTemplateRow(templates.First(t => t.id == _selectedTemplateId));
-                EditorGUILayout.EndScrollView();
-                EditorGUILayout.EndVertical();
-                EditorGUILayout.EndHorizontal();
-
-                int hidden = EmberProjectSetup.GetTemplates().Count - templates.Count;
-                if (hidden > 0)
-                {
-                    EditorGUILayout.LabelField(
-                        $"另有 {hidden} 个模板不兼容或已弃用（已隐藏）。",
-                        EditorStyles.miniLabel);
-                }
-            }
-
-            if (_context.IsBusy)
-                EditorGUILayout.LabelField("⏳ 正在部署...", EditorStyles.miniLabel);
-            if (!string.IsNullOrEmpty(_lastResult))
-                EditorGUILayout.HelpBox(_lastResult, MessageType.Info);
-
-            GUILayout.Space(8);
-            EditorGUILayout.HelpBox(
-                EmberProjectSetup.IsEmbeddedPackage()
-                    ? "当前为框架开发仓库。此页展示模板身份与更新状态；模板内容维护统一进入模板开发页。"
-                    : "消费项目可从包内模板初始化或进行补丁增量更新，不会修改框架模板。跨前两位版本或切换模板时，先保护本地内容，再完整部署。",
-                MessageType.Info);
-        }
-
         #endregion
 
         // --------------------------------------------------------
 
         #region 内部方法
 
-        private void DrawActiveTemplateState()
+        private void DrawLegacySelection(EmberProjectSetup.LegacyReview review)
         {
-            var editing = EmberProjectSetup.IsEmbeddedPackage() ? EmberProjectSetup.GetEditingTemplate() : null;
-            if (editing != null)
+            EditorGUILayout.HelpBox("检测到多条旧部署记录，请核对项目来源。仅迁移活动身份，不复制或删除业务文件。", MessageType.Warning);
+            foreach (var candidate in review.Candidates)
             {
-                var template = EmberProjectSetup.GetTemplates().Find(t => t.id == editing.templateId);
-                EditorGUILayout.BeginVertical(EditorStyles.helpBox);
-                EditorGUILayout.LabelField($"当前正在编辑：{template?.displayName ?? editing.templateId}", EditorStyles.boldLabel);
-                EditorGUILayout.LabelField($"{editing.templateId} · 编辑基线 v{editing.templateVersion} · 包内 v{template?.version ?? "未知"}", EditorStyles.wordWrappedLabel);
-                EditorGUILayout.HelpBox(template == null ? "包内未找到当前模板，请检查模板存储。" : GetCurrentStatus(template), MessageType.Info);
-                EditorGUILayout.LabelField("框架开发身份；保存、父级同步和切换请使用模板开发页。", EditorStyles.wordWrappedMiniLabel);
-                EditorGUILayout.EndVertical();
-                return;
-            }
-            var active = EmberProjectSetup.GetActiveDeployedTemplate();
-            if (active != null)
-            {
-                var template = EmberProjectSetup.GetTemplates().Find(t => t.id == active.templateId);
-                EditorGUILayout.BeginVertical(EditorStyles.helpBox);
-                EditorGUILayout.LabelField($"当前已部署：{template?.displayName ?? active.templateId}", EditorStyles.boldLabel);
-                EditorGUILayout.LabelField($"{active.templateId} · 已部署 v{active.version} · 包内 v{template?.version ?? "未知"}", EditorStyles.wordWrappedLabel);
-                EditorGUILayout.HelpBox(template == null ? "包内未找到当前模板，无法判断更新。" : GetCurrentStatus(template), MessageType.Info);
-                EditorGUILayout.EndVertical();
-                return;
-            }
-
-            if (!EmberProjectSetup.HasAmbiguousDeploymentState())
-            {
-                DrawStatusRow("当前活动模板", "尚未部署", false);
-                return;
-            }
-
-            EditorGUILayout.HelpBox(
-                "检测到旧版多条部署记录，无法自动判断当前项目内容来自哪个模板。请明确认定后再补齐。",
-                MessageType.Warning);
-            var records = EmberProjectSetup.GetDeployedTemplates();
-            if (records.Count == 0) return;
-            _legacyActiveIndex = Mathf.Clamp(_legacyActiveIndex, 0, records.Count - 1);
-            var options = records
-                .Select(record => $"{record.templateId} · v{record.version}")
-                .ToArray();
-            _legacyActiveIndex = EditorGUILayout.Popup(
-                "认定当前模板",
-                _legacyActiveIndex,
-                options);
-            GUI.enabled = !_context.OperationsBlocked;
-            if (GUILayout.Button("确认活动模板（只迁移记录，不改项目内容）", GUILayout.Width(300))
-                && EditorUtility.DisplayDialog(
-                    "确认活动模板",
-                    $"确认当前项目业务层来自模板 [{records[_legacyActiveIndex].templateId}]？\n此操作只迁移部署记录，不复制或删除项目文件。",
-                    "确认",
-                    "取消"))
-            {
-                RunOperation(() =>
+                using var row = new EditorGUILayout.HorizontalScope(EditorStyles.helpBox);
+                string label = $"{candidate.Id} · v{candidate.Version}";
+                GUILayout.Label(label, EditorStyles.boldLabel, GUILayout.Width(210));
+                if (candidate.Reason != null)
                 {
-                    EmberProjectSetup.SetActiveDeployedTemplate(
-                        records[_legacyActiveIndex].templateId);
-                    _lastResult = $"✅ 已认定活动模板 [{records[_legacyActiveIndex].templateId}]。";
-                }, "迁移部署记录失败");
+                    GUILayout.Label("不可认定 · " + candidate.Reason, EditorStyles.wordWrappedLabel);
+                    continue;
+                }
+
+                using var disabled = new EditorGUI.DisabledScope(_context.OperationsBlocked);
+                GUILayout.FlexibleSpace();
+                string id = candidate.Id;
+                if (GUILayout.Button("认定为当前模板", GUILayout.Width(150))
+                    && EditorUtility.DisplayDialog("确认活动模板", $"确认当前项目业务层来自 [{label}]？仅修改活动身份。", "确认", "取消"))
+                {
+                    RunOperation(() =>
+                    {
+                        review.Confirm(id);
+                        _lastResult = $"已认定活动模板 [{id}]。";
+                    }, "迁移部署记录失败");
+                }
             }
-            GUI.enabled = true;
         }
 
         private void DrawTemplateRow(TemplateInfo template)
         {
-            var active = EmberProjectSetup.GetActiveDeployedTemplate();
+            bool embedded = EmberProjectSetup.IsEmbeddedPackage();
+            var active = embedded ? null : EmberProjectSetup.GetActiveDeployedTemplate();
             bool activeTemplate = active != null
                 && string.Equals(active.templateId, template.id, System.StringComparison.Ordinal);
             bool replacingActiveTemplate = active != null && !activeTemplate;
-            bool ambiguous = EmberProjectSetup.HasAmbiguousDeploymentState();
-            var record = EmberProjectSetup.GetDeployedTemplate(template.id);
+            bool ambiguous = !embedded && EmberProjectSetup.HasAmbiguousDeploymentState();
+            var record = embedded ? null : EmberProjectSetup.GetDeployedTemplate(template.id);
 
             EditorGUILayout.BeginVertical(EditorStyles.helpBox);
             EditorGUILayout.BeginHorizontal();
             EditorGUILayout.LabelField(
-                (activeTemplate ? "✅ " : "⬜ ") + template.displayName,
+                template.displayName,
                 EditorStyles.boldLabel,
                 GUILayout.Width(220));
             if (template.channel == "preview")
@@ -270,29 +156,9 @@ namespace Ember.Core.Editor
                     MessageType.Warning);
             }
 
-            GUI.enabled = !_context.OperationsBlocked && !ambiguous;
-            GUI.enabled &= !activeTemplate || (active.version == template.version && active.contentHash == template.contentHash);
-            string buttonText = activeTemplate ? "补齐缺失" : replacingActiveTemplate ? "部署此模板" : "一键部署";
-            if (GUILayout.Button(buttonText, GUILayout.Width(180)))
-            {
-                if (replacingActiveTemplate)
-                    DeployReplacingActiveTemplate(template, active);
-                else
-                    DeployTemplate(template);
-            }
-            GUI.enabled = true;
-
+            DrawConsumer(template, active, activeTemplate, replacingActiveTemplate, ambiguous);
             if (activeTemplate)
             {
-                GUI.enabled = !_context.OperationsBlocked && !ambiguous;
-                if (EmberProjectSetup.IsForwardTemplatePatch(active.version, template.version))
-                    DrawPatchUpdate(template);
-                GUI.enabled = !_context.OperationsBlocked && !ambiguous
-                    && !EmberProjectSetup.IsForwardTemplatePatch(active.version, template.version);
-                if (GUILayout.Button("完整重新部署", GUILayout.Width(180)))
-                    DeployReplacingActiveTemplate(template, active);
-                GUI.enabled = true;
-
                 GUILayout.Space(2);
                 var scenes = EmberProjectSetup.GetTemplateScenes(template.id);
                 DrawStatusRow(
@@ -330,6 +196,18 @@ namespace Ember.Core.Editor
                 return;
             }
 
+            if (!EmberProjectSetup.StrictVersion(record.version) || !EmberProjectSetup.StrictVersion(template.version))
+            {
+                EditorGUILayout.HelpBox("版本必须为三段非负整数。", MessageType.Warning);
+                return;
+            }
+            if (new System.Version(record.version) > new System.Version(template.version))
+            {
+                EditorGUILayout.HelpBox("目标版本倒退，无法增量升级。完整替换将移除本地改动。", MessageType.Warning);
+                return;
+            }
+            if (template.contentHash != template.versionedContentHash)
+                EditorGUILayout.HelpBox("目标尚未封存，禁止 Patch 及模板 Skill 变更。", MessageType.Warning);
             switch (EmberProjectSetup.GetTemplateUpgradeLevel(record.version, template.version))
             {
                 case TemplateUpgradeLevel.None:
@@ -360,7 +238,7 @@ namespace Ember.Core.Editor
         private static string GetCurrentStatus(TemplateInfo template)
         {
             var editing = EmberProjectSetup.IsEmbeddedPackage() ? EmberProjectSetup.GetEditingTemplate() : null;
-            var deployed = editing == null ? EmberProjectSetup.GetActiveDeployedTemplate() : null;
+            var deployed = !EmberProjectSetup.IsEmbeddedPackage() ? EmberProjectSetup.GetActiveDeployedTemplate() : null;
             string version = editing?.templateVersion ?? deployed?.version;
             string hash = editing?.contentHash ?? deployed?.contentHash;
             if (string.IsNullOrEmpty(hash) || string.IsNullOrEmpty(template.contentHash))
@@ -385,157 +263,107 @@ namespace Ember.Core.Editor
 
         private void DrawPatchUpdate(TemplateInfo template)
         {
-            GUI.enabled = !_context.OperationsBlocked;
-            if (GUILayout.Button("预览补丁增量更新", GUILayout.Width(180)))
-                RunOperation(() =>
-                {
-                    _patchPlan = null;
-                    _patchChoices.Clear();
-                    _patchPlan = EmberProjectSetup.PreviewTemplatePatch(template.id);
-                    CapturePatchPreviewToken();
-                }, "增量预览失败");
-            if (GUILayout.Button("从旧模板恢复部署基线", GUILayout.Width(180)))
-            {
-                string folder = EditorUtility.OpenFolderPanel("选择部署时旧版本模板的 Assets 目录", "", "");
-                if (!string.IsNullOrEmpty(folder))
-                    RunOperation(() =>
-                    {
-                        EmberProjectSetup.RestoreTemplateDeploymentBaseline(folder);
-                        _patchPlan = null;
-                        _lastResult = "部署基线已恢复，项目业务内容未改动。请重新预览。";
-                    }, "恢复基线失败");
-            }
-            GUI.enabled = true;
-            if (_patchPlan == null || _patchPlan.TemplateId != template.id) return;
-
-            EditorGUILayout.LabelField($"增量预览：{_patchPlan.FromVersion} → {_patchPlan.ToVersion}", EditorStyles.boldLabel);
-            string staleReason = RefreshPatchStaleness();
-            if (staleReason != null)
-                EditorGUILayout.HelpBox(
-                    $"⚠ 预览已过期：{staleReason}。应用已禁用，请重新预览或重新校验。",
-                    MessageType.Warning);
-
+            ScheduleStaleCheck();
             using (new EditorGUILayout.HorizontalScope())
             {
-                GUI.enabled = !_context.OperationsBlocked;
-                if (GUILayout.Button("重新预览", GUILayout.Width(110)))
-                    RunOperation(() =>
-                    {
-                        _patchChoices.Clear();
-                        _patchPlan = EmberProjectSetup.PreviewTemplatePatch(template.id);
-                        CapturePatchPreviewToken();
-                    }, "增量预览失败");
+                if (GUILayout.Button("重新预览", GUILayout.Width(110))) StartPreview(template, false);
                 if (GUILayout.Button("重新校验", GUILayout.Width(110)))
-                    RevalidatePatchPlan();
+                    QueueReview(() =>
+                    {
+                        Plans.Verify(_consumer);
+                        _lastResult = "原始字节与正式输入校验通过。";
+                    }, "校验失败");
                 if (GUILayout.Button("复制冲突日志", GUILayout.Width(130)))
                 {
                     EditorGUIUtility.systemCopyBuffer = EmberProjectSetup.BuildTemplatePatchConflictLog(_patchPlan, _patchChoices);
-                    _lastResult = "冲突日志已复制，可交给本地改动恢复 Skill。合并后请重新预览。";
+                    _lastResult = "冲突日志已复制，合并后请重新预览。";
                 }
-                GUI.enabled = true;
             }
-
-            int adoptCount = 0, keepCount = 0, conflictCount = 0;
-            foreach (var change in _patchPlan.Changes)
+            if (_consumer.Closed)
             {
-                if (change.IsConflict) conflictCount++;
-                else if (change.RecommendedChoice == TemplateConflictChoice.AcceptParent) adoptCount++;
-                else keepCount++;
+                EditorGUILayout.HelpBox(_consumer.StaleReason ?? "计划已失效。", MessageType.Warning);
+                return;
             }
-            EditorGUILayout.LabelField(
-                $"自动采用 {adoptCount} · 自动保留 {keepCount} · 需决策 {conflictCount}",
-                EditorStyles.miniLabel);
-
-            bool unresolved = false;
-            foreach (var change in _patchPlan.Changes)
+            int conflicts = _patchPlan.Changes.Count(c => c.IsConflict);
+            int adopt = _patchPlan.Changes.Count(c => !c.IsConflict && c.RecommendedChoice == TemplateConflictChoice.AcceptParent);
+            int auto = _patchPlan.Changes.Count - conflicts;
+            EditorGUILayout.LabelField($"自动采用 {adopt}   自动保留 {auto - adopt}   冲突 {conflicts}     ·     O 原稿    N 新版    C 本地", EditorStyles.boldLabel);
+            foreach (var change in _patchPlan.Changes.Where(c => c.IsConflict))
             {
-                if (!change.IsConflict) continue;
                 _patchChoices.TryGetValue(change.UnitPath, out var choice);
-                int selected = choice == TemplateConflictChoice.KeepChild ? 1
-                    : choice == TemplateConflictChoice.AcceptParent ? 2 : 0;
-                EditorGUILayout.LabelField("冲突：" + change.UnitPath, EditorStyles.wordWrappedLabel);
-                // 路径类型改变不是 patch 契约，仍可保留本地并交给作者发布结构升级。
-                string[] choices = change.UnitKind == TemplateChangeUnitKind.PathTypeConflict
+                int current = choice == TemplateConflictChoice.KeepChild ? 1 : choice == TemplateConflictChoice.AcceptParent ? 2 : 0;
+                var options = change.UnitKind == TemplateChangeUnitKind.PathTypeConflict
                     ? new[] { "请选择", "保留本地" }
-                    : new[] { "请选择", "保留本地", "采用新版（覆盖此文件单元）" };
-                selected = EditorGUILayout.Popup("处理方式", selected, choices);
-                _patchChoices[change.UnitPath] = selected == 1 ? TemplateConflictChoice.KeepChild
-                    : selected == 2 ? TemplateConflictChoice.AcceptParent : TemplateConflictChoice.Unresolved;
-                unresolved |= selected == 0;
-            }
-
-            _patchAutoFoldout = EditorGUILayout.Foldout(
-                _patchAutoFoldout,
-                $"自动决策明细（{adoptCount + keepCount} 项，默认折叠）",
-                true);
-            if (_patchAutoFoldout)
-            {
-                foreach (var change in _patchPlan.Changes)
+                    : new[] { "请选择", "保留本地", "采用新版（覆盖整个单元）" };
+                int selected = EditorGUILayout.Popup("冲突处理", current, options);
+                if (current != selected)
                 {
-                    if (change.IsConflict) continue;
-                    EditorGUILayout.LabelField(
-                        (change.RecommendedChoice == TemplateConflictChoice.AcceptParent ? "采用：" : "保留：")
-                        + change.UnitPath + " · " + PatchChangeLabel(change.Kind)
-                        + " · " + EmberTemplateOwnership.ReasonCode(change.Kind),
-                        EditorStyles.wordWrappedMiniLabel);
+                    choice = selected == 1 ? TemplateConflictChoice.KeepChild :
+                        selected == 2 ? TemplateConflictChoice.AcceptParent : TemplateConflictChoice.Unresolved;
+                    _patchChoices[change.UnitPath] = choice;
+                    _consumer.Candidate = null;
+                    QueueReview(() => Plans.Resolve(_consumer, _patchChoices), "候选重算失败");
                 }
+                DrawUnit(template, change, choice);
             }
-
-            EditorGUILayout.HelpBox("自动应用仅新版改动，保留本地独有内容。冲突选择作用于整个资源及其 .meta；需要合并双方逻辑时，可先编辑本地文件，再重新预览。", MessageType.Info);
-            GUI.enabled = !_context.OperationsBlocked && !unresolved && staleReason == null;
-            if (GUILayout.Button("应用增量更新", GUILayout.Width(180)))
-                RunOperation(() =>
-                {
-                    int count = EmberProjectSetup.ApplyTemplatePatch(_patchPlan, _patchChoices);
-                    _patchPlan = null;
-                    _patchChoices.Clear();
-                    _lastResult = $"增量更新完成：变更 {count} 个文件，已推进部署基线。";
-                }, "增量更新失败");
-            GUI.enabled = true;
+            _patchAutoFoldout = EditorGUILayout.Foldout(_patchAutoFoldout, $"自动决策明细（{auto} 项）", true);
+            if (_patchAutoFoldout)
+                foreach (var change in _patchPlan.Changes.Where(c => !c.IsConflict))
+                    DrawUnit(template, change, change.RecommendedChoice);
         }
 
-        /// <summary>预览/重新预览后重新绑定失效令牌：此后只有真实项目变化才推进。</summary>
-        private void CapturePatchPreviewToken()
+        private static string Choice(TemplateConflictChoice choice) =>
+            choice == TemplateConflictChoice.KeepChild ? "保留本地" :
+            choice == TemplateConflictChoice.AcceptParent ? "采用新版" : "待选择";
+
+        internal static string Side(string hash, string guid, bool meta) =>
+            hash == null ? "缺失 · hash / GUID 不适用" :
+            "存在   " + hash + "    GUID " + (!string.IsNullOrEmpty(guid) ? guid : meta ? "缺失" : "不适用（见 meta）");
+
+        private static void DrawUnit(TemplateInfo template, TemplateChange change, TemplateConflictChoice choice)
         {
-            _patchPlanToken = _context.ProjectChangeToken;
-            _patchStaleReason = null;
-            _patchStaleKnown = false;
-            _patchStaleNextAt = 0;
+            using var box = new EditorGUILayout.VerticalScope(EditorStyles.helpBox);
+            var owner = EmberTemplateOwnership.Describe(EmberTemplateOwnership.Classify(template, change.UnitPath));
+            GUILayout.Label($"{change.UnitPath}    ·    {owner}    ·    {PatchChangeLabel(change.Kind)}  /  {EmberTemplateOwnership.ReasonCode(change.Kind)}" +
+                $"    ·    建议 {Choice(change.RecommendedChoice)}    实际 {Choice(choice)}", EditorStyles.wordWrappedLabel);
+            foreach (var file in change.Files)
+            {
+                bool meta = file.RelativePath.EndsWith(".meta", System.StringComparison.OrdinalIgnoreCase);
+                GUILayout.Label(file.RelativePath, EditorStyles.boldLabel);
+                GUILayout.Label("O    " + Side(file.OldHash, file.OldGuid, meta) +
+                    "\nN    " + Side(file.ParentHash, file.ParentGuid, meta) +
+                    "\nC    " + Side(file.ChildHash, file.ChildGuid, meta), EditorStyles.wordWrappedMiniLabel);
+            }
         }
 
-        /// <summary>
-        /// 去抖读取预览失效状态：令牌变化立即重算，否则每 0.5s 最多做一次 stat 扫描。
-        /// 只读，不重建暂存、不写盘。
-        /// </summary>
-        private string RefreshPatchStaleness()
+        private void ScheduleStaleCheck()
         {
-            double now = EditorApplication.timeSinceStartup;
-            bool tokenChanged = _patchPlanToken != _context.ProjectChangeToken;
-            if (_patchStaleKnown && !tokenChanged && now < _patchStaleNextAt) return _patchStaleReason;
-            _patchStaleReason = EmberProjectSetup.DescribeTemplatePatchStaleness(_patchPlan);
-            _patchPlanToken = _context.ProjectChangeToken;
-            _patchStaleKnown = true;
-            _patchStaleNextAt = now + PatchStaleDebounceSeconds;
-            return _patchStaleReason;
-        }
-
-        /// <summary>重新校验：只重读 stat 指纹与部署记录，不改项目、不重建预览。</summary>
-        private void RevalidatePatchPlan()
-        {
-            _patchStaleReason = EmberProjectSetup.DescribeTemplatePatchStaleness(_patchPlan);
-            _patchPlanToken = _context.ProjectChangeToken;
-            _patchStaleKnown = true;
+            var plan = _consumer;
+            if (!plan.Live || plan.Closed || _reviewBusy || EditorApplication.timeSinceStartup < _patchStaleNextAt) return;
             _patchStaleNextAt = EditorApplication.timeSinceStartup + PatchStaleDebounceSeconds;
-            _lastResult = _patchStaleReason == null
-                ? "重新校验通过：预览仍与当前项目和部署基线一致。"
-                : "重新校验失败：预览已过期（" + _patchStaleReason + "）。请重新预览。";
-            _context.Repaint();
+            EditorApplication.delayCall += () =>
+            {
+                if (plan != _consumer || plan.Closed || _reviewBusy || _context.OperationsBlocked) return;
+                string reason;
+                try { reason = EmberProjectSetup.DescribeTemplatePatchStaleness(plan.Patch); }
+                catch (System.Exception ex) { reason = ex.Message; }
+                if (reason == null) return;
+                plan.Expire("预览已失效，首差：" + reason);
+                _patchChoices.Clear();
+                _context.Repaint();
+            };
         }
 
         private static string PatchChangeLabel(TemplateChangeKind kind)
         {
             switch (kind)
             {
+                case TemplateChangeKind.ConflictConcurrentAddition: return "双方在同一路径新增";
+                case TemplateChangeKind.ConflictConcurrentModification: return "双方均已修改";
+                case TemplateChangeKind.ConflictParentDeletionChildModification: return "新版删除，本地修改";
+                case TemplateChangeKind.ConflictParentModificationChildDeletion: return "新版修改，本地删除";
+                case TemplateChangeKind.ConflictGuidMismatch: return "内容与 GUID 冲突";
+                case TemplateChangeKind.ConflictPathTypeChanged: return "文件与目录类型变化，仅保留本地";
                 case TemplateChangeKind.IdentityDrift: return "仅身份不同，保留本地";
                 case TemplateChangeKind.KeepChildGenerated: return "项目生成物，保留本地";
                 case TemplateChangeKind.KeepChildSeeded: return "模板种子，保留本地";
@@ -551,63 +379,6 @@ namespace Ember.Core.Editor
             }
         }
 
-        private void DeployTemplate(TemplateInfo template)
-        {
-            RunOperation(() =>
-            {
-                int deployed = EmberProjectSetup.Initialize(template.id);
-                _lastResult = deployed > 0
-                    ? $"✅ [{template.displayName}] 部署完成：新增 {deployed} 个文件。"
-                    : $"✅ [{template.displayName}] 没有缺失文件。";
-
-                if (deployed <= 0) return;
-                var scenePath = ToFullPath("Assets/Game/Scenes/FrameworkScene.unity");
-                if (File.Exists(scenePath))
-                    UnityEditor.SceneManagement.EditorSceneManager.OpenScene(scenePath);
-            }, "部署失败");
-        }
-
-        private void DeployReplacingActiveTemplate(
-            TemplateInfo template,
-            DeployedTemplateRecord active)
-        {
-            bool redeploying = string.Equals(
-                template.id,
-                active.templateId,
-                System.StringComparison.Ordinal);
-            string title = redeploying ? "完整重新部署" : "部署完整模板";
-            string action = redeploying ? "重新部署此模板" : "部署此模板";
-            string description = redeploying
-                ? $"确定完整重新部署 [{template.id}]？\n\n"
-                  + "Game、Resources、Ember/Editor、Settings 和 GameResource 会全部替换，"
-                  + "这些目录中的项目修改将被覆盖。Assets/Art、Assets/ThirdParty 等非模板目录不受影响。"
-                : $"确定部署 [{template.id}] 并替换当前活动模板 [{active.templateId}]？\n\n"
-                  + "此操作只把包内目标模板部署到消费项目，不会保存或修改框架模板。"
-                  + "Assets/Art、Assets/ThirdParty 等非模板目录不受影响。";
-            if (!EditorUtility.DisplayDialog(
-                    title,
-                    description,
-                    action,
-                    "取消"))
-            {
-                return;
-            }
-
-            RunOperation(() =>
-            {
-                int deployed = EmberProjectSetup.DeployReplacingActiveTemplate(template.id, out var result);
-                _lastResult = $"✅ [{template.displayName}] 部署完成：写入 {deployed} 个模板文件。"
-                    + (result.RetainStage ? "\n文件已提交，清理待办；保留现场：" + result.StageRoot + "；清单："
-                        + (result.RecoveryReceiptPath ?? "未生成")
-                        + (result.RecoveryReceiptError == null ? "" : "；清单写入失败：" + result.RecoveryReceiptError) : "");
-
-                var scenePath = ToFullPath("Assets/Game/Scenes/FrameworkScene.unity");
-                if (File.Exists(scenePath))
-                    EmberProjectSetup.RunReplacementPostprocess(
-                        () => UnityEditor.SceneManagement.EditorSceneManager.OpenScene(scenePath), "openScene", template, result, scenePath);
-            }, "部署失败");
-        }
-
         private void RunOperation(System.Action action, string failureLabel)
         {
             if (_context.OperationsBlocked) return;
@@ -616,7 +387,7 @@ namespace Ember.Core.Editor
             _context.Repaint();
             try
             {
-                Ember.UPMManager.Editor.EmberProjectOperationGate.EnsureAvailable();
+                _context.VerifyScope(false);
                 action();
             }
             catch (System.Exception ex)
@@ -640,12 +411,6 @@ namespace Ember.Core.Editor
                 _context.IsBusy = false;
                 _context.Repaint();
             }
-        }
-
-        private static string GetPackageVersion()
-        {
-            var info = UnityEditor.PackageManager.PackageInfo.FindForPackageName("com.ember");
-            return info?.version;
         }
 
         private static bool HasTemplateScenesRegistered(List<string> scenes)

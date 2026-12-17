@@ -55,6 +55,10 @@ namespace Ember.Core
 
         /// <summary>供同程序集的更新管理器复用，避免再次反射并创建业务模块。</summary>
         internal IReadOnlyList<ModuleEntry> DiscoveredModules => _all;
+#if UNITY_EDITOR
+        internal event System.Action<object, string> Changed;
+        internal readonly List<(Type Type, int Phase, bool Enabled)> Declarations = new();
+#endif
 
         #endregion
 
@@ -116,19 +120,45 @@ namespace Ember.Core
                 if (entry.EverInitialized)
                 {
                     EmberDebug.LogFlow(TAG, $"Hot-restarting module: {entry.Name}");
-                    try { entry.Module.ResetModuleData(); }
-                    catch (Exception ex) { EmberDebug.LogError(TAG, $"Error resetting module {entry.Name}: {ex.Message}"); }
+                    try
+                    {
+                        entry.Module.ResetModuleData();
+#if UNITY_EDITOR
+                        entry.ResetResult = "Reset";
+#endif
+                    }
+                    catch (Exception ex)
+                    {
+#if UNITY_EDITOR
+                        entry.ResetResult = "ResetFailed";
+#endif
+                        EmberDebug.LogError(TAG, $"Error resetting module {entry.Name}: {ex.Message}");
+                    }
+#if UNITY_EDITOR
+                    Changed?.Invoke(entry.Module, entry.ResetResult);
+#endif
                 }
 
                 EmberDebug.LogInit(TAG, $"Initializing module: {entry.Name}");
                 try
                 {
+#if UNITY_EDITOR
+                    entry.Result = "Initializing";
+#endif
                     entry.Module.OnInit();
                     entry.IsActive = true;
                     entry.EverInitialized = true;
+#if UNITY_EDITOR
+                    entry.Result = "Active";
+                    Changed?.Invoke(entry.Module, entry.Result);
+#endif
                 }
                 catch (Exception ex)
                 {
+#if UNITY_EDITOR
+                    entry.Result = "InitFailed";
+                    Changed?.Invoke(entry.Module, entry.Result);
+#endif
                     EmberDebug.LogError(TAG, $"Error initializing module {entry.Name}: {ex.Message}");
                     try { entry.Module.OnDestroy(); }
                     catch (Exception cleanup) { EmberDebug.LogError(TAG, cleanup.ToString()); }
@@ -151,10 +181,25 @@ namespace Ember.Core
                 if (!entry.IsActive) continue;
 
                 EmberDebug.LogCleanup(TAG, $"Destroying module: {entry.Name}");
-                try { entry.Module.OnDestroy(); }
-                catch (Exception ex) { EmberDebug.LogError(TAG, $"Error destroying module {entry.Name}: {ex.Message}"); }
+                try
+                {
+                    entry.Module.OnDestroy();
+#if UNITY_EDITOR
+                    entry.Result = "Exited";
+#endif
+                }
+                catch (Exception ex)
+                {
+#if UNITY_EDITOR
+                    entry.Result = "ExitFailed";
+#endif
+                    EmberDebug.LogError(TAG, $"Error destroying module {entry.Name}: {ex.Message}");
+                }
 
                 entry.IsActive = false;
+#if UNITY_EDITOR
+                Changed?.Invoke(entry.Module, entry.Result);
+#endif
             }
         }
 
@@ -170,14 +215,32 @@ namespace Ember.Core
                 if (!entry.IsActive) continue;
 
                 EmberDebug.LogCleanup(TAG, $"Destroying module: {entry.Name}");
-                try { entry.Module.OnDestroy(); }
-                catch (Exception ex) { failures.Add(ex); EmberDebug.LogError(TAG, $"Error destroying module {entry.Name}: {ex.Message}"); }
+                try
+                {
+                    entry.Module.OnDestroy();
+#if UNITY_EDITOR
+                    entry.Result = "Exited";
+#endif
+                }
+                catch (Exception ex)
+                {
+#if UNITY_EDITOR
+                    entry.Result = "ExitFailed";
+#endif
+                    failures.Add(ex); EmberDebug.LogError(TAG, $"Error destroying module {entry.Name}: {ex.Message}");
+                }
 
                 entry.IsActive = false;
+#if UNITY_EDITOR
+                Changed?.Invoke(entry.Module, entry.Result);
+#endif
             }
 
             _phaseMap.Clear();
             _all.Clear();
+#if UNITY_EDITOR
+            Declarations.Clear();
+#endif
             _scanned = false;
             if (failures.Count != 0) throw new AggregateException(failures);
         }
@@ -216,6 +279,9 @@ namespace Ember.Core
                         continue;
                     }
 
+#if UNITY_EDITOR
+                    Declarations.Add((type, metadata.Phase, metadata.Enabled));
+#endif
                     if (!metadata.Enabled)
                         continue;
 
@@ -291,6 +357,10 @@ namespace Ember.Core
             public readonly int Phase;
             public bool IsActive;          // OnInit 已调用且尚未 OnDestroy
             public bool EverInitialized;   // OnInit 至少调用过一次（决定热重启是否 Reset）
+#if UNITY_EDITOR
+            internal string Result = "Pending";
+            internal string ResetResult;
+#endif
 
             public string Name => Module.GetType().Name;
 

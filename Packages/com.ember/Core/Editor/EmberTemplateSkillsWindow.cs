@@ -15,6 +15,7 @@ namespace Ember.Core.Editor
         private EmberAISkillInstaller.TemplatePreview _preview;
         private string _message;
         private bool _current;
+        private long _generation;
         private Vector2 _scroll;
         private int _selected;
         private TemplateInfo[] _templates = Array.Empty<TemplateInfo>();
@@ -34,8 +35,14 @@ namespace Ember.Core.Editor
                 + "消费项目升级框架后，在此独立更新技能，保留剧情、配表、图片、场景和业务代码。"
                 + "\n项目自有源：ProjectSettings/EmberProjectSkills（schema v3）；模板更新不覆盖项目源。"
                 + "\n编辑源文件后使用当前模板预览。通用 Skill 仍由 UPM Manager 独立管理。", MessageType.Info);
-            using (new EditorGUI.DisabledScope(EditorApplication.isCompiling || EditorApplication.isUpdating
-                || EditorApplication.isPlayingOrWillChangePlaymode))
+            if (Event.current.type == EventType.Layout && _generation != EmberEditorMetadataCache.Generation)
+            {
+                if (_preview != null) _message = "项目输入已改变，请重新预览技能。";
+                _preview = null;
+                _generation = EmberEditorMetadataCache.Generation;
+                _templates = EmberProjectSetup.GetTemplates().ToArray();
+            }
+            using (new EditorGUI.DisabledScope(EmberProjectCommandPolicy.Reason(false) != null))
             {
                 _showDistribution = SirenixEditorGUI.Foldout(_showDistribution, "浏览包内模板 · 只读");
                 if (_showDistribution && _templates.Length > 0)
@@ -54,6 +61,9 @@ namespace Ember.Core.Editor
                             Ember.UPMManager.Editor.EmberProjectOperationGate.EnsureAvailable();
                             if (_preview.NeedsBackupConfirmation && !EditorUtility.DisplayDialog("保留本地技能修改",
                                     "将旧技能源、目录 .meta、发现副本和技能记录备份到 .utmp/ember-ai-skills，再更新技能。业务部署记录及业务内容保持不变。", "备份并同步", "取消")) return;
+                            EmberEditorMetadataCache.ValidateNow();
+                            if (_generation != EmberEditorMetadataCache.Generation || EmberProjectCommandPolicy.Reason(false) != null)
+                                throw new InvalidOperationException("项目输入或占用状态已改变，请重新预览。");
                             EmberProjectSetup.SyncCurrentTemplateSkills(_preview, _preview.NeedsBackupConfirmation);
                             _preview = null;
                             _message = "技能已更新，业务内容未改动；备份见 .utmp/ember-ai-skills。请重新加载 AI 会话。";

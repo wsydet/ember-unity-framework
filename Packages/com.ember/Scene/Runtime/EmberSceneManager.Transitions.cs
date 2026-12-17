@@ -47,7 +47,11 @@ namespace Ember.Scene
                 _transitionLoad = operation;
                 if (operation == null) return new EmberTransitionSceneLoad(false, "找不到场景：" + sceneName);
                 operation.allowSceneActivation = false;
+#if UNITY_EDITOR
+                PublishObserved(EmberBroadcastEvent.SceneLoadStart, "SceneLoadStart");
+#else
                 EmberEventBus.OnNext(EmberBroadcastEvent.SceneLoadStart);
+#endif
                 while (operation.progress < 0.9f && !IsRetired(generation) && !cancellation.IsCancellationRequested)
                 {
                     Progress = operation.progress;
@@ -83,8 +87,16 @@ namespace Ember.Scene
             {
                 try
                 {
+#if UNITY_EDITOR
+                    PublishObserved(EmberBroadcastEvent.SceneLoaded, "SceneLoaded");
+#else
                     EmberEventBus.OnNext(EmberBroadcastEvent.SceneLoaded);
+#endif
+#if UNITY_EDITOR
+                    PublishObserved(EmberBroadcastEvent.SceneLoadDone, "SceneLoadDone");
+#else
                     EmberEventBus.OnNext(EmberBroadcastEvent.SceneLoadDone);
+#endif
                 }
                 catch (Exception failure) { error = failure.ToString(); }
             }
@@ -97,7 +109,11 @@ namespace Ember.Scene
             long generation = _transitionGeneration;
             if (_transitionRetired) throw new OperationCanceledException("场景资源已交由退出 Play 接管，不能报告异步卸载完成。");
             if (!IsSceneLoaded(sceneName)) return;
+#if UNITY_EDITOR
+            PublishObserved(EmberBroadcastEvent.SceneUnloading, "SceneUnloading");
+#else
             EmberEventBus.OnNext(EmberBroadcastEvent.SceneUnloading);
+#endif
             var operation = SceneManager.UnloadSceneAsync(sceneName);
             if (operation == null) throw new InvalidOperationException("无法卸载场景：" + sceneName);
             while (!operation.isDone) await UniTask.Yield(PlayerLoopTiming.Update);

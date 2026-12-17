@@ -4,6 +4,9 @@ using System.Threading.Tasks;
 using UnityEngine;
 using Ember.Basic;
 
+#if UNITY_EDITOR
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Ember.RuntimeBlueprint.Editor")]
+#endif
 namespace Ember.Core
 {
     /// <summary>

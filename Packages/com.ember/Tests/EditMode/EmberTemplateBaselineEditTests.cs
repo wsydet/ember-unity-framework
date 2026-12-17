@@ -241,7 +241,7 @@ namespace Ember.UI.Tests
         }
 
         [Test]
-        public void B10_StaleManifest_IsRebuiltFromBaselineCopy_AndPreviewStaysUsable()
+        public void B10_StaleManifest_RequiresExplicitRepairBeforePreview()
         {
             var stale = ReadManifest();
             stale.templateVersion = "1.1.0";
@@ -257,8 +257,12 @@ namespace Ember.UI.Tests
 
             Asset(_source, "Game/Shared.txt", "new\n");
             var next = Info("1.2.1");
+            var bytes = File.ReadAllBytes(ManifestPath);
+            Assert.Catch(() => Plan(next));
+            CollectionAssert.AreEqual(bytes, File.ReadAllBytes(ManifestPath));
+            EmberProjectSetup.RepairTemplateDeploymentBaseline(_project, "fixture");
             var plan = Plan(next);
-            Assert.AreEqual("1.2.0", ReadManifest().templateVersion, "预览应按副本与记录重建过期清单。");
+            Assert.AreEqual("1.2.0", ReadManifest().templateVersion);
             Assert.AreEqual(Record().contentHash, ReadManifest().treeHash);
 
             EmberProjectSetup.CommitTemplatePatch(plan, next, null);
@@ -290,6 +294,8 @@ namespace Ember.UI.Tests
             var next = Info("1.2.1");
             var plan = Plan(next);
 
+            Assert.IsEmpty(ReceiptFiles("preview.json"));
+            EmberTemplateUpgradeReceipts.TryWritePreview(plan, next);
             string previewFile = ReceiptFiles("preview.json").Single();
             string preview = File.ReadAllText(previewFile);
             StringAssert.Contains("\"phase\": \"preview\"", preview);

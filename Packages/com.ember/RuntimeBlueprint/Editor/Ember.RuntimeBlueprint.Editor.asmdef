@@ -1,0 +1,13 @@
+{
+  "name": "Ember.RuntimeBlueprint.Editor",
+  "references": [
+    "Ember.Core.Editor",
+    "Ember.Core.Runtime",
+    "Ember.UI.Runtime",
+    "Ember.Scene.Runtime",
+    "Ember.Basic.Runtime"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ]
+}

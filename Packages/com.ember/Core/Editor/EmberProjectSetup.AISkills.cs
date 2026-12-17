@@ -239,6 +239,41 @@ namespace Ember.Core.Editor
 
         private enum TemplateDeploymentIntent { Default, EditingLoad, ConsumerReplacement }
 
+        private static int StageDeployment(string projectRoot, string sourceAssets, TemplateInfo template,
+            bool replace, bool editing, string stageRoot, List<TemplateTransactionTarget> targets)
+        {
+            int count = 0;
+            foreach (string relative in TemplateDirNames)
+            {
+                string source = Path.Combine(sourceAssets, relative);
+                string destination = Path.Combine(projectRoot, "Assets", relative);
+                string staged = Path.Combine(stageRoot, "Assets", relative);
+                if (!replace && Directory.Exists(destination)) EmberTemplateTransaction.CopyDirectory(destination, staged);
+                if (Directory.Exists(source))
+                {
+                    Directory.CreateDirectory(staged);
+                    if (replace) count += EmberTemplateTransaction.CopyDirectory(source, staged);
+                    else
+                    {
+                        foreach (string file in Directory.GetFiles(source, "*", SearchOption.AllDirectories))
+                        {
+                            string target = Path.Combine(staged, file.Substring(source.Length + 1));
+                            if (File.Exists(target)) continue;
+                            Directory.CreateDirectory(Path.GetDirectoryName(target));
+                            File.Copy(file, target); count++;
+                        }
+                    }
+                    if (!editing)
+                        foreach (string file in Directory.GetFiles(staged, "*", SearchOption.AllDirectories))
+                            if (!IsSkillSourcePath(RelativePath(Path.Combine(stageRoot, "Assets"), file),
+                                    EmberAISkillInstaller.TemplateSourceDirectory))
+                                RewriteVersionMarker(file, template.version, template.frameworkVersion);
+                }
+                targets.Add(new TemplateTransactionTarget(staged, destination, true));
+            }
+            return count;
+        }
+
         private static int CommitTemplateDeploymentCore(string projectRoot, string sourceAssets, TemplateInfo template,
             bool replace, EmberAISkillInstaller.TemplatePreview skills, Action<int> faultInjector, bool editing,
             TemplateDeploymentIntent intent, Action<EmberTemplateCommitOptions> configureCommit)
@@ -286,34 +321,8 @@ namespace Ember.Core.Editor
                     // 容器存在即可；五个缺失业务根仍保持真正缺失。
                     Directory.CreateDirectory(Path.Combine(stageRoot, "Assets"));
                 }
-                foreach (string relative in TemplateDirNames)
-                {
-                    string source = Path.Combine(sourceAssets, relative);
-                    string destination = Path.Combine(projectRoot, "Assets", relative);
-                    string staged = Path.Combine(stageRoot, "Assets", relative);
-                    if (!replace && Directory.Exists(destination)) EmberTemplateTransaction.CopyDirectory(destination, staged);
-                    if (Directory.Exists(source))
-                    {
-                        Directory.CreateDirectory(staged);
-                        if (replace) count += EmberTemplateTransaction.CopyDirectory(source, staged);
-                        else
-                        {
-                            foreach (string file in Directory.GetFiles(source, "*", SearchOption.AllDirectories))
-                            {
-                                string target = Path.Combine(staged, file.Substring(source.Length + 1));
-                                if (File.Exists(target)) continue;
-                                Directory.CreateDirectory(Path.GetDirectoryName(target));
-                                File.Copy(file, target); count++;
-                            }
-                        }
-                        if (!editing)
-                            foreach (string file in Directory.GetFiles(staged, "*", SearchOption.AllDirectories))
-                                if (!IsSkillSourcePath(RelativePath(Path.Combine(stageRoot, "Assets"), file),
-                                        EmberAISkillInstaller.TemplateSourceDirectory))
-                                    RewriteVersionMarker(file, template.version, template.frameworkVersion);
-                    }
-                    targets.Add(new TemplateTransactionTarget(staged, destination, true));
-                }
+                count = StageDeployment(projectRoot, sourceAssets, template, replace, editing, stageRoot, targets);
+                if (!editing) ConsumerPlanService.VerifyStaging?.Invoke(Path.Combine(stageRoot, "Assets"));
                 EnsureStoredContentMatchesMetadata(template, sourceAssets, "部署");
                 Action verifyRenderingLayers = editing ? () => { }
                     : PrepareRenderingLayers(targets, stageRoot, projectRoot, Path.Combine(stageRoot, "Assets"));

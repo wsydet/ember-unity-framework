@@ -265,6 +265,9 @@ namespace Ember.UI
                             entry.MainOwner != null && entry.MainOwner != main.Page &&
                             _pages.TryGetValue(entry.MainOwner, out var lowerMain) && IsAbove(main, lowerMain)));
                         entry.Page.SetViewportCovered(covered);
+#if UNITY_EDITOR
+                        entry.Page.ViewportOwner = owner == entry;
+#endif
                         if (_disposed || generation != _generation) { _dirty = true; break; }
                     }
                 }

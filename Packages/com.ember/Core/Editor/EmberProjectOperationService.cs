@@ -66,10 +66,11 @@ namespace Ember.Core.Editor
         #endregion
 
         #region 内部方法
-        private static bool IsSource()
+        internal static bool IsSource(bool validateTree = true)
         {
             if (!EmberProjectSetup.IsEmbeddedPackage() || Package != Path.GetFullPath(Path.Combine(Root, "Packages/com.ember"))) return false;
-            EmberTemplateTransaction.ValidateDirectorySafety(Package);
+            if (validateTree) EmberTemplateTransaction.ValidateDirectorySafety(Package);
+            else EmberTemplateTransaction.ValidatePathLinks(Package);
             return File.Exists(Path.Combine(Root, ".agents/skills/catalog.json"))
                 && File.Exists(Path.Combine(Root, "scripts/upm-bump-version.ps1"))
                 && (Directory.Exists(Path.Combine(Root, ".git")) || File.Exists(Path.Combine(Root, ".git")));

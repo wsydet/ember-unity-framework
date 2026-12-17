@@ -18,6 +18,13 @@ namespace Ember.Core
         /// <summary>正式桥接：必须等待准备、提交和场景清理，异常由请求结果承接。</summary>
         public Func<SceneTransitionContext, UniTask> OnSceneTransitionAsync;
         public bool IsTransitioning => _activeTransition != null;
+#if UNITY_EDITOR
+        internal EmberGameState[] OverlaySnapshot() => _overlayStack.ToArray();
+        internal string[] BackingSnapshot() => _popScenePathStack.ToArray();
+        internal long? ActiveRequest => _activeTransition?.RequestId;
+        internal (long Request, EmberTransitionStatus Status)? LastResult { get; private set; }
+        internal event System.Action<string, object, object, long> Committed;
+#endif
         #endregion
 
         // --------------------------------------------------------
@@ -25,6 +32,9 @@ namespace Ember.Core
         private EmberTransitionOperation Reject(EmberTransitionStatus status, string error)
         {
             var operation = new EmberTransitionOperation(++_transitionId, default);
+#if UNITY_EDITOR
+            LastResult = (operation.RequestId, status);
+#endif
             operation.Finish(status, error);
             return operation;
         }
@@ -134,6 +144,9 @@ namespace Ember.Core
             // Shutdown from a lifecycle callback must never publish an actionable entry.
             if (_stopped) throw new OperationCanceledException("状态机在提交期间停止。");
             context.Operation.MarkRunning();
+#if UNITY_EDITOR
+            Committed?.Invoke(context.Type.ToString(), context.FromState, _current, context.Operation.RequestId);
+#endif
         }
 
         private void ThrowIfStoppedDuringCommit()
@@ -196,6 +209,9 @@ namespace Ember.Core
                 if (context.CleanupFailure != null)
                 { status = EmberTransitionStatus.CleanupFailed; error += "\n清理失败：" + context.CleanupFailure; }
                 if (_activeTransition == context.Operation) _activeTransition = null;
+#if UNITY_EDITOR
+                LastResult = (context.Operation.RequestId, status);
+#endif
                 context.Operation.Finish(status, error);
             }
         }

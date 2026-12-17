@@ -40,7 +40,6 @@ namespace Ember.Core.Editor
                 _requested = false;
                 Scan();
             }
-            EditorGUILayout.LabelField("项目校验", EditorStyles.boldLabel);
             EditorGUILayout.HelpBox("检查当前项目的生成链路、资源元数据和场景配置。业务内容差异单独列出，检查不会修改文件。", MessageType.Info);
             using (new EditorGUILayout.HorizontalScope())
             {
@@ -49,7 +48,7 @@ namespace Ember.Core.Editor
                 if (_report != null && GUILayout.Button("复制报告", GUILayout.Width(90)))
                     EditorGUIUtility.systemCopyBuffer = _report.ToPlainText();
                 if (GUILayout.Button("项目初始化", GUILayout.Width(100))) EmberSetupWindow.ShowWindow();
-                if (EmberProjectSetup.IsEmbeddedPackage() && GUILayout.Button("模板开发", GUILayout.Width(90)))
+                if (EmberProjectOperationService.IsSource(false) && GUILayout.Button("模板开发", GUILayout.Width(90)))
                     EmberSetupWindow.ShowTemplateDevelopment();
                 if (GUILayout.Button("UI 开发中心", GUILayout.Width(110)))
                     EditorApplication.ExecuteMenuItem("Ember/UI 开发中心");
@@ -58,7 +57,19 @@ namespace Ember.Core.Editor
             if (!string.IsNullOrEmpty(_error)) EditorGUILayout.HelpBox(_error, MessageType.Error);
             if (_report == null) return;
             EditorGUILayout.LabelField("比较基准：" + _report.Baseline, EditorStyles.wordWrappedLabel);
-            EditorGUILayout.LabelField($"检查时间 {_report.CheckedAt:HH:mm:ss} · 错误 {_report.ErrorCount} · 警告 {_report.WarningCount} · 差异 {_report.DifferenceCount}", EditorStyles.boldLabel);
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                void Metric(string title, int count, int filter)
+                {
+                    Rect tile = GUILayoutUtility.GetRect(0, 62, GUILayout.ExpandWidth(true));
+                    EmberSetupWindow.Surface(tile, $"{title}    {count}", _filter == filter ? "当前筛选" : "查看明细", count > 0 && filter <= 2);
+                    if (GUI.Button(tile, GUIContent.none, GUIStyle.none)) { _filter = filter; _page = 0; }
+                }
+                Metric("错误", _report.ErrorCount, 1);
+                Metric("警告", _report.WarningCount, 2);
+                Metric("差异", _report.DifferenceCount, 3);
+                EmberSetupWindow.Surface(GUILayoutUtility.GetRect(0, 62, GUILayout.ExpandWidth(true)), "检查时间", _report.CheckedAt.ToString("HH:mm:ss"));
+            }
             if (_revision != _context.Revision)
                 EditorGUILayout.HelpBox("项目或模板状态已变化，此报告可能过期，请重新检查。", MessageType.Warning);
             using (new EditorGUILayout.HorizontalScope())
@@ -122,6 +133,8 @@ namespace Ember.Core.Editor
             _error = null;
             try
             {
+                Ember.UPMManager.Editor.EmberProjectOperationGate.EnsureAvailable();
+                EmberEditorMetadataCache.ValidateNow();
                 _report = EmberProjectValidationService.Scan();
                 _revision = _context.Revision;
                 _page = 0;

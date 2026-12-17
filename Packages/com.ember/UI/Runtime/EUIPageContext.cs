@@ -47,6 +47,26 @@ namespace Ember.UI
         private readonly HashSet<EUIPage> _popupPaused = new();
 
         private readonly EUIViewEngine _uiManager;
+#if UNITY_EDITOR
+        internal event System.Action<string, EUIPage, EUIPage> StackChanged;
+        private long _routeSerial;
+        internal IEnumerable<(EUIPage Page, string Group, int Index, EUIPage Owner)> Routes()
+        {
+            if (_backgroundPage != null) yield return (_backgroundPage, "Background", 0, null);
+            for (int i = 0; i < _mainPageStack.Count; i++)
+            {
+                var main = _mainPageStack[i];
+                yield return (main.Page, "Main", i, null);
+                for (int j = 0; j < main.Popups.Count; j++)
+                    yield return (main.Popups[j], "Popup", j, main.Page);
+            }
+            for (int i = 0; i < _overlayList.Count; i++) yield return (_overlayList[i], "Overlay", i, null);
+            for (int i = 0; i < _topMostList.Count; i++) yield return (_topMostList[i], "TopMost", i, null);
+            for (int i = 0; i < _freePageList.Count; i++) yield return (_freePageList[i], "Free", i, null);
+            foreach (var page in _closingMains) yield return (page, "LeavingMain", -1, null);
+            foreach (var pair in _closingPopups) yield return (pair.Key, "LeavingPopup", -1, pair.Value.Page);
+        }
+#endif
 
         #endregion
 
@@ -120,6 +140,10 @@ namespace Ember.UI
             };
 
             _mainPageStack.Add(entry);
+#if UNITY_EDITOR
+            page.BeginRoute(StackChanged == null || page.State == PageState.Opened ? 0 : ++_routeSerial);
+            StackChanged?.Invoke("PushMain", _mainPageStack.Count > 1 ? _mainPageStack[_mainPageStack.Count - 2].Page : null, page);
+#endif
 
             // 设置 Canvas sortingOrder
             var canvas = page.Canvas;
@@ -140,7 +164,15 @@ namespace Ember.UI
             if (index < 0) return null;
 
             bool wasCurrent = index == _mainPageStack.Count - 1;
+#if UNITY_EDITOR
+            var entry = _mainPageStack[index];
+#endif
             _mainPageStack.RemoveAt(index);
+#if UNITY_EDITOR
+            page.LeaveRoute();
+            foreach (var child in entry.Popups) child.LeaveRoute();
+            StackChanged?.Invoke("PopMain", page, wasCurrent ? CurrentMainPage : null);
+#endif
             _mainPaused.Remove(page);
             if (IsPopupVisible(page)) _closingMains.Add(page);
             return wasCurrent ? CurrentMainPage : null;
@@ -205,6 +237,10 @@ namespace Ember.UI
                 if (closing.Value == current && closing.Key.Canvas)
                     order = Mathf.Max(order, closing.Key.Canvas.sortingOrder);
             current.Popups.Add(popup);
+#if UNITY_EDITOR
+            popup.BeginRoute(StackChanged == null || popup.State == PageState.Opened ? 0 : ++_routeSerial);
+            StackChanged?.Invoke("PushPopup", current.Page, popup);
+#endif
             if (popup.Canvas)
             {
                 popup.Canvas.overrideSorting = true;
@@ -253,7 +289,14 @@ namespace Ember.UI
         {
             foreach (var entry in _mainPageStack)
             {
+#if UNITY_EDITOR
+                bool wasTop = entry.Popups.Count > 0 && entry.Popups[entry.Popups.Count - 1] == popup;
+#endif
                 if (!entry.Popups.Remove(popup)) continue;
+#if UNITY_EDITOR
+                popup.LeaveRoute();
+                StackChanged?.Invoke("PopPopup", popup, !wasTop ? null : entry.Popups.Count == 0 ? entry.Page : entry.Popups[entry.Popups.Count - 1]);
+#endif
                 _popupPaused.Remove(popup);
                 if (IsPopupVisible(popup)) _closingPopups.Add(popup, entry);
                 return entry.Popups.Count > 0 ? entry.Popups[entry.Popups.Count - 1] : entry.Page;
@@ -630,9 +673,15 @@ namespace Ember.UI
                 var entry = _mainPageStack[i];
                 for (int j = entry.Popups.Count - 1; j >= 0; j--)
                 {
+#if UNITY_EDITOR
+                    entry.Popups[j].LeaveRoute();
+#endif
                     _uiManager.ClosePageInternal(entry.Popups[j]);
                 }
                 entry.Popups.Clear();
+#if UNITY_EDITOR
+                entry.Page.LeaveRoute();
+#endif
                 _uiManager.ClosePageInternal(entry.Page);
             }
             _mainPageStack.Clear();

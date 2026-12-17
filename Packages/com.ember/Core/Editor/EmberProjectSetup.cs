@@ -43,10 +43,10 @@ namespace Ember.Core.Editor
         private const string InitialTemplateVersion = "0.1.0";
 
         /// <summary>消费端部署记录（项目级状态，位于被镜像的 Assets/Ember/Editor/ 之外，不属于模板内容）。</summary>
-        private const string DeployedRecordsPath = "Assets/Editor/EmberDeployedTemplates.json";
+        internal const string DeployedRecordsPath = "Assets/Editor/EmberDeployedTemplates.json";
 
         /// <summary>dev 仓库「当前正在编辑的模板」记录（项目级状态，位于被镜像目录之外）。</summary>
-        private const string EditingRecordPath = "Assets/Editor/EmberEditingTemplate.json";
+        internal const string EditingRecordPath = "Assets/Editor/EmberEditingTemplate.json";
 
         private const string ChannelStable = "stable";
         private const string ChannelPreview = "preview";
@@ -951,23 +951,7 @@ namespace Ember.Core.Editor
         public static void SetActiveDeployedTemplate(string templateId)
         {
             EmberEditorMetadataCache.ValidateNow();
-            var data = ReadDeploymentData();
-            if (Ember.UPMManager.Editor.EmberAISkillInstaller.HasTemplateSkillOwnership(
-                    Directory.GetParent(Application.dataPath).FullName)
-                && ResolveActiveDeployment(data)?.templateId != templateId)
-                throw new InvalidOperationException("已有模板技能所有权时不能只改活动身份；请恢复匹配记录，再通过完整部署切换。");
-            if (!string.IsNullOrEmpty(data.activeTemplateId)
-                && !string.Equals(data.activeTemplateId, templateId, StringComparison.Ordinal))
-            {
-                throw new InvalidOperationException(
-                    $"当前活动模板已是 [{data.activeTemplateId}]；当前版本不支持直接切换模板。");
-            }
-            if (data.records.Find(record =>
-                    string.Equals(record.templateId, templateId, StringComparison.Ordinal)) == null)
-                throw new InvalidOperationException($"模板 [{templateId}] 没有可认定的部署记录。");
-
-            data.activeTemplateId = templateId;
-            WriteDeploymentData(data);
+            new LegacyReview().Confirm(templateId);
         }
 
         /// <summary>读取 dev 仓库「当前正在编辑的模板」记录（无记录返回 null）。</summary>
@@ -1529,13 +1513,12 @@ namespace Ember.Core.Editor
             }
         }
 
-        private static void WriteDeploymentData(DeployedTemplatesData data)
+        private static void WriteDeploymentData(string path, string json)
         {
-            var path = ToFullPath(DeployedRecordsPath);
             var stagePath = path + $".staging-{Guid.NewGuid():N}~";
             try
             {
-                EmberTemplateTransaction.WriteJson(stagePath, data);
+                File.WriteAllText(stagePath, json, new System.Text.UTF8Encoding(false));
                 EmberTemplateTransaction.CommitPreparedTargets(
                     new[] { new TemplateTransactionTarget(stagePath, path) });
             }
@@ -1750,9 +1733,9 @@ namespace Ember.Core.Editor
         {
             Ember.UPMManager.Editor.EmberProjectOperationGate.EnsureAvailable();
             EmberEditorMetadataCache.ValidateNow();
-            if (IsEmbeddedPackage()) return;
+            if (EmberProjectOperationService.IsSource()) return;
             throw new InvalidOperationException(
-                "模板编辑和保存仅允许在 embedded 框架项目中执行；消费项目只能部署包内模板。");
+                "模板编辑和保存仅允许在 embedded 框架源码项目中执行；消费项目只能部署包内模板。");
         }
 
         /// <summary>把项目业务层复制到模板暂存 Assets，并剥离只属于 dev 仓库的场景对象。</summary>

@@ -14,6 +14,7 @@ namespace Ember.Core.Fsm.Tests
     }
     public sealed class ConditionTestDefinition : EmberFsmStateDefinition<ConditionTestContext, ConditionTestState>
     {
+        [NonSerialized]
         public EmberFsmTransition[] Edges = Array.Empty<EmberFsmTransition>();
         public override ConditionTestState CreateState() => new();
         public override IReadOnlyList<EmberFsmTransition> GetTransitions() => Edges;

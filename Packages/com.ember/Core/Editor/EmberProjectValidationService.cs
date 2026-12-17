@@ -37,7 +37,7 @@ namespace Ember.Core.Editor
 
             bool canEditTemplates = EmberProjectSetup.IsEmbeddedPackage();
             var editing = canEditTemplates ? EmberProjectSetup.GetEditingTemplate() : null;
-            var active = EmberProjectSetup.GetActiveDeployedTemplate();
+            var active = canEditTemplates ? null : EmberProjectSetup.GetActiveDeployedTemplate();
             report.TemplateId = editing?.templateId ?? active?.templateId;
             report.IsEditingTemplate = editing != null;
             var template = EmberProjectSetup.GetTemplates().Find(item => item.id == report.TemplateId);

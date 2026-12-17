@@ -71,6 +71,13 @@ namespace Ember.Core.Editor
         internal static bool IsScopeEnabled(string id) => Scopes.Any(scope => scope.Id == id
             && EmberProjectSetup.IsTemplateActive(scope.Owner) && SafeEnabled(scope.Enabled));
         private static bool SafeEnabled(Func<bool> check) { try { return check(); } catch (Exception) { return false; } }
+        // 仅枚举声明的依赖元数据，不读取受限文档正文，不执行模块回调。
+        internal static IEnumerable<Entry> ReviewEntries() => Entries().Where(e =>
+            string.IsNullOrEmpty(e.ownerTemplateId) || e.ownerTemplateId == EmberProjectSetup.CurrentIdentity.Id &&
+            e.ownerTemplateVersion == EmberExtensionProject.CurrentTemplateVersion);
+
+        internal static string[] RegisteredScopes => Scopes.Where(s => EmberProjectSetup.IsTemplateActive(s.Owner))
+            .Select(s => s.Id).Distinct().OrderBy(x => x).ToArray();
         internal static string[] EnabledScopes => Scopes.Where(scope => IsScopeEnabled(scope.Id)).Select(scope => scope.Id).Distinct().OrderBy(x => x).ToArray();
         internal static void DrawIndex()
         {

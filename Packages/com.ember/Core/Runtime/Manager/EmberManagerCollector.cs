@@ -34,6 +34,24 @@ namespace Ember.Core
 
         private readonly List<IEmberManager> _managers = new();
         private bool _initialized;
+#if UNITY_EDITOR
+        internal IReadOnlyList<IEmberManager> ObservedManagers => _managers;
+        internal bool BatchInitialized => _initialized;
+        private readonly Dictionary<object, string> _outcomes = new(ReferenceEqualityComparer.Instance);
+        internal string Outcome(object manager) => _outcomes.TryGetValue(manager, out var value) ? value : "Pending";
+        internal event System.Action<object, string> Changed;
+        private void Report(object manager, string result)
+        {
+            _outcomes[manager] = result;
+            Changed?.Invoke(manager, result);
+        }
+        private sealed class ReferenceEqualityComparer : IEqualityComparer<object>
+        {
+            internal static readonly ReferenceEqualityComparer Instance = new();
+            public new bool Equals(object x, object y) => ReferenceEquals(x, y);
+            public int GetHashCode(object value) => System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(value);
+        }
+#endif
 
         /// <summary>已发现的管理器数量</summary>
         public int ManagerCount => _managers.Count;
@@ -70,16 +88,28 @@ namespace Ember.Core
             {
                 try
                 {
+#if UNITY_EDITOR
+                    Report(_managers[i], "Destroying");
+#endif
                     _managers[i].Destroy();
+#if UNITY_EDITOR
+                    Report(_managers[i], "Destroyed");
+#endif
                 }
                 catch (Exception ex)
                 {
+#if UNITY_EDITOR
+                    Report(_managers[i], "DestroyFailed");
+#endif
                     EmberDebug.LogError(TAG, $"Error destroying manager {_managers[i].GetType().Name}: {ex.Message}");
                     failures.Add(ex);
                 }
             }
 
             _managers.Clear();
+#if UNITY_EDITOR
+            _outcomes.Clear();
+#endif
             _initialized = false;
             if (failures.Count != 0) throw new AggregateException(failures);
         }
@@ -139,10 +169,19 @@ namespace Ember.Core
                 try
                 {
                     EmberDebug.LogInit(TAG, $"Initializing manager: {mgr.GetType().Name}");
+#if UNITY_EDITOR
+                    Report(mgr, "Initializing");
+#endif
                     mgr.Init();
+#if UNITY_EDITOR
+                    Report(mgr, "Initialized");
+#endif
                 }
                 catch (Exception ex)
                 {
+#if UNITY_EDITOR
+                    Report(mgr, "InitFailed");
+#endif
                     EmberDebug.LogError(TAG, $"Error initializing manager {mgr.GetType().Name}: {ex.Message}");
                     throw;
                 }

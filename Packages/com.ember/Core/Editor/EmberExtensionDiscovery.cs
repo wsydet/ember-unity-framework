@@ -23,6 +23,7 @@ namespace Ember.Core.Editor
             if (EditorApplication.timeSinceStartup < _nextCheck || EditorApplication.isCompiling || EditorApplication.isUpdating
                 || EditorApplication.isPlayingOrWillChangePlaymode) return;
             _nextCheck = EditorApplication.timeSinceStartup + 2;
+            if (!string.IsNullOrEmpty(EmberProjectOperationGate.Owner)) return;
             try
             {
                 string path = EmberExtensionProject.ConfigurationPath;
@@ -39,7 +40,7 @@ namespace Ember.Core.Editor
                 var preview = EmberProjectSetup.PreviewExtensionSkills(EmberExtensionProject.Load());
                 if (preview == null) return;
                 EmberAISkillInstaller.LimitToUnavailableExtensions(preview);
-                if (preview.HasChanges) EmberProjectSetup.CommitExtensionDiscoveryPruning(preview);
+                if (preview.HasChanges) Prune(preview);
                 Error = null;
             }
             catch (Exception exception)
@@ -47,12 +48,19 @@ namespace Ember.Core.Editor
                 try
                 {
                     var unavailable = EmberAISkillInstaller.PreviewUnavailableProjectSkills(Directory.GetParent(UnityEngine.Application.dataPath).FullName);
-                    if (unavailable.HasChanges) EmberProjectSetup.CommitExtensionDiscoveryPruning(unavailable);
+                    if (unavailable.HasChanges) Prune(unavailable);
                 }
                 catch (Exception cleanup) { exception = new AggregateException(exception, cleanup); }
                 Error = "扩展发现副本未能同步；执行前检查仍会阻止失效入口。" + exception.Message;
                 EmberDebug.LogWarning("EmberExtension", Error);
             }
+        }
+        private static void Prune(EmberAISkillInstaller.TemplatePreview preview)
+        {
+            // 完整门禁会解析事务日志，仅在有待提交差异时复查。
+            try { EmberProjectOperationGate.EnsureAvailable(); }
+            catch (InvalidOperationException) { _signature = null; return; }
+            EmberProjectSetup.CommitExtensionDiscoveryPruning(preview);
         }
         #endregion
     }

@@ -129,6 +129,7 @@ namespace Ember.Core.Editor
         }
         public static void Save(Configuration config)
         {
+            Ember.UPMManager.Editor.EmberProjectOperationGate.EnsureAvailable();
             ValidateCurrent();
             if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorApplication.isUpdating)
                 throw new InvalidOperationException("请在空闲编辑状态保存扩展组合。");

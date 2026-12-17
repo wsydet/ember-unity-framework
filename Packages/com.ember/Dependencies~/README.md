@@ -1,14 +1,14 @@
 # Ember 消费端依赖声明
 
-本版依赖示例为[manifest-0.34.6.json](manifest-0.34.6.json)，第三方版本沿用0.30.4。以下带旧版本号的说明保留其历史含义。
+本版依赖示例为[manifest-0.35.0.json](manifest-0.35.0.json)，第三方版本沿用0.30.4。以下带旧版本号的说明保留其历史含义。
 
-Ember **0.34.6** 随包提供寻物模板 **0.3.1**，三起点简化均超出顶点限制时，在剩余预算内尝试分段优化。已有寻物项目需单独迁移模板，原有有效 bake3 认证可继续使用。
+Ember **0.35.0** 重构项目中心，新增运行蓝图。可在七个工作区审阅模板、部署和模块配置，并在游戏运行时查看场景、状态机和 UI 实例。八个模板仅更新框架兼容声明，已有项目无需为本版重新部署模板。
 
 ## 清单范围
 
-0.34.6 完整 manifest（除框架自身 tag 外依赖与 0.30.4 相同）包含 57 项直接依赖，按需选用，不代表每个消费项目都需要全部开发工具。Odin、Feel、UniRx 分别使用 `odin-v4.0.3`、`feel-v5.4.1`、`unirx-v7.1.1`；其他三方包保留原标签，可选 Unity MCP 固定到官方 v10.3.0 标签。Collections 6.5.0及其余Unity/OpenUPM和内置模块版本不变，间接依赖由 UPM 解析；本清单不是跨 Unity 版本的 lock。
+0.35.0 完整 manifest（除框架自身 tag 外依赖与 0.30.4 相同）包含 57 项直接依赖，按需选用，不代表每个消费项目都需要全部开发工具。Odin、Feel、UniRx 分别使用 `odin-v4.0.3`、`feel-v5.4.1`、`unirx-v7.1.1`；其他三方包保留原标签，可选 Unity MCP 固定到官方 v10.3.0 标签。Collections 6.5.0及其余Unity/OpenUPM和内置模块版本不变，间接依赖由 UPM 解析；本清单不是跨 Unity 版本的 lock。
 
-本版清单：[release-0.34.6.json](release-0.34.6.json)、[manifest-0.34.6.json](manifest-0.34.6.json)。接入与验收边界见[发布说明](../../../docs/dev/release-0.34.6.md)。以下带旧版本号的流程记录保留其历史含义。
+本版清单：[release-0.35.0.json](release-0.35.0.json)、[manifest-0.35.0.json](manifest-0.35.0.json)。接入与验收边界见[发布说明](../../../docs/dev/release-0.35.0.md)。以下带旧版本号的流程记录保留其历史含义。
 
 ## 已有消费项目升级
 
@@ -18,7 +18,7 @@ Ember **0.34.6** 随包提供寻物模板 **0.3.1**，三起点简化均超出�
 
 ## 首次安装与依赖配置
 
-1. 先确认第三方仓库清单所列各包标签 和框架仓库 `v0.34.6` 已真正发布，且消费机器有私有仓库访问权限及适用的插件授权。
+1. 先确认第三方仓库清单所列各包标签 和框架仓库 `v0.35.0` 已真正发布，且消费机器有私有仓库访问权限及适用的插件授权。
 2. 备份消费项目的 `Packages/manifest.json`、`packages-lock.json` 和现有插件/设置。
 3. 将本清单的 `dependencies` 按包名合并到消费项目 manifest，将 `scopedRegistries` 按 registry URL 合并 scope。保留该项目其他依赖、registry、testables 及其他配置，不直接覆盖整份 manifest。
 4. 已有同名 embedded 包或 Assets 插件时，先核对本地修改并制定迁移；特别是 Feel/MMTools/MMFeedbacks/NiceVibrations，不能让原 Assets 插件和新 UPM 包同时被导入。本文不授权自动删除旧内容。
@@ -36,4 +36,4 @@ Ember **0.34.6** 随包提供寻物模板 **0.3.1**，三起点简化均超出�
 
 ## 发布顺序
 
-本版按 package.json、CHANGELOG、release/manifest、提交与 annotated tag 对齐 v0.34.6。模板内容版本、hash、父基线与兼容声明以当版 release JSON 为准；公共技能源与 bundle 沿用 0.31.0（`bundleSourceCommit` 不变，14 个公共技能），模板版本维护最低0.28.1且要求真实 template-maintenance-v1 API，第三方标签保持上一版。发布准备不代表远端已发布。
+本版按 package.json、CHANGELOG、release/manifest、提交与 annotated tag 对齐 v0.35.0。模板内容版本、hash、父基线与兼容声明以当版 release JSON 为准；公共技能源与 bundle 沿用 0.31.0（`bundleSourceCommit` 不变，14 个公共技能），模板版本维护最低0.28.1且要求真实 template-maintenance-v1 API，第三方标签保持上一版。发布准备不代表远端已发布。

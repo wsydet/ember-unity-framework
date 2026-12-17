@@ -89,7 +89,7 @@ namespace Ember.Core.Editor
             {
                 using (new EditorGUI.DisabledScope(_context.OperationsBlocked || editing?.templateId != selected.id))
                     if (GUILayout.Button("导入真实截图（草稿）")) TryOperation(() => Import(selected));
-                using (new EditorGUI.DisabledScope(!EditorApplication.isPlaying || _capturePath != null || editing?.templateId != selected.id))
+                using (new EditorGUI.DisabledScope(EmberProjectCommandPolicy.Reason(_context.IsBusy, true) != null || _capturePath != null || editing?.templateId != selected.id))
                     if (GUILayout.Button(_capturePath == null ? "捕获 Game 视图（草稿）" : "正在捕获…"))
                         TryOperation(() => StartCapture(selected));
             }
@@ -187,6 +187,8 @@ namespace Ember.Core.Editor
 
         private void StartCapture(TemplateInfo template)
         {
+            EmberProjectCommandPolicy.RequireSource(true);
+            RequireLoaded(template.id);
             var report = EmberProjectValidationService.CompareEditingTemplate(template.id);
             _captureTemplate = EmberTemplateInheritanceEngine.Clone(template);
             _captureFingerprint = report.ProjectFingerprint;
@@ -219,6 +221,8 @@ namespace Ember.Core.Editor
             try
             {
                 if (bytes == null) throw new IOException("截图超时或文件不完整，请保持 Game 视图可见并取消暂停后重试。");
+                EmberProjectCommandPolicy.RequireSource(true);
+                RequireLoaded(_captureTemplate.id);
                 SaveDraft(_captureTemplate, bytes, _captureFingerprint, ".png");
                 File.Delete(_capturePath);
             }
@@ -274,7 +278,8 @@ namespace Ember.Core.Editor
 
         private static void WriteRecord(string templateId, EmberTemplatePreviewRecord record, byte[] imageBytes)
         {
-            if (!EmberProjectSetup.IsEmbeddedPackage()) throw new InvalidOperationException("仅开发环境允许记录模板效果。");
+            EmberProjectCommandPolicy.RequireSource(EditorApplication.isPlaying && record.draft);
+            RequireLoaded(templateId);
             if (!SafeImageName(record.imageFile)) throw new InvalidOperationException("无效的截图文件名。");
             var stage = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Library", "EmberPreviewStage", Guid.NewGuid().ToString("N"));
             try
@@ -293,11 +298,11 @@ namespace Ember.Core.Editor
         }
 
         private static string Folder(string templateId) => Path.Combine(Path.GetDirectoryName(EmberProjectSetup.GetTemplateAssetsPath(templateId)), "Preview~");
-        private static bool SafeImageName(string name) => !string.IsNullOrEmpty(name) && name == Path.GetFileName(name)
+        internal static bool SafeImageName(string name) => !string.IsNullOrEmpty(name) && name == Path.GetFileName(name)
             && name.IndexOfAny(new[] { '/', '\\', ':' }) < 0
             && new[] { ".png", ".jpg", ".jpeg" }.Contains(Path.GetExtension(name).ToLowerInvariant());
 
-        private static byte[] ReadImageBytes(string path)
+        internal static byte[] ReadImageBytes(string path)
         {
             if (new FileInfo(path).Length > 20 * 1024 * 1024) throw new IOException("请选择小于 20 MB 的截图。");
             return File.ReadAllBytes(path);
@@ -305,6 +310,8 @@ namespace Ember.Core.Editor
 
         private static void RequireLoaded(string templateId)
         {
+            Ember.UPMManager.Editor.EmberProjectOperationGate.EnsureAvailable();
+            EmberEditorMetadataCache.ValidateNow();
             if (EmberProjectSetup.GetEditingTemplate()?.templateId != templateId || EmberProjectSetup.IsEditingCopyStale(templateId))
                 throw new InvalidOperationException("项目编辑模板已变化或过期，请刷新状态并重新加载目标模板。");
         }

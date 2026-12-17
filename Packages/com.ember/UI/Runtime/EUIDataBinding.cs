@@ -16,6 +16,9 @@ namespace Ember.UI
         private long _version;
         private bool _active;
         private bool _preparing;
+#if UNITY_EDITOR
+        internal long? CurrentVersion => _active ? _version : null;
+#endif
 
         #endregion
 

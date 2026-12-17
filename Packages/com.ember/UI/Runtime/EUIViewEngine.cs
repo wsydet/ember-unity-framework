@@ -49,6 +49,10 @@ namespace Ember.UI
 
         // 延迟销毁中的页面（key = PrefabPath，对标 Burner GamePage.isClosing）
         private readonly Dictionary<string, EUIPage> _closingPages = new();
+#if UNITY_EDITOR
+        internal IEnumerable<EUIPage> WaitingPages => _closingPages.Values;
+        internal event Action<EUIPage, string> CacheChanged;
+#endif
 
         // 资源 & 过渡
         private IEUIResourceProvider _resourceProvider;
@@ -202,6 +206,9 @@ namespace Ember.UI
         internal void OpenPage(EUIPage page, EUIPageDef pageDef, object args, Action onComplete, Action onAborted)
         {
             Profiler.BeginSample("EUIViewEngine.OpenPage");
+#if UNITY_EDITOR
+            var attempt = page.RouteAttempt;
+#endif
             EnsureLayerCanvas(pageDef.Layer);
 
             page.EUIPageDef = pageDef;
@@ -228,10 +235,25 @@ namespace Ember.UI
             {
                 if (!CanStartPresentation(page, curtain))
                 {
+#if UNITY_EDITOR
+                    attempt?.Finish(page, "Cancelled");
+#endif
                     onAborted?.Invoke();
                     return;
                 }
+#if UNITY_EDITOR
+                try
+                {
+#endif
                 ((IEUIView)page).Init(args);
+#if UNITY_EDITOR
+                }
+                catch (Exception error)
+                {
+                    attempt?.Finish(page, error is OperationCanceledException ? "Cancelled" : "Failed");
+                    throw;
+                }
+#endif
 
                 // 注入完成回调：动画真正结束时由 CompleteShow() 触发
                 page.SetShowCallback(() =>
@@ -246,7 +268,11 @@ namespace Ember.UI
                 // Phase 2: PlayShow
                 EnqueuePageOperation(() =>
                 {
+#if UNITY_EDITOR
+                    PlayPreparedPageAsync(page, curtain, onAborted, attempt).Forget();
+#else
                     PlayPreparedPageAsync(page, curtain, onAborted).Forget();
+#endif
                     // NotifyOpened + 日志 + onComplete 现在在 EUIPage.CompleteShow() 中触发
                     // 不再使用 _nextFrameCallbacks（之前这里动画未完成就播报，是个 bug）
                 });
@@ -259,7 +285,11 @@ namespace Ember.UI
         private static bool CanStartPresentation(EUIPage page, EUICurtainSession curtain)
             => !page.CloseRequested && !page.IsDisposed && page.GameObject && curtain?.IsReleased != true;
 
+#if UNITY_EDITOR
+        private async UniTask PlayPreparedPageAsync(EUIPage page, EUICurtainSession curtain, Action onAborted, EUIPage.OpenAttempt attempt)
+#else
         private async UniTask PlayPreparedPageAsync(EUIPage page, EUICurtainSession curtain, Action onAborted)
+#endif
         {
             try
             {
@@ -267,13 +297,30 @@ namespace Ember.UI
                     (PreparePagePresentation != null && !await PreparePagePresentation(page)) ||
                     !CanStartPresentation(page, curtain))
                 {
+#if UNITY_EDITOR
+                    attempt?.Finish(page, CanStartPresentation(page, curtain) ? "Failed" : "Cancelled");
+#endif
                     onAborted?.Invoke();
                     return;
                 }
+#if UNITY_EDITOR
+                if (!ReferenceEquals(page.RouteAttempt, attempt))
+                {
+                    attempt?.Finish(page, "Invalidated");
+                    page.RouteAttempt?.Finish(page, "Invalidated");
+                }
+#endif
                 ((IEUIView)page).PlayShow();
             }
+#if UNITY_EDITOR
+            catch (Exception error)
+#else
             catch
+#endif
             {
+#if UNITY_EDITOR
+                attempt?.Finish(page, error is OperationCanceledException ? "Cancelled" : "Failed");
+#endif
                 onAborted?.Invoke();
                 throw;
             }
@@ -373,9 +420,15 @@ namespace Ember.UI
                                     && !ReferenceEquals(previousPage, page))
                                 {
                                     previousPage.ForceDispose();
+#if UNITY_EDITOR
+                                    CacheChanged?.Invoke(previousPage, "Replaced");
+#endif
                                 }
 
                                 _closingPages[prefabPath] = page;
+#if UNITY_EDITOR
+                                CacheChanged?.Invoke(page, "Cached");
+#endif
                             }
                         }
                         else
@@ -383,6 +436,9 @@ namespace Ember.UI
                             // 立即销毁
                             if (page.GameObject != null)
                                 UnityEngine.Object.Destroy(page.GameObject);
+#if UNITY_EDITOR
+                            CacheChanged?.Invoke(page, "DestroyRequested");
+#endif
                         }
                         onComplete?.Invoke();
                     }
@@ -731,6 +787,9 @@ namespace Ember.UI
                 if (kv.Value.ShouldDisposeNow())
                 {
                     kv.Value.ForceDispose();
+#if UNITY_EDITOR
+                    CacheChanged?.Invoke(kv.Value, "Expired");
+#endif
                     expired.Add(kv.Key);
                 }
             }
@@ -750,6 +809,9 @@ namespace Ember.UI
             {
                 _closingPages.Remove(prefabPath);
                 page.CancelClosing();
+#if UNITY_EDITOR
+                CacheChanged?.Invoke(page, "ReuseTaken");
+#endif
                 EmberDebug.LogResource(TAG, $"复用延迟销毁页面: {prefabPath}");
                 return page;
             }

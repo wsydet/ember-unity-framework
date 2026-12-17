@@ -83,8 +83,10 @@ namespace Ember.Core.Editor
                     + $"记录 [{active.templateId} {active.version} {active.contentHash}]。"
                     + "请导入部署时旧版本模板的 Assets，不能用当前业务文件代替原稿。"));
             string assets = Path.Combine(root, "Assets");
-            // manifest 是可重建的缓存：过期时按副本与记录重建（EMB-2103 警告）；被篡改或损坏时拒绝使用。
-            EmberTemplateBaseline.EnsureForDeployment(root, active);
+            var state = EmberTemplateBaseline.Read(root, active);
+            if (state.Status == EmberTemplateBaselineStates.Inconsistent || state.Status == EmberTemplateBaselineStates.Corrupt)
+                throw new InvalidDataException(EmberTemplateDiagnostics.Build(
+                    EmberTemplateDiagnosticCodes.DeploymentBaselineMismatch, state.Error));
             // 有清单时用逐文件分类（仅行尾/仅身份/缺失/多余/内容变化）；无清单时退回等价证明。
             var diagnosis = DiagnoseTemplateBaseline(projectRoot, active.templateId);
             if (!diagnosis.ok)
@@ -446,10 +448,14 @@ namespace Ember.Core.Editor
         // --------------------------------------------------------
 
         #region 外部方法
+        internal static bool StrictVersion(string value) =>
+            !string.IsNullOrEmpty(value) && value.Split('.').Length == 3 &&
+            value.Split('.').All(p => p.Length > 0 && p.All(c => c >= '0' && c <= '9') && int.TryParse(p, out _));
+
         /// <summary>严格三段版本，只接受同 major.minor 内向前升级；允许跨越多个 patch。</summary>
         public static bool IsForwardTemplatePatch(string from, string to)
         {
-            return Version.TryParse(from, out var oldVersion) && Version.TryParse(to, out var newVersion)
+            return StrictVersion(from) && StrictVersion(to) && Version.TryParse(from, out var oldVersion) && Version.TryParse(to, out var newVersion)
                 && oldVersion.Build >= 0 && newVersion.Build >= 0 && oldVersion.Revision == -1 && newVersion.Revision == -1
                 && oldVersion.Major == newVersion.Major && oldVersion.Minor == newVersion.Minor
                 && newVersion.Build > oldVersion.Build;
@@ -458,7 +464,7 @@ namespace Ember.Core.Editor
         /// <summary>预览同模板补丁升级；只建立临时比较副本，不修改业务文件。</summary>
         public static TemplatePatchPlan PreviewTemplatePatch(string templateId)
         {
-            EnsurePatchEditorReady();
+            ConsumerPlanService.CheckEditor();
             var template = GetCompatibleTemplates().Find(t => t.id == templateId)
                 ?? throw new InvalidOperationException("模板不存在或与当前框架不兼容。");
             return BuildTemplatePatchPlan(Directory.GetParent(Application.dataPath).FullName,
@@ -508,8 +514,6 @@ namespace Ember.Core.Editor
                 ValidatePatchPlan(plan, template);
                 return plan;
             });
-            // 回执只写摘要与 hash，不写文件正文；失败不阻断预览。
-            EmberTemplateUpgradeReceipts.TryWritePreview(result, template);
             return result;
         }
 
@@ -517,7 +521,7 @@ namespace Ember.Core.Editor
         public static int ApplyTemplatePatch(TemplatePatchPlan plan, IDictionary<string, TemplateConflictChoice> resolutions)
         {
             if (plan == null) throw new ArgumentNullException(nameof(plan));
-            EnsurePatchEditorReady();
+            ConsumerPlanService.CheckEditor();
             var template = GetCompatibleTemplates().Find(t => t.id == plan.TemplateId)
                 ?? throw new InvalidOperationException("模板不存在或与当前框架不兼容。");
             string root = Directory.GetParent(Application.dataPath).FullName;
@@ -548,6 +552,7 @@ namespace Ember.Core.Editor
                     string assets = Path.Combine(stage, "Assets");
                     CopyPatchAssets(Path.Combine(plan.ProjectRoot, "Assets"), assets, false);
                     ApplyPatchChanges(plan, assets, resolutions, template);
+                    ConsumerPlanService.VerifyStaging?.Invoke(assets);
                     if (!EmberTemplateInheritanceEngine.TryValidateTemplateAssets(assets, out _, out string error))
                         throw new InvalidDataException("增量结果资源校验失败：" + error);
                     EnsureNoTemplateGuidCollisions(plan.ProjectRoot, assets, true);

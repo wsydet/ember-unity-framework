@@ -1,0 +1,20 @@
+{
+  "name": "Ember.RuntimeBlueprint.Editor.Tests",
+  "references": [
+    "Ember.Core.Runtime",
+    "Ember.UI.Runtime",
+    "Ember.Scene.Runtime",
+    "Ember.Basic.Runtime",
+    "Ember.RuntimeBlueprint.Editor"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ]
+}

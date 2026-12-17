@@ -1154,9 +1154,11 @@ namespace Ember.Core.Editor
         {
             if (_context.OperationsBlocked) return;
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-            AssetDatabase.SaveAssets();
+            if (!EditorUtility.DisplayDialog("保存项目资源", "生成模板比较前将保存所有未保存资源，取消后不会继续保存资源。", "保存资源并继续", "取消")) return;
             try
             {
+                _context.VerifyScope(true);
+                AssetDatabase.SaveAssets();
                 _comparison = EmberProjectValidationService.CompareEditingTemplate(selected.id);
                 _comparisonRevision = _context.Revision;
                 _detailTab = 1;
@@ -1320,7 +1322,7 @@ namespace Ember.Core.Editor
             _context.Repaint();
             try
             {
-                Ember.UPMManager.Editor.EmberProjectOperationGate.EnsureAvailable();
+                _context.VerifyScope(true);
                 action();
             }
             catch (Exception ex)
@@ -1480,6 +1482,14 @@ namespace Ember.Core.Editor
                 case 2: return TemplateConflictChoice.AcceptParent;
                 default: return TemplateConflictChoice.Unresolved;
             }
+        }
+
+        internal void InvalidatePlans()
+        {
+            ClearSyncPlan();
+            InvalidateSnapshot();
+            _previewPanel.Refresh();
+            _sealCheckKey = null;
         }
 
         private void ClearSyncPlan()

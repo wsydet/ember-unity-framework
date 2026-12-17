@@ -300,11 +300,13 @@ namespace Ember.Core.Editor
                     try
                     {
                         Rollback(states, plan);
+                        commitError.Data["EmberRollbackCompleted"] = true;
                         if (options != null) { options.RollbackCompleted = true; options.CleanupStatus = "pending"; }
                     }
                     catch (Exception rollbackError)
                     {
                         primary = new IOException("模板提交与回滚均失败；请保留备份与暂存恢复资料。", new AggregateException(commitError, rollbackError));
+                        primary.Data["EmberRollbackCompleted"] = false;
                         if (options != null) options.CleanupStatus = "recovery_required";
                         plan?.Retain(primary);
                         throw primary;

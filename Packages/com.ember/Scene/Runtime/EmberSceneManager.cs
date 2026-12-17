@@ -6,6 +6,9 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using Ember.Basic;
 
+#if UNITY_EDITOR
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Ember.RuntimeBlueprint.Editor")]
+#endif
 namespace Ember.Scene
 {
     /// <summary>
@@ -36,6 +39,20 @@ namespace Ember.Scene
 
         /// <summary>当前活跃的场景名</summary>
         public string CurrentScene { get; private set; }
+#if UNITY_EDITOR
+        internal event System.Action<string, string, long> Publishing;
+        private long _publication;
+        private void PublishObserved(int key, string name)
+        {
+            var observer = Publishing;
+            if (observer == null) { EmberEventBus.OnNext(key); return; }
+            long id = ++_publication;
+            observer(name, "Attempt", id);
+            try { EmberEventBus.OnNext(key); }
+            catch { observer(name, "Exception", id); throw; }
+            observer(name, "Returned", id);
+        }
+#endif
 
         /// <summary>是否正在加载场景中</summary>
         public bool IsLoading { get; private set; }
@@ -105,7 +122,11 @@ namespace Ember.Scene
         {
             if (ResolveScene(sceneName).isLoaded)
             {
+#if UNITY_EDITOR
+                PublishObserved(EmberBroadcastEvent.SceneUnloading, "SceneUnloading");
+#else
                 EmberEventBus.OnNext(EmberBroadcastEvent.SceneUnloading);
+#endif
 
                 var op = SceneManager.UnloadSceneAsync(sceneName);
                 op.completed += _ =>
@@ -272,7 +293,11 @@ namespace Ember.Scene
         private async UniTask LoadAsync(AsyncOperation op, string sceneName, Action onComplete)
         {
             long generation = _transitionGeneration;
+#if UNITY_EDITOR
+            PublishObserved(EmberBroadcastEvent.SceneLoadStart, "SceneLoadStart");
+#else
             EmberEventBus.OnNext(EmberBroadcastEvent.SceneLoadStart);
+#endif
 
             // Phase 1: 等待加载到 0.9，更新真实进度
             while (op.progress < 0.9f && !IsRetired(generation))
@@ -306,8 +331,16 @@ namespace Ember.Scene
             Progress = 1f;
 
             IsLoading = false;
+#if UNITY_EDITOR
+            PublishObserved(EmberBroadcastEvent.SceneLoaded, "SceneLoaded");
+#else
             EmberEventBus.OnNext(EmberBroadcastEvent.SceneLoaded);
+#endif
+#if UNITY_EDITOR
+            PublishObserved(EmberBroadcastEvent.SceneLoadDone, "SceneLoadDone");
+#else
             EmberEventBus.OnNext(EmberBroadcastEvent.SceneLoadDone);
+#endif
             onComplete?.Invoke();
         }
 
@@ -326,7 +359,11 @@ namespace Ember.Scene
         private void DestroyInternal()
         {
             RetireTransitions();
+#if UNITY_EDITOR
+            PublishObserved(EmberBroadcastEvent.SceneUnloading, "SceneUnloading");
+#else
             EmberEventBus.OnNext(EmberBroadcastEvent.SceneUnloading);
+#endif
         }
 
         #endregion
