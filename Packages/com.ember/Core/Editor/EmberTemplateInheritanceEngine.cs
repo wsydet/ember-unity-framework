@@ -295,12 +295,23 @@ namespace Ember.Core.Editor
                         migrationDeclared = true;
                         blocked = false;
                     }
-                    else if (structural != 0 || !string.IsNullOrEmpty(sceneMigrationJson) ||
+                    else if (removed + guidChanges != 0 || added > 0 && (!patchLevel || string.IsNullOrEmpty(original.parentId)) ||
+                        !string.IsNullOrEmpty(sceneMigrationJson) ||
                         updated.migrations.Count(EmberSceneMigration.IsHandler) != 1 ||
                         !File.Exists(Path.Combine(assetsPath, EmberSceneMigration.Manifest)))
                         throw new InvalidDataException("已接入模板仅支持保留声明的普通内容更新。");
                     else
+                    {
                         EmberSceneMigration.CheckRetainedSource(assetsPath, original, updated);
+                        if (added > 0)
+                        {
+                            // GuardDerivedVersion 已验证旧封存、场景契约、目录与新增资源配对。
+                            var known = new HashSet<string>(previous.files.Select(f => f.path), StringComparer.Ordinal);
+                            paths = current.files.Where(f => !known.Contains(f.path)).Select(f => f.path).ToArray();
+                            blocked = false;
+                            reason = $"保留原场景迁移声明，已有目录内新增 {added} 个文件（含 meta）。";
+                        }
+                    }
                 }
                 catch (Exception exception)
                 {

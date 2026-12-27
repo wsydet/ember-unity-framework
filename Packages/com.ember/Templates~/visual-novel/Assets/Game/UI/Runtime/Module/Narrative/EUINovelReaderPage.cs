@@ -189,7 +189,7 @@ namespace Game.UI
             Speed.interactable = unblocked; History.interactable = unblocked; HideDialogue.interactable = unblocked;
             bool auto = snapshot.ReadMode == NarrativeReadMode.Auto;
             ApplyLabel(Auto, Localized(auto ? AUTO_ON_KEY : AUTO_OFF_KEY, auto ? "自动 ON" : "自动 OFF"));
-            ApplyLabel(Speed, Localized(SPEED_KEY, "速度") + " " + (_session?.ReadingMultiplier ?? 1) + "X");
+            ApplyLabel(Speed, Localized(SPEED_KEY, "速度") + " " + (_session?.ReadingSpeed ?? 1f).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "X");
             ApplyLabel(Skip, Localized(SKIP_STOP_KEY, "停止快进"));
             // 「隐藏」按钮的文案由 Prefab 上的多语言 Key（ui.reader.HideDialogue.Label）驱动，
             // 这里不再每帧写死中文，否则切到其它语言它不会跟着变。

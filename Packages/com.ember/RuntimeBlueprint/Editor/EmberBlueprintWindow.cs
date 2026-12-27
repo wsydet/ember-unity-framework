@@ -11,6 +11,7 @@ namespace Ember.RuntimeBlueprint
         #region 内部参数
         [NonSerialized] private EmberSession _session;
         [NonSerialized] private EmberCanvas _canvas;
+        private readonly EmberSceneModeControls _modes = new();
         [NonSerialized] private string _scope, _error;
         [NonSerialized] private bool _visible, _switching;
         [NonSerialized] private double _due;
@@ -37,14 +38,19 @@ namespace Ember.RuntimeBlueprint
 
         private void OnEnable()
         {
+            _modes.Attach(Repaint, () => _visible && !_switching && _canvas != null &&
+                (!EmberProjectSetup.IsEmbeddedPackage() || EmberDevelopmentAccess.SourceVisible));
             minSize = new Vector2(700, 560);
             wantsMouseMove = wantsMouseEnterLeaveWindow = true;
             EditorApplication.playModeStateChanged += Boundary;
             AssemblyReloadEvents.beforeAssemblyReload += Release;
         }
 
+        private void OnFocus() => _modes.Invalidate();
+
         private void OnDisable()
         {
+            _modes.Detach();
             EditorApplication.playModeStateChanged -= Boundary;
             AssemblyReloadEvents.beforeAssemblyReload -= Release;
             OnBecameInvisible();
@@ -127,7 +133,11 @@ namespace Ember.RuntimeBlueprint
                 if (_visible && !_switching && _error == null &&
                     (_canvas == null || Event.current.type is EventType.MouseDown or EventType.KeyDown ||
                      _canvas.Invalid)) Refresh();
-                if (_canvas != null) _canvas.Draw(position.size);
+                if (_canvas != null)
+                {
+                    _canvas.Draw(position.size);
+                    _modes.DrawQuickSwitch(new Rect(position.width - 320, 51, 212, 26));
+                }
                 else
                 {
                     EditorGUILayout.HelpBox(_error ?? (_switching ? "正在切换运行环境" : "等待有效模板与核心扩展权限"), MessageType.Info);

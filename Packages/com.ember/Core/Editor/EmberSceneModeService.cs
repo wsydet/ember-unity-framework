@@ -437,13 +437,16 @@ namespace Ember.Core.Editor
         public static bool TrySetMode(string signature, EmberSceneMode mode, out string error) =>
             Edit(signature,r => { r.Check(); r.Proof.Config.Mode = mode; },out error);
 
+        internal static bool TrySwitchAndSync(string signature, EmberSceneMode mode, out string error) =>
+            Edit(signature, r => { r.Check(); r.Proof.Config.Mode = mode; }, out error, sync: true);
+
         public static bool TryRebind(string signature,string key,SceneAsset scene,out string error) =>
             Edit(signature,r => r.Bind[key](EmberSceneField.FromAssetPath(AssetDatabase.GetAssetPath(scene))),out error);
 
         public static bool RefreshCache(string signature,string key,out string error) =>
             Edit(signature,r => r.Bind[key](EmberSceneField.FromAssetPath(r.Proof.Entries.Single(e=>e.Key==key).Path)),out error);
 
-        static bool Edit(string signature,Action<Result> change,out string error)
+        static bool Edit(string signature,Action<Result> change,out string error, bool sync = false)
         {
             error = null;
             if (writing || EditorApplication.isUpdating || EditorApplication.isCompiling || EditorApplication.isPlayingOrWillChangePlaymode ||
@@ -454,37 +457,68 @@ namespace Ember.Core.Editor
                 var r = Resolve();
                 if (signature == null || r.Signature != signature) throw new InvalidOperationException("预览已变化，请刷新");
                 var config = r.Proof.Config;
-                var before = EditorJsonUtility.ToJson(config);
                 if (EditorUtility.IsDirty(config)) throw new InvalidOperationException("请先处理场景配置未保存的修改");
-                Undo.IncrementCurrentGroup();
-                int group = Undo.GetCurrentGroup();
-                Undo.SetCurrentGroupName(UNDO_NAME);
-                Undo.RecordObject(config, UNDO_NAME);
-                try
+                // 全局清单没有对应的 Unity Undo，快捷切换不能留下只撤销 SO 的记录。
+                int group = 0;
+                if (!sync)
+                {
+                    Undo.IncrementCurrentGroup();
+                    group = Undo.GetCurrentGroup();
+                    Undo.SetCurrentGroupName(UNDO_NAME);
+                    Undo.RecordObject(config, UNDO_NAME);
+                }
+                void Save()
+                {
+                    EditorUtility.SetDirty(config);
+                    AssetDatabase.SaveAssetIfDirty(config);
+                    if (sync && EditorUtility.IsDirty(config)) throw new InvalidOperationException("场景模式保存失败");
+                }
+                CommitConfig(config, () =>
                 {
                     change(r);
                     Resolve().Check();
                     // RecordObject 延迟到帧末结算，若晚于保存会再次把配置标脏。
-                    Undo.FlushUndoRecordObjects();
-                    EditorUtility.SetDirty(config);
-                    AssetDatabase.SaveAssetIfDirty(config);
-                    SessionState.SetString(UndoKey(group, r.Proof.ConfigGuid, false), Hash128.Compute(before).ToString());
-                    SessionState.SetString(UndoKey(group, r.Proof.ConfigGuid, true),
-                        Hash128.Compute(EditorJsonUtility.ToJson(config)).ToString());
-                    UndoWarning = null;
-                }
-                catch
+                    if (!sync) Undo.FlushUndoRecordObjects();
+                }, Save, before =>
                 {
-                    EditorJsonUtility.FromJsonOverwrite(before,config);
-                    EditorUtility.SetDirty(config);
-                    AssetDatabase.SaveAssetIfDirty(config);
-                    throw;
-                }
+                    if (sync)
+                    {
+                        EmberBuildSceneRegistry.Synchronize(false, null, quick: true);
+                    }
+                    else
+                    {
+                        SessionState.SetString(UndoKey(group, r.Proof.ConfigGuid, false), Hash128.Compute(before).ToString());
+                        SessionState.SetString(UndoKey(group, r.Proof.ConfigGuid, true),
+                            Hash128.Compute(EditorJsonUtility.ToJson(config)).ToString());
+                    }
+                });
+                UndoWarning = null;
             }
             catch (Exception ex) { error = ex.Message; return false; }
             finally { writing = false; }
             Notify();
             return true;
+        }
+
+        internal static void CommitConfig(EmberSceneModeConfig config, Action change, Action save, Action<string> afterSave)
+        {
+            var before = EditorJsonUtility.ToJson(config);
+            try
+            {
+                change();
+                save();
+                afterSave(before);
+            }
+            catch (Exception failure)
+            {
+                EditorJsonUtility.FromJsonOverwrite(before, config);
+                try { save(); }
+                catch (Exception rollback)
+                {
+                    throw new AggregateException("场景配置回退未能保存，请核对配置与全局清单", failure, rollback);
+                }
+                throw;
+            }
         }
     }
 }

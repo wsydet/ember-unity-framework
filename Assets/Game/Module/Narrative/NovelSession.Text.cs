@@ -58,10 +58,10 @@ namespace Game.Narrative
             }
             bool wasComplete = TextPageComplete;
             if (_textCommand.TextReveal == NovelTextReveal.Typewriter)
-                _visible = _textClock.Tick(delta * ReadingMultiplier, _textSpeed * _textCommand.TextSpeedMultiplier, _pageEnd);
+                _visible = _textClock.Tick(delta * ReadingSpeed, _textSpeed * _textCommand.TextSpeedMultiplier, _pageEnd);
             else
             {
-                _textEnterElapsed += delta * ReadingMultiplier;
+                _textEnterElapsed += delta * ReadingSpeed;
                 _visible = _pageEnd;
             }
             if (!TextPageComplete) return;
@@ -72,7 +72,7 @@ namespace Game.Narrative
             if (wasComplete && _readMode == NarrativeReadMode.Auto)
             {
                 _autoElapsed += delta;
-                if (_autoElapsed >= (Mathf.Max(.5f, (_pageEnd - _pageStart) / 20f) + _autoInterval) / ReadingMultiplier)
+                if (_autoElapsed >= (Mathf.Max(.5f, (_pageEnd - _pageStart) / 20f) + _autoInterval) / ReadingSpeed)
                     AdvanceTextPage(frame);
             }
         }
@@ -92,7 +92,7 @@ namespace Game.Narrative
         private bool TickTextExit(float delta, long frame)
         {
             if (!_textExiting) return false;
-            _textExitElapsed += delta * ReadingMultiplier;
+            _textExitElapsed += delta * ReadingSpeed;
             if (_textExitElapsed >= _textCommand.TitleExitDuration || _readMode == NarrativeReadMode.Skip)
             { _textExiting = false; AdvanceRunnerCore(frame); }
             else Render();

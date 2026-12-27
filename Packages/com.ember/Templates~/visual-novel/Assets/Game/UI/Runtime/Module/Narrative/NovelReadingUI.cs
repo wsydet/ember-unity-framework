@@ -9,7 +9,8 @@ namespace Game.UI
 {
     internal static class NovelReadingUI
     {
-        internal static float FontScale => new[] { .85f, 1f, 1.2f }[Mathf.Clamp(NovelSaveUI.Module?.Account?.FontSize ?? 1, 0, 2)];
+        internal static float FontScale => FontScaleFor(NovelSaveUI.Module?.Account?.FontSize ?? 1);
+        internal static float FontScaleFor(int size) => size <= 0 ? .85f : size >= 2 ? 1.2f : 1f;
         internal static void Open(EUIPageDef page, NovelSession session)
         {
             if (session == null || session.IsDisposed || session.DialogueHidden || session.Snapshot.PauseReasons.Count > 0) return;

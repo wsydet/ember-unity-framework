@@ -17,6 +17,8 @@ namespace Game.Narrative
         private INovelAssetLease<AudioClip> _lineVoice;
         private bool _lineVoicePending, _lineHasVoice, _suppressReadingTick;
         public NarrativeReadMode ReadMode => _readMode;
+        private bool _useReadingTable;
+        public float ReadingSpeed => _useReadingTable ? _catalog?.Reading?.ResolveSpeed(ReadingMultiplier) ?? ReadingMultiplier : ReadingMultiplier;
         public int ReadingMultiplier { get; private set; } = 1;
         private long _restoredUIFrame = -1;
         public bool DialogueHidden { get; private set; }
@@ -130,7 +132,7 @@ namespace Game.Narrative
             _autoElapsed += delta;
             // 无配音：全文显示后，每秒 20 字、至少 0.5 秒，再加用户间隔。
             float minimum = _lineHasVoice ? 0 : Mathf.Max(.5f, (_pageEnd - _pageStart) / 20f);
-            if (_autoElapsed >= (minimum + (_autoIntervalOverride ?? _autoInterval)) / ReadingMultiplier) AdvanceCore(frame);
+            if (_autoElapsed >= (minimum + (_autoIntervalOverride ?? _autoInterval)) / ReadingSpeed) AdvanceCore(frame);
         }
         private void AdvanceCore(long frame)
         {
@@ -179,9 +181,14 @@ namespace Game.Narrative
             _playerBgm = Mathf.Clamp01(bgmVolume); _playerSfx = Mathf.Clamp01(sfxVolume);
             _audio.SetVolumes(bgmVolume, sfxVolume, voiceVolume); RefreshLoopVolumes(); Notify();
         }
-        public void SetReadingMultiplier(int multiplier)
+        /// <summary>玩家偏好保存档位，配表就绪后按档位取实际倍率。编辑器直接试播仍用原始倍率。</summary>
+        public void SetReadingLevel(int level) => ApplyReadingSpeed(level, true);
+        public void SetReadingMultiplier(int multiplier) => ApplyReadingSpeed(multiplier, false);
+
+        private void ApplyReadingSpeed(int multiplier, bool useReadingTable)
         {
             if (_disposed || multiplier < 1 || multiplier > 3) return;
+            _useReadingTable = useReadingTable;
             ReadingMultiplier = multiplier; Notify(); Render();
         }
         public void SetReadMode(NarrativeReadMode mode)

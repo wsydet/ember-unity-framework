@@ -20,6 +20,7 @@ namespace Game.Narrative
         private readonly EmberTable<NovelSkinSpriteRow> _skinSprites;
         private readonly EmberTable<NovelStorySkinRow> _storySkins;
         private readonly EmberTable<NovelBgmRow> _bgm;
+        internal NovelReadingRow Reading { get; }
         public bool IsReady { get; }
         /// <summary>多语言三张表是否齐备。缺表时多语言整体回退原文，未迁移的项目行为不变。</summary>
         public bool LocalizationReady { get; }
@@ -43,6 +44,8 @@ namespace Game.Narrative
         public NarrativeTableCatalog(EmberTableDatabase database)
         {
             if (database == null) return;
+            if (database.TryGetTable<NovelReadingRow>("novel_reading", out var reading) && reading.TryGet("default", out var row))
+                Reading = row;
             bool characters = database.TryGetTable("novel_characters", out _characters);
             bool portraits = database.TryGetTable("novel_portraits", out _portraits);
             bool backgrounds = database.TryGetTable("novel_backgrounds", out _backgrounds);

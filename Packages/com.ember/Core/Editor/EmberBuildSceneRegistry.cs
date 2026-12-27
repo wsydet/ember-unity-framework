@@ -9,21 +9,6 @@ using UnityEngine;
 
 namespace Ember.Core.Editor
 {
-    [FilePath("ProjectSettings/EmberBuildScenes.asset", FilePathAttribute.Location.ProjectFolder)]
-    internal sealed class EmberBuildSceneDeclarations : ScriptableSingleton<EmberBuildSceneDeclarations>
-    {
-        [Serializable] internal sealed class Entry { public string owner, guid, lastPath; public bool enabled; }
-        [SerializeField] internal List<Entry> entries = new();
-        public string modeProject, modeStartup, modeConfig, modeTemplate;
-        public string enrollmentBefore, enrollmentRows;
-        [Serializable] internal sealed class Origin { public string guid; public bool enabled; public int index; }
-        [SerializeField] internal List<Origin> origins = new();
-        public string overrideGuid, lastPath, managed;
-        public int mode, oldIndex;
-        public bool oldEnabled;
-        public List<string> retired = new();
-        internal void Persist() => Save(true);
-    }
     /// <summary>显式发行场景登记。草稿只登记在关卡目录，不调用本服务。</summary>
     public static class EmberBuildSceneRegistry
     {
@@ -367,9 +352,10 @@ namespace Ember.Core.Editor
 
         static void CheckSyncTicket() => MaySynchronize(ActiveGuidTicket,true,false);
 
-        internal static void Synchronize(bool confirmed, EmberSceneMigrationJournal journal,bool replace=false)
+        internal static void Synchronize(bool confirmed, EmberSceneMigrationJournal journal,bool replace=false, bool quick=false)
         {
-            if (!MaySynchronize(ActiveGuidTicket,confirmed,journal!=null)) return;
+            if (!MaySynchronize(ActiveGuidTicket,confirmed || quick,journal!=null)) return;
+            if (quick && !EmberSceneModeService.Declared) throw new InvalidOperationException("场景配置已变化");
             var path = ResolveBootstrap();
             if (EmberSceneModeService.Declared)
             {

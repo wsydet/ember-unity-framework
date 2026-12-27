@@ -18,6 +18,59 @@ namespace Ember.UI.Tests
     public sealed class FrameworkSceneBootstrapperEditTests
     {
         [Test]
+        public void SceneDeclarationsHaveResolvableMonoScript()
+        {
+            var store = EmberBuildSceneDeclarations.instance;
+            var script = MonoScript.FromScriptableObject(store);
+            Assert.IsTrue(script, "场景登记必须有独立同名脚本，才能在重新打开项目时恢复。");
+            Assert.AreEqual(typeof(EmberBuildSceneDeclarations), script.GetClass());
+        }
+
+        [Test]
+        public void LegacySceneRegistrationUsesCurrentScriptAndPreservesAllFields()
+        {
+            var script = MonoScript.FromScriptableObject(EmberBuildSceneDeclarations.instance);
+            var guid = AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(script));
+            foreach (var eol in new[] { "\n", "\r\n" })
+            {
+                var fields = "  modeTemplate: sample" + eol + "  enrollmentBefore: '{}'" + eol;
+                var old = "%YAML 1.1" + eol + "  m_Script: {fileID: 0}" + eol + "  m_Name: " + eol +
+                    "  m_EditorClassIdentifier: Ember.Core.Editor:Ember.Core.Editor:EmberBuildSceneDeclarations" + eol + fields;
+                var upgraded = EmberBuildSceneDeclarations.UpgradeLegacyHeader(old);
+                StringAssert.Contains("guid: " + guid + ", type: 3", upgraded);
+                StringAssert.Contains(eol + "  m_Name: " + eol, upgraded);
+                StringAssert.EndsWith(fields, upgraded);
+                Assert.IsNull(EmberBuildSceneDeclarations.UpgradeLegacyHeader(upgraded));
+                Assert.IsNull(EmberBuildSceneDeclarations.UpgradeLegacyHeader(old.Replace("fileID: 0", "fileID: 1")));
+            }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void QuickModeSwitchKeepsSavedModeConsistentWithSceneList(bool reject)
+        {
+            var config = ScriptableObject.CreateInstance<EmberSceneModeConfig>();
+            try
+            {
+                var saved = config.Mode = EmberSceneMode.Example;
+                var listMode = saved;
+                void Switch() => EmberSceneModeService.CommitConfig(config,
+                    () => config.Mode = EmberSceneMode.Production, () => saved = config.Mode, _ =>
+                    {
+                        Assert.AreEqual(EmberSceneMode.Production, saved);
+                        if (reject) throw new System.InvalidOperationException("清单冲突");
+                        listMode = saved;
+                    });
+                if (reject) Assert.Throws<System.InvalidOperationException>(Switch);
+                else Switch();
+                Assert.AreEqual(reject ? EmberSceneMode.Example : EmberSceneMode.Production, listMode);
+                Assert.AreEqual(listMode, config.Mode);
+                Assert.AreEqual(listMode, saved);
+            }
+            finally { Object.DestroyImmediate(config); }
+        }
+
+        [Test]
         public void ActiveGuidTicketBlocksSynchronization()
         {
             string active=null;
@@ -945,6 +998,7 @@ namespace Ember.UI.Tests
                 var state = new EmberSceneMigration { project = id, template = id, factory = "Game/f.cs",
                     example = new[]{"demo"}, production = new[]{"main"}, states = new[]{"state"} };
                 var seal = new EmberTemplateBaselineManifest { templateId = id,templateVersion = "1.0.1",hashVersion = 1 };
+                seal.directories.Add("Game");
                 foreach (var path in new[]{"Game/UI.cs","Game/config.json","Game/text.txt","Game/f.cs","Game/text.txt.meta","main","state"})
                     seal.files.Add(new EmberTemplateBaselineFile { path = path,hash = "original",guid = "stable" });
                 seal.treeHash = EmberTemplateBaseline.ComputeManifestTree(seal,1);
@@ -1004,6 +1058,21 @@ namespace Ember.UI.Tests
                 current.files.Add(new EmberTemplateBaselineFile { path = "Game/new.png" });
                 Assert.Throws<System.IO.InvalidDataException>(() => Verify());
                 current.files.RemoveAt(current.files.Count-1);
+                var added = new EmberTemplateBaselineFile { path = "Game/reading.csv", guid = new string('a',32) };
+                var meta = new EmberTemplateBaselineFile { path = added.path + ".meta", guid = added.guid };
+                current.files.Add(added);
+                current.files.Add(meta);
+                Verify();
+                meta.guid = new string('b',32);
+                Assert.Throws<System.IO.InvalidDataException>(() => Verify());
+                meta.guid = added.guid;
+                current.directories.Add("Game/New");
+                Assert.Throws<System.IO.InvalidDataException>(() => Verify());
+                current.directories.Remove("Game/New");
+                current.files.Add(new EmberTemplateBaselineFile { path = "Game/same.cs", guid = added.guid });
+                current.files.Add(new EmberTemplateBaselineFile { path = "Game/same.cs.meta", guid = added.guid });
+                Assert.Throws<System.IO.InvalidDataException>(() => Verify());
+                current.files.RemoveRange(current.files.Count - 4, 4);
                 state.project = "other";
                 Assert.Throws<System.IO.InvalidDataException>(() => Verify());
                 state.project = id;

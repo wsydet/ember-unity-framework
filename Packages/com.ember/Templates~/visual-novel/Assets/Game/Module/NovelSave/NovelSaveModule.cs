@@ -83,7 +83,7 @@ namespace Game.NovelSave
             var a = Account ?? new NovelAccountData();
             _tracked?.ConfigureReading(IsRead, a.TextSpeed, a.AutoInterval, a.BgmVolume, a.SfxVolume, a.VoiceVolume);
             _tracked?.ConfigureScreenEffects(a.ShakePreference, a.FlashPreference);
-            _tracked?.SetReadingMultiplier(Mathf.Clamp(a.ReadingMultiplier, 1, 3));
+            _tracked?.SetReadingLevel(Mathf.Clamp(a.ReadingMultiplier, 1, 3));
             if (Ember.Audio.EmberAudioManager.TryGetInstance(out var audio) && audio.IsInitialized)
             { audio.SetBGMVolume(a.BgmVolume); audio.SetSFXVolume(a.SfxVolume); }
         }

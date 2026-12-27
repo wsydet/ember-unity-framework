@@ -76,6 +76,30 @@ namespace Game.Narrative.Tests
         public void TearDown() { _engine.Dispose(); foreach(var a in _assets) UnityEngine.Object.DestroyImmediate(a); _assets.Clear(); }
 
         [Test]
+        public void ReadingLevelsScalePresentationAndKeepPreviewIndependent()
+        {
+            var resources = new ResourcesFake();
+            resources.Story.Asset = _story;
+            resources.Story.IsDone = true;
+            using var session = new NovelSession(new NovelNewGameRequest(), () => _tables, resources);
+            var view = new View();
+            session.SetReadingLevel(3);
+            session.AttachView(view);
+            session.Tick(0, 0);
+            Assert.AreEqual(1.8f, session.ReadingSpeed);
+            session.Advance(1);
+            session.Advance(2);
+            session.Tick(.25f, 3);
+            Assert.AreEqual(.45f, view.Progress, .001f);
+            session.SetReadingLevel(2);
+            Assert.AreEqual(1.5f, session.ReadingSpeed);
+            session.SetReadingLevel(1);
+            Assert.AreEqual(1f, session.ReadingSpeed);
+            session.SetReadingMultiplier(3);
+            Assert.AreEqual(3f, session.ReadingSpeed);
+        }
+
+        [Test]
         public void DeliverySampleResolvesExportedTablesAndTypedResources()
         {
             var story = Resources.Load<NarrativeStorySO>("Config/Narrative/LastLight/Story");

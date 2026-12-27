@@ -33,7 +33,7 @@ namespace Ember.Core.Editor
             ? EmberProjectSetup.GetEditingTemplate()?.templateId
             : EmberProjectSetup.GetActiveDeployedTemplate()?.templateId;
 
-        internal void Attach(Action repaint, Func<bool> allowed)
+        public void Attach(Action repaint, Func<bool> allowed)
         {
             Detach();
             _repaint = repaint;
@@ -43,7 +43,7 @@ namespace Ember.Core.Editor
             EditorApplication.playModeStateChanged += OnPlay;
         }
 
-        internal void Detach()
+        public void Detach()
         {
             EmberSceneModeService.Changed -= Invalidate;
             EditorApplication.playModeStateChanged -= OnPlay;
@@ -55,7 +55,7 @@ namespace Ember.Core.Editor
 
         private void OnPlay(PlayModeStateChange state) => Invalidate();
 
-        internal void Invalidate()
+        public void Invalidate()
         {
             _dirty = true;
             _repaint?.Invoke();
@@ -79,9 +79,14 @@ namespace Ember.Core.Editor
                 $"运行快照 · {s.Mode}  Main {s.Main}  Gameplay {s.Gameplay}  Settings {s.Presentation} {s.Settings}", MessageType.Info);
         }
 
-        internal void Draw(UnityEngine.Object inspected = null, bool center = false)
+        internal void OpenAdvanced()
         {
-            if (_allowed == null) return;
+            _advanced = true;
+            Invalidate();
+        }
+
+        private void RefreshView()
+        {
             if (Event.current.type == EventType.Layout && !Busy && (_dirty || _identity != Identity))
             {
                 _dirty = false;
@@ -90,11 +95,52 @@ namespace Ember.Core.Editor
                 _identity = Identity;
                 _shown = fresh;
             }
+            if (Event.current.type == EventType.Repaint) _painted = _shown;
+        }
+
+        public void DrawQuickSwitch(Rect rect)
+        {
+            if (_allowed == null) return;
+            RefreshView();
+            var session = EmberSceneModeBootstrap.Current;
+            bool playing = EditorApplication.isPlaying;
+            var snapshot = playing && session?.IsCurrent == true ? session.Snapshot : null;
+            var ready = _shown?.State == SceneModeState.Ready && _shown.Proof?.Config &&
+                !string.IsNullOrEmpty(_shown.Signature);
+            EmberSceneMode? selected = playing ? snapshot?.Mode : ready ? _shown.Proof.Mode : null;
+            var reason = playing ? (snapshot == null ? "等待运行快照" : "运行中只读") :
+                Busy ? "编辑器忙" : !ready ? _shown?.Diagnostic ?? "请在项目中心检查场景配置" :
+                !_allowed() ? "当前工程不可编辑" : null;
+            var label = playing ? "运行模式" : ready ? "场景模式" : "检查配置";
+            GUI.Label(new Rect(rect.x, rect.y, rect.width - 143, rect.height),
+                new GUIContent(label, reason ?? "切换项目共享模式并同步全局场景清单"), EditorStyles.centeredGreyMiniLabel);
+            void Button(EmberSceneMode mode, string name, float offset, GUIStyle style)
+            {
+                var area = new Rect(rect.xMax - offset, rect.y, 54, rect.height);
+                using var disabled = new EditorGUI.DisabledScope(reason != null);
+                if (GUI.Toggle(area, selected == mode, new GUIContent(name, reason ??
+                    "切换并保存，自动同步全局场景清单。独立 Profile 不变。"), style) && selected != mode)
+                    Apply(null, mode, quick: true);
+            }
+            Button(EmberSceneMode.Example, "示例", 142, EditorStyles.miniButtonLeft);
+            Button(EmberSceneMode.Production, "正式", 88, EditorStyles.miniButtonRight);
+            var icon = EditorGUIUtility.IconContent("_Popup");
+            if (GUI.Button(new Rect(rect.xMax - 30, rect.y, 30, rect.height),
+                new GUIContent(icon.image, "打开项目中心的场景高级配置"), EditorStyles.miniButton))
+            {
+                EmberSetupWindow.ShowSceneSettings();
+                GUIUtility.ExitGUI();
+            }
+        }
+
+        internal void Draw(UnityEngine.Object inspected = null, bool center = false)
+        {
+            if (_allowed == null) return;
+            RefreshView();
             DrawRuntime();
             if (EditorApplication.isPlaying) return;
             var r = _shown;
             if (r == null) return;
-            if (Event.current.type == EventType.Repaint) _painted = r;
             var p = r.Proof;
             bool valid = !r.Preview && p != null && p.Config && !string.IsNullOrEmpty(r.Signature) &&
                 (inspected == null || inspected == p.Config);
@@ -170,7 +216,7 @@ namespace Ember.Core.Editor
                 throw new InvalidOperationException("配置已变化，请重新确认");
         }
 
-        private void Apply(UnityEngine.Object inspected, EmberSceneMode? mode = null, string cache = null, bool sync = false)
+        private void Apply(UnityEngine.Object inspected, EmberSceneMode? mode = null, string cache = null, bool sync = false, bool quick = false)
         {
             if (Busy) return;
             try
@@ -191,7 +237,8 @@ namespace Ember.Core.Editor
                 else
                 {
                     _writing = true;
-                    if (mode.HasValue) EmberSceneModeService.TrySetMode(signature, mode.Value, out _error);
+                    if (quick) EmberSceneModeService.TrySwitchAndSync(signature, mode.Value, out _error);
+                    else if (mode.HasValue) EmberSceneModeService.TrySetMode(signature, mode.Value, out _error);
                     else if (cache != null) EmberSceneModeService.RefreshCache(signature, cache, out _error);
                     else if (_candidate && _signature == signature && AssetDatabase.GetAssetPath(_candidate) == _path &&
                         AssetDatabase.GUIDToAssetPath(_guid) == _path && _shown.Bind.ContainsKey(_key))
@@ -201,6 +248,7 @@ namespace Ember.Core.Editor
             }
             catch (Exception ex) { _error = ex.Message; }
             finally { _writing = false; _key = null; Invalidate(); }
+            if (quick && _error != null) EditorUtility.DisplayDialog("场景模式切换失败", _error, "知道了");
             GUIUtility.ExitGUI();
         }
     }

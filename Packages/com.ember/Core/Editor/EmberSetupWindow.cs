@@ -64,6 +64,12 @@ namespace Ember.Core.Editor
             window.Show();
         }
 
+        internal static void ShowSceneSettings()
+        {
+            ShowWindow();
+            GetWindow<EmberSetupWindow>()._modes.OpenAdvanced();
+        }
+
         /// <summary>供旧模板编辑器兼容入口跳转到统一窗口。</summary>
         public static void ShowTemplateDevelopment()
         {

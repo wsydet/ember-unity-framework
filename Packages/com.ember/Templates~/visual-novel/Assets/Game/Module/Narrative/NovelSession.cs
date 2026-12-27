@@ -317,8 +317,8 @@ namespace Game.Narrative
                 if (_suppressReadingTick) { _suppressReadingTick = false; Render(); return; }
                 TickMedia(Mathf.Max(0, delta));
                 if (!_runner.Snapshot.HasActiveSession) { Render(); return; }
-                TickActions(Mathf.Max(0, delta) * ReadingMultiplier);
-                TickCustomStep(Mathf.Max(0, delta) * ReadingMultiplier);
+                TickActions(Mathf.Max(0, delta) * ReadingSpeed);
+                TickCustomStep(Mathf.Max(0, delta) * ReadingSpeed);
                 _audio.SetPaused(false);
                 _audio.Tick();
                 if (TickTextExit(Mathf.Max(0, delta), frame)) return;
@@ -329,8 +329,8 @@ namespace Game.Narrative
                     if (_revealing != _runner.CurrentCommand) { _revealing = _runner.CurrentCommand; _visible = 0; Render(); }
                     TickText(Mathf.Max(0, delta), frame);
                 }
-                else if ((snapshot.Wait & NarrativeWait.Presentation) != 0) Present(Mathf.Max(0, delta) * ReadingMultiplier);
-                else if (snapshot.Wait == NarrativeWait.Timer) _runner.Tick(snapshot.SessionGeneration, _readMode == NarrativeReadMode.Skip ? float.MaxValue : Mathf.Max(0, delta) * ReadingMultiplier, frame);
+                else if ((snapshot.Wait & NarrativeWait.Presentation) != 0) Present(Mathf.Max(0, delta) * ReadingSpeed);
+                else if (snapshot.Wait == NarrativeWait.Timer) _runner.Tick(snapshot.SessionGeneration, _readMode == NarrativeReadMode.Skip ? float.MaxValue : Mathf.Max(0, delta) * ReadingSpeed, frame);
                 Render();
                 RecordStableLine();
                 // 完整显示和推进分属不同帧，保留首个稳定点供自动保存消费。

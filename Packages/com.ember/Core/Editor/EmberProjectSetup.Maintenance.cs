@@ -23,7 +23,7 @@ namespace Ember.Core.Editor
                 throw new InvalidDataException("缺失或无效的迁移封存凭据，请恢复原声明：" + item.id);
         }
 
-        // 维护只允许改变已存在的非契约内容。存储树可以是草稿，旧 seal 永远独立核对。
+        // 维护允许非契约内容修改和原目录内的纯新增。旧 seal 始终独立核对。
         internal static void VerifyMaintenanceContent(TemplateInfo child, EmberTemplateBaselineManifest seal,
             EmberTemplateBaselineManifest actual, EmberSceneMigration roles)
         {
@@ -48,9 +48,22 @@ namespace Ember.Core.Editor
             }
             var directories = new HashSet<string>(seal.directories,StringComparer.Ordinal);
             directories.SymmetricExceptWith(actual.directories);
-            if (files.Count > 0 || directories.Count > 0)
-                throw new InvalidDataException("新增资源或目录变化须另定结构迁移，请移出或恢复：" +
-                    (files.Keys.FirstOrDefault() ?? directories.First()));
+            if (directories.Count > 0)
+                throw new InvalidDataException("目录变化须另定结构迁移：" + directories.First());
+            if (files.Count == 0) return;
+            var existing = new HashSet<string>(seal.directories, StringComparer.Ordinal);
+            var used = new HashSet<string>(seal.files.Select(f => f.guid), StringComparer.OrdinalIgnoreCase);
+            foreach (var file in files.Values)
+            {
+                bool meta = file.path.EndsWith(".meta", StringComparison.OrdinalIgnoreCase);
+                string asset = meta ? file.path.Substring(0, file.path.Length - 5) : file.path;
+                int slash = asset.LastIndexOf('/');
+                if (slash <= 0 || !existing.Contains(asset.Substring(0, slash)) ||
+                    !files.TryGetValue(meta ? asset : asset + ".meta", out var pair) ||
+                    file.guid != pair.guid || !Guid.TryParseExact(file.guid, "N", out var guid) ||
+                    guid == Guid.Empty || !meta && !used.Add(file.guid))
+                    throw new InvalidDataException("仅允许在已有目录内新增配对且 GUID 唯一的资源：" + file.path);
+            }
         }
 
         internal static void VerifyMaintenanceEdge(TemplateInfo child,TemplateInfo parent,
