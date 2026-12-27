@@ -1,0 +1,366 @@
+﻿using System;
+using System.Collections;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using Ember.Core.Editor;
+using Ember.LevelAuthoring.Editor;
+using Ember.LevelAuthoring.Editor.Editing;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+
+namespace Ember.LevelAuthoring.Tests
+{
+    public sealed class EmberObjectCatalogTests
+    {
+        #region 内部参数
+        internal sealed class Sample : EmberWorkbenchSample
+        {
+            internal Protection locks=new();
+            internal string revision="1";
+            internal bool duplicate,broken,unsafeArt,previewOnly;
+            internal bool readOnly,missing,required,risky,seed;
+            internal Sample():base("-"+Guid.NewGuid().ToString("N")) { }
+            public override SourceSnapshot Read(RoomKey key)
+            {
+                var source=base.Read(key);
+                var d=source.document;
+                if (readOnly && key.roomId==Rooms[1].key.roomId)
+                    d.layers.Single(l=>l.id=="区域").readOnlyReason="临时只读";
+                if (seed) d.parts=d.parts.Append(Picture("seed","signal")).ToArray();
+                source.fingerprint=source.files.Single().memoryHash=Codec.Hash(d);
+                return source;
+            }
+
+            public override Protection GetProtection(RoomKey room) => locks;
+            public override EmberObjectCatalog Objects(RoomKey room,string slot)
+            {
+                var catalog=base.Objects(room,slot);
+                catalog.revision=revision;
+                if (duplicate) catalog.types=catalog.types.Append(catalog.types.First()).ToArray();
+                return catalog;
+            }
+
+            public override EmberAppearanceMap Appearance(string slot)
+            {
+                var map=base.Appearance(slot);
+                var warm=map.items.Single(i=>i.key=="signal" && i.variant=="暖");
+                if (missing) warm.image=null;
+                warm.required=required;
+                if (risky) warm.risks=new[]{"collider"};
+                map.items.Single(i=>i.key=="signal" && i.variant=="冷").order=2;
+                if (previewOnly) map.path=null;
+                if (unsafeArt) map.items.Single(i=>i.key=="signal" && i.variant=="冷").risks=new[]{"nested / collider"};
+                if (broken && map.history.revision>0) throw new IOException("readback");
+                foreach (var item in map.items.Where(i=>i.key=="signal"))
+                    item.size=new Vector2(item.variant=="暖"?1:1.5f,1);
+                map.references=()=>new[]{new EmberAppearanceReference {room=Rooms.Last().key,revision="1",origin="fragment",
+                    part=new Part {id="thumb",visualKey="signal"}}};
+                return map;
+            }
+        }
+
+        private Sample _sample;
+        private EmberExtensionTestScope _scope;
+        private EmberLevelEditSession _edit;
+        #endregion
+        // --------------------------------------------------------
+        #region 内部方法
+        internal static Part Picture(string id,string key,int order=0) => new() {id=id,kind="图形",layerId="图形",
+            size=Vector2.one,anchor=new Vector2(9,9),visualKey=key,order=order};
+
+        private string Stamp() => string.Join("|",_sample.Rooms.Select(r=>
+            ApplyTransaction.Stamp(EmberLevelDraftStore.DraftPath(r.key,"test"))+ApplyTransaction.Stamp(_sample.Read(r.key).files.Single().path)))+
+            _sample.Appearance("test").rawHash+Codec.Hash(_edit.Snapshot())+":"+_edit.Cursor+":"+_edit.Version+":"+_edit.HistoryCount;
+
+        private void Refused(TestDelegate action,string message=null)
+        {
+            string before=Stamp();
+            var error=Assert.Catch(action);
+            Assert.AreEqual(before,Stamp());
+            if (message!=null) StringAssert.Contains(message,error.Message);
+        }
+
+        internal static Command Replace(EmberLevelEditSession edit,Action<Document> mutate)
+        {
+            var cmd=new Command(edit) {operationId=Guid.NewGuid().ToString("N"),kind="replace",candidate=edit.Snapshot()};
+            mutate(cmd.candidate);
+            return cmd;
+        }
+
+        private Part New(string kind="paired",string id="one",int x=13) =>
+            _sample.Objects(_edit.Key,_edit.Slot).types.Single(t=>t.id==kind).Create(id,"区域",new Vector2(x,4));
+
+        internal static void Add(EmberLevelEditSession edit,params Part[] parts)
+        {
+            var cmd=Replace(edit,d=>d.parts=d.parts.Concat(parts).ToArray());
+            edit.Commit(edit.Preview(cmd));
+        }
+
+        private EmberAppearancePlan Review(string variant,string key=null,RoomKey room=null)
+        {
+            var selection=_sample.Appearance(_edit.Slot).history.Current;
+            selection.Choose(variant,room,key);
+            return EmberAppearance.Review(_edit,selection);
+        }
+        #endregion
+        // --------------------------------------------------------
+        #region 外部方法
+        [SetUp]
+        public void Begin()
+        {
+            _scope=new EmberExtensionTestScope(EmberExtensionProject.LevelAuthoring);
+            try
+            {
+                _sample=new Sample();
+                EmberLevelAdapters.Register(_sample,"",()=>true);
+                _edit=EmberLevelEditSession.Open(_sample.Rooms[0].key,"test");
+            }
+            catch { _scope.Dispose(); throw; }
+        }
+
+        [TearDown]
+        public void End()
+        {
+            try
+            {
+                _edit?.Dispose();
+                if (File.Exists(Codec.Root+"/pending.json")) return;
+                foreach (var r in _sample.Rooms)
+                {
+                    string file=EmberLevelDraftStore.DraftPath(r.key,"test");
+                    if (File.Exists(file)) File.Delete(file);
+                }
+                var path=_sample.Appearance("test").path;
+                if (File.Exists(path)) File.Delete(path);
+            }
+            finally { _sample?.Dispose(); _scope?.Dispose(); }
+        }
+
+        [Test]
+        public void ClosedRoomLivePermission()
+        {
+            var key=_sample.Rooms[1].key;
+            using (var room=EmberLevelEditSession.Open(key,"test")) Add(room,New());
+            var ticket=Review("冷","signal");
+            Assert.IsTrue(string.IsNullOrEmpty(ticket.Block),ticket.Block);
+            _sample.readOnly=true;
+            Refused(()=>EmberAppearance.Confirm(ticket));
+            var locked=Review("冷","signal");
+            StringAssert.Contains("临时只读",locked.Block);
+            Refused(()=>EmberAppearance.Confirm(locked));
+            _sample.readOnly=false;
+            EmberAppearance.Confirm(Review("冷","signal"));
+            EmberAppearance.Confirm(Review("暖",room:key));
+            Assert.AreEqual("暖",_sample.Appearance("test").ResolveBinding(key,"signal").variant);
+            EmberAppearance.Confirm(Review("",room:key));
+            Assert.AreEqual("冷",_sample.Appearance("test").ResolveBinding(key,"signal").variant);
+        }
+
+        [Test]
+        public void BindingBothEnds()
+        {
+            Add(_edit,New());
+            Command Bind(string owner) => Replace(_edit,d=>d.Get("one").bindings=owner==null?Array.Empty<Binding>():
+                new[]{new Binding {id="base",ownerId=owner,relation="anchor",socket="top",follow=true}});
+            var plan=_edit.Preview(Bind("底座"));
+            _sample.locks.members=new[]{"底座"};
+            Refused(()=>_edit.Commit(plan),"底座");
+            _sample.locks=new Protection();
+            _edit.Commit(_edit.Preview(Bind("底座")));
+            _sample.locks.members=new[]{"底座"};
+            Refused(()=>_edit.Preview(Bind(null)),"底座");
+            Refused(()=>_edit.Preview(Bind("台面")),"底座");
+            Refused(()=>_edit.Undo(_edit.Version),"底座");
+            _sample.locks.members=new[]{"台面"};
+            Refused(()=>_edit.Preview(Bind("台面")),"台面");
+            _sample.locks=new Protection {layers=new[]{"结构"}};
+            Refused(()=>_edit.Preview(Bind(null)),"锁层");
+            _sample.locks=new Protection {cells=new[]{new Address("结构",new Vector2Int(4,3))}};
+            Refused(()=>_edit.Preview(Bind(null)),"锁格");
+            _sample.locks=new Protection();
+            _edit.Commit(_edit.Preview(Bind("台面")));
+            _edit.Commit(_edit.Preview(Bind(null)));
+            Assert.IsEmpty(_edit.Snapshot().Get("one").bindings);
+        }
+
+        [Test]
+        public void FinalProductAndPlaceholder()
+        {
+            _edit.Dispose();
+            _sample.seed=true;
+            _edit=EmberLevelEditSession.Open(_sample.Rooms[0].key,"test");
+            _sample.required=_sample.missing=true;
+            Add(_edit,New("fixed"));
+            Assert.AreEqual(1,_edit.Cursor);
+            Refused(()=>_edit.PreviewApply(),"seed / signal 缺图");
+            Shape[] Shapes() => new EmberObjectContext(_sample,_edit.Key,"test").Shapes(_edit.Snapshot(),new ViewContext())
+                .Where(h=>h.ownerId=="seed").ToArray();
+            var marker=Shapes().Single();
+            Assert.IsTrue(EmberObjectContext.IsPlaceholder(marker));
+            Assert.IsEmpty(Ember.LevelAuthoring.Editor.Editing.Selection.Footprint(marker));
+            Assert.IsFalse(_edit.Query(new Rect(9,9,.1f,.1f),new ViewContext()).Any(h=>h.shape.ownerId=="seed"));
+            _sample.required=false;
+            Assert.IsNotNull(_edit.PreviewApply());
+            _sample.missing=false;
+            _sample.risky=true;
+            Refused(()=>_edit.PreviewApply(),"collider");
+            _sample.risky=false;
+            Assert.IsFalse(Shapes().Single().marker);
+            Assert.IsNotNull(_edit.PreviewApply());
+        }
+
+        [Test]
+        public void ValidationAndDynamicShapes()
+        {
+            var p=New("bare");
+            var preview=_edit.Preview(Replace(_edit,d=>d.parts=d.parts.Append(p).ToArray()));
+            StringAssert.Contains("缺图",string.Join(",",preview.Impact.warnings));
+            Assert.AreEqual(2,preview.Impact.newShapes.Count(x=>x.ownerId=="one"));
+            _sample.revision="2";
+            Assert.Catch(()=>_edit.Commit(preview));
+            _sample.duplicate=true;
+            Assert.Catch(()=>Add(_edit,p));
+            _sample.duplicate=false;
+            void Refuse(Action<Part> edit)
+            {
+                var part=New();
+                edit(part);
+                Assert.Catch(()=>Add(_edit,part));
+                Assert.Zero(_edit.Cursor);
+            }
+            Refuse(a=>a.kind="unknown");
+            Refuse(a=>a.version=2);
+            Refuse(a=>a.fields.Last().value="NaN");
+            Refuse(a=>a.fields[1].value="bad");
+            Refuse(a=>a.transform=Matrix4x4.Scale(new Vector3(-1,1,1)));
+            Refuse(a=>a.bindings=new[]{new Binding {ownerId="向导",id="base",relation="anchor",socket="top",follow=true}});
+            Add(_edit,p);
+            var cmd=Replace(_edit,d=>d.Get("one").fields.First().value="false");
+            var plan=_edit.Preview(cmd);
+            Assert.IsTrue(plan.Impact.newShapes.Where(x=>x.ownerId=="one").All(x=>x.inactive));
+            _edit.Commit(plan);
+            Assert.IsFalse(_edit.Query(new Rect(13,4,.2f,.2f),new ViewContext()).Any(h=>h.shape.ownerId=="one"));
+        }
+
+        [Test]
+        public void SharedReferencesAndRevert()
+        {
+            Add(_edit,new Part {id="one",layerId="区域",kind="图形",size=Vector2.one,anchor=new Vector2(13,4),
+                visualKey="signal"},New("fixed","other",6));
+            var key=_sample.Rooms[1].key;
+            var pin=New("paired","pinned",9);
+            pin.variant="暖";
+            pin.visualOffset=Vector2.right*.125f;
+            using (var room=EmberLevelEditSession.Open(key,"test")) Add(room,_edit.Snapshot().Get("one"),New("fixed","other",6),pin);
+            var original=Codec.Hash(_edit.Snapshot());
+            var plan=Review("冷","signal");
+            Assert.IsTrue(string.IsNullOrEmpty(plan.Block),plan.Block);
+            Assert.AreEqual(3,plan.Changes.Count(x=>x.changed));
+            Assert.IsFalse(plan.Changes.Any(x=>x.changed && x.member is "other" or "pinned"));
+            Assert.IsTrue(plan.Changes.Single(x=>x.member=="one" && x.room.roomId==key.roomId).footprint
+                .Contains(new Address("区域",new Vector2Int(14,4))));
+            _sample.locks.cells=new[]{new Address("区域",new Vector2Int(14,4))};
+            Assert.Catch(()=>EmberAppearance.Confirm(plan));
+            _sample.locks.cells=Array.Empty<Address>();
+            _sample.broken=true;
+            Assert.Catch(()=>EmberAppearance.Confirm(plan));
+            _sample.broken=false;
+            Assert.Zero(_sample.Appearance("test").history.cursor);
+            string[] keys=null;
+            void Refresh(string adapter,string slot,string[] changed) { if (adapter==_sample.Id && slot=="test") keys=changed; }
+            EmberAppearance.Invalidated+=Refresh;
+            try { EmberAppearance.Confirm(plan); }
+            finally { EmberAppearance.Invalidated-=Refresh; }
+            CollectionAssert.AreEqual(new[]{"signal"},keys);
+            string Resolve(RoomKey room,string visual,string slot="test") => _sample.Appearance(slot).ResolveBinding(room,visual).variant;
+            Assert.AreEqual("暖",Resolve(key,"indicator"));
+            Assert.AreEqual("暖",Resolve(key,"signal","other"));
+            Assert.AreEqual("冷",Resolve(key,"signal"));
+            EmberAppearance.Confirm(Review("","signal"));
+            EmberAppearance.Confirm(Review("冷"));
+            Assert.AreEqual("冷",Resolve(key,"indicator"));
+            EmberAppearance.Confirm(Review("暖",room:key));
+            Assert.AreEqual("暖",Resolve(key,"signal"));
+            Assert.AreEqual("冷",Resolve(_edit.Key,"signal"));
+            EmberAppearance.Confirm(EmberAppearance.Review(_edit,null,-1));
+            Assert.AreEqual("冷",Resolve(key,"signal"));
+            Assert.AreEqual(original,Codec.Hash(_edit.Snapshot()));
+            Assert.AreEqual(1,_edit.Cursor);
+        }
+
+        [Test]
+        public void PreviewOnlyAndUnsafeAssets()
+        {
+            Add(_edit,New());
+            _sample.previewOnly=true;
+            var preview=Review("冷","signal");
+            StringAssert.Contains("仅预览",preview.Block);
+            Assert.Catch(()=>EmberAppearance.Confirm(preview));
+            _sample.previewOnly=false;
+            _sample.unsafeArt=true;
+            var unsafePlan=Review("冷","signal");
+            StringAssert.Contains("collider",unsafePlan.Block);
+            Assert.Catch(()=>EmberAppearance.Confirm(unsafePlan));
+            Assert.Catch(()=>_edit.Preview(Replace(_edit,d=>d.Get("one").variant="冷")));
+            Assert.AreEqual(1,_edit.Cursor);
+            _sample.unsafeArt=false;
+            var stale=Review("冷","signal");
+            EmberLevelAdapters.Unregister(_sample);
+            Assert.Catch(()=>EmberAppearance.Confirm(stale));
+            Assert.IsFalse(File.Exists(_sample.Appearance("test").path));
+        }
+
+        [Test]
+        public void OffsetProtection()
+        {
+            Add(_edit,new Part {id="one",layerId="区域",kind="图形",size=Vector2.one,anchor=new Vector2(13,4),
+                visualKey="signal"});
+            Command Shift(float delta)
+            {
+                var cmd=Replace(_edit,d=>d.Get("one").visualOffset=Vector2.right*delta);
+                cmd.visualOnly=true;
+                return cmd;
+            }
+            _edit.Commit(_edit.Preview(Shift(.125f)));
+            var plan=_edit.Preview(Shift(0));
+            _sample.locks.cells=new[]{new Address("区域",new Vector2Int(14,4))};
+            Assert.Catch(()=>_edit.Commit(plan));
+            Assert.Catch(()=>_edit.Undo(_edit.Version));
+            Assert.Catch(()=>_edit.SaveCopy("other"));
+            Assert.AreEqual(2,_edit.Cursor);
+            _sample.locks.cells=new[]{new Address("区域",new Vector2Int(15,4))};
+            _edit.Commit(_edit.Preview(Shift(0)));
+            Assert.Zero(_edit.Snapshot().Get("one").visualOffset.x);
+            _sample.locks.cells=new[]{new Address("区域",new Vector2Int(14,4))};
+            Assert.Catch(()=>_edit.Undo(_edit.Version));
+            _sample.locks.cells=Array.Empty<Address>();
+            _edit.Undo(_edit.Version);
+            _sample.locks.cells=new[]{new Address("区域",new Vector2Int(14,4))};
+            Assert.Catch(()=>_edit.Redo(_edit.Version));
+        }
+
+        [Test]
+        public void NestedAudit()
+        {
+            var go=new GameObject("audit");
+            var clip=new AnimationClip();
+            try
+            {
+                var child=new GameObject("invisible");
+                child.transform.SetParent(go.transform);
+                child.SetActive(false);
+                child.AddComponent<BoxCollider2D>();
+                AnimationUtility.SetAnimationEvents(clip,new[]{new AnimationEvent {functionName="move"}});
+                var result=EmberAppearanceAudit.Inspect(new UnityEngine.Object[]{go,clip,null},
+                    item=>item==clip?new UnityEngine.Object[]{clip}:Array.Empty<UnityEngine.Object>());
+                Assert.IsTrue(result.Any(x=>x.Contains("invisible") && x.Contains("物理")));
+                Assert.IsTrue(result.Any(x=>x.Contains("move")));
+                Assert.IsTrue(result.Any(x=>x.Contains("缺失")));
+            }
+            finally { UnityEngine.Object.DestroyImmediate(go); UnityEngine.Object.DestroyImmediate(clip); }
+        }
+        #endregion
+    }
+}

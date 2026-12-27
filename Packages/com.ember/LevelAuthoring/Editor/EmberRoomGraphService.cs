@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Ember.Core.Editor;
@@ -8,7 +8,7 @@ using UnityEngine;
 namespace Ember.LevelAuthoring.Editor
 {
     [InitializeOnLoad]
-    public static class EmberRoomGraphService
+    public static partial class EmberRoomGraphService
     {
         #region 内部参数
         private sealed class Registration : IDisposable
@@ -18,6 +18,7 @@ namespace Ember.LevelAuthoring.Editor
             internal Func<bool> Enabled;
             public void Dispose() { if (Adapters.TryGetValue(Adapter.Id, out var current) && ReferenceEquals(current, this)) Adapters.Remove(Adapter.Id); }
         }
+        private static bool _writingCandidate;
         private static readonly Dictionary<string, Registration> Adapters = new(StringComparer.Ordinal);
         public const string MenuPath = "Ember/场景工具/房间地图组合";
         public static bool Available => EmberExtensionProject.IsEnabled(EmberExtensionProject.RoomGraph);
@@ -32,15 +33,18 @@ namespace Ember.LevelAuthoring.Editor
                 throw new InvalidOperationException("房间图适配器未登记、所属模板/模块关闭，或不支持此资产。");
             return entry.Adapter;
         }
-        private static void Mutate(string id, UnityEngine.Object graph, string expectedRevision, string title, Action<IEmberRoomGraphAdapter> action)
+        private static void Mutate(string id, UnityEngine.Object graph, string expectedRevision, string title, Action<IEmberRoomGraphAdapter> action, bool isolated = false)
         {
+            if (_writingCandidate) throw new InvalidOperationException("候选提交期间不能嵌套图写入");
             var adapter = Require(id, graph, true);
             if (expectedRevision != Revision(id, graph)) throw new InvalidOperationException("原图或房间数据已变化。请刷新后检查草稿，再重新应用。");
             var targets = adapter.Targets(graph).Append(graph).Distinct().ToArray();
             if (targets.Any(t => t == null || !AssetDatabase.GetAssetPath(t).StartsWith("Assets/", StringComparison.Ordinal)))
                 throw new InvalidOperationException("房间图写入仅允许项目 Assets 中的已保存资产；不得写 PackageCache。");
+            var clean = isolated ? targets.Where(t=>!EditorUtility.IsDirty(t)).ToArray() : Array.Empty<UnityEngine.Object>();
             Undo.IncrementCurrentGroup(); int group = Undo.GetCurrentGroup(); Undo.SetCurrentGroupName(title);
             Undo.RegisterCompleteObjectUndo(targets, title);
+            _writingCandidate = isolated;
             try
             {
                 action(adapter);
@@ -49,7 +53,13 @@ namespace Ember.LevelAuthoring.Editor
                 foreach (var target in targets) EditorUtility.SetDirty(target);
                 Undo.FlushUndoRecordObjects(); Undo.CollapseUndoOperations(group);
             }
-            catch { Undo.RevertAllDownToGroup(group); throw; }
+            catch
+            {
+                Undo.RevertAllDownToGroup(group);
+                foreach (var target in clean) EditorUtility.ClearDirty(target);
+                throw;
+            }
+            finally { _writingCandidate = false; if (isolated) Undo.IncrementCurrentGroup(); }
         }
         #endregion
         // --------------------------------------------------------
@@ -93,12 +103,30 @@ namespace Ember.LevelAuthoring.Editor
             => Mutate(id, graph, expectedRevision, "移除房间连线", a => a.RemoveConnection(graph, edge));
         public static EmberLevelDescriptor[] Trials(string id, UnityEngine.Object graph, string room)
             => Require(id, graph) is IEmberRoomGraphTrialAdapter trials && EmberExtensionProject.IsEnabled(EmberExtensionProject.LevelTrial) ? trials.Trials(graph, room).ToArray() : Array.Empty<EmberLevelDescriptor>();
+        public static EmberLevelDescriptor ResolveTrial(string id, UnityEngine.Object graph, string room, EmberLevelDescriptor level)
+        {
+            EmberExtensionProject.Require(EmberExtensionProject.LevelTrial);
+            if (string.IsNullOrWhiteSpace(room) || Read(id, graph).Nodes.Count(n => n.Id == room) != 1)
+                throw new InvalidOperationException("试玩房间缺失或重复。");
+            return UniqueTrial(Trials(id, graph, room), level);
+        }
+
+        private static EmberLevelDescriptor UniqueTrial(IEnumerable<EmberLevelDescriptor> trials, EmberLevelDescriptor level)
+        {
+            if (string.IsNullOrWhiteSpace(level?.id) || string.IsNullOrWhiteSpace(level.adapterId) ||
+                string.IsNullOrWhiteSpace(level.sceneGuid) || !level.configuration)
+                throw new InvalidOperationException("所选试玩身份不完整。");
+            var matches = trials.Where(t => t != null && t.id == level.id && t.adapterId == level.adapterId).Take(2).ToArray();
+            if (matches.Length != 1 || matches[0].configuration != level.configuration || matches[0].sceneGuid != level.sceneGuid)
+                throw new InvalidOperationException("所选试玩未唯一登记或配置、场景已变化。");
+            return matches[0];
+        }
+
         public static void StartTrial(string id, UnityEngine.Object graph, string room, EmberLevelDescriptor level)
         {
             EmberExtensionProject.Require(EmberExtensionProject.LevelTrial, true);
             var adapter = Require(id, graph, true) as IEmberRoomGraphTrialAdapter ?? throw new InvalidOperationException("适配器未提供正式试玩接线。");
-            if (!Read(id, graph).Nodes.Any(n => n.Id == room) || !adapter.Trials(graph, room).Any(t => t.id == level?.id && t.configuration == level.configuration && t.adapterId == level.adapterId))
-                throw new InvalidOperationException("所选试玩未登记到此房间。");
+            level = ResolveTrial(id, graph, room, level);
             var request = adapter.CreateTrial(graph, room, level) ?? throw new InvalidOperationException("缺少试玩初态。");
             EmberLevelTrialSession.Start(level, request.mode, request.position, request.checkpointId);
         }

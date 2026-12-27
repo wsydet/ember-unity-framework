@@ -159,16 +159,18 @@ namespace Ember.Core.Editor
                 proof = _nativeProof;
                 _nativeProof = null;
             }
+            EmberSceneModeService.Result mode = null;
             if (Guarded)
             {
                 if (proof == null) throw new InvalidOperationException("请先从项目校验取得一次性启动证明。");
                 proof.Consume(()=>Key(scenes,native));
                 if (native && development.HasValue && development.Value != EditorUserBuildSettings.development)
                     throw new InvalidOperationException("开发选项已变化");
-                EmberSceneModeService.Validate(EmberSceneModeService.Read(null,null,true), scenes,development);
+                mode = EmberSceneModeService.Read(null,null,true);
+                EmberSceneModeService.Validate(mode, scenes,development);
             }
             var path = ResolveBootstrap();
-            CheckList(path, scenes, Guarded);
+            CheckList(path, scenes, Guarded, mode);
             if (!Guarded) return;
             if (target != EditorUserBuildSettings.activeBuildTarget || (SceneManager.GetSceneByPath(path).isLoaded && SceneManager.GetSceneByPath(path).isDirty))
                 throw new InvalidOperationException("构建平台不符或启动场景尚未保存，请重新校验。");
@@ -234,12 +236,21 @@ namespace Ember.Core.Editor
                 return launcher;
         }
 
-        private static void CheckList(string path, string[] paths, bool strict)
+        internal static void CheckList(string path, string[] paths, bool strict, EmberSceneModeService.Result mode = null)
         {
             if (paths == null || paths.Length == 0 || paths[0] != path)
                 throw new InvalidOperationException("首个启用场景必须为 " + path);
+            bool ProvenAuxiliary(string scene)
+            {
+                if (mode?.State != SceneModeState.Ready || mode.Preview || mode.Snapshot == null) return false;
+                return mode.Proof.Config.Extras.Any(extra =>
+                    mode.Snapshot.TryResolveExtraIdentity(extra.Id, EmberExtraUsage.Auxiliary, out var identity) &&
+                    identity.Matches(scene, AssetDatabase.AssetPathToGUID(scene)));
+            }
             if (strict && (paths.Any(p => string.IsNullOrEmpty(p) || !AssetDatabase.LoadAssetAtPath<SceneAsset>(p)) ||
-                paths.GroupBy(p => Path.GetFileNameWithoutExtension(p), StringComparer.OrdinalIgnoreCase).Any(g => g.Count() > 1)
+                paths.Distinct(StringComparer.OrdinalIgnoreCase).Count() != paths.Length ||
+                paths.GroupBy(p => Path.GetFileNameWithoutExtension(p), StringComparer.OrdinalIgnoreCase)
+                    .Any(g => g.Count() > 1 && !g.All(ProvenAuxiliary))
                 || (path != DefaultPath && paths.Contains(DefaultPath)) ||
                 paths.Skip(1).Any(p => Store.retired.Contains(AssetDatabase.AssetPathToGUID(p)))))
                 throw new InvalidOperationException("存在失效、同名或多个启用的启动场景。");
@@ -248,8 +259,9 @@ namespace Ember.Core.Editor
         public static void ValidateActualScenes(string[] paths)
         {
             var path = ResolveBootstrap();
-            EmberSceneModeService.Validate(EmberSceneModeService.Resolve(), paths);
-            CheckList(path, paths, RequiresBootstrap);
+            var mode = EmberSceneModeService.Resolve();
+            EmberSceneModeService.Validate(mode, paths);
+            CheckList(path, paths, RequiresBootstrap || mode.State == SceneModeState.Ready, mode);
             CheckContent(path);
         }
 

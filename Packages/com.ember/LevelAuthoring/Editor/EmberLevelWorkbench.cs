@@ -10,7 +10,7 @@ using UnityEngine.Tilemaps;
 namespace Ember.LevelAuthoring.Editor
 {
     /// <summary>以 Scene 视图为画布。窗口不拥有运行会话，关闭后仍可重新连接。</summary>
-    public sealed class EmberLevelWorkbench : EditorWindow
+    public sealed partial class EmberLevelWorkbench : EditorWindow
     {
         #region 内部参数
         private EmberLevelDescriptor[] _levels = Array.Empty<EmberLevelDescriptor>();
@@ -47,12 +47,14 @@ namespace Ember.LevelAuthoring.Editor
         private void OnEnable() { if (string.IsNullOrEmpty(_templateScope)) _templateScope = EmberFsmBlueprintAccess.CurrentTemplateId ?? "";
             if (string.IsNullOrEmpty(_extensionScope)) _extensionScope = EmberExtensionProject.CaptureScope(EmberExtensionProject.LevelAuthoring);
             titleContent = new GUIContent("2D 关卡工作台"); SceneView.duringSceneGui += SceneGUI; Reload(); }
-        private void OnDisable() { CancelStroke(); SceneView.duringSceneGui -= SceneGUI; if (_inspector != null) DestroyImmediate(_inspector); }
+        private void OnDisable() { Leave(); CancelStroke(); SceneView.duringSceneGui -= SceneGUI; if (_inspector != null) DestroyImmediate(_inspector); }
         private void OnSelectionChange() { if (_inspector != null) DestroyImmediate(_inspector); _inspector = null; _objectError = ""; Repaint(); }
         private void OnGUI()
         {
             if (!HasAccess)
-            { CancelStroke(); EditorGUILayout.HelpBox("关卡制作扩展已关闭，或活动模板已变化。资产与草稿保留。", MessageType.Info); if (EmberLevelTrialSession.Active && GUILayout.Button("停止试玩并恢复现场")) EmberLevelTrialSession.Stop(); return; }
+            { Leave(); CancelStroke(); EditorGUILayout.HelpBox("关卡制作扩展已关闭，或活动模板已变化。资产与草稿保留。", MessageType.Info); if (EmberLevelTrialSession.Active && GUILayout.Button("停止试玩并恢复现场")) EmberLevelTrialSession.Stop(); return; }
+            if (Editing) { RoomGUI(); return; }
+            Entry();
             if (!EmberLevelAdapters.All.Any(a => string.IsNullOrEmpty(a.UnavailableReason)))
             { EditorGUILayout.HelpBox("缺少当前模板和模块允许的关卡适配器。请登记项目接线。", MessageType.Warning); return; }
             using (new EditorGUILayout.HorizontalScope(EditorStyles.toolbar))
@@ -256,7 +258,7 @@ namespace Ember.LevelAuthoring.Editor
         }
         private void SceneGUI(SceneView view)
         {
-            if (!HasAccess) { CancelStroke(); return; }
+            if (!HasAccess || Editing) { CancelStroke(); return; }
             if (Selection.activeGameObject != null)
             {
                 var selected = Selection.activeGameObject;
@@ -319,13 +321,7 @@ namespace Ember.LevelAuthoring.Editor
         #endregion
         // --------------------------------------------------------
         #region 外部方法
-        public static void Open()
-        {
-            EmberExtensionProject.Require(EmberExtensionProject.LevelAuthoring);
-            string scope = EmberFsmBlueprintAccess.CurrentTemplateId ?? "";
-            var window = Resources.FindObjectsOfTypeAll<EmberLevelWorkbench>().FirstOrDefault(w => w._templateScope == scope && w.HasAccess) ?? CreateInstance<EmberLevelWorkbench>();
-            window._templateScope = scope; window.Show();
-        }
+        public static void Open() => FindWindow();
         #endregion
     }
 }

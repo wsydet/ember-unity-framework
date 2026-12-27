@@ -2507,7 +2507,7 @@ namespace Ember.UI.Tests
             Assert.IsFalse(EmberSceneModeService.RestoreOrigins(origins)[1].enabled);
         }
 
-        private static EmberSceneProof Proof(EmberSceneModeConfig config, string lobby)
+        internal static EmberSceneProof Proof(EmberSceneModeConfig config, string lobby)
         {
             string Id() => System.Guid.NewGuid().ToString("N");
             config.ProjectId = "fixture";

@@ -1,0 +1,659 @@
+﻿using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEngine;
+
+namespace Ember.LevelAuthoring.Editor.Editing
+{
+    /// <summary>工作台与制作 Game 共享。所有输入在预览时冻结，拒绝操作抛出可供界面展示的异常。</summary>
+    public sealed class EmberLevelEditSession : IDisposable
+    {
+        #region 内部参数
+        private enum ActionKind { Edit, Import, Apply, History, Copy, Discard }
+        private sealed class Pending
+        {
+            internal ActionKind kind;
+            internal Command command;
+            internal string digest, slot;
+            internal byte[] exchange;
+            internal ImportMode mode;
+            internal int direction;
+            internal Draft next;
+            internal Impact impact;
+            internal SourceSnapshot source;
+            internal IApplyBatch batch;
+            internal List<ApplyTransaction.Item> items = new();
+        }
+
+        private static readonly Dictionary<string,EmberLevelEditSession> Sessions = new();
+        private static bool _busy;
+        private readonly IEmberLevelEditProvider _provider;
+        private readonly RoomKey _key;
+        private readonly string _path;
+        private readonly Dictionary<Plan,Pending> _pending = new();
+        private object _ticketOwner = new();
+        private Draft _draft;
+        private Scope _scope = new();
+        private string _stamp;
+        private string _publishedFileId;
+        private bool _disposed;
+
+        // 只在同步 Game 主机调用栈内传递。跨帧回调、其他窗口和普通 Play 无法自行建立。
+        [ThreadStatic] private static EmberLevelEditSession _host;
+        internal static bool Playing => UnityEditor.EditorApplication.isPlaying ||
+            UnityEditor.EditorApplication.isPlayingOrWillChangePlaymode || EmberLevelTrialSession.Active;
+        internal bool HasHost => !Playing || ReferenceEquals(_host,this);
+        internal readonly struct HostScope : IDisposable
+        {
+            private readonly EmberLevelEditSession _previous;
+            internal HostScope(EmberLevelEditSession edit) { _previous=_host; _host=edit; }
+            public void Dispose() => _host=_previous;
+        }
+
+        internal void RequireHost()
+        {
+            if (!HasHost) throw new InvalidOperationException("仅当前制作 Game 可访问此草稿");
+        }
+        private ITrialReplica _replica;
+        private Func<bool> _lease;
+        public event Action<Impact> Changed;
+        public long Version => _draft.version;
+        public int Cursor => _draft.cursor;
+        public int HistoryCount => _draft.history.Length;
+        public RoomKey Key => Codec.Copy(_key);
+        public string Slot => _draft.slot;
+        public Scope CurrentScope { get { RequireHost(); return Codec.Copy(_scope); } }
+        #endregion
+        // --------------------------------------------------------
+        #region 内部方法
+        internal static T Serial<T>(Func<T> work)
+        {
+            if (_busy) throw new InvalidOperationException("关卡编辑回调不可重入");
+            _busy = true;
+            try { return work(); }
+            finally { _busy = false; }
+        }
+
+        private static IEmberLevelEditProvider Resolve(RoomKey key)
+        {
+            if (typeof(RoomKey).GetFields().Any(f => string.IsNullOrWhiteSpace((string)f.GetValue(key))))
+                throw new InvalidDataException("房间身份不完整");
+            string content = key.contentGuidOrPath;
+            if (!Guid.TryParseExact(content,"N",out _))
+            {
+                ApplyTransaction.CheckPath(content);
+                if (!content.StartsWith("Assets/",StringComparison.Ordinal) || content.Contains('\\'))
+                    throw new InvalidDataException("需要完整内容路径或 GUID");
+            }
+            return EmberLevelAdapters.Get(key.adapterId) as IEmberLevelEditProvider
+                ?? throw new InvalidOperationException("当前适配器不支持编辑或已停用 " + key.adapterId);
+        }
+
+        private SourceSnapshot Read(RoomKey key)
+        {
+            if (_disposed || Resolve(key) != _provider) throw new InvalidOperationException("会话或适配器已失效");
+            var source = Codec.Copy(_provider.Read(Codec.Copy(key)));
+            if (source == null || !Codec.Equal(source.key,key) || string.IsNullOrWhiteSpace(source.fingerprint)
+                || string.IsNullOrWhiteSpace(source.lineage) || string.IsNullOrWhiteSpace(source.dependencies)
+                || string.IsNullOrWhiteSpace(source.geometryVersion)) throw new InvalidDataException("来源身份或依赖不符");
+            Changes.Validate(source.document);
+            foreach (var file in source.files)
+                if (ApplyTransaction.Stamp(file.path) != file.rawHash || string.IsNullOrEmpty(file.memoryHash))
+                    throw new IOException("文件或内存摘要失效 " + file.path);
+            return source;
+        }
+
+        private EmberLevelEditSession(RoomKey key, string slot, string path)
+        {
+            _key = Codec.Copy(key);
+            _provider = Resolve(_key);
+            _path = path;
+            var live = Read(_key);
+            var raw = ApplyTransaction.Read(path);
+            _stamp = Codec.HashBytes(raw);
+            _draft = raw == null ? Draft.Start(live,slot) : Codec.Unpack<Draft>(raw);
+            _draft.Validate(_key);
+            if (Slot != slot) throw new InvalidDataException("槽身份不同");
+            Compatible(_draft,live);
+        }
+
+        private static void Compatible(Draft draft, SourceSnapshot source)
+        {
+            if (draft.lineage != source.lineage || draft.dependencies != source.dependencies ||
+                draft.geometryVersion != source.geometryVersion) throw new InvalidDataException("共同祖先或依赖版本不同，保留原件");
+        }
+
+        private void Gate(bool formal)
+        {
+            RequireHost();
+            ApplyTransaction.Ready();
+            if (_disposed || Resolve(_key) != _provider) throw new InvalidOperationException("会话或适配器已失效");
+            if (Playing)
+            {
+                if (formal || _replica == null || _lease?.Invoke() != true) throw new InvalidOperationException("没有有效制作授权");
+            }
+            else EmberLevelAccess.RequireWrite();
+            if (_stamp != ApplyTransaction.Stamp(_path)) throw new IOException("本地草稿原文已变化，请重开");
+        }
+
+        private static void RequireFree(RoomKey key, string slot)
+        {
+            string path = EmberLevelDraftStore.DraftPath(key,slot);
+            ApplyTransaction.CheckPath(path);
+            string directory = Path.GetDirectoryName(path);
+            if (string.IsNullOrWhiteSpace(slot) || File.Exists(directory)
+                || Directory.Exists(directory) && Directory.EnumerateFileSystemEntries(directory).Any())
+                throw new IOException("目标槽已有草稿、备份或临时件");
+        }
+
+        internal EmberObjectContext FragmentContext(bool save=true)
+        {
+            Gate(save);
+            var context=new EmberObjectContext(_provider,_key,Slot);
+            if (context.Fragments==null) throw new InvalidOperationException("未登记蓝图能力");
+            return context;
+        }
+
+        internal IEmberAppearanceSource AppearanceSource()
+        {
+            Gate(true);
+            return _provider as IEmberAppearanceSource ?? throw new InvalidOperationException("未提供表现映射");
+        }
+
+        internal Dictionary<string,Document> AppearanceDocuments(RoomKey room,RoomKey[] rooms,out Scope scope,out string stamp)
+        {
+            var source=Read(room);
+            if (source.references.Any(k=>!rooms.Any(r=>Codec.Equal(k,r)))) throw new IOException("缺少关联放置 "+room.roomId);
+            if (source.files.Any(x=>x.dirty)) throw new IOException("来源未保存 "+room.roomId);
+            string path=EmberLevelDraftStore.DraftPath(room,Slot);
+            var raw=ApplyTransaction.Read(path);
+            var draft=raw==null?Draft.Start(source,Slot):Codec.Unpack<Draft>(raw);
+            draft.Validate(room);
+            Compatible(draft,source);
+            if (draft.slot!=Slot) throw new InvalidDataException("槽身份不符");
+            scope=new Scope();
+            if (Sessions.TryGetValue(path,out var open))
+            {
+                open.Gate(true);
+                scope=open.CurrentScope;
+                draft=open._draft;
+            }
+            stamp=Codec.Hash(source)+Codec.HashBytes(raw)+Codec.Hash(draft);
+            return new Dictionary<string,Document> {["来源"]=source.document,["已应用"]=draft.applied,["工作稿"]=draft.current};
+        }
+
+        private Document Edit(Command command)
+        {
+            if (command.expectedVersion != Version) throw new InvalidOperationException("过期版本 " + Version);
+            if (!(command.snap >= 0 && command.snap <= 1000000)) throw new InvalidDataException("吸附步长无效");
+            var candidate = command.kind == "replace" ? command.candidate?.Copy() : _draft.current.Copy();
+            if (candidate == null) throw new InvalidDataException("缺少候选");
+            if (command.kind == "move") Selection.Move(candidate,command,_scope);
+            var rules = new EmberObjectContext(_provider,_key,Slot).Rules();
+            foreach (var rule in rules) rule.Expand(_draft.current.Copy(),Codec.Copy(command),candidate);
+            foreach (var rule in rules) rule.Resolve(candidate);
+            if (rules.Any(r=>r is EmberFragmentPlacement))
+                EmberFragmentPlacement.CheckCommand(_draft.current,candidate,command);
+            return candidate.Copy();
+        }
+
+        private void PrepareTargets(Pending p, Document after)
+        {
+            p.batch = _provider.Prepare(Codec.Copy(p.source),after.Copy(),Codec.Copy(p.impact))
+                ?? throw new InvalidOperationException("适配器不支持可恢复应用");
+            var targets = p.batch.Targets;
+            if (targets.Count(t => Codec.Equal(t.key,_key)) != 1 ||
+                targets.GroupBy(t => Codec.Hash(t.key)).Any(g => g.Count() != 1)) throw new InvalidDataException("应用目标重复或缺失");
+            var stamps = new List<string>();
+            foreach (var target in targets)
+            {
+                var source = Read(target.key);
+                if (Codec.Equal(target.key,_key) && (!Codec.Equal(after,target.after) || !Codec.Equal(source,p.source)))
+                    throw new InvalidOperationException("提供者目标已变化");
+                if (target.paths.Length == 0 || source.files.Any(f => f.dirty)) throw new IOException("空目标或内存未保存 " + target.key.roomId);
+                if (!(_provider is IEmberLevelRecovery recovery) || target.paths.Any(path => !recovery.Owns(Codec.Copy(target.key),path)))
+                    throw new IOException("缺少受影响文件的恢复登记 " + target.key.roomId);
+                var impact = Changes.Inspect(_provider,target.key,_scope,source.document,source.document,target.after,true,slot:Slot);
+                stamps.Add(Codec.Hash(source) + Codec.Hash(target.after) + Codec.Hash(impact) + new EmberObjectContext(_provider,target.key,Slot).Stamp);
+                foreach (string path in target.paths.OrderBy(x => x,StringComparer.Ordinal))
+                {
+                    var file = source.files.Single(f => f.path == path);
+                    var item = ApplyTransaction.Stage(target.key,path,file.rawHash,p.batch.Stage(path));
+                    p.items.Add(item);
+                    stamps.Add(item.after);
+                }
+            }
+            p.impact.files = p.items.Select(i => i.path).ToArray();
+            p.impact.affectedRooms = targets.Select(t => Codec.Copy(t.key)).ToArray();
+            p.digest = string.Concat(stamps);
+        }
+
+        private Pending Build(Pending input)
+        {
+            RequireHost();
+            var p = new Pending {kind=input.kind,command=input.command,exchange=input.exchange,
+                mode=input.mode,direction=input.direction,slot=input.slot};
+            bool apply = p.kind == ActionKind.Apply;
+            Gate(p.kind != ActionKind.Edit && p.kind != ActionKind.History);
+            p.source = Read(_key);
+            Compatible(_draft,p.source);
+            var live = p.source.document;
+            var before = _draft.current;
+            var next = p.next = Codec.Copy(_draft);
+            Document after;
+            bool record = false;
+            switch (p.kind)
+            {
+                case ActionKind.Edit:
+                    after = Edit(p.command);
+                    record = true;
+                    break;
+                case ActionKind.History:
+                    int index = p.direction < 0 ? Cursor - 1 : Cursor;
+                    if (index < 0 || index >= HistoryCount) throw new InvalidOperationException("无可用历史");
+                    var step = next.history[index];
+                    after = Codec.Parse<Document>(p.direction < 0 ? step.before : step.after);
+                    next.cursor += p.direction;
+                    next.version = checked(Version + 1);
+                    break;
+                case ActionKind.Copy:
+                    RequireFree(_key,p.slot);
+                    if (Sessions.ContainsKey(EmberLevelDraftStore.DraftPath(_key,p.slot))) throw new IOException("槽已打开");
+                    before = live;
+                    next.slot = p.slot;
+                    after = Merge.Three(_draft.applied,_draft.current,live);
+                    next.Rebase(_draft.applied,live);
+                    next.applied = live;
+                    break;
+                case ActionKind.Discard:
+                    after = live;
+                    next = p.next = Draft.Start(p.source,Slot);
+                    next.version = checked(Version + 1);
+                    break;
+                case ActionKind.Import:
+                    var incoming = Codec.Unpack<Draft>(p.exchange);
+                    incoming.Validate(_key);
+                    Compatible(incoming,p.source);
+                    if (p.mode == ImportMode.NewSlot)
+                    {
+                        RequireFree(_key,Slot);
+                        incoming.Rebase(incoming.ancestor,live);
+                        next = p.next = incoming;
+                        next.version = checked(Version + 1);
+                        next.slot = Slot;
+                        next.applied = before = live;
+                        after = next.current;
+                        foreach (var s in next.history)
+                            Changes.Inspect(_provider,_key,_scope,live,Codec.Parse<Document>(s.before),Codec.Parse<Document>(s.after),false,slot:Slot);
+                    }
+                    else
+                    {
+                        after = Merge.Three(incoming.ancestor,incoming.current,before);
+                        record = true;
+                    }
+                    next.imports = next.imports.Append(Convert.ToBase64String(p.exchange)).ToArray();
+                    break;
+                default:
+                    before = live;
+                    next.Rebase(_draft.applied,live);
+                    after = next.current;
+                    next.applied = after;
+                    next.version = checked(Version + 1);
+                    break;
+            }
+            if (!apply && p.kind != ActionKind.Discard)
+            {
+                // 提前定位现场同字段外改或删除，保留双方值。
+                Merge.Three(_draft.applied,after,live);
+            }
+            p.impact = Changes.Inspect(_provider,_key,_scope,live,before,after,apply,p.command?.visualOnly == true,Slot);
+            if (p.command?.kind==EmberTerrainProjection.COMMAND)
+            {
+                var terrain=new EmberObjectContext(_provider,_key,Slot).Terrain;
+                if (terrain==null || Playing && !terrain.Policy.Making) throw new InvalidOperationException("地形工具不可用");
+                terrain.Verify(before,after,p.command,p.impact);
+            }
+            if (p.kind == ActionKind.Copy || p.kind == ActionKind.Import && p.mode == ImportMode.NewSlot)
+            {
+                // 另存既要核对旧新差异，也要保护新槽内每一个实际落位。
+                var empty = after.Copy();
+                empty.parts = Array.Empty<Part>();
+                empty.groups = Array.Empty<Group>();
+                var placed = Changes.Inspect(_provider,_key,_scope,live,empty,after,false,slot:next.slot);
+                if (p.kind==ActionKind.Copy)
+                    Changes.Inspect(_provider,_key,_scope,live,empty,_draft.current,false,slot:Slot);
+                p.impact.writes = p.impact.writes.Union(placed.writes).ToArray();
+            }
+            bool noChange = Codec.Equal(before,after);
+            if (apply && noChange)
+            {
+                if (Codec.Equal(next.applied,_draft.applied) && Codec.Equal(next.current,_draft.current))
+                    next.version = Version;
+                else if (p.source.files.Any(f => f.dirty)) throw new IOException("不能采用未保存的内存基准");
+            }
+            if (apply && !noChange) PrepareTargets(p,after);
+            if (record && !noChange) next.Record(p.command.operationId,Codec.Hash(p.command),after,p.impact);
+            next.current = after;
+            next.Validate(_key);
+            p.digest = Codec.Hash(p.digest + Codec.Hash(p.source) + Codec.Hash(next) + Codec.Hash(p.impact)
+                + Codec.Hash(_scope) + Version + new EmberObjectContext(_provider,_key,Slot).Stamp
+                + new EmberObjectContext(_provider,_key,next.slot).Stamp);
+            return p;
+        }
+
+        private Plan Issue(Pending request)
+        {
+            var built = Build(request);
+            var plan = new Plan {Digest=built.digest,Version=Version,After=built.next.current.Copy(),
+                Impact=Codec.Copy(built.impact), NoChange=built.kind == ActionKind.Apply
+                    ? built.next.version == Version : Codec.Equal(built.next.current,_draft.current),
+                LocalSyncOnly=built.kind == ActionKind.Apply && built.batch == null && built.next.version != Version};
+            plan.EditTicket = built.kind == ActionKind.Edit;
+            plan.Owner = _ticketOwner;
+            _pending.Add(plan,built);
+            return plan;
+        }
+
+        private Receipt Finish(Plan plan, string digest, bool edit)
+        {
+            if (plan == null || digest != plan.Digest) throw new InvalidOperationException("确认摘要不符");
+            Gate(!edit && (!_pending.TryGetValue(plan,out var ticket) || ticket.kind != ActionKind.History));
+            if (plan.Owner != _ticketOwner || edit != plan.EditTicket) throw new InvalidOperationException("票据类型或会话错误");
+            if (plan.Completed != null)
+                return new Receipt {Version=plan.Completed.Version,Cursor=plan.Completed.Cursor,Duplicate=true};
+            if (!_pending.TryGetValue(plan,out var original) || edit != (original.kind == ActionKind.Edit))
+                throw new InvalidOperationException("无效、已取消或类型错误的票据");
+            if (original.command != null)
+            {
+                var prior = _draft.receipts.FirstOrDefault(r => r.id == original.command.operationId);
+                if (prior != null)
+                {
+                    if (prior.digest != Codec.Hash(original.command)) throw new InvalidOperationException("操作 ID 冲突");
+                    return new Receipt {Version=prior.version,Cursor=prior.cursor,Duplicate=true};
+                }
+            }
+            if (plan.Version != Version) throw new InvalidOperationException("过期预览 " + Version);
+            var p = Build(original);
+            if (p.digest != digest) throw new InvalidOperationException("来源、目标或影响已变化，请重新预览");
+            bool copy = p.kind == ActionKind.Copy;
+            if (plan.NoChange && (edit || p.kind == ActionKind.Apply || p.kind == ActionKind.Import && p.mode == ImportMode.Merge))
+                return new Receipt {Version=Version,Cursor=Cursor};
+            var bytes = Codec.Pack(p.next);
+            string path = copy ? EmberLevelDraftStore.DraftPath(_key,p.slot) : _path;
+            if (p.kind == ActionKind.Discard && _stamp != "absent")
+            {
+                string backup = Path.Combine(Path.GetDirectoryName(_path),"discard-" + Guid.NewGuid().ToString("N") + ".json");
+                p.items.Add(ApplyTransaction.Stage(_key,backup,"absent",ApplyTransaction.Read(_path),true));
+            }
+            p.items.Add(ApplyTransaction.Stage(_key,path,copy ? "absent" : _stamp,bytes,true));
+            var replica = UnityEditor.EditorApplication.isPlaying ? _replica : null;
+            Gate(!edit && p.kind != ActionKind.History);
+            if (!Codec.Equal(Read(_key),p.source)) throw new IOException("现场已变化");
+            try
+            {
+                replica?.Stage(p.next.current.Copy(),Codec.Copy(p.impact));
+                ApplyTransaction.Write(_key,p.next.slot,p.items,() =>
+                {
+                    p.batch?.Verify();
+                    if (p.batch != null)
+                        foreach (var target in p.batch.Targets)
+                            if (!Codec.Equal(Read(target.key).document,target.after)) throw new IOException("应用后复核失败 " + target.key.roomId);
+                    replica?.Publish();
+                },() => p.batch?.Restore());
+            }
+            catch
+            {
+                try { replica?.Rollback(); }
+                catch { _replica = null; _lease = null; throw; }
+                throw;
+            }
+            if (!copy)
+            {
+                _stamp = Codec.HashBytes(bytes);
+                _publishedFileId=p.items.Last().candidateId;
+                _draft = p.next;
+            }
+            if (replica is IEmberMakingCommit making) making.Committed();
+            var result = new Receipt {Version=Version,Cursor=Cursor};
+            plan.Completed = result;
+            _pending.Remove(plan);
+            if (!copy)
+            {
+                try { Changed?.Invoke(Codec.Copy(p.impact)); }
+                catch { result.RefreshPending = true; }
+            }
+            return result;
+        }
+
+        private Receipt History(long version, int direction) => Serial(() =>
+        {
+            if (version != Version) throw new InvalidOperationException("过期历史");
+            var plan = Issue(new Pending {kind=ActionKind.History,direction=direction});
+            return Finish(plan,plan.Digest,false);
+        });
+        #endregion
+        // --------------------------------------------------------
+        #region 外部方法
+        public static EmberLevelEditSession Open(RoomKey key, string localSlotId) => Serial(() =>
+        {
+            if (Playing) throw new InvalidOperationException("运行或切换期间不能打开草稿");
+            ApplyTransaction.Ready();
+            if (string.IsNullOrWhiteSpace(localSlotId)) throw new ArgumentException("缺少槽 ID");
+            string path = EmberLevelDraftStore.DraftPath(key,localSlotId);
+            if (Sessions.TryGetValue(path,out var value))
+            {
+                value.Read(key);
+                return value;
+            }
+            value = new EmberLevelEditSession(key,localSlotId,path);
+            Sessions.Add(path,value);
+            return value;
+        });
+
+        public static void Recover(RoomKey key) => Serial(() =>
+        {
+            if (Playing) throw new InvalidOperationException("运行期间不能恢复草稿");
+            EmberLevelAccess.RequireWrite();
+            ApplyTransaction.Recover(key,Resolve(key));
+            return true;
+        });
+
+        internal object Generation { get; private set; } = new();
+
+        internal byte[] CheckSaved()
+        {
+            Gate(false);
+            return Codec.Pack(_draft);
+        }
+
+        internal static EmberLevelEditSession Resume(RoomKey key,string slot,EmberMakingSession owner)
+        {
+            if (!owner.Owns(EmberLevelTrialSession.Request)) throw new InvalidOperationException("无恢复权限");
+            ApplyTransaction.Ready();
+            string path=EmberLevelDraftStore.DraftPath(key,slot);
+            var edit=new EmberLevelEditSession(key,slot,path);
+            Sessions.Add(path,edit);
+            return edit;
+        }
+
+        internal Document ResumeDocument() { RequireHost(); return _draft.current.Copy(); }
+
+        internal string MakingSource()
+        {
+            var source=Read(_key);
+            Compatible(_draft,source);
+            if (source.files.Any(f=>f.dirty) || !Codec.Equal(_draft.applied,source.document))
+                throw new InvalidOperationException("来源存在未保存或未合并的变化，请先审阅差异");
+            return Codec.Hash(source)+new EmberObjectContext(_provider,_key,Slot).Stamp;
+        }
+
+        internal sealed class Checkpoint
+        {
+            internal byte[] raw;
+            internal Draft draft;
+        }
+
+        internal Checkpoint CaptureMaking()
+        {
+            var raw=ApplyTransaction.Read(_path);
+            if (Codec.HashBytes(raw)!=_stamp) throw new IOException("草稿原文已变化");
+            return new Checkpoint {raw=raw,draft=_draft};
+        }
+
+        internal void RestoreMaking(Checkpoint saved)
+        {
+            Serial(() =>
+            {
+                if (saved==null || saved.draft.slot!=Slot) throw new InvalidOperationException("缺少本槽恢复前像");
+                try { ApplyTransaction.RestoreMaking(_key,Slot,_path,_stamp,saved.raw,Codec.Pack(_draft),_publishedFileId); }
+                finally
+                {
+                    // 外部原文失配时，旧内存与摘要仍配套，后续写入会被 Gate 拒绝。
+                    _draft=saved.draft;
+                    _stamp=Codec.HashBytes(saved.raw);
+                    _publishedFileId=null;
+                    _pending.Clear();
+                }
+                return true;
+            });
+        }
+
+        internal string MakingStamp()
+        {
+            if (_disposed || ApplyTransaction.Stamp(_path)!=_stamp)
+                throw new InvalidOperationException("草稿已关闭或原文已变化");
+            return _stamp+"|"+Version+"|"+Cursor;
+        }
+
+        internal void AttachTrial(Func<bool> validateLease, ITrialReplica replica)
+        {
+            if (_busy) throw new InvalidOperationException();
+            Generation = new object();
+            _ticketOwner = new object();
+            _lease = validateLease;
+            _replica = replica;
+            _pending.Clear();
+        }
+
+        private void RequireReadable()
+        {
+            RequireHost();
+            if (_disposed || Resolve(_key) != _provider || Playing &&
+                (_replica == null || _lease?.Invoke() != true)) throw new InvalidOperationException("编辑会话不可用");
+        }
+
+        public Document Snapshot() { RequireReadable(); return _draft.current.Copy(); }
+        public Document AppliedSnapshot() { RequireReadable(); return _draft.applied.Copy(); }
+        public void SetScope(Scope scope)
+        {
+            RequireHost();
+            if (_busy || _disposed) throw new InvalidOperationException();
+            _scope = Codec.Copy(scope);
+            if (_scope.mode == SelectionMode.Single) _scope.linked = false;
+            _pending.Clear();
+        }
+
+        public Hit[] Query(Rect local, ViewContext view) => Serial(() =>
+        {
+            if (_disposed || Resolve(_key) != _provider) throw new InvalidOperationException("会话失效");
+            var doc = Snapshot();
+            var live = Read(_key).document;
+            var context = new EmberObjectContext(_provider,_key,Slot);
+            var protection = context.Protection();
+            return context.Shapes(doc.Copy(),view).Where(s => Selection.Hits(s,local,view.tolerance))
+                .Select(s =>
+                {
+                    var owner = doc.Get(s.ownerId);
+                    var reason = Selection.Reason(live,owner,_scope,protection) ?? Selection.Reason(doc,owner,_scope,protection);
+                    if (reason == null)
+                        foreach (var cell in Selection.Footprint(s))
+                        {
+                            var address = new Address(owner.layerId,cell);
+                            if (!_scope.cells.Contains(address) && !protection.cells.Contains(address)) continue;
+                            reason = "锁格 " + address;
+                            break;
+                        }
+                    return new Hit {shape=s,reason=reason};
+                })
+                .OrderByDescending(h => doc.layers.Single(l => l.id == doc.Get(h.shape.ownerId).layerId).order)
+                .ThenByDescending(h => doc.Get(h.shape.ownerId).order)
+                .ThenBy(h => h.shape.ownerId,StringComparer.Ordinal).ThenBy(h => h.shape.id,StringComparer.Ordinal).ToArray();
+        });
+
+        public Plan Preview(Command command) => Serial(() =>
+        {
+            RequireHost();
+            if (command?.Origin != this || command.Generation!=Generation) throw new InvalidOperationException("命令来自其他房间、槽或已关闭的会话");
+            if (string.IsNullOrWhiteSpace(command.operationId)) throw new ArgumentException("缺少操作 ID");
+            var frozen = Codec.Copy(command);
+            var prior = _draft.receipts.FirstOrDefault(r => r.id == frozen.operationId);
+            if (prior != null)
+            {
+                Gate(false);
+                if (prior.digest != Codec.Hash(frozen)) throw new InvalidOperationException("操作 ID 冲突");
+                var duplicate = new Plan {Digest=prior.digest,Version=Version,After=Snapshot(),Impact=new Impact(),NoChange=true};
+                duplicate.EditTicket = true;
+                duplicate.Owner = _ticketOwner;
+                _pending.Add(duplicate,new Pending {command=frozen});
+                return duplicate;
+            }
+            return Issue(new Pending {kind=ActionKind.Edit,command=frozen});
+        });
+
+        public void Cancel(Plan plan = null)
+        {
+            RequireHost();
+            if (_busy) throw new InvalidOperationException();
+            if (plan == null) _pending.Clear(); else _pending.Remove(plan);
+        }
+
+        public Receipt Commit(Plan plan) => Serial(() => Finish(plan,plan.Digest,true));
+        public Receipt Undo(long version) => History(version,-1);
+        public Receipt Redo(long version) => History(version,1);
+        public Plan PreviewApply() => Serial(() => Issue(new Pending {kind=ActionKind.Apply}));
+        public Plan PreviewDiscard() => Serial(() => Issue(new Pending {kind=ActionKind.Discard}));
+        public Plan PreviewImport(byte[] bytes, ImportMode mode) => Serial(() =>
+            Issue(new Pending {kind=ActionKind.Import,mode=mode,exchange=bytes.ToArray(),
+                command=new Command(this) {operationId=Guid.NewGuid().ToString("N"),kind="import",payload=Codec.HashBytes(bytes)}}));
+        public Receipt Confirm(Plan plan, string digest) => Serial(() => Finish(plan,digest,false));
+        public Receipt SaveCopy(string slot) => Serial(() =>
+        {
+            var plan = Issue(new Pending {kind=ActionKind.Copy,slot=slot});
+            return Finish(plan,plan.Digest,false);
+        });
+
+        public byte[] Export(bool includeHistory = true) => Serial(() =>
+        {
+            Gate(true);
+            var draft = Codec.Copy(_draft);
+            if (!includeHistory)
+            {
+                draft.current = draft.applied;
+                draft.history = draft.receipts = Array.Empty<Step>();
+                draft.cursor = 0;
+                draft.imports = Array.Empty<string>();
+            }
+            return Codec.Pack(draft);
+        });
+
+        public void Dispose()
+        {
+            if (Playing) throw new InvalidOperationException("运行期间不能关闭工作台草稿");
+            Close();
+        }
+
+        internal void Close()
+        {
+            if (_busy) throw new InvalidOperationException();
+            if (_disposed) return;
+            _disposed = true;
+            _pending.Clear();
+            Sessions.Remove(_path);
+            Changed = null;
+            _replica = null;
+            _lease = null;
+        }
+        #endregion
+    }
+}

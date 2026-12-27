@@ -1,0 +1,445 @@
+﻿using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Ember.Core.Editor;
+using UnityEditor;
+using UnityEngine;
+
+namespace Ember.LevelAuthoring.Editor.Editing
+{
+    public sealed partial class EmberRoomCanvas
+    {
+        #region 内部参数
+        private readonly struct Edge
+        {
+            internal readonly Vector2 a,b;
+            internal Edge(Vector2 a,Vector2 b) { this.a=a; this.b=b; }
+            internal float X(float y) => Mathf.Lerp(a.x,b.x,(y-a.y)/(b.y-a.y));
+        }
+
+        private sealed class Surface
+        {
+            internal string owner,id;
+            internal int contour,index;
+            internal bool right;
+            internal Edge edge;
+            internal Vector2 Point => right?edge.b:edge.a;
+            internal bool Same(Surface s) => s!=null && owner==s.owner && id==s.id && contour==s.contour && index==s.index;
+        }
+
+        private sealed class Ink
+        {
+            internal Shape shape;
+            internal EmberCanvasStyle style;
+            internal bool dim,dynamic;
+        }
+
+        private Surface _first,_second;
+        private Scope _drawing;
+        private static readonly Color Mint=new(.54f,1,.66f);
+        private static readonly Color Lilac=new(.82f,.72f,1);
+        private static readonly Color Gold=new(1,.78f,.26f);
+        public string Measurement { get; private set; }
+        #endregion
+        // --------------------------------------------------------
+        #region 内部方法
+        private bool Guide(EmberGuides flag) => !HideGuides && (Guides&flag)!=0;
+        private static Rect Bounds(Vector2 a,Vector2 b) => new(Vector2.Min(a,b),Vector2.Max(a,b)-Vector2.Min(a,b));
+        private Rect Box(Rect r) => Bounds(ToScreen(r.min),ToScreen(r.max));
+        private static void Line(Vector2 a,Vector2 b,Color color,bool dotted=false,float width=1)
+        {
+            Handles.color=color;
+            if (dotted) Handles.DrawDottedLine(a,b,4);
+            else Handles.DrawAAPolyLine(width,a,b);
+        }
+
+        private static void Border(Rect r,Color color,bool dotted=false)
+        {
+            Vector2 lt=r.min,rb=r.max,rt=new(r.xMax,r.yMin),lb=new(r.xMin,r.yMax);
+            Line(lt,rt,color,dotted); Line(rt,rb,color,dotted); Line(rb,lb,color,dotted); Line(lb,lt,color,dotted);
+        }
+
+        private static void Tag(Vector2 pos,string title,Color color)
+        {
+            if (string.IsNullOrEmpty(title)) return;
+            var style=new GUIStyle(EditorStyles.miniBoldLabel){normal={textColor=color}};
+            var size=style.CalcSize(new GUIContent(title))+new Vector2(8,3);
+            var r=new Rect(pos,size);
+            EditorGUI.DrawRect(r,new Color(.04f,.08f,.07f,.88f));
+            GUI.Label(new Rect(pos+new Vector2(4,1),size),title,style);
+        }
+
+        private static void Arrow(Vector2 a,Vector2 direction,Color color)
+        {
+            if (direction==Vector2.zero) return;
+            Vector2 v=direction.normalized,b=a+v*24,side=Vector2.Perpendicular(v)*4;
+            Line(a,b,color,false,2);
+            Line(b,b-v*7+side,color); Line(b,b-v*7-side,color);
+        }
+
+        private Ink[] Inks(Document doc)
+        {
+            try { return ReadInks(doc); }
+            catch { FallbackArt(); throw; }
+        }
+
+        private void FallbackArt()
+        {
+            White=false;
+            _hold=false;
+            Display.SetWhite(false);
+        }
+
+        private bool Visible(Ink ink)
+        {
+            if (ink.style.role==EmberCanvasRole.Action && !Guide(EmberGuides.Actions) && !Overlay && !_hold)
+                return false;
+            return !White || !ink.shape.visual || EmberObjectContext.IsPlaceholder(ink.shape) ||
+                ink.style.role==EmberCanvasRole.Essential;
+        }
+
+        private Ink[] ReadInks(Document doc)
+        {
+            var list=new List<Ink>();
+            var dynamic=Display.Entries.ToDictionary(x=>x.Key,x=>x.Value);
+            var byId=doc.parts.ToDictionary(x=>x.id);
+            var layers=doc.layers.ToDictionary(x=>x.id);
+            var seen=new HashSet<(string,string)>();
+            var view=View;
+            void Add(Shape h,EmberCanvasStyle style)
+            {
+                if (h.marker && !EmberObjectContext.IsPlaceholder(h) || !seen.Add((h.ownerId,h.id))) return;
+                var layer=byId.TryGetValue(h.ownerId,out var p)?p.layerId:null;
+                var s=_drawing??Scope;
+                if (layer!=null && (string.IsNullOrEmpty(s.solo)?s.hidden.Contains(layer):s.solo!=layer)) return;
+                var ink=new Ink {shape=h,style=style,dynamic=dynamic.ContainsKey(h.ownerId),dim=string.IsNullOrEmpty(s.solo) && s.dimmed.Contains(layer)};
+                if (Visible(ink)) list.Add(ink);
+            }
+            var context=Objects;
+            foreach (var h in context.Shapes(doc.Copy(),view))
+                if (!dynamic.ContainsKey(h.ownerId)) Add(h,context.Style(doc.Get(h.ownerId),h) ??
+                    new EmberCanvasStyle {role=h.visual?EmberCanvasRole.Decoration:EmberCanvasRole.Solid});
+            foreach (var item in dynamic)
+            foreach (var h in item.Value.read())
+                if (h.ownerId==item.Key) Add(h,item.Value.style(h));
+            return list.OrderBy(i=>i.style.role==EmberCanvasRole.Essential)
+                .ThenBy(i=>byId.TryGetValue(i.shape.ownerId,out var p)?layers[p.layerId].order:int.MaxValue)
+                .ThenBy(i=>byId.TryGetValue(i.shape.ownerId,out var p)?(long)p.order+i.style.orderOffset:0).ToArray();
+        }
+
+        // 每条水平带对所有闭环同时按奇偶配对，孔与离岛共享同一规则，不描瓦片内边。
+        private void Fill(Shape h,Color color)
+        {
+            var edges=new List<Edge>();
+            foreach (var path in h.paths.Where(p=>!p.open))
+            {
+                var a=path.points.Last();
+                foreach (var b in path.points)
+                {
+                    if (a.y!=b.y) edges.Add(new Edge(a,b));
+                    a=b;
+                }
+            }
+            var levels=edges.SelectMany(e=>new[]{e.a.y,e.b.y}).Distinct().OrderBy(y=>y).ToArray();
+            Handles.color=color;
+            for (int i=1;i<levels.Length;i++)
+            {
+                float lo=levels[i-1],hi=levels[i],mid=(lo+hi)/2;
+                var band=edges.Where(e=>(e.a.y>mid)!=(e.b.y>mid)).OrderBy(e=>e.X(mid)).ToArray();
+                for (int j=1;j<band.Length;j+=2)
+                {
+                    var a=band[j-1]; var b=band[j];
+                    if (a.a.x==a.b.x && b.a.x==b.b.x)
+                    {
+                        var rect=Box(Rect.MinMaxRect(a.a.x,lo,b.a.x,hi));
+                        EditorGUI.DrawRect(Rect.MinMaxRect(Mathf.Round(rect.xMin),Mathf.Round(rect.yMin),
+                            Mathf.Round(rect.xMax),Mathf.Round(rect.yMax)),color);
+                        continue;
+                    }
+                    Handles.DrawAAConvexPolygon(ToScreen(new Vector2(a.X(lo),lo)),ToScreen(new Vector2(b.X(lo),lo)),
+                        ToScreen(new Vector2(b.X(hi),hi)),ToScreen(new Vector2(a.X(hi),hi)));
+                }
+            }
+        }
+
+        private static IEnumerable<Surface> Supports(Ink[] inks)
+        {
+            foreach (var ink in inks)
+            {
+                var h=ink.shape;
+                if (h.inactive || h.visual || ink.style.role is not (EmberCanvasRole.Solid or EmberCanvasRole.Surface)) continue;
+                for (int k=0;k<h.paths.Length;k++)
+                {
+                    var path=h.paths[k];
+                    var ps=path.points;
+                    for (int i=path.open?1:0;i<ps.Length;i++)
+                    {
+                        var a=ps[(i+ps.Length-1)%ps.Length]; var b=ps[i];
+                        if (a.y!=b.y || a.x==b.x) continue;
+                        var middle=(a+b)*.5f;
+                        if (path.open?h.normal.y<0:!Selection.Hits(h,new Rect(middle-Vector2.up*.0001f,Vector2.zero),0)) continue;
+                        if (inks.Any(other=>!other.shape.inactive && !other.shape.visual && other.style.role==EmberCanvasRole.Solid &&
+                            Selection.Hits(other.shape,new Rect(middle+Vector2.up*.0001f,Vector2.zero),0))) continue;
+                        yield return new Surface {owner=h.ownerId,id=h.id,contour=k,index=i,edge=new Edge(Vector2.Min(a,b),Vector2.Max(a,b))};
+                    }
+                }
+            }
+        }
+
+        private void Measure(Vector2 p)
+        {
+            var hit=Supports(Inks(Edit.Snapshot())).OrderBy(s=>Mathf.Min(Vector2.Distance(s.edge.a,p),Vector2.Distance(s.edge.b,p))).FirstOrDefault();
+            if (hit==null) throw new InvalidOperationException("没有可测的支撑边");
+            hit.right=p.x>(hit.edge.a.x+hit.edge.b.x)/2;
+            if (_first==null || _second!=null) { _first=hit; _second=null; Status="已选起点，请点第二条边"; }
+            else _second=hit;
+        }
+
+        private void Ruler(Ink[] inks)
+        {
+            Measurement="";
+            if (_first==null) return;
+            var surfaces=Supports(inks).ToArray();
+            Surface Find(Surface old)
+            {
+                var s=surfaces.FirstOrDefault(x=>x.Same(old));
+                if (s!=null) s.right=old.right;
+                return s;
+            }
+            var start=Find(_first); var end=Find(_second);
+            if (start==null) return;
+            var a=ToScreen(start.Point);
+            Line(ToScreen(start.edge.a),ToScreen(start.edge.b),Gold,false,3);
+            if (end==null) return;
+            var b=ToScreen(end.Point);
+            Line(a,new Vector2(b.x,a.y),Gold,true); Line(new Vector2(b.x,a.y),b,Gold,true);
+            float lo=start.edge.a.x,hi=start.edge.b.x;
+            foreach (var edge in surfaces.Select(x=>x.edge).Where(e=>e.a.y==start.Point.y)
+                .OrderBy(e=>start.right?-e.b.x:e.a.x))
+                if (edge.a.x<=hi && edge.b.x>=lo) { lo=Mathf.Min(lo,edge.a.x); hi=Mathf.Max(hi,edge.b.x); }
+            var delta=end.Point-start.Point;
+            Measurement=$"净距 {Mathf.Abs(delta.x):0.##}   高差 {delta.y:+0.##;-0.##;0}   连续 {(start.right?start.Point.x-lo:hi-start.Point.x):0.##}";
+            Tag((a+b)*.5f-new Vector2(65,23),Measurement,Gold);
+        }
+
+        private void Background(Document doc,EmberCanvasFrame frame)
+        {
+            if (Making==null) EditorGUI.DrawRect(Viewport,new Color(.055f,.101f,.088f));
+            var room=Box(new Rect(Vector2.zero,doc.size));
+            if (Making==null) EditorGUI.DrawRect(room,new Color(.017f,.036f,.031f));
+            if (Guide(EmberGuides.Grid))
+            {
+                var r=Bounds(ToLocal(Viewport.min),ToLocal(Viewport.max));
+                var color=new Color(.52f,.7f,.6f,.16f);
+                float step=Mathf.Max(1,Mathf.NextPowerOfTwo(Mathf.CeilToInt(9/_drawing.zoom)));
+                for (int axis=0;axis<2;axis++)
+                for (int i=0;i<2048;i++)
+                {
+                    var a=r.min; var b=r.max;
+                    var v=(Mathf.Ceil(a[axis]/step)+i)*step;
+                    if (v>b[axis]) break;
+                    a[axis]=b[axis]=v;
+                    Line(ToScreen(a),ToScreen(b),color);
+                }
+                foreach (var screen in frame.screens) Border(Box(screen),new Color(.55f,.8f,.65f,.36f));
+            }
+            if (Guide(EmberGuides.Room))
+            {
+                foreach (var rect in frame.protection) EditorGUI.DrawRect(Box(rect),new Color(.9f,.6f,.3f,.13f));
+                Border(room,Mint);
+                if (doc.core.width>0) Border(Box(doc.core),new Color(.57f,.77f,.64f),true);
+                string screens=frame.screens.Length==0?"":$"  ·  {frame.screens.Length} 屏";
+                Tag(room.min+Vector2.one*4,$"{doc.size.x} × {doc.size.y} 格"+screens,Mint);
+            }
+            if (Guide(EmberGuides.Camera) && frame.camera.width>0) Border(Box(frame.camera),Gold,true);
+            if (Guide(EmberGuides.Ports))
+            foreach (var port in frame.ports)
+            {
+                var a=ToScreen(port.start); var b=ToScreen(port.end);
+                if (!Viewport.Overlaps(Bounds(a-Vector2.one,b+Vector2.one))) continue;
+                var c=string.IsNullOrEmpty(port.error)?Mint:Color.red;
+                bool focus=Page==EmberRoomPanels.PAGE && !string.IsNullOrEmpty(port.id) && PanelState.port==port.id;
+                if (focus) c=Gold;
+                Line(a,b,c,false,focus?9:5);
+                Arrow((a+b)/2,ToScreen(port.start+port.direction)-a,c);
+                if (port.protection.width>0) Border(Box(port.protection),c,true);
+                Tag(new Vector2(Mathf.Clamp(a.x-60,Viewport.x,Mathf.Max(Viewport.x,Viewport.xMax-140)),a.y-20),
+                    port.label+" "+port.target+" "+port.error,c);
+            }
+        }
+
+        private void Render(Ink ink,HashSet<string> drawn,HashSet<string> labels)
+        {
+            var h=ink.shape;
+            var style=ink.style;
+            bool essential=style.role==EmberCanvasRole.Essential;
+            bool action=style.role==EmberCanvasRole.Action;
+            bool show=Overlay || _hold;
+            bool selected=_drawing.selection.Contains(h.ownerId) || _drawing.tool==_terrain.Tool.id && _terrain.Selected(h);
+            if (EmberObjectContext.IsPlaceholder(h))
+            {
+                var rect=Box(style.bounds);
+                EditorGUI.DrawRect(rect,new Color(1,.5f,.15f,ink.dim?.12f:.36f));
+                Border(rect,Gold,true);
+                Tag(rect.min+Vector2.up*18,style.label,Gold);
+                return;
+            }
+            var tint=style.tint;
+            if (ink.dim || h.inactive) tint.a*=.3f;
+            if (Making==null && !White && style.terrainQuad is { } quad)
+            {
+                if (!style.image)
+                {
+                    Fill(h,new Color(1,0,.55f,tint.a));
+                    Tag(ToScreen(quad[3]),style.label,Gold);
+                }
+                else
+                {
+                    var saved=GUI.matrix;
+                    var prior=GUI.color;
+                    try
+                    {
+                        var origin=ToScreen(quad[3]);
+                        // 以可见屏幕矩形为基准，避免 IMGUI 在矩阵变换前裁掉原点处的单位矩形。
+                        var bounds=Box(style.bounds);
+                        var x=(ToScreen(quad[2])-origin)/bounds.width;
+                        var y=(ToScreen(quad[0])-origin)/bounds.height;
+                        var delta=origin-x*bounds.x-y*bounds.y;
+                        var matrix=Matrix4x4.identity;
+                        matrix.m00=x.x; matrix.m01=y.x; matrix.m03=delta.x;
+                        matrix.m10=x.y; matrix.m11=y.y; matrix.m13=delta.y;
+                        GUI.matrix=saved*matrix;
+                        GUI.color=tint;
+                        GUI.DrawTextureWithTexCoords(bounds,style.image,style.uv,true);
+                    }
+                    finally { GUI.matrix=saved; GUI.color=prior; }
+                }
+            }
+            else if (Making==null && (!White || essential) && style.image!=null && drawn.Add(h.ownerId))
+            {
+                var prior=GUI.color;
+                try { GUI.color=tint; GUI.DrawTextureWithTexCoords(Box(style.bounds),style.image,style.uv,true); }
+                finally { GUI.color=prior; }
+            }
+            var color=action?Lilac:essential?Gold:White?new Color(.9f,.96f,.93f):new Color(.24f,.57f,.42f);
+            color.a=tint.a;
+            if (Making!=null && Preview!=null && Preview.Impact.members.Contains(h.ownerId))
+                Fill(h,new Color(.15f,1,.8f,.42f));
+            if (Making==null && !essential && !action && !h.inactive && style.role!=EmberCanvasRole.Boundary &&
+                (White && !h.visual || !White && style.image==null && style.terrainQuad==null)) Fill(h,color);
+            if (show && !h.visual && !h.inactive && !essential) Fill(h,new Color(.18f,.87f,.98f,.32f*tint.a));
+            foreach (var path in h.paths)
+            {
+                if (!path.open && !action && !selected && !essential && !h.inactive && style.role!=EmberCanvasRole.Boundary) continue;
+                if (essential && !show && !selected) continue;
+                var points=path.points;
+                for (int i=path.open?1:0;i<points.Length;i++)
+                    Line(ToScreen(points[(i+points.Length-1)%points.Length]),ToScreen(points[i]),
+                        selected?Gold:color,action || h.inactive,path.open?3:1.5f);
+            }
+            if (action || h.inactive || show && essential)
+            {
+                var p=h.paths.First().points;
+                var center=(p.Aggregate(Vector2.Min)+p.Aggregate(Vector2.Max))*.5f;
+                var anchor=ToScreen(center);
+                Arrow(anchor,ToScreen(center+h.normal)-anchor,color);
+                if ((_drawing.zoom>=12 || selected) && labels.Add(h.ownerId+"|"+h.condition+"|"+h.referencePoint))
+                    Tag(anchor+new Vector2(9,-23),style.label+" "+h.condition+" "+h.referencePoint,color);
+            }
+        }
+
+        private void Highlights(Document doc,Ink[] inks)
+        {
+            if (_gesture=="box") Border(Bounds(ToScreen(_start),ToScreen(_last)),Mint);
+            foreach (var part in doc.parts.Where(p=>_drawing.selection.Contains(p.id) && inks.Any(i=>i.shape.ownerId==p.id && !i.shape.inactive)))
+            {
+                EditorGUI.DrawRect(new Rect(ToScreen(part.anchor)-Vector2.one*3,Vector2.one*6),Gold);
+                if (_drawing.selection.Length==1 && CanResize(doc,part.id))
+                    EditorGUI.DrawRect(new Rect(ToScreen(part.anchor+part.size)-Vector2.one*5,Vector2.one*10),Gold);
+                if (Preview==null || !Guide(EmberGuides.Align)) continue;
+                foreach (var other in doc.parts.Where(x=>!Preview.Impact.members.Contains(x.id) && !_drawing.hidden.Contains(x.layerId)))
+                foreach (var a in new[]{part.anchor,part.anchor+part.size})
+                foreach (var b in new[]{other.anchor,other.anchor+other.size})
+                    if (Mathf.Approximately(a.x,b.x) || Mathf.Approximately(a.y,b.y)) Line(ToScreen(a),ToScreen(b),Gold,true);
+                Tag(ToScreen(part.anchor)+new Vector2(6,6),part.anchor.ToString("F2"),Gold);
+            }
+            if (Preview==null) return;
+            if (_tool==_fragments.Tool)
+                foreach (var rect in _fragments.Clearance)
+                {
+                    Border(Box(rect),Color.cyan,true);
+                    Tag(ToScreen(rect.min),"净空",Color.cyan);
+                }
+            foreach (var address in Preview.Impact.writes)
+                Border(Box(new Rect(address.cell,Vector2.one)),Gold,true);
+        }
+        #endregion
+        // --------------------------------------------------------
+        #region 外部方法
+        public EmberCanvasFrame Frame(Document doc) => Source?.Frame(Key,doc) ?? new EmberCanvasFrame();
+
+        public void Draw()
+        {
+            Require();
+            if (Event.current.type!=EventType.Repaint) return;
+            _drawing=Scope;
+            bool wasWhite=White;
+            var color=Handles.color;
+            GUI.BeginClip(Viewport,-Viewport.position,Vector2.zero,false);
+            try
+            {
+                var doc=Preview?.After ?? Edit.Snapshot();
+                var old=Page==EmberRoomPanels.PAGE && Review==null && Preview!=null?Edit.Snapshot():null;
+                Vector2 delta=Vector2.zero;
+                if (old!=null)
+                {
+                    delta=Vector2.up*(doc.size.y-old.size.y);
+                    var union=Vector2.Max(old.size,doc.size);
+                    _drawing.pan=new Vector2(union.x*.5f,doc.size.y-union.y*.5f);
+                    _drawing.zoom=Mathf.Max(.01f,Mathf.Min((Viewport.width-48)/union.x,(Viewport.height-48)/union.y));
+                }
+                var inks=Inks(doc);
+                Background(doc,Frame(doc));
+                if (StartPoint.HasValue)
+                {
+                    var point=ToScreen(StartPoint.Value);
+                    Arrow(point,Vector2.down,Gold);
+                    Tag(point+new Vector2(6,-19),"试跳点",Gold);
+                }
+                var drawn=new HashSet<string>();
+                var labels=new HashSet<string>();
+                foreach (var ink in inks) Render(ink,drawn,labels);
+                if (!White && Source is IEmberCanvasWash effect)
+                    EditorGUI.DrawRect(Viewport,effect.Wash(Key,doc.Copy()));
+                if (Guide(EmberGuides.Measure)) Ruler(inks); else Measurement="";
+                if (old!=null)
+                {
+                    var frame=Frame(old);
+                    Rect Map(Rect r) => Box(new Rect(r.min+delta,r.size));
+                    if (Guide(EmberGuides.Room))
+                    {
+                        var orange=new Color(1,.51f,.26f);
+                        Border(Map(new Rect(Vector2.zero,old.size)),orange,true);
+                        Border(Map(old.core),orange,true);
+                        foreach (var band in frame.protection) Border(Map(band),orange);
+                    }
+                    if (Guide(EmberGuides.Camera)) Border(Map(frame.camera),Lilac,true);
+                }
+                else Highlights(doc,inks);
+                _tool?.draw?.Invoke(this,Viewport);
+            }
+            catch (ExitGUIException) { throw; }
+            catch (Exception error)
+            {
+                FallbackArt();
+                if (!wasWhite) throw;
+                Cancel();
+                Status="显示异常，已退回美术 · "+error.Message;
+                _paint();
+            }
+            finally { Handles.color=color; GUI.EndClip(); _drawing=null; }
+        }
+        #endregion
+    }
+}

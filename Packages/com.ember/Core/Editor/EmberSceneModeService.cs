@@ -21,6 +21,7 @@ namespace Ember.Core.Editor
             public EmberSceneProof Proof;
             public string[] Required;
             public bool Preview;
+            internal EmberSceneModeSnapshot Snapshot;
             internal readonly Dictionary<string, Action<EmberSceneField>> Bind = new();
             public void Check()
             {
@@ -182,6 +183,51 @@ namespace Ember.Core.Editor
 
         public static Result Resolve(EmberSceneMode? previewMode = null) => Read(previewMode, null, false);
 
+        /// <summary>只读复核当前模式、有效清单和精确物理身份。空内容 ID 仅检查未登记，不授予制作权限。</summary>
+        public static string TrialSceneSignature(string hostId, string hostPath, string hostGuid,
+            (string Id, string Path, string Guid)[] contents)
+        {
+            var result = EditorApplication.isPlaying ? Read(null, null, true) : Resolve();
+            var session = EmberSceneModeBootstrap.Current;
+            if (result.State != SceneModeState.Ready || result.Preview ||
+                (EditorApplication.isPlaying && (session == null || !session.IsCurrent ||
+                    session.Snapshot.Fingerprint != result.Signature)))
+                throw new InvalidOperationException(result.Diagnostic ?? "场景模式未就绪或会话已过期。");
+            Validate(result, EmberBuildSceneRegistry.GetEffectiveScenes().Where(s => s.enabled).Select(s => s.path).ToArray());
+            return CheckTrialScenes(result, hostId, hostPath, hostGuid, contents);
+        }
+
+        internal static string CheckTrialScenes(Result result, string hostId, string hostPath, string hostGuid,
+            (string Id, string Path, string Guid)[] contents)
+        {
+            var snapshot = result.Snapshot;
+            if (!snapshot.TryResolveExtraIdentity(hostId, EmberExtraUsage.Gameplay, out var host) ||
+                host.Path != hostPath || host.Guid != hostGuid ||
+                (host.Scope != EmberSceneScope.Shared && host.Scope != (EmberSceneScope)snapshot.Mode))
+                throw new InvalidOperationException("制作宿主未登记到当前组或身份已变化：" + hostPath);
+            var guids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var stamp = new List<string> { result.Signature, snapshot.Mode.ToString(), hostId, hostPath, hostGuid };
+            foreach (var item in contents)
+            {
+                if (string.IsNullOrEmpty(item.Guid) || !guids.Add(item.Guid) ||
+                    AssetDatabase.GUIDToAssetPath(item.Guid) != item.Path || AssetDatabase.AssetPathToGUID(item.Path) != item.Guid ||
+                    !AssetDatabase.LoadAssetAtPath<SceneAsset>(item.Path))
+                    throw new InvalidOperationException("制作内容重复或失效：" + item.Path);
+                if (item.Id == null)
+                {
+                    if (!item.Path.StartsWith("Assets/", StringComparison.Ordinal) ||
+                        result.Proof.Entries.Any(e => e.Guid == item.Guid || e.Path == item.Path) ||
+                        Store.entries.Any(e => e.guid == item.Guid) || Store.retired.Contains(item.Guid))
+                        throw new InvalidOperationException("制作专属场景与已有登记冲突：" + item.Path);
+                }
+                else if (!snapshot.TryResolveExtraIdentity(item.Id, EmberExtraUsage.Auxiliary, out var scene) ||
+                    !scene.Matches(item.Path, item.Guid))
+                    throw new InvalidOperationException("附加内容未授权或错绑：" + item.Id);
+                stamp.Add(Pack(item.Id ?? "", item.Path, item.Guid, AssetDatabase.GetAssetDependencyHash(item.Path).ToString()));
+            }
+            return Hash128.Compute(Pack(stamp.ToArray())).ToString();
+        }
+
         public static string BuildSignature => Read(null,null,true).Signature;
         public static void ValidateRequest(string[] scenes,bool development) => Validate(Resolve(),scenes,development);
 
@@ -274,7 +320,7 @@ namespace Ember.Core.Editor
                         proof.Config = UnityEngine.Object.Instantiate(c);
                         proof.Config.Mode = preview.Value;
                     }
-                    if (!EmberSceneModeSnapshot.TryFreeze(proof.Config,proof,path,null,out _,out var error))
+                    if (!EmberSceneModeSnapshot.TryFreeze(proof.Config,proof,path,null,out r.Snapshot,out var error))
                         throw new InvalidOperationException(error);
                 }
                 finally
@@ -345,14 +391,21 @@ namespace Ember.Core.Editor
             return Plan(r,EditorBuildSettings.globalScenes);
         }
 
-        internal static EditorBuildSettingsScene[] Plan(Result r, EditorBuildSettingsScene[] rows)
+        internal static EditorBuildSettingsScene[] Plan(Result r, EditorBuildSettingsScene[] rows) =>
+            Plan(r, rows, Store.entries);
+
+        internal static EditorBuildSettingsScene[] Plan(Result r, EditorBuildSettingsScene[] rows,
+            IEnumerable<EmberBuildSceneDeclarations.Entry> entries)
         {
             var known = r.Proof.Entries.ToDictionary(e => e.Path,e => e.Guid);
             var needed = new HashSet<string>(r.Required);
             var result = new List<EditorBuildSettingsScene>();
             var seen = new HashSet<string>();
-            foreach (var entry in Store.entries)
+            var registered = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var entry in entries)
             {
+                if (entry == null || string.IsNullOrWhiteSpace(entry.owner) || !registered.Add(entry.guid))
+                    throw new InvalidOperationException("场景登记缺少所有者或重复：" + entry?.lastPath);
                 var path = AssetDatabase.GUIDToAssetPath(entry.guid);
                 if (!known.TryGetValue(path,out var id) || id != entry.guid || entry.enabled != needed.Contains(path)
                     || path != entry.lastPath && AssetDatabase.LoadAssetAtPath<SceneAsset>(entry.lastPath))

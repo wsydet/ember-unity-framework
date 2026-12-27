@@ -9,6 +9,55 @@ using UnityEngine;
 
 namespace Ember.LevelAuthoring.Tests
 {
+    /// <summary>独立时钟和未完成任务模拟 Unity 原生退出与稍后进入的新轮。</summary>
+    public sealed class EmberTrialShutdownTests
+    {
+        [TestCase(true)]
+        [TestCase(false)]
+        public void LateCompletionOrTimeoutCannotStopNextPlay(bool complete)
+        {
+            var wait=new EmberLevelTrialSession.ShutdownWait();
+            var pending=new System.Threading.Tasks.TaskCompletionSource<bool>();
+            bool playing=true;
+            string diagnostic="new";
+            void Stop(string error) { playing=false; diagnostic=error; }
+            wait.Begin("old",4,pending.Task,10);
+            Assert.IsTrue(wait.Poll("old",4,11,Stop));
+            wait.Revoke();
+            if (complete) pending.SetResult(true);
+            Assert.IsFalse(wait.Poll(null,8,16,Stop));
+            Assert.IsFalse(wait.Poll("new",8,16,Stop));
+            foreach (var next in new[]{(owner:"old",generation:8),(owner:"new",generation:4),(owner:(string)null,generation:4)})
+            {
+                wait.Begin("old",4,pending.Task,10);
+                Assert.IsFalse(wait.Poll(next.owner,next.generation,16,Stop));
+                Assert.IsFalse(wait.Poll("old",4,17,Stop));
+            }
+            Assert.IsTrue(playing);
+            Assert.AreEqual("new",diagnostic);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void CurrentOwnerStopsOnce(bool complete)
+        {
+            var wait=new EmberLevelTrialSession.ShutdownWait();
+            var pending=new System.Threading.Tasks.TaskCompletionSource<bool>();
+            int stops=0;
+            string diagnostic=null;
+            void Stop(string error) { stops++; diagnostic=error; }
+            wait.Begin("current",7,pending.Task,10);
+            Assert.IsTrue(wait.Poll("current",7,14,Stop));
+            Assert.Zero(stops);
+            if (complete) pending.SetResult(true);
+            Assert.IsTrue(wait.Poll("current",7,complete?14:15,Stop));
+            Assert.IsFalse(wait.Poll("current",7,16,Stop));
+            Assert.AreEqual(1,stops);
+            if (complete) Assert.IsNull(diagnostic);
+            else StringAssert.Contains("超时",diagnostic);
+        }
+    }
+
     /// <summary>不进入 Play、不切模板；使用纯协议适配器核验冻结身份、所有权和停止恢复。</summary>
     public sealed class EmberLevelTrialProtocolTests
     {
@@ -42,8 +91,11 @@ namespace Ember.LevelAuthoring.Tests
             if (EmberLevelTrialSession.Active || EditorApplication.isPlayingOrWillChangePlaymode
                 || !string.IsNullOrEmpty(SessionState.GetString(Key + ".Retry", ""))) Assert.Ignore("用户试玩会话正在进行。");
             _error = SessionState.GetString(Key + ".Error", ""); _selection = Selection.activeObject;
-            _folder = "Assets/EmberTrialProtocol-" + Guid.NewGuid().ToString("N");
-            AssetDatabase.CreateFolder("Assets", _folder.Substring(7));
+            string root = Ember.Core.Editor.EmberProjectSetup.IsEmbeddedPackage()
+                ? "Packages/com.ember/LevelAuthoring/Tests" : "Assets";
+            string name = "EmberTrialProtocol-" + Guid.NewGuid().ToString("N");
+            _folder = root + "/" + name;
+            AssetDatabase.CreateFolder(root, name);
             var config = ScriptableObject.CreateInstance<EmberLevelMaterial>();
             AssetDatabase.CreateAsset(config, _folder + "/Config.asset");
             _adapter = new Adapter { level = new EmberLevelDescriptor { id = "fixture", adapterId = "test.trial-protocol",
@@ -59,6 +111,21 @@ namespace Ember.LevelAuthoring.Tests
             EmberLevelTrialSession.ReportFailure(_error); Selection.activeObject = _selection;
             AssetDatabase.DeleteAsset(_folder);
         }
+        [Test] public void GraphRequiresUniqueFreshIdentityAndTrialPolicy()
+        {
+            var selected = _adapter.level;
+            var candidate = new EmberLevelDescriptor { id = selected.id, adapterId = selected.adapterId,
+                sceneGuid = selected.sceneGuid, configuration = selected.configuration };
+            var method = typeof(EmberRoomGraphService).GetMethod("UniqueTrial", Private);
+            object ResolveGraph(params EmberLevelDescriptor[] rows) => method.Invoke(null, new object[] { rows, selected });
+            Assert.AreSame(candidate, ResolveGraph(candidate));
+            Assert.IsInstanceOf<InvalidOperationException>(Assert.Throws<TargetInvocationException>(() => ResolveGraph(candidate, selected)).InnerException);
+            candidate.sceneGuid = "other";
+            Assert.IsInstanceOf<InvalidOperationException>(Assert.Throws<TargetInvocationException>(() => ResolveGraph(candidate)).InnerException);
+            Assert.Throws<InvalidOperationException>(() => EmberTrialSceneAccess.Capture(Request(), "", null));
+            Assert.Throws<InvalidOperationException>(() => EmberTrialSceneAccess.Capture(Request(), "", (_, _) => true));
+        }
+
         [Test] public void FrozenRetryRejectsReboundConfigurationAndChangedSource()
         {
             var request = Request();

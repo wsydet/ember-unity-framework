@@ -31,9 +31,33 @@ namespace Ember.Core
                 key == "Example.Gameplay." + p.id);
     }
 
+    public readonly struct EmberExtraIdentity
+    {
+        public string Id { get; }
+        public EmberSceneScope Scope { get; }
+        public EmberExtraUsage Usage { get; }
+        public string Path { get; }
+        public string Guid { get; }
+        public string Name { get; }
+
+        internal EmberExtraIdentity(EmberSceneExtra extra, string path, string guid)
+        {
+            Id = extra.Id;
+            Scope = extra.Scope;
+            Usage = extra.Usage;
+            Path = path;
+            Guid = guid;
+            Name = extra.Scene.SceneName;
+        }
+
+        public bool Matches(string path, string guid) =>
+            (path != null || guid != null) && (path == null || Path == path) && (guid == null || Guid == guid);
+    }
+
     public sealed class EmberSceneModeSnapshot
     {
-        private readonly Dictionary<string, (EmberExtraUsage Usage, string Name)> _extras = new();
+        private readonly Dictionary<string, EmberExtraIdentity> _extras = new();
+        private readonly HashSet<string> _ambiguous = new(StringComparer.OrdinalIgnoreCase);
         public EmberSceneMode Mode { get; }
         public string Fingerprint { get; }
         public string LegacyBusinessId { get; }
@@ -53,15 +77,28 @@ namespace Ember.Core
             Gameplay = group.Gameplay.SceneName;
             Presentation = group.Presentation;
             Settings = Presentation == EmberSettingsPresentation.Popup ? "" : group.Settings.SceneName;
-            foreach (var extra in config.Extras)
+            var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            for (int i = 0; i < config.Extras.Length; i++)
+            {
+                var extra = config.Extras[i];
+                var row = proof.Entries[i + 7];
+                if (!names.Add(extra.Scene.SceneName)) _ambiguous.Add(extra.Scene.SceneName);
                 if (included.Contains(extra.Id))
-                    _extras.Add(extra.Id, (extra.Usage, extra.Scene.SceneName));
+                    _extras.Add(extra.Id, new EmberExtraIdentity(extra, row.Path, row.Guid));
+            }
+        }
+
+        public bool TryResolveExtraIdentity(string id, EmberExtraUsage usage, out EmberExtraIdentity identity)
+        {
+            if (id != null && _extras.TryGetValue(id, out identity) && identity.Usage == usage) return true;
+            identity = default;
+            return false;
         }
 
         public bool TryGetExtra(string id, EmberExtraUsage usage, out string scene)
         {
             scene = null;
-            if (id == null || !_extras.TryGetValue(id, out var item) || item.Usage != usage) return false;
+            if (!TryResolveExtraIdentity(id, usage, out var item) || _ambiguous.Contains(item.Name)) return false;
             scene = item.Name;
             return true;
         }
@@ -93,18 +130,22 @@ namespace Ember.Core
                 proof.Entries[0].Path != startup) return false;
 
             var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var auxiliaryNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var paths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var guids = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { proof.ConfigGuid };
             var required = new HashSet<string>();
             var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             int index = 0;
             string error = "";
-            bool Check(string key, string cache, bool include)
+            bool Check(string key, string cache, bool include, bool auxiliary = false)
             {
                 var item = proof.Entries[index++];
                 error = $"请重绑 {key} ({cache})，实际证明 {item.Key} {item.Path} {item.Guid}";
                 if (item.Key != key || !ValidPath(item.Path) || !ValidGuid(item.Guid) || !guids.Add(item.Guid)) return false;
                 var name = Path.GetFileNameWithoutExtension(item.Path);
-                if ((index > 1 && name != cache) || !names.Add(name)) return false;
+                if ((index > 1 && name != cache) || !paths.Add(item.Path)) return false;
+                if (!names.Add(name) && !(auxiliary && auxiliaryNames.Contains(name))) return false;
+                if (auxiliary) auxiliaryNames.Add(name);
                 if (include) required.Add(item.Path);
                 return true;
             }
@@ -150,7 +191,7 @@ namespace Ember.Core
                 bool include = extra.Scope == EmberSceneScope.Shared || extra.Scope == (EmberSceneScope)config.Mode ||
                     proof.IncludesLegacy(config.Mode, key, guid);
                 if (include) included.Add(extra.Id);
-                if (!Check(key, extra.Scene.SceneName, include))
+                if (!Check(key, extra.Scene.SceneName, include, extra.Usage == EmberExtraUsage.Auxiliary))
                 {
                     diagnostic = error;
                     return false;
@@ -163,7 +204,7 @@ namespace Ember.Core
                 if (enabled == null || proof.BuildPaths == null || !enabled.SequenceEqual(proof.BuildPaths) ||
                     enabled.FirstOrDefault() != startup) return false;
                 foreach (var path in enabled)
-                    if (!ValidPath(path) || (!required.Remove(path) && !names.Add(Path.GetFileNameWithoutExtension(path))))
+                    if (!required.Remove(path))
                         return false;
                 if (required.Count != 0) return false;
             }

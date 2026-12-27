@@ -16,6 +16,7 @@ namespace Ember.Core
         public Func<GameplayState> Gameplay;
         public Func<SettingsState> Settings;
         public Action<EmberModeSession> Guard;
+        public EmberLevelSceneBinding[] Levels;
     }
 
     /// <summary>生产者独立核对部署、Registry、SO 及实际引用。返回本次启动专用证明。</summary>
@@ -27,16 +28,19 @@ namespace Ember.Core
     public sealed class EmberModeSession
     {
         public EmberSceneModeSnapshot Snapshot { get; }
+        public EmberLevelSceneBindings Levels { get; }
         public CancellationToken Cancellation { get; }
         internal bool CommitFailed { get; set; }
         public bool IsCurrent => !CommitFailed && !Cancellation.IsCancellationRequested && ReferenceEquals(this, EmberSceneModeBootstrap.Current);
         internal Action<EmberModeSession> Guard;
         internal Task Initial = Task.CompletedTask;
 
-        internal EmberModeSession(EmberSceneModeSnapshot snapshot, CancellationToken cancellation)
+        internal EmberModeSession(EmberSceneModeSnapshot snapshot, CancellationToken cancellation,
+            EmberLevelSceneBinding[] levels = null)
         {
             Snapshot = snapshot;
             Cancellation = cancellation;
+            if (levels != null) Levels = new EmberLevelSceneBindings(this, levels);
         }
 
         internal void Validate()
@@ -155,7 +159,7 @@ namespace Ember.Core
                 factories.Init == null || factories.Main == null || factories.Gameplay == null || factories.Settings == null)
                 throw new InvalidOperationException("工厂组无效：" + snapshot.Mode);
             ClearPending();
-            return Current = new EmberModeSession(snapshot, launcher.Lifetime.Cancellation) { Guard = factories.Guard };
+            return Current = new EmberModeSession(snapshot, launcher.Lifetime.Cancellation, factories.Levels) { Guard = factories.Guard };
         }
 
         internal static void Close(EmberModeSession session, Task transitions)
