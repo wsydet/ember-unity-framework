@@ -25,11 +25,12 @@ namespace Game.LevelAuthoring.Editor
         #region 外部方法
         public static void Create()
         {
+            Game.Player.Editor.TopdownExampleAccess.Require();
             TopdownLevelAdapter.RequireWrite();const string folder="Assets/GameResource/Resources/Config/Level";
             if(Directory.Exists(folder))throw new InvalidOperationException("关卡配置目录已存在，禁止重复制作覆盖。");
             Directory.CreateDirectory(folder);Directory.CreateDirectory("Assets/Game/Module/LevelAuthoring/Editor/Materials");AssetDatabase.Refresh();
             var definition=ScriptableObject.CreateInstance<TopdownLevelDefinition>();
-            definition.Configure("starter","俯视训练场","Assets/Game/Scenes/GameplayScene.unity",Resources.Load<PlayerScheme>("Config/Player/PlayerScheme"));
+            definition.Configure("starter","俯视训练场",Game.Player.TopdownLevelIdentity.ExamplePath,Resources.Load<PlayerScheme>("Config/Player/PlayerScheme"));
             AssetDatabase.CreateAsset(definition,folder+"/Starter.asset");
             AssetDatabase.SaveAssets();
             TopdownLevelAdapter.Instance.Create("Assets/Game/Scenes","TopdownArena",TopdownLevelAdapter.Instance.Discover().Single(l=>l.id=="starter"));
@@ -38,6 +39,7 @@ namespace Game.LevelAuthoring.Editor
         /// <summary>续接首次制作中已复制但未完成登记的本轮 Arena；不替换其他关卡或既有素材。</summary>
         public static void CompleteArena()
         {
+            Game.Player.Editor.TopdownExampleAccess.Require();
             TopdownLevelAdapter.RequireWrite();
             if(File.Exists("Assets/GameResource/Player/Topdown/SolidObstacle.prefab"))throw new InvalidOperationException("Arena 制作已经完成，禁止重复覆盖。");
             var setup=EditorSceneManager.GetSceneManagerSetup();
@@ -51,7 +53,6 @@ namespace Game.LevelAuthoring.Editor
                     if(identity.ScenePath!=scenePath||!identity.LevelId.StartsWith("level.",StringComparison.Ordinal))throw new InvalidOperationException("Arena 身份不符合本轮已复制的关卡。");
                     var config=ScriptableObject.CreateInstance<TopdownLevelDefinition>();config.Configure(identity.LevelId,"俯视障碍竞技场",scenePath,Resources.Load<PlayerScheme>("Config/Player/PlayerScheme"));
                     AssetDatabase.CreateAsset(config,"Assets/GameResource/Resources/Config/Level/TopdownArena.asset");
-                    if(!EditorBuildSettings.scenes.Any(s=>s.path==scenePath))EditorBuildSettings.scenes=EditorBuildSettings.scenes.Concat(new[]{new EditorBuildSettingsScene(scenePath,true)}).ToArray();
                 }
                 roots.SelectMany(r=>r.GetComponentsInChildren<PlayerController>(true)).Single().transform.position=new Vector2(-6,-4);
                 roots.SelectMany(r=>r.GetComponentsInChildren<TopdownInteraction>(true)).Single().transform.position=new Vector2(-5,-4);
@@ -75,8 +76,16 @@ namespace Game.LevelAuthoring.Editor
         }
         public static void BindConfigurations()
         {
+            Game.Player.Editor.TopdownExampleAccess.Require();
             TopdownLevelAdapter.RequireWrite();var setup=EditorSceneManager.GetSceneManagerSetup();
-            var paths=TopdownLevelAdapter.Instance.Discover().Select(l=>AssetDatabase.GetAssetPath(l.configuration)).ToArray();
+            var paths = new[] { "Assets/GameResource/Resources/Config/Level/Starter.asset", "Assets/GameResource/Resources/Config/Level/TopdownArena.asset" };
+            foreach (var path in paths)
+            {
+                var level = AssetDatabase.LoadAssetAtPath<TopdownLevelDefinition>(path);
+                if (!level || EditorUtility.IsDirty(level) || level.ScenePath != (path == paths[0]
+                    ? TopdownLevelIdentity.ExamplePath : "Assets/Game/Scenes/TopdownArena.unity"))
+                    throw new InvalidOperationException("示例配置失效或已修改。");
+            }
             try
             {
                 foreach(var path in paths)

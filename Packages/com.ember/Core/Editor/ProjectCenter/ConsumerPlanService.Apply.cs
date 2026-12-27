@@ -160,7 +160,8 @@ namespace Ember.Core.Editor
                     input = p.Input, templateId = p.Target.id, patch = patch, prune = patch || p.Replace,
                     schema = 2, simulated = !p.Live, skill = string.IsNullOrEmpty(p.Skills) ? "无差异" : "随文件事务提交",
                     steps = Steps(patch) };
-                var skills = patch ? null : p.Live ? ConfirmLifecycleSkills(p.Root, p.Source, p.Target, false) : SkillsFor(p, p.Source);
+                // 全量部署已在最终确认框中列出并确认 Skill 影响。
+                var skills = patch ? null : p.Live && !p.Replace ? ConfirmLifecycleSkills(p.Root, p.Source, p.Target, false) : SkillsFor(p, p.Source);
                 Verify(p);
                 EmberTemplateCommitOptions options = null;
                 bool started = false;
@@ -313,7 +314,7 @@ namespace Ember.Core.Editor
                     case "Build Settings": RegisterBuildSettings(r.prune); break;
                     case "场景映射": EmberSceneMappingCreator.EnsureAndRescan(); break;
                     case "场景处理":
-                        const string scene = "Assets/Game/Scenes/FrameworkScene.unity";
+                        string scene = EmberBuildSceneRegistry.ResolveBootstrap();
                         if (r.open && File.Exists(scene)) EditorSceneManager.OpenScene(scene);
                         break;
                     default: throw new InvalidDataException(name);

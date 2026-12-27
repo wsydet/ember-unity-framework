@@ -1,5 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Linq;
+using UnityEngine;
+using System;
+
 using System.IO;
 using System.Reflection;
 using Ember.Basic;
@@ -10,7 +12,7 @@ namespace Ember.Core.Editor
 {
     /// <summary>
     /// 自动同步 Build Settings 场景列表。
-    /// - FrameworkScene 始终在首位（启动场景）
+    /// - 解析出的项目入口始终在首位（启动场景）
     /// - Assets/Game/Scenes/ 下所有 .unity 文件自动加入 Build Settings
     /// - 触发时机：编译完成 / 域重载 / Scenes 文件夹文件变更
     /// </summary>
@@ -18,22 +20,29 @@ namespace Ember.Core.Editor
     public static class FrameworkSceneBootstrapper
     {
         private const string TAG = LogTags.CoreEditor;
-        private const string ScenesFolder = "Assets/Game/Scenes";
-        private const string FrameworkSceneName = "FrameworkScene";
-        private const string ScenePath = "Assets/Game/Scenes/FrameworkScene.unity";
 
-        private const string SavedScenesKey = "Ember.FrameworkBootstrapper.SavedScenes";
+
+        private const string SavedScenesKey = "Ember.FrameworkBootstrapper.SavedScenes.v2";
 
         static FrameworkSceneBootstrapper()
         {
             EditorApplication.delayCall += SyncBuildScenes;
-            // 延迟订阅 playModeStateChanged，确保 PlayModePageDefGuard 等
-            // 其他 [InitializeOnLoad] 的 Guard 先订阅、先执行。
-            // 如果 Guard 阻止了 Play，SaveAndCleanScenes 就不会执行。
-            EditorApplication.delayCall += () =>
-            {
-                EditorApplication.playModeStateChanged += OnPlayModeChanged;
-            };
+            // 等待其他 InitializeOnLoad Guard 完成订阅，不依赖窗口重绘。
+            EditorApplication.update += Subscribe;
+            if (SessionState.GetString(SavedScenesKey, "") != "") WatchRestore();
+        }
+
+        private static void Subscribe()
+        {
+            EditorApplication.update -= Subscribe;
+            EditorApplication.playModeStateChanged += OnPlayModeChanged;
+        }
+
+        // 后置 Guard 取消 Play 时可能没有 EnteredEditMode，且 delayCall 可持续挂起。
+        private static void WatchRestore()
+        {
+            EditorApplication.update -= RestoreWhenIdle;
+            EditorApplication.update += RestoreWhenIdle;
         }
 
         /// <summary>
@@ -42,14 +51,13 @@ namespace Ember.Core.Editor
         /// </summary>
         private static void OnPlayModeChanged(PlayModeStateChange state)
         {
-            if (SessionState.GetBool("Ember.LevelAuthoring.OwnsSceneRestore", false)) return;
             switch (state)
             {
                 case PlayModeStateChange.ExitingEditMode:
                     SaveAndCleanScenes();
                     break;
                 case PlayModeStateChange.EnteredEditMode:
-                    RestoreScenes();
+                    RestoreWhenIdle();
                     break;
             }
         }
@@ -63,51 +71,117 @@ namespace Ember.Core.Editor
             // 仅跳过测试运行期间的保存/清理，正常进入 Play 仍保留原生确认。
             if (IsTestRunActive()) return;
 
-            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-
-            var frameworkPath = FindFrameworkScenePath();
-            if (string.IsNullOrEmpty(frameworkPath)) return;
-
-            // 保存并关闭除 FrameworkScene 外的所有场景
-            var others = new List<string>();
-            for (int i = EditorSceneManager.sceneCount - 1; i >= 0; i--)
+            try
             {
-                var scene = EditorSceneManager.GetSceneAt(i);
-                if (scene.path != frameworkPath)
+                if (!string.IsNullOrEmpty(SessionState.GetString(SavedScenesKey, "")))
+                    throw new InvalidOperationException("尚有待恢复布局。");
+                EmberScenePlayProof.Cancel();
+                var before = EmberSceneModeService.Resolve();
+                // 试玩自行管理场景布局，但正式启动器仍需要本次 Play 的证明。
+                if (SessionState.GetBool("Ember.LevelAuthoring.OwnsSceneRestore", false))
                 {
-                    others.Add(scene.path);
-                    EditorSceneManager.CloseScene(scene, true);
+                    before.Check();
+                    if (before.State != SceneModeState.Ready) return;
+                    var trialStart = EditorSceneManager.playModeStartScene;
+                    var entry = trialStart ? AssetDatabase.GetAssetPath(trialStart) : EditorSceneManager.GetSceneAt(0).path;
+                    if (entry != before.Required[0] || Dirty())
+                        throw new InvalidOperationException("试玩启动场景冲突或存在未保存的场景：" + entry);
+                    EmberBuildSceneRegistry.CheckContent(entry);
+                    WatchRestore();
+                    EmberScenePlayProof.Arm(before.Signature);
+                    return;
+                }
+                if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+                {
+                    EditorApplication.isPlaying = false;
+                    return;
+                }
+                var path = EmberBuildSceneRegistry.ResolveBootstrap();
+                var saved = EmberSceneModeService.Resolve();
+                saved.Check();
+                if (before.Signature != saved.Signature) throw new InvalidOperationException("保存后场景配置变化，请重新运行");
+                if (saved.State == SceneModeState.Ready)
+                {
+                    var profile = UnityEditor.Build.Profile.BuildProfile.GetActiveBuildProfile();
+                    if (profile && profile.overrideGlobalScenes)
+                        EmberSceneModeService.ValidateRows(saved,profile.scenes,profile.scenes.Where(s=>s.enabled).Select(s=>s.path).ToArray());
+                    else EmberBuildSceneRegistry.Synchronize();
+                    saved = EmberSceneModeService.Resolve();
+                    saved.Check();
+                }
+                if (EmberBuildSceneRegistry.Guarded)
+                    EmberBuildSceneRegistry.ValidateActualScenes(EmberBuildSceneRegistry.GetEffectiveScenes()
+                        .Where(s => s.enabled).Select(s => s.path).ToArray());
+                var start = EditorSceneManager.playModeStartScene;
+                if (start && AssetDatabase.GetAssetPath(start) != path)
+                    throw new InvalidOperationException("playModeStartScene 冲突：" + path);
+                EmberBuildSceneRegistry.CheckContent(path);
+                var snapshot = Capture();
+                if (snapshot.items.Any(i => string.IsNullOrEmpty(i.guid)) || Dirty())
+                    throw new InvalidOperationException("请先保存全部场景。");
+                SessionState.SetString(SavedScenesKey, JsonUtility.ToJson(snapshot));
+                WatchRestore();
+                var opened = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+                if (opened != EditorSceneManager.GetActiveScene() || opened.path != path)
+                    throw new InvalidOperationException("启动场景切换失败：" + path);
+                EmberBuildSceneRegistry.CheckContent(path);
+                EmberScenePlayProof.Arm(saved.Signature);
+            }
+            catch (Exception error)
+            {
+                EditorApplication.isPlaying = false;
+                EmberDebug.LogError(TAG, error.ToString());
+            }
+        }
+
+        [Serializable] private class Item { public string guid; public bool active, loaded; }
+        [Serializable] private class Layout { public Item[] items; }
+        private static Layout Capture() => new Layout
+        {
+            items = EditorSceneManager.GetSceneManagerSetup().Select(s => new Item
+            {
+                guid = AssetDatabase.AssetPathToGUID(s.path), active = s.isActive, loaded = s.isLoaded
+            }).ToArray()
+        };
+
+        private static bool Dirty() => Enumerable.Range(0, EditorSceneManager.sceneCount)
+            .Any(i => EditorSceneManager.GetSceneAt(i).isDirty);
+
+        [MenuItem("Ember/恢复启动前布局")]
+        private static void RestoreWhenIdle()
+        {
+            // 请求停止后 will 可先于 isPlaying 变为 false。保留 update，直到真正回到编辑态。
+            if (restoring || EditorApplication.isPlaying || EditorApplication.isPlayingOrWillChangePlaymode ||
+                EditorApplication.isCompiling || EditorApplication.isUpdating ||
+                SessionState.GetBool("Ember.LevelAuthoring.OwnsSceneRestore", false) || IsTestRunActive()) return;
+            EditorApplication.update -= RestoreWhenIdle;
+            EmberScenePlayProof.Cancel();
+            var json = SessionState.GetString(SavedScenesKey, "");
+            if (json == "") return;
+            restoring = true;
+            try { RestoreLayout(json); }
+            finally { restoring = false; }
+        }
+
+        private static bool restoring;
+        private static void RestoreLayout(string json)
+        {
+            var setup = JsonUtility.FromJson<Layout>(json).items.Select(i => new SceneSetup
+            {
+                path = AssetDatabase.GUIDToAssetPath(i.guid), isActive = i.active, isLoaded = i.loaded
+            }).ToArray();
+            if (!Dirty() && setup.All(s => File.Exists(s.path)))
+            {
+                if (json != JsonUtility.ToJson(Capture())) EditorSceneManager.RestoreSceneManagerSetup(setup);
+                if (json == JsonUtility.ToJson(Capture()))
+                {
+                    SessionState.EraseString(SavedScenesKey);
+                    return;
                 }
             }
-            var joined = string.Join("|", others);
-            SessionState.SetString(SavedScenesKey, joined);
-            EmberDebug.LogFlow(TAG, $"进入 Play Mode：已保存 {others.Count} 个场景并关闭。");
+            EmberDebug.LogWarning(TAG, "场景缺失、未保存或布局不同，请修复后执行 Ember/恢复启动前布局。");
         }
 
-        private static void RestoreScenes()
-        {
-            var joined = SessionState.GetString(SavedScenesKey, "");
-            if (string.IsNullOrEmpty(joined)) return;
-
-            SessionState.EraseString(SavedScenesKey);
-            var paths = joined.Split('|');
-
-            EditorApplication.delayCall += () =>
-            {
-                foreach (var path in paths)
-                {
-                    if (System.IO.File.Exists(path))
-                        EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
-                }
-                EmberDebug.LogFlow(TAG, $"退出 Play Mode：已恢复 {paths.Length} 个场景。");
-            };
-        }
-
-        /// <summary>
-        /// Unity Test Framework 没有公开的运行中查询；TestRunnerApi.IsRunActive 的语义正是
-        /// “是否存在 isRunning 的测试作业”。通过反射读取，避免在测试程序集里维护易失的
-        /// SessionState，也避免让正常 Play 误判。类型不可用时按非测试处理，保留原确认流程。
-        /// </summary>
         private static bool IsTestRunActive()
         {
 #if UNITY_INCLUDE_TESTS
@@ -132,28 +206,14 @@ namespace Ember.Core.Editor
             return false;
         }
 
-        private static string FindFrameworkScenePath()
-        {
-            if (System.IO.File.Exists(ScenePath)) return ScenePath;
-            return null;
-        }
-
-        /// <summary>
-        /// 当 Scenes 文件夹下有 .unity 文件变动时触发同步。
-        /// </summary>
         private class ScenesAssetPostprocessor : AssetPostprocessor
         {
             private static void OnPostprocessAllAssets(
                 string[] imported, string[] deleted, string[] movedFrom, string[] movedTo)
             {
-                foreach (var path in imported)
-                    if (IsInScenesFolder(path)) { SyncBuildScenes(); return; }
-
-                foreach (var path in deleted)
-                    if (IsInScenesFolder(path)) { SyncBuildScenes(); return; }
-
-                foreach (var path in movedTo)
-                    if (IsInScenesFolder(path)) { SyncBuildScenes(); return; }
+                if (!imported.Concat(deleted).Concat(movedFrom).Concat(movedTo).Any(IsInScenesFolder)) return;
+                EditorApplication.delayCall -= SyncBuildScenes;
+                EditorApplication.delayCall += SyncBuildScenes;
             }
 
             private static bool IsInScenesFolder(string path) =>
@@ -164,44 +224,13 @@ namespace Ember.Core.Editor
         /// 扫描 Scenes 文件夹，同步到 EditorBuildSettings。
         /// FrameworkScene 强制首位，其余按文件名排序。
         /// </summary>
-        public static void Synchronize() => SyncBuildScenes();
+        public static void Synchronize() => EmberBuildSceneRegistry.Synchronize();
 
         private static void SyncBuildScenes()
         {
-            // 扫描文件夹下所有场景
-            var allScenes = new List<string>();
-            if (Directory.Exists(ScenesFolder))
-            {
-                foreach (var file in Directory.GetFiles(ScenesFolder, "*.unity", SearchOption.AllDirectories))
-                {
-                    allScenes.Add(file.Replace("\\", "/"));
-                }
-            }
-
-            if (allScenes.Count == 0)
-            {
-                EmberDebug.LogWarning(TAG, $"No scenes found in {ScenesFolder}. Build Settings unchanged.");
-                return;
-            }
-
-            var result = new List<EditorBuildSettingsScene>(EmberBuildSceneRegistry.Merge(EmberBuildSceneRegistry.ResolveDeclarations(EditorBuildSettings.globalScenes), allScenes, FindFrameworkScenePath()));
-
-            // 仅在列表变化时才写入，避免脏标记
-            var current = EditorBuildSettings.globalScenes;
-            if (ScenesEqual(current, result))
-                return;
-
-            EditorBuildSettings.globalScenes = result.ToArray();
-            EmberDebug.LogSuccess(TAG, $"Build Settings synced: {result.Count} scene(s) from {ScenesFolder}");
-        }
-
-        private static bool ScenesEqual(EditorBuildSettingsScene[] a, List<EditorBuildSettingsScene> b)
-        {
-            if (a.Length != b.Count) return false;
-            for (int i = 0; i < a.Length; i++)
-                if (a[i].path != b[i].path || a[i].enabled != b[i].enabled)
-                    return false;
-            return true;
+            if (EditorApplication.isPlayingOrWillChangePlaymode || IsTestRunActive()) return;
+            try { Synchronize(); }
+            catch (Exception error) { EmberDebug.LogWarning(TAG, error.Message); }
         }
     }
 }

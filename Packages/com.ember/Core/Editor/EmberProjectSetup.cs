@@ -77,6 +77,7 @@ namespace Ember.Core.Editor
             if (!string.IsNullOrEmpty(blockReason))
                 throw new InvalidOperationException(blockReason);
 
+            // 接入预览在技能确认前捕获，确认后复核。
             int deployed = DeployTemplate(packagePath, templateId);
             RegisterBuildSettings();
             EmberSceneMappingCreator.EnsureAndRescan();
@@ -113,6 +114,7 @@ namespace Ember.Core.Editor
                 ?? throw new InvalidOperationException("无法解析 Unity 项目根目录。");
             EnsureStoredContentMatchesMetadata(template, sourceAssets, "部署");
 
+            // 替换入口与初始化共用接入预览。
             int deployed = ReplaceManagedDirectoriesFromTemplate(
                 projectRoot,
                 sourceAssets,
@@ -248,6 +250,12 @@ namespace Ember.Core.Editor
         public static TemplateSyncPlan ComputeParentSyncPreviewPlan(string templateId)
         {
             var filePlan = ComputeParentSyncPlan(templateId);
+            if (filePlan.Status == TemplateSyncStatus.ParentChanged && filePlan.IsEligible &&
+                filePlan.ParentContentHash == filePlan.SnapshotContentHash)
+                GuardDerivedStored(GetTemplates().Single(t=>t.id == templateId),pointerOnly:true);
+            if (filePlan.Status == TemplateSyncStatus.ParentChanged && filePlan.IsEligible)
+                EmberSceneMigration.GuardParent(filePlan.SnapshotContentHash != filePlan.ParentContentHash, false,
+                    GetTemplateAssetsPath(filePlan.ParentId),GetTemplateAssetsPath(templateId));
             if (filePlan.Status != TemplateSyncStatus.ParentChanged
                 || !filePlan.IsEligible
                 || filePlan.Changes.Count == 0)
@@ -258,6 +266,7 @@ namespace Ember.Core.Editor
                 throw new InvalidOperationException($"包 [{PACKAGE}] 未安装。");
 
             var childRoot = Path.Combine(packagePath, "Templates~", templateId);
+
             return EmberTemplateSceneMergePlanner.EnhancePlan(
                 filePlan,
                 Path.Combine(childRoot, "ParentSnapshot~", "Assets"),
@@ -324,6 +333,8 @@ namespace Ember.Core.Editor
                     $"模板 [{child.id}] 的项目编辑副本已过期；请先重新加载，不能继续父模板同步。");
             }
 
+            if (currentPlan.ParentContentHash == currentPlan.SnapshotContentHash)
+                GuardDerivedStored(child,pointerOnly:true);
             var childRoot = Path.Combine(packagePath, "Templates~", child.id);
             var parentRoot = Path.Combine(packagePath, "Templates~", parent.id);
             var updated = EmberTemplateTransaction.ApplyParentSync(
@@ -652,6 +663,9 @@ namespace Ember.Core.Editor
 
         /// <summary>把当前项目业务层保存为模板（覆盖该模板旧内容，并剥离 dev 测试对象）。返回复制文件数。</summary>
         public static int SaveTemplate(string templateId, string displayName, string description)
+            => SaveTemplate(templateId,displayName,description,null);
+
+        internal static int SaveTemplate(string templateId,string displayName,string description,string reviewedProjection)
         {
             EnsureTemplateDevelopmentAllowed();
             var packagePath = GetResolvedPath(PACKAGE);
@@ -663,6 +677,13 @@ namespace Ember.Core.Editor
             var existing = ReadTemplateJson(packagePath, templateId)
                 ?? throw new InvalidOperationException($"模板 [{templateId}] 不存在或元数据损坏。");
             EnsureEditingCopyCanSave(existing);
+            CheckSignedDefaults(Application.dataPath, existing);
+            var projected = GuardDerivedSave(existing);
+            if (reviewedProjection != null && projected != reviewedProjection)
+                throw new InvalidDataException("确认期间作者内容已改变，请重新预览保存");
+            if (projected != null && projected == existing.contentHash && displayName == existing.displayName &&
+                description == existing.description) return 0;
+            var verifyInputs = projected == null ? null : FreezeMaintenance(existing);
             EnsureStoredContentMatchesMetadata(existing, tplAssets, "保存");
 
             var templatesRoot = Path.Combine(packagePath, "Templates~");
@@ -677,6 +698,7 @@ namespace Ember.Core.Editor
             try
             {
                 n = CopyProjectBusinessLayer(projectRoot, stagedAssets);
+                CheckSignedDefaults(stagedAssets, existing);
                 Ember.UPMManager.Editor.EmberAISkillInstaller.ValidateTemplateSkillSource(stagedAssets);
 
                 if (!EmberTemplateInheritanceEngine.TryValidateTemplateAssets(
@@ -695,6 +717,11 @@ namespace Ember.Core.Editor
                     displayName,
                     description,
                     contentHash);
+                if (projected != null)
+                {
+                    if (projected != contentHash) throw new IOException("保存候选已变化，请重新预览");
+                    VerifyMaintenanceSource(existing,GuardDerivedStored(existing),EmberTemplateBaseline.Capture(stagedAssets,info),stagedAssets);
+                }
                 var editing = CreateEditingRecord(info);
                 EmberTemplateTransaction.WriteTemplateJson(stagedMetadata, info);
                 EmberTemplateTransaction.WriteJson(stagedEditingRecord, editing);
@@ -709,17 +736,15 @@ namespace Ember.Core.Editor
                 if (commitOptions != null) AssetDatabase.DisallowAutoRefresh();
                 try
                 {
-                    EmberTemplateTransaction.CommitPreparedTargets(
-                        new[]
+                    CommitAuthorSave(stagedAssets,stagedMetadata,stagedEditingRecord,tplRoot,ToFullPath(EditingRecordPath),
+                        commitOptions, () =>
                         {
-                            new TemplateTransactionTarget(stagedAssets, tplAssets),
-                            new TemplateTransactionTarget(
-                                stagedMetadata,
-                                Path.Combine(tplRoot, "template.json")),
-                            new TemplateTransactionTarget(
-                                stagedEditingRecord,
-                                ToFullPath(EditingRecordPath))
-                        }, options: commitOptions);
+                            if (verifyInputs == null) return;
+                            verifyInputs();
+                            if (GuardDerivedSave(existing) != projected ||
+                                EmberTemplateInheritanceEngine.ComputeTemplateContentHash(stagedAssets) != projected)
+                                throw new IOException("写前派生保存输入漂移，请重新预览");
+                        });
                 }
                 finally { if (commitOptions != null) AssetDatabase.AllowAutoRefresh(); }
 
@@ -746,6 +771,7 @@ namespace Ember.Core.Editor
             var tplAssets = Path.Combine(packagePath, "Templates~", templateId, "Assets");
             if (!Directory.Exists(tplAssets)) return -1;
             EnsureStoredContentMatchesMetadata(info, tplAssets, "加载");
+            if (info.contentHash != info.versionedContentHash) GuardDerivedStored(info);
             var skillPreview = ConfirmLifecycleSkills(projectRoot, tplAssets, info, true);
 
             int count = CommitTemplateDeployment(projectRoot, tplAssets, info, true, skillPreview, editing: true, preserveDirectoriesForLoad: true);
@@ -757,7 +783,10 @@ namespace Ember.Core.Editor
         /// 模板版本号 +1（独立于框架版本）。field：0=主版本（次/补丁归零），1=次版本（补丁归零），2=补丁。
         /// 模板不存在时抛异常。
         /// </summary>
-        public static void BumpTemplateVersion(string templateId, int field)
+        public static void BumpTemplateVersion(string templateId, int field) =>
+            BumpTemplateVersion(templateId, field, null);
+
+        internal static void BumpTemplateVersion(string templateId, int field, string declaration, string defaultsReview = null)
         {
             EnsureTemplateDevelopmentAllowed();
             var packagePath = GetResolvedPath(PACKAGE);
@@ -772,7 +801,7 @@ namespace Ember.Core.Editor
 
             var original = info;
             info = EmberTemplateInheritanceEngine.BuildBumpedMetadata(info, field);
-            CommitVersionMetadata(packagePath, original, info);
+            CommitVersionMetadata(packagePath, original, info, declaration, defaultsReview);
             EmberDebug.LogSuccess(TAG, $"模板 [{templateId}] 版本已更新为 v{info.version}。");
         }
 
@@ -800,7 +829,7 @@ namespace Ember.Core.Editor
         internal static TemplateSealCheck EnsureTemplateSealStructure(
             string packagePath,
             TemplateInfo original,
-            TemplateInfo updated)
+            TemplateInfo updated, string declaration = null)
         {
             if (original == null) throw new ArgumentNullException(nameof(original));
             if (updated == null) throw new ArgumentNullException(nameof(updated));
@@ -809,14 +838,17 @@ namespace Ember.Core.Editor
                 original,
                 updated,
                 templateRoot,
-                Path.Combine(templateRoot, "Assets"));
+                Path.Combine(templateRoot, "Assets"), declaration);
             if (check.Blocked)
                 throw new InvalidDataException(check.Message);
             return check;
         }
 
         /// <summary>把模板版本设为指定值（用于误操作回退/人工对齐，格式 x.y.z）。</summary>
-        public static void SetTemplateVersion(string templateId, string version)
+        public static void SetTemplateVersion(string templateId, string version) =>
+            SetTemplateVersion(templateId, version, null);
+
+        internal static void SetTemplateVersion(string templateId, string version, string declaration, string defaultsReview = null)
         {
             EnsureTemplateDevelopmentAllowed();
             if (!Regex.IsMatch(version ?? "", @"^\d+\.\d+\.\d+$"))
@@ -834,7 +866,7 @@ namespace Ember.Core.Editor
 
             var original = info;
             info = EmberTemplateInheritanceEngine.BuildVersionedMetadata(info, version);
-            CommitVersionMetadata(packagePath, original, info);
+            CommitVersionMetadata(packagePath, original, info, declaration, defaultsReview);
             EmberDebug.LogSuccess(TAG, $"模板 [{templateId}] 版本已设为 v{version}。");
         }
 
@@ -1167,22 +1199,29 @@ namespace Ember.Core.Editor
         internal static void CommitVersionMetadata(
             string packagePath,
             TemplateInfo original,
-            TemplateInfo updated)
+            TemplateInfo updated, string declaration = null, string defaultsReview = null)
         {
             // 先过结构闸门：被拒绝时不暂存、不写 template.json，也不动 seal-manifest。
-            var sealCheck = EnsureTemplateSealStructure(packagePath, original, updated);
+            var sealCheck = EnsureTemplateSealStructure(packagePath, original, updated, declaration);
+            var verifyInputs = string.IsNullOrEmpty(original.parentId) || !original.migrations.Any(EmberSceneMigration.IsHandler)
+                ? null : FreezeMaintenance(original);
+            if (sealCheck.Candidate != null) updated.migrations.Add(sealCheck.Candidate);
             var templatesRoot = Path.Combine(packagePath, "Templates~");
             var templateRoot = Path.Combine(templatesRoot, updated.id);
-            var sealManifest = EmberTemplateBaseline.Capture(
-                Path.Combine(templateRoot, "Assets"),
-                updated);
+            var assets = Path.Combine(templateRoot, "Assets");
+            var review = VersionDefaults(assets, original, updated, out var bytes, out var projectedSeal);
+            if (review != defaultsReview || review != null && sealCheck.Candidate != null)
+                throw new InvalidDataException("请通过项目中心预览并确认默认组合变化。首次结构迁移需要独立适配。");
+            var sealManifest = projectedSeal ?? EmberTemplateBaseline.Capture(assets, updated);
+            var sealedInfo = EmberTemplateInheritanceEngine.Clone(updated);
+            if (review != null) sealedInfo.contentHash = sealedInfo.versionedContentHash = sealManifest.treeHash;
             var stageRoot = Path.Combine(
                 templatesRoot,
                 $".{updated.id}.version-staging-{Guid.NewGuid():N}~");
             try
             {
                 var stagedMetadata = Path.Combine(stageRoot, "template.json");
-                EmberTemplateTransaction.WriteTemplateJson(stagedMetadata, updated);
+                EmberTemplateTransaction.WriteTemplateJson(stagedMetadata, sealedInfo);
                 var stagedSeal = Path.Combine(stageRoot, EmberTemplateBaseline.SealManifestFileName);
                 EmberTemplateBaseline.WriteSealFile(stagedSeal, sealManifest);
                 var targets = new List<TemplateTransactionTarget>
@@ -1195,6 +1234,15 @@ namespace Ember.Core.Editor
                         EmberTemplateBaseline.SealManifestPath(templateRoot))
                 };
 
+                var stagedDefaults = Path.Combine(stageRoot, "defaults.json");
+                var stagedAuthor = Path.Combine(stageRoot, "author.json");
+                if (review != null)
+                {
+                    File.WriteAllBytes(stagedDefaults, bytes);
+                    File.WriteAllBytes(stagedAuthor, bytes);
+                    targets.Insert(0, new TemplateTransactionTarget(stagedDefaults, Path.Combine(assets, DEFAULTS_FILE)));
+                    targets.Insert(1, new TemplateTransactionTarget(stagedAuthor, ToFullPath(EmberExtensionProject.DefaultsPath)));
+                }
                 var editing = GetEditingTemplate();
                 if (editing != null
                     && string.Equals(editing.templateId, original.id, StringComparison.Ordinal)
@@ -1204,7 +1252,7 @@ namespace Ember.Core.Editor
                     {
                         templateId = editing.templateId,
                         templateVersion = updated.version,
-                        contentHash = updated.contentHash,
+                        contentHash = sealedInfo.contentHash,
                         loadedAt = editing.loadedAt
                     };
                     var stagedEditing = Path.Combine(stageRoot, "EmberEditingTemplate.json");
@@ -1214,7 +1262,20 @@ namespace Ember.Core.Editor
                         ToFullPath(EditingRecordPath)));
                 }
 
-                EmberTemplateTransaction.CommitPreparedTargets(targets);
+                EmberTemplateTransaction.CommitPreparedTargets(targets,beforeWrite:() =>
+                {
+                    if (review != null && (VersionDefaults(assets, original, updated, out _, out _) != review ||
+                        !File.ReadAllBytes(stagedDefaults).SequenceEqual(bytes) || !File.ReadAllBytes(stagedAuthor).SequenceEqual(bytes)))
+                        throw new IOException("默认组合或模板输入漂移，请重新预览。");
+                    if (verifyInputs == null) return;
+                    verifyInputs();
+                    GuardDerivedVersion(original,updated,Path.Combine(templateRoot,"Assets"));
+                });
+                if (review != null)
+                {
+                    updated.contentHash = updated.versionedContentHash = sealedInfo.contentHash;
+                    EmberConditionalMenu.Refresh();
+                }
                 if (!string.IsNullOrEmpty(sealCheck.Message))
                     EmberDebug.LogSuccess(TAG, sealCheck.Message);
             }
@@ -1534,6 +1595,9 @@ namespace Ember.Core.Editor
             return new DeployedTemplateRecord
             {
                 templateId = source.templateId,
+                sceneLegacyId = source.sceneLegacyId, sceneLegacySettings = source.sceneLegacySettings,
+                sceneLegacyGameplay = source.sceneLegacyGameplay?.ToArray(),
+                sceneUpgrade = source.sceneUpgrade, sceneProject = source.sceneProject, sceneSchema = source.sceneSchema,
                 version = source.version,
                 frameworkVersion = source.frameworkVersion,
                 deployedAt = source.deployedAt,
@@ -1583,7 +1647,9 @@ namespace Ember.Core.Editor
             var root = Directory.GetParent(Application.dataPath).FullName;
             EnsureStoredContentMatchesMetadata(template, source, "部署");
             var active = GetActiveDeployedTemplate();
+            var scenePlan = EmberSceneMigration.Preview(root,source,template,false);
             var preview = ConfirmLifecycleSkills(root, source, template, false);
+            scenePlan?.Confirm(message=>EditorUtility.DisplayDialog("确认场景接入",message,"接入","取消"));
             if (preview.Differences.Count > 0 && active != null
                 && (active.version != template.version || active.contentHash != template.contentHash))
                 throw new InvalidOperationException("模板版本变化且包含模板技能，请使用完整重新部署，不使用补缺更新。");
@@ -1602,9 +1668,18 @@ namespace Ember.Core.Editor
             TemplateInfo template, out EmberTemplateCommitOptions result)
         {
             result = null;
-            var preview = ConfirmLifecycleSkills(projectRoot, sourceAssets, template, false);
-            if (preview.Differences.Count > 0 && template.contentHash != template.versionedContentHash)
-                throw new InvalidOperationException("模板技能必须随已封存模板部署，请先由作者 Bump。");
+            var scenePlan = EmberSceneMigration.Preview(projectRoot,sourceAssets,template,false,true);
+            var preview = PreviewSkills(projectRoot,sourceAssets,template,GetActiveDeployedTemplate()?.templateId);
+            Ember.UPMManager.Editor.EmberAISkillInstaller.ValidateTemplatePreview(preview);
+            bool live = EmberSceneMigration.Live(projectRoot);
+            if ((live || preview.Differences.Count > 0) && template.contentHash != template.versionedContentHash)
+                throw new InvalidOperationException("全量部署需要已封存目标。");
+            if (IsEmbeddedPackage() && preview.Differences.Count > 0)
+                throw new InvalidOperationException("框架开发项目请通过加载模板建立编辑身份。");
+            if (live && !ConsumerPlanService.ConfirmReplacement("全量部署 " + template.id,
+                preview.HasChanges ? "\n同步模板 Skill 并备份旧副本：\n" + string.Join("\n",preview.Differences) : "",
+                EditorUtility.DisplayDialog)) throw new OperationCanceledException("已取消全量部署。");
+            scenePlan?.Verify();
             EmberTemplateCommitOptions options = null;
             int count = CommitConsumerTemplateReplacement(projectRoot, sourceAssets, template, preview,
                 configureCommit: value => options = value);
@@ -1634,30 +1709,7 @@ namespace Ember.Core.Editor
         }
         private static void RegisterBuildSettings(bool pruneMissingScenes = false)
         {
-            var scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
-
-            if (pruneMissingScenes)
-                scenes.RemoveAll(scene => string.IsNullOrEmpty(scene.path)
-                    || !File.Exists(ToFullPath(scene.path)));
-
-            // FrameworkScene 固定 index 0
-            scenes.RemoveAll(scene => scene.path == FrameworkScenePath);
-            if (File.Exists(ToFullPath(FrameworkScenePath)))
-                scenes.Insert(0, new EditorBuildSettingsScene(FrameworkScenePath, true));
-
-            // 其余场景按 Assets/Game/Scenes 扫描顺序补入（仅未注册的）
-            if (Directory.Exists(ToFullPath(ScenesDir)))
-            {
-                foreach (var f in Directory.GetFiles(ToFullPath(ScenesDir), "*.unity"))
-                {
-                    var assetPath = ToAssetPath(f);
-                    if (assetPath == FrameworkScenePath) continue;
-                    if (!scenes.Any(s => s.path == assetPath))
-                        scenes.Add(new EditorBuildSettingsScene(assetPath, true));
-                }
-            }
-
-            EditorBuildSettings.scenes = scenes.ToArray();
+            FrameworkSceneBootstrapper.Synchronize();
         }
 
         private static string ToFullPath(string assetPath)

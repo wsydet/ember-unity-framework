@@ -62,6 +62,12 @@ namespace Game.Player
         public string JumpAction => _scheme != null ? _scheme.JumpAction : _jumpAction;
         public string DashAction => _scheme != null ? _scheme.DashAction : _dashAction;
         public string Scene => _scene;
+        internal void BindCapturedScene(string scene)
+        {
+            if (SourceGraph == null || string.IsNullOrWhiteSpace(scene))
+                throw new System.InvalidOperationException("只能为已冻结的玩家配置绑定场景。");
+            _scene = scene;
+        }
         public Vector2 Spawn => _spawn;
         public PlayerFeelProfile Feel => _scheme != null ? _scheme.Feel : _feel;
         public void SetFeelProfile(PlayerFeelProfile feel)

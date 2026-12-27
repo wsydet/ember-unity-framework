@@ -94,16 +94,19 @@ namespace Ember.Core.Editor
 
         #region 内部方法
 
+        private readonly EmberSceneModeControls _modes = new();
         private void OnEnable()
         {
             minSize = new Vector2(700, 540);
             EnsurePanels();
+            _modes.Attach(Repaint, () => !_context.OperationsBlocked && (!_model.Embedded || _model.Source) && !_model.Ambiguous && _model.Error == null);
             EditorApplication.projectChanged += OnProjectChanged;
             EditorApplication.playModeStateChanged += OnPlayModeChanged;
         }
 
         private void OnDisable()
         {
+            _modes.Detach();
             EditorApplication.projectChanged -= OnProjectChanged;
             EditorApplication.playModeStateChanged -= OnPlayModeChanged;
             _projectSetupPanel?.InvalidatePreview();
@@ -119,6 +122,7 @@ namespace Ember.Core.Editor
 
         private void OnFocus()
         {
+            _modes.Invalidate();
             _context?.Invalidate();
         }
 
@@ -181,6 +185,7 @@ namespace Ember.Core.Editor
             if (GUI.Button(new Rect(header.width - 210, 34, 90, 22), "刷新目录"))
             {
                 _projectSetupPanel.InvalidatePreview();
+                _modes.Invalidate();
                 EmberEditorMetadataCache.Invalidate();
                 _context.Repaint();
             }
@@ -226,6 +231,7 @@ namespace Ember.Core.Editor
                     string message = _block ?? _model.Error ?? (_model.Embedded && !devMode ? "未识别为框架源码工程，维护已禁用。" : null);
                     if (message != null) EditorGUILayout.HelpBox(message, MessageType.Warning);
                     SirenixEditorGUI.Title(Tabs[_selectedTab], Hints[_selectedTab], TextAlignment.Left, true);
+                    if (_selectedTab == 4 || _selectedTab == 0) _modes.Draw(center: true);
                     if (_selectedTab == 4) Overview();
                     else if (_selectedTab == 3)
                     {

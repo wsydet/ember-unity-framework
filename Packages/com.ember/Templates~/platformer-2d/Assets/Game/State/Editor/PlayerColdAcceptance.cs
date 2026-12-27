@@ -103,7 +103,7 @@ namespace Game.State.Editor
                     File.WriteAllText(Path.Combine(outputDirectory, "build-entry-stack.txt"), Environment.StackTrace);
                     var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
                     {
-                        scenes = new[] { ROOT + "ColdBoot.unity", "Assets/Game/Scenes/MainScene.unity", "Assets/Game/Scenes/SettingsScene.unity", ROOT + "LevelA.unity", ROOT + "LevelB.unity" },
+                        scenes = new[] { ROOT + "ColdBoot.unity", "Assets/Game/Scenes/ExampleMainScene.unity", "Assets/Game/Scenes/ExampleSettingsScene.unity", ROOT + "LevelA.unity", ROOT + "LevelB.unity" },
                         locationPathName = Path.Combine(outputDirectory, "EmberAcceptance.exe"), target = BuildTarget.StandaloneWindows64,
                         options = cleanBuild ? BuildOptions.CleanBuildCache : BuildOptions.None,
                         extraScriptingDefines = new[] { "EMBER_PLAYER_ACCEPTANCE" }

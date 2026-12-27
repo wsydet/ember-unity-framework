@@ -13,6 +13,7 @@ namespace Ember.Core.Editor
     }
     [Serializable] internal sealed class EmberOperationParameters
     {
+        public string sceneMigrationJson;
         public int bumpField = 2;
         public string versionPolicy = "seal_changed";
         public string targetVersion, revision = "main", catalogTicket;
@@ -30,6 +31,7 @@ namespace Ember.Core.Editor
     [Serializable] internal sealed class EmberOperationChoice { public string path, choice; }
     [Serializable] internal sealed class EmberOperationDifference
     {
+        public string candidateHash, candidateGuid, oldGuid, incomingGuid, localGuid;
         public string path, kind, oldHash, incomingHash, localHash, choice;
         public bool conflict;
     }

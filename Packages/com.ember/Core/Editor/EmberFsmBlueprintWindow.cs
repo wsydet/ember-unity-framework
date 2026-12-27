@@ -42,8 +42,12 @@ namespace Ember.Core.Editor
         #endregion
         // --------------------------------------------------------
         #region 生命周期
+        private readonly EmberSceneModeControls _modes = new();
+        private void OnFocus() => _modes.Invalidate();
+
         private void OnEnable()
         {
+            _modes.Attach(Repaint, () => IsTemplateAvailable);
             if (string.IsNullOrEmpty(_templateScope)) _templateScope=EmberFsmBlueprintAccess.CurrentTemplateId;
             if (string.IsNullOrEmpty(_extensionScope)) _extensionScope = EmberExtensionProject.CaptureScope(EmberExtensionProject.FsmBlueprint);
             AssemblyReloadEvents.beforeAssemblyReload += PersistLayout;
@@ -70,6 +74,13 @@ namespace Ember.Core.Editor
             toolbar.Add(new ToolbarButton(SaveLayout) { text = "保存本机布局" });
             AddNavigationToolbar(toolbar);
             rootVisualElement.Add(toolbar);
+            var modes = new IMGUIContainer(() =>
+            {
+                if (IsTemplateAvailable) _modes.Draw();
+            });
+            modes.style.flexShrink = 0;
+            modes.style.width = Length.Percent(100);
+            toolbar.Add(modes);
             AddLayoutToolbar();
             var parameterToolbar = new IMGUIContainer(() => EmberFsmBlueprintParameters.DrawToolbar(this));
             parameterToolbar.style.flexShrink = 0;
@@ -114,6 +125,7 @@ namespace Ember.Core.Editor
         }
         private void OnDisable()
         {
+            _modes.Detach();
             PersistLayout();
             AssemblyReloadEvents.beforeAssemblyReload -= PersistLayout;
             AssemblyReloadEvents.beforeAssemblyReload -= CaptureExtensionLayoutDraft;

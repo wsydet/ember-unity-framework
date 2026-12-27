@@ -18,6 +18,7 @@ namespace Game.State
     /// <b>退出玩法 → 关闭所有 UI：</b>
     /// <see cref="OnGameplayExit"/> 在离开玩法前调用，清理 UI。
     /// </summary>
+    [ExplicitBootstrap]
     public class GameGameplayState : GameplayState,IEmberInPlaceState
     {
         private GameSceneSession _sceneSession;
@@ -27,21 +28,26 @@ namespace Game.State
         private IDisposable _settingsPause;
         private string _requestedScene;
         public override bool AllowReEnter=>_requestedScene!=null;
-        public override string ScenePath=>_requestedScene??
-#if UNITY_EDITOR
-            (Game.Player.PlayerTrialBridge.Active?Game.Player.PlayerTrialBridge.ScenePath:base.ScenePath);
-#else
-            base.ScenePath;
-#endif
+        public override string ScenePath => _requestedScene ?? base.ScenePath;
 
         public EmberTransitionOperation EnterLevel(EmberStateMachine flow,Game.Player.TopdownEntryRequest entry,System.Threading.CancellationToken cancellation=default)
         {
             if(flow==null||entry==null||flow.IsTransitioning||flow.GetState<GameplayState>()!=this)
                 throw new InvalidOperationException("恢复入口需要已注册状态、空闲转场和明确的快照。");
+            var session = flow.ModeSession;
+            var snapshot = session?.Snapshot;
+            string id = entry.Snapshot.LevelId;
+            bool extra = id != "starter";
+            string scene = snapshot?.Gameplay;
+            if (snapshot != null && ((!snapshot.UsesLegacyBusiness && snapshot.Mode != EmberSceneMode.Example) ||
+                (extra && !snapshot.TryGetExtra(id, EmberExtraUsage.Gameplay, out scene)) ||
+                System.IO.Path.GetFileNameWithoutExtension(entry.Snapshot.Scene) != scene ||
+                (id == "starter" && !snapshot.UsesLegacyBusiness && entry.Snapshot.Scene != Game.Player.TopdownLevelIdentity.ExamplePath)))
+                throw new InvalidOperationException("关卡快照与本次启动的场景组不匹配。");
             if(flow.Current==this&&EmberModuleCollector.Instance.TryGetModule<Game.Player.PlayerModule>(out var player)&&player.HasSession&&
                 player.Controller.gameObject.scene.path==entry.Snapshot.Scene)return flow.RequestInPlace<GameplayState>(entry,cancellation);
-            _requestedScene=entry.Snapshot.Scene;
-            try{return flow.RequestTransitionTo<GameplayState>(entry,cancellation:cancellation);}finally{_requestedScene=null;}
+            _requestedScene=scene ?? entry.Snapshot.Scene;
+            try{return extra && session!=null ? flow.RequestGameplayExtra(session,id,entry,cancellation) : flow.RequestTransitionTo<GameplayState>(entry,cancellation:cancellation);}finally{_requestedScene=null;}
         }
         public override TransitionDescriptor[] GetEdges()
         {

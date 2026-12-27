@@ -1,4 +1,6 @@
-﻿using Cysharp.Threading.Tasks;
+﻿using System;
+using UnityEngine.SceneManagement;
+using Cysharp.Threading.Tasks;
 
 using Ember.Basic;
 
@@ -48,15 +50,19 @@ namespace Ember.Core
             EmberModuleCollector.Instance.DiscoverModules();
             EmberManagerCollector.Instance.InitializeAll();
             EmberModuleCollector.Instance.InitPhase(ModulePhase.Global);
+            EmberModuleCollector.Instance.VerifyModules();
             GameLauncher.Active?.Lifetime?.MarkReady();
             EmberEventBus.OnNext(EmberBroadcastEvent.CoreReady);
 
             EmberDebug.LogFlow(LogTags.CoreStateMachine, "InitState: framework ready. Loading MainScene...");
 
-            if (args is EmberStateMachine fsm)
-            {
-                LoadMainSceneAsync(fsm).Forget();
-            }
+            if (args is EmberStateMachine fsm) StartInitialLoad(fsm);
+        }
+
+        private void StartInitialLoad(EmberStateMachine fsm)
+        {
+            if (fsm.ModeSession == null) LoadMainSceneAsync(fsm).Forget();
+            else fsm.ModeSession.Initial = LoadMainSceneAsync(fsm).AsTask();
         }
 
         /// <summary>
@@ -69,28 +75,61 @@ namespace Ember.Core
             if (lifetime == null || !lifetime.IsReady) return;
             // 简单模式：先加载兜底背景页，保证 BootSplash 渐出（黑幕揭开）时背景已在底层，避免穿帮。
             var main = fsm.GetState<MainState>();
-            if (main != null && main.UseUIBg)
-                await main.LoadBackgroundAsync();
-
-            if (!lifetime.IsReady) return;
-            // 加载 MainScene
-            var sceneLoaded = new UniTaskCompletionSource();
-            if (fsm.LoadSceneAsync != null)
-                fsm.LoadSceneAsync("MainScene", () => sceneLoaded.TrySetResult());
-            else
-                sceneLoaded.TrySetResult();
-            await sceneLoaded.Task.AttachExternalCancellation(lifetime.Cancellation);
-            if (!lifetime.IsReady) return;
-
-            // 串行时序：等 BootSplash 完全淡出（黑幕消失）后才 TransitionTo，
-            // 保证开屏动画 / MainUI 进入动画在 BootSplash 消失之后才开始。
-            // 若业务层未挂 BootSplash（桥接为 null），则跳过等待立即 TransitionTo。
-            if (EmberBootSplashBridge.WaitForFadeOut != null)
-                await EmberBootSplashBridge.WaitForFadeOut().AttachExternalCancellation(lifetime.Cancellation);
-
-            EmberDebug.LogFlow(LogTags.CoreStateMachine, "InitState: transitioning to Main...");
-            if (!lifetime.IsReady) return;
-            fsm.TransitionTo<MainState>(skipSceneLoad: true);
+            await UniTask.NextFrame();
+            if (!lifetime.IsReady || fsm.Current != this) return;
+            var path = fsm.Resolve(main);
+            var release = fsm.ReleaseInitialScene;
+            bool acquired = false;
+            var session = fsm.ModeSession;
+            var launcher = GameLauncher.Active;
+            EmberTransitionOperation operation = null;
+            bool Current() => (session == null || session.IsCurrent) && lifetime.IsReady && GameLauncher.Active?.Lifetime == lifetime &&
+                fsm.Current == this && main == fsm.GetState<MainState>() && fsm.Resolve(main) == path;
+            bool Loaded() => path.Contains("/") ? SceneManager.GetSceneByPath(path).isLoaded :
+                SceneManager.GetSceneByName(path).isLoaded;
+            try
+            {
+                if (session != null && (release == null || fsm.LoadInitialScene == null || fsm.OnSceneTransitionAsync == null))
+                    throw new InvalidOperationException("场景模式首载桥接不完整");
+                if (string.IsNullOrWhiteSpace(path)) throw new InvalidOperationException("Main 状态或路径缺失");
+                if (main.UseUIBg) await main.LoadBackgroundAsync().AttachExternalCancellation(lifetime.Cancellation);
+                if (!Current()) return;
+                if (fsm.LoadInitialScene != null)
+                    acquired = await fsm.LoadInitialScene(path, lifetime.Cancellation);
+                else if (fsm.LoadSceneAsync != null)
+                {
+                    var done = new UniTaskCompletionSource();
+                    fsm.LoadSceneAsync(path, () => done.TrySetResult());
+                    await done.Task.AttachExternalCancellation(lifetime.Cancellation);
+                }
+                else throw new InvalidOperationException("未绑定首载接口");
+                if (!Current()) return;
+                if (!Loaded()) throw new InvalidOperationException("首载未完成：" + path);
+                if (EmberBootSplashBridge.WaitForFadeOut != null)
+                    await EmberBootSplashBridge.WaitForFadeOut().AttachExternalCancellation(lifetime.Cancellation);
+                if (!Current()) return;
+                if (!Loaded())
+                {
+                    if (session == null) return;
+                    throw new InvalidOperationException("揭幕后首载场景已丢失：" + path);
+                }
+                operation = fsm.CommitInitial(lifetime.Cancellation);
+                var result = await operation.Completion;
+                if (result.Status != EmberTransitionStatus.Completed)
+                    throw new InvalidOperationException($"Main 转场失败 {result.Status} {result.Error}");
+                acquired = false;
+            }
+            catch (OperationCanceledException) when (!lifetime.IsReady) { }
+            catch (Exception error)
+            {
+                EmberDebug.LogError(LogTags.CoreStateMachine, error.ToString());
+                if (session?.IsCurrent == true) launcher.ShutdownFramework(EmberStopReason.InitializationFailed);
+            }
+            finally
+            {
+                if (acquired && (session == null || operation?.CommitStarted != true) && release != null && fsm.Current != main && Loaded())
+                    await release(path);
+            }
         }
     }
 }

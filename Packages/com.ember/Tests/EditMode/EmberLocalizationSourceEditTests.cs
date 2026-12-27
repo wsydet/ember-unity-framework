@@ -10,6 +10,72 @@ using UnityEngine;
 
 namespace Ember.UI.Tests
 {
+    // 只测构建前的内容比较，不创建磁盘资产或调用全局保存。
+    public sealed class EmberLocalizationBuildEditTests
+    {
+        [Test]
+        public void CleanMatchingTableMaySkipSaveUntilContentOrReviewChanges()
+        {
+            var source = ScriptableObject.CreateInstance<EmberLocalizationSource>();
+            var table = ScriptableObject.CreateInstance<EmberLocalizationTable>();
+            var definition = ScriptableObject.CreateInstance<EmberTableDefinition>();
+            try
+            {
+                var document = EmberTableSourceDocument.Parse("text.csv", "key,zh_Hans,en\na,你好,Hello\n");
+                source.TableId = table.TableId = "test";
+                source.Languages = new[] { "zh_Hans", "en" };
+                table.Languages = source.Languages.ToArray();
+                var review = new EmberLocalizationSource.Review { Key = "a", SourceText = "你好" };
+                source.Reviews.Add(review);
+                var entry = new EmberLocalizationTable.Entry { Key = "a", Values = new[] { "你好", "Hello" } };
+                table.Entries = new[] { entry };
+                var method = typeof(EmberLocalizationEditorService).Assembly
+                    .GetType("Ember.UIExtension.Editor.EmberLocalizationBuildProcessor", true)
+                    .GetMethod("CanSkipSave", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+                bool Skip() => (bool)method.Invoke(null, new object[] { source, document });
+
+                // CreateInstance 会标脏。只对本用例新建的非持久对象建立干净基线。
+                Assert.IsFalse(EditorUtility.IsPersistent(source) || EditorUtility.IsPersistent(table));
+                EditorUtility.ClearDirty(source);
+                EditorUtility.ClearDirty(table);
+                Assert.IsFalse(Skip(), "缺少产物");
+                source.Output = table;
+                Assert.IsTrue(Skip());
+                source.Definition = definition;
+                Assert.IsFalse(Skip(), "关联二进制");
+                source.Definition = null;
+                entry.Values[1] = "old";
+                Assert.IsFalse(Skip(), "译文过时");
+                entry.Values[1] = "Hello";
+                Array.Reverse(table.Languages);
+                Assert.IsFalse(Skip(), "语言顺序");
+                Array.Reverse(table.Languages);
+                review.SourceText = "旧文";
+                Assert.IsFalse(Skip(), "复核记录过时");
+                review.SourceText = "你好";
+                review.Pending = true;
+                Assert.IsFalse(Skip(), "待复核");
+                review.Pending = false;
+                document.Rows[0].Values[2] = entry.Values[1] = "Hi";
+                Assert.IsFalse(Skip(), "源表未保存");
+                document.Rows[0].Values[2] = entry.Values[1] = "Hello";
+                Assert.IsTrue(Skip());
+                EditorUtility.SetDirty(table);
+                Assert.IsFalse(Skip(), "产物未保存");
+                EditorUtility.ClearDirty(table);
+                Assert.IsTrue(Skip());
+                EditorUtility.SetDirty(source);
+                Assert.IsFalse(Skip(), "注册未保存");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(definition);
+                UnityEngine.Object.DestroyImmediate(table);
+                UnityEngine.Object.DestroyImmediate(source);
+            }
+        }
+    }
+
     public sealed class EmberLocalizationSourceEditTests
     {
         private string _root, _id, _path, _outputPath;

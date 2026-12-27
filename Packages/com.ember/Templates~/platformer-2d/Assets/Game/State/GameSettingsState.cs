@@ -16,6 +16,7 @@ namespace Game.State
     /// 当前实现中两者的 UI 行为相同（弹出 Settings 弹窗），
     /// 后续可根据 args 展示不同的设置选项。
     /// </summary>
+    [ExplicitBootstrap]
     public class GameSettingsState : SettingsState
     {
         private PlayerPauseRequest _worldPause;

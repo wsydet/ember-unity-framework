@@ -78,6 +78,20 @@ namespace Ember.UI.Tests
             Assert.AreEqual("preview", result.status); Assert.AreEqual("old", File.ReadAllText(_input)); Assert.AreEqual(0, _commits);
             Assert.IsNotNull(EmberProjectOperationJournal.Read(_root, result.previewToken, true));
         }
+        [Test] public void DerivedOperationReentryAndNoChangeDoNotCommitTwice()
+        {
+            var request = Prepare("derived_adapt");
+            Assert.AreEqual("completed",Apply(request).status);
+            Assert.AreEqual("completed",Apply(request).status);
+            Assert.AreEqual(1,_commits);
+            _id = Guid.NewGuid().ToString("N");
+            _noChange = true;
+            var repeated = Prepare("derived_adapt");
+            Assert.AreEqual("no_change",Apply(repeated).status);
+            Assert.AreEqual("no_change",Apply(repeated).status);
+            Assert.AreEqual(1,_commits);
+        }
+
         [Test] public void SameId_ReentryCommitsExactlyOnce()
         {
             var request = Prepare(); Apply(request, false);

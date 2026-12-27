@@ -19,8 +19,8 @@ namespace Game.Player.Editor
             const string prefabPath = "Assets/GameResource/Player/PlayerBlock.prefab";
             if (AssetDatabase.LoadAssetAtPath<PlayerConfig>(directory + "/PlayerConfig.asset") != null)
                 throw new InvalidOperationException("玩家基础资产已存在；修改应保留 GUID，不能重新覆盖。");
-            var gameplay = SceneManager.GetSceneByPath("Assets/Game/Scenes/GameplayScene.unity");
-            if (gameplay.IsValid() && gameplay.isDirty) throw new InvalidOperationException("请先保护未保存的 GameplayScene。");
+            var gameplay = SceneManager.GetSceneByPath("Assets/Game/Scenes/ExampleGameplayScene.unity");
+            if (gameplay.IsValid() && gameplay.isDirty) throw new InvalidOperationException("请先保护未保存的 ExampleGameplayScene。");
             Directory.CreateDirectory(directory);
             Directory.CreateDirectory("Assets/GameResource/Player");
             AssetDatabase.Refresh();
@@ -69,7 +69,7 @@ namespace Game.Player.Editor
             finally { UnityEngine.Object.DestroyImmediate(root); }
 
             bool opened = !gameplay.IsValid();
-            if (opened) gameplay = EditorSceneManager.OpenScene("Assets/Game/Scenes/GameplayScene.unity", OpenSceneMode.Additive);
+            if (opened) gameplay = EditorSceneManager.OpenScene("Assets/Game/Scenes/ExampleGameplayScene.unity", OpenSceneMode.Additive);
             try
             {
                 var group = new GameObject("PlatformerFoundation");
@@ -88,8 +88,8 @@ namespace Game.Player.Editor
             var storage = AssetDatabase.LoadAssetAtPath<PlayerDataConfig>("Assets/GameResource/Resources/Config/PlayerData/PlayerDataConfig.asset");
             storage.Configure("Platformer2D", "ember.platformer2d.progress", new[] { 0, 1, 2 });
             EditorUtility.SetDirty(storage);
-            AssetDatabase.SaveAssets();
-            return "Created block player 1 x 1.75, graph, config and GameplayScene foundation.";
+            AssetDatabase.SaveAssetIfDirty(storage);
+            return "Created block player 1 x 1.75, graph, config and ExampleGameplayScene foundation.";
         }
 
         private static GameObject MakeBlock(string name, Sprite sprite, Color color, Vector2 size)

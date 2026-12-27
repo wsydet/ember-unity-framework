@@ -1,0 +1,27 @@
+{
+  "project": "platformer-2d",
+  "template": "platformer-2d",
+  "startup": "Game/Scenes/FrameworkScene.unity",
+  "config": "Game/Config/EmberSceneModeConfig.asset",
+  "factory": "Game/State/PlatformerSceneFactories.cs",
+  "example": [
+    "Game/Scenes/ExampleMainScene.unity",
+    "Game/Scenes/ExampleGameplayScene.unity",
+    "Game/Scenes/ExampleSettingsScene.unity"
+  ],
+  "production": [
+    "Game/Scenes/MainScene.unity",
+    "Game/Scenes/GameplayScene.unity",
+    "Game/Scenes/SettingsScene.unity"
+  ],
+  "states": [
+    "Game/State/GameInitState.cs",
+    "Game/State/GameMainState.cs",
+    "Game/State/GameGameplayState.cs",
+    "Game/State/GameSettingsState.cs"
+  ],
+  "oldSettings": 1,
+  "legacyVersion": "0.14.10",
+  "legacyContentHash": "61bcb6554242597396482a411870ca2b",
+  "legacyFactorySha256": "1dfa7fb140f5e0ebf2882feae7b4664f72c5d7593ca58ab9a5a0bcb5a05c5cfe"
+}

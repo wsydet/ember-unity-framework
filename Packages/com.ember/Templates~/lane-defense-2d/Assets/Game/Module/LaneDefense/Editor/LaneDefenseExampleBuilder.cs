@@ -107,48 +107,60 @@ namespace Game.LaneDefense.Editor
 
         public static void BuildResourcesAndScene()
         {
-            RequireAccess();Directory.CreateDirectory(CONFIG);Directory.CreateDirectory(PREFABS);
-            string texturePath=PREFABS+"NeutralSquare.png";
-            if(!File.Exists(texturePath))
-            {
-                var texture=new Texture2D(16,16,TextureFormat.RGBA32,false);var pixels=Enumerable.Repeat(Color.white,256).ToArray();texture.SetPixels(pixels);texture.Apply();File.WriteAllBytes(texturePath,texture.EncodeToPNG());UnityEngine.Object.DestroyImmediate(texture);
-                AssetDatabase.ImportAsset(texturePath);var importer=(TextureImporter)AssetImporter.GetAtPath(texturePath);importer.textureType=TextureImporterType.Sprite;importer.spriteImportMode=SpriteImportMode.Single;importer.spritePixelsPerUnit=16;importer.filterMode=FilterMode.Point;importer.SaveAndReimport();
-            }
-            var sprite=AssetDatabase.LoadAssetAtPath<Sprite>(texturePath);
-            var cell=SpritePrefab("Cell",sprite,Vector3.one,Color.white,0);
-            var unit=SpritePrefab("Unit",sprite,new Vector3(.65f,.65f,1),new Color(.2f,.8f,.8f),100);
-            var enemy=SpritePrefab("Enemy",sprite,new Vector3(.65f,.65f,1),new Color(.9f,.4f,.4f),100);
-            var projectile=SpritePrefab("Projectile",sprite,new Vector3(.16f,.1f,1),new Color(1,.9f,.65f),1500);
-            Level("TrainingYard",5,9,650,new[]{new WaveDefinition("first",new SpawnEntry("walker",0,1),new SpawnEntry("walker",2,3),new SpawnEntry("walker",4,5)),new WaveDefinition("second",new SpawnEntry("scout",1,1),new SpawnEntry("walker",3,2),new SpawnEntry("walker",0,4),new SpawnEntry("scout",4,5))});
-            Level("CompactYard",3,6,450,new[]{new WaveDefinition("compact-a",new SpawnEntry("walker",0,1),new SpawnEntry("scout",2,3)),new WaveDefinition("empty-interlude"),new WaveDefinition("compact-b",new SpawnEntry("walker",1,1),new SpawnEntry("scout",0,2),new SpawnEntry("walker",2,3))});
-            // Dedicated input asset, consumed by the existing base input service and transition gate.
-            const string actionsPath=CONFIG+"LaneDefenseActions.asset";
-            var actions=AssetDatabase.LoadAssetAtPath<InputActionAsset>(actionsPath);
-            if(actions==null)
-            {
-                actions=ScriptableObject.CreateInstance<InputActionAsset>();var map=actions.AddActionMap("Gameplay");
-                var point=map.AddAction("Point",InputActionType.Value,"<Pointer>/position");point.expectedControlType="Vector2";
-                map.AddAction("Place",InputActionType.Button,"<Pointer>/press");var cancel=map.AddAction("Cancel",InputActionType.Button,"<Keyboard>/escape");cancel.AddBinding("<Mouse>/rightButton");
-                AssetDatabase.CreateAsset(actions,actionsPath);
-            }
-            var input=AssetDatabase.LoadAssetAtPath<GameInputConfig>("Assets/GameResource/Resources/Config/GameInput/GameInputConfig.asset");
-            if(input==null)throw new InvalidOperationException("Base input config missing.");
-            input.Configure(actions,new GameInputChannelConfig("gameplay","Gameplay",true));EditorUtility.SetDirty(input);
-            string scenePath="Assets/Game/Scenes/GameplayScene.unity";
-            var scene=SceneManager.GetSceneByPath(scenePath);bool opened=!scene.IsValid()||!scene.isLoaded;
-            if(opened)scene=EditorSceneManager.OpenScene(scenePath,OpenSceneMode.Additive);
+            RequireAccess();
+            var config = AssetDatabase.LoadAssetAtPath<EmberSceneModeConfig>("Assets/Game/Config/EmberSceneModeConfig.asset");
+            const string example = "Assets/Game/Scenes/ExampleGameplayScene.unity";
+            if (!config || config.ProjectId != "lane-defense-2d" || config.Mode != EmberSceneMode.Example ||
+                config.Example.Gameplay.EditorScenePath != example || config.Production.Gameplay.EditorScenePath == example ||
+                !EmberSceneModeService.Declared || EmberSceneModeService.Resolve().State != SceneModeState.Ready)
+                throw new InvalidOperationException("请核对塔防示例场景接入和当前模式。");
+            var scenePath = config.Example.Gameplay.EditorScenePath;
+            var scene = SceneManager.GetSceneByPath(scenePath);
+            bool opened = !scene.IsValid() || !scene.isLoaded;
+            if (opened) scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Additive);
             try
             {
-                if(scene.GetRootGameObjects().Any(g=>g.name=="LaneDefenseBoard"))throw new InvalidOperationException("Scene already authored; use Inspector instead of rebuilding.");
+                if (scene.isDirty || scene.GetRootGameObjects().Any(g => g.name == "LaneDefenseBoard" ||
+                    g.GetComponentInChildren<LaneDefenseBoardView>(true) ||
+                    g.GetComponentInChildren<LaneDefenseSceneParticipant>(true)))
+                    throw new InvalidOperationException("场景已制作或存在未保存更改，请通过 Inspector 编辑。");
+                GameSceneScope.Require(scene);
+                Directory.CreateDirectory(CONFIG);Directory.CreateDirectory(PREFABS);
+                string texturePath=PREFABS+"NeutralSquare.png";
+                if(!File.Exists(texturePath))
+                {
+                    var texture=new Texture2D(16,16,TextureFormat.RGBA32,false);var pixels=Enumerable.Repeat(Color.white,256).ToArray();texture.SetPixels(pixels);texture.Apply();File.WriteAllBytes(texturePath,texture.EncodeToPNG());UnityEngine.Object.DestroyImmediate(texture);
+                    AssetDatabase.ImportAsset(texturePath);var importer=(TextureImporter)AssetImporter.GetAtPath(texturePath);importer.textureType=TextureImporterType.Sprite;importer.spriteImportMode=SpriteImportMode.Single;importer.spritePixelsPerUnit=16;importer.filterMode=FilterMode.Point;importer.SaveAndReimport();
+                }
+                var sprite=AssetDatabase.LoadAssetAtPath<Sprite>(texturePath);
+                var cell=SpritePrefab("Cell",sprite,Vector3.one,Color.white,0);
+                var unit=SpritePrefab("Unit",sprite,new Vector3(.65f,.65f,1),new Color(.2f,.8f,.8f),100);
+                var enemy=SpritePrefab("Enemy",sprite,new Vector3(.65f,.65f,1),new Color(.9f,.4f,.4f),100);
+                var projectile=SpritePrefab("Projectile",sprite,new Vector3(.16f,.1f,1),new Color(1,.9f,.65f),1500);
+                Level("TrainingYard",5,9,650,new[]{new WaveDefinition("first",new SpawnEntry("walker",0,1),new SpawnEntry("walker",2,3),new SpawnEntry("walker",4,5)),new WaveDefinition("second",new SpawnEntry("scout",1,1),new SpawnEntry("walker",3,2),new SpawnEntry("walker",0,4),new SpawnEntry("scout",4,5))});
+                Level("CompactYard",3,6,450,new[]{new WaveDefinition("compact-a",new SpawnEntry("walker",0,1),new SpawnEntry("scout",2,3)),new WaveDefinition("empty-interlude"),new WaveDefinition("compact-b",new SpawnEntry("walker",1,1),new SpawnEntry("scout",0,2),new SpawnEntry("walker",2,3))});
+                // Dedicated input asset, consumed by the existing base input service and transition gate.
+                const string actionsPath=CONFIG+"LaneDefenseActions.asset";
+                var actions=AssetDatabase.LoadAssetAtPath<InputActionAsset>(actionsPath);
+                if(actions==null)
+                {
+                    actions=ScriptableObject.CreateInstance<InputActionAsset>();var map=actions.AddActionMap("Gameplay");
+                    var point=map.AddAction("Point",InputActionType.Value,"<Pointer>/position");point.expectedControlType="Vector2";
+                    map.AddAction("Place",InputActionType.Button,"<Pointer>/press");var cancel=map.AddAction("Cancel",InputActionType.Button,"<Keyboard>/escape");cancel.AddBinding("<Mouse>/rightButton");
+                    AssetDatabase.CreateAsset(actions,actionsPath);
+                }
+                var input=AssetDatabase.LoadAssetAtPath<GameInputConfig>("Assets/GameResource/Resources/Config/GameInput/GameInputConfig.asset");
+                if(input==null)throw new InvalidOperationException("Base input config missing.");
+                input.Configure(actions,new GameInputChannelConfig("gameplay","Gameplay",true));EditorUtility.SetDirty(input);
                 var root=new GameObject("LaneDefenseBoard");SceneManager.MoveGameObjectToScene(root,scene);
                 var cameraObject=new GameObject("LaneDefenseCamera",typeof(Camera));cameraObject.transform.SetParent(root.transform,false);var camera=cameraObject.GetComponent<Camera>();camera.enabled=false;camera.orthographic=true;camera.orthographicSize=5;camera.depth=-.5f;camera.cullingMask=~(1<<LayerMask.NameToLayer("UI"));camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=new Color(.035f,.055f,.08f);camera.transform.position=new Vector3(0,0,-10);
                 var view=root.AddComponent<LaneDefenseBoardView>();SetObject(view,"_camera",camera);SetObject(view,"_cellPrefab",cell);SetObject(view,"_unitPrefab",unit);SetObject(view,"_enemyPrefab",enemy);SetObject(view,"_projectilePrefab",projectile);
                 var participant=root.AddComponent<LaneDefenseSceneParticipant>();SetObject(participant,"_level",AssetDatabase.LoadAssetAtPath<LaneDefenseLevel>(CONFIG+"TrainingYard.asset"));SetObject(participant,"_view",view);
                 var scope=GameSceneScope.Require(scene);var scopeData=new SerializedObject(scope);var items=scopeData.FindProperty("_participants");int count=items.arraySize;items.arraySize=count+1;items.GetArrayElementAtIndex(count).objectReferenceValue=participant;scopeData.ApplyModifiedPropertiesWithoutUndo();
-                EditorSceneManager.MarkSceneDirty(scene);EditorSceneManager.SaveScene(scene);
+                AssetDatabase.SaveAssetIfDirty(input);EditorSceneManager.MarkSceneDirty(scene);EditorSceneManager.SaveScene(scene);
             }
             finally{if(opened)EditorSceneManager.CloseScene(scene,true);}
-            AssetDatabase.SaveAssets();
+
         }
 
         public static void BuildUILayout()

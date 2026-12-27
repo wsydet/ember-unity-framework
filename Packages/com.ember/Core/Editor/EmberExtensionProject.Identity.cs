@@ -145,12 +145,32 @@ namespace Ember.Core.Editor
         public static bool AllowsScope(string id, string scope) => IsEnabled(id) && scope == CaptureScope(id);
         /// <summary>创建待审阅的当前版本绑定；不写文件、不启用任何工具。</summary>
         public static Configuration CreateConfiguration(IEnumerable<string> enabled)
+            => CreateConfiguration(enabled, EmberFsmBlueprintAccess.CurrentTemplateId, CurrentTemplateVersion);
+
+        private static Configuration CreateConfiguration(IEnumerable<string> enabled, string owner, string version)
         {
             var roots = (enabled ?? Array.Empty<string>()).Distinct().OrderBy(x => x, StringComparer.Ordinal).ToArray();
             var resolution = EmberExtensionCatalog.Resolve(All, roots);
             if (resolution.Problems.Count > 0) throw new InvalidOperationException(string.Join("\n", resolution.Problems.Values));
-            return new Configuration { ownerTemplateId = EmberFsmBlueprintAccess.CurrentTemplateId, ownerTemplateVersion = CurrentTemplateVersion,
+            return new Configuration { ownerTemplateId = owner, ownerTemplateVersion = version,
                 enabled = roots, bindings = Identities(resolution) };
+        }
+
+        // 只重签明确选择了制作工具的模板。项目覆盖和其他模板不参与。
+        internal static Configuration ReviewDefaults(Configuration source, string owner, string version, bool requireSigned)
+        {
+            if (source?.enabled == null) throw new InvalidDataException("模板扩展默认组合格式无效。");
+            if (!source.enabled.Any(id => id == FsmBlueprint || id == LevelAuthoring || id == LevelTrial)) return null;
+            if (source.schemaVersion != 2 || string.IsNullOrEmpty(owner) || source.ownerTemplateId != owner ||
+                string.IsNullOrEmpty(version) || source.enabled.Any(string.IsNullOrWhiteSpace) ||
+                source.enabled.Distinct(StringComparer.Ordinal).Count() != source.enabled.Length)
+                throw new InvalidDataException("默认组合版本、模板身份或显式选择无效。");
+            var target = CreateConfiguration(source.enabled, owner, version);
+            var resolved = ResolveConfiguration(target, owner, version);
+            if (resolved.Problems.Count != 0) throw new InvalidDataException(string.Join("\n", resolved.Problems.Values));
+            if (requireSigned && JsonUtility.ToJson(source) != JsonUtility.ToJson(target))
+                throw new InvalidDataException("请先在项目中心扩展页核对并签收作者默认组合，再普通保存。");
+            return target;
         }
         public static EmberAISkillInstaller.ExtensionIdentity[] EnabledIdentities()
         { try { return Identities(Resolve()); } catch (Exception) { return Array.Empty<EmberAISkillInstaller.ExtensionIdentity>(); } }

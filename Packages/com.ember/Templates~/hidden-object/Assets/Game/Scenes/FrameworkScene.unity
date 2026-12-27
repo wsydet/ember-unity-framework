@@ -354,7 +354,7 @@ Camera:
   far clip plane: 0.31
   field of view: 40
   orthographic: 1
-  orthographic size: 4
+  orthographic size: 10
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -680,6 +680,13 @@ MonoBehaviour:
   _inputHost: {fileID: 2114933017}
   _uiCamera: {fileID: 1413517660}
   _mainCamera: {fileID: 330585545}
+  _modeRequired: 1
+  _modeSchema: 1
+  _modeProject: hidden-object
+  _modeConfig: {fileID: 11400000, guid: 8e6c61976b61b1047b0a0d372815151c, type: 2}
+  _buildProof: 
+  _buildLauncher: {fileID: 0}
+  _buildConfig: {fileID: 0}
 --- !u!1 &1146627422
 GameObject:
   m_ObjectHideFlags: 0

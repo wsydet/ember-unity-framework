@@ -13,10 +13,11 @@ namespace Game.UI
         #region 内部参数
         private static readonly double[] Rates = { 60, 90, 120, 144, 165, 180, 240, 360 };
         private static readonly int[] Margins = { 6, 5, 4, 3, 3, 2, 2, 1 };
+        private static string _prefix = "";
         private static bool _initialized;
         private static double _refreshRate;
         private static int _writtenTarget, _writtenVSync;
-        private static string _storageKey = "Ember.UI.FrameRate.v1." + Application.identifier;
+        private static string _storageKey => _prefix + "Ember.UI.FrameRate.v1." + Application.identifier;
         public static UIFrameRateMode Mode { get; private set; } = UIFrameRateMode.Responsive;
         public static bool Automatic { get; private set; } = true;
         public static int CustomTarget { get; private set; } = 180;
@@ -29,11 +30,17 @@ namespace Game.UI
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void BeginRun()
         {
+            _prefix = "";
             _initialized = false; _refreshRate = 0;
             _writtenTarget = _writtenVSync = 0;
             Mode = UIFrameRateMode.Responsive; Automatic = true; CustomTarget = 180;
             Changed = null;
         }
+        internal static void SelectStorage(bool example)
+        {
+            _prefix = example ? "Ember.lane-defense-2d.Example." : "";
+        }
+
         private static void Load()
         {
             Mode = UIFrameRateMode.Responsive; Automatic = true; CustomTarget = 180;

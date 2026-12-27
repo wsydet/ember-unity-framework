@@ -3,16 +3,29 @@
     "id": "source3d-2p5d",
     "displayName": "3D → 2.5D 视觉模板",
     "description": "基于 Ember 基础模板，面向以 3D 场景和角色为源，通过相机约束、分层构图、风格化材质与光照及后处理形成 2.5D 视觉效果的项目。",
-    "version": "0.7.12",
-    "frameworkVersion": "0.35.0",
+    "version": "0.7.13",
+    "frameworkVersion": "0.36.0",
     "channel": "preview",
     "order": 99,
     "parentId": "base",
-    "parentVersion": "0.13.10",
-    "parentContentHash": "aa8041fd4f3e2b6cb9822a1f8fe38571",
-    "contentHash": "b01046c57bd875f2b427285b2cf68e02",
-    "versionedContentHash": "b01046c57bd875f2b427285b2cf68e02",
-    "migrations": [],
+    "parentVersion": "0.13.11",
+    "parentContentHash": "4ec62c2839be2bca4933ed0ba19bfb57",
+    "contentHash": "21ab62669a6a732502eff7a9a5682c3b",
+    "versionedContentHash": "21ab62669a6a732502eff7a9a5682c3b",
+    "migrations": [
+        {
+            "id": "Ember.Core.Editor.EmberSceneMigration",
+            "version": 1,
+            "introducedIn": "0.7.13",
+            "templateId": "source3d-2p5d",
+            "fromVersion": "0.7.12",
+            "fromSealHash": "b01046c57bd875f2b427285b2cf68e02",
+            "targetContentHash": "21ab62669a6a732502eff7a9a5682c3b",
+            "structureSha256": "55639E3C54795D3BA83ED19233F70839E99134CA36579D235D82F8C0ABC46D57",
+            "manifestSha256": "DCA35022EE933EB31028FF2A99203212CD48DA4AB85B41A35672844AA84D263D",
+            "factorySha256": "75632E739B1F664F6FB364C4CC43DD999387917DD229F920C3257AC7B65ABC3D"
+        }
+    ],
     "generatedFiles": [],
     "seededFiles": []
 }

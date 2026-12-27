@@ -1,0 +1,27 @@
+{
+  "project": "topdown-2d",
+  "template": "topdown-2d",
+  "startup": "Game/Scenes/FrameworkScene.unity",
+  "config": "Game/Config/EmberSceneModeConfig.asset",
+  "factory": "Game/State/TopdownSceneFactories.cs",
+  "example": [
+    "Game/Scenes/ExampleMainScene.unity",
+    "Game/Scenes/ExampleGameplayScene.unity",
+    "Game/Scenes/ExampleSettingsScene.unity"
+  ],
+  "production": [
+    "Game/Scenes/MainScene.unity",
+    "Game/Scenes/GameplayScene.unity",
+    "Game/Scenes/SettingsScene.unity"
+  ],
+  "states": [
+    "Game/State/GameInitState.cs",
+    "Game/State/GameMainState.cs",
+    "Game/State/GameGameplayState.cs",
+    "Game/State/GameSettingsState.cs"
+  ],
+  "oldSettings": 1,
+  "legacyVersion": "0.2.10",
+  "legacyContentHash": "3079b1d16704416dbca7aaeef6d616cc",
+  "legacyFactorySha256": "28a163273a8be07e22a7041c4164c6e7ee34208399cd751665e83dab40451729"
+}

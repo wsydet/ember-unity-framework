@@ -11,6 +11,7 @@ namespace Game.Player.Editor
         #region 外部方法
         public static void Create()
         {
+            Game.Player.Editor.TopdownExampleAccess.Require();
             PlayerEditorAccess.RequireWrite();var path="Assets/GameResource/Player/Topdown/Checkpoint.prefab";
             if(File.Exists(path))throw new InvalidOperationException("进度示例已存在，禁止覆盖。");
             var setup=EditorSceneManager.GetSceneManagerSetup();
@@ -25,7 +26,7 @@ namespace Game.Player.Editor
                     root.transform.localScale=new Vector3(.7f,.7f,1);prefab=PrefabUtility.SaveAsPrefabAsset(root,path);
                 }
                 finally{UnityEngine.Object.DestroyImmediate(root);}
-                var scene=EditorSceneManager.OpenScene("Assets/Game/Scenes/GameplayScene.unity");
+                var scene=EditorSceneManager.OpenScene(Game.Player.TopdownLevelIdentity.ExamplePath);
                 var scope=Game.SceneFlow.GameSceneScope.Require(scene);if(scope.GetComponent<TopdownLevelIdentity>()!=null)throw new InvalidOperationException("关卡身份已存在。");
                 scope.gameObject.AddComponent<TopdownLevelIdentity>();var instance=(GameObject)PrefabUtility.InstantiatePrefab(prefab,scene);instance.transform.position=new Vector2(0,-2);
                 EditorSceneManager.SaveScene(scene);AssetDatabase.SaveAssets();

@@ -3,16 +3,29 @@
     "id": "platformer-2d",
     "displayName": "2D 平台跳跃",
     "description": "基于 base 0.8.3 的 2D 平台跳跃模板：分层玩家状态机、独立完整方案与冻结、能力/效果/动画、Cinemachine 适配及统一玩家工具和白盒。内置通用攻击模板1，包含三连击、命中、受击、无敌与死亡恢复；提供手感调整、动画替换、新状态和新增攻击四项模板专属 Skill。T03 剩余身份与跨模板草稿验收留待真实项目。 新增可选载具自身切向碰撞与本步承载/弹射到期顺序契约。 新增2D关卡工作台、多尺寸白盒、地形连接、背景装饰及四类制作Skill，正式生命周期隔离试玩与场景发行登记。",
-    "version": "0.14.10",
-    "frameworkVersion": "0.35.0",
+    "version": "0.14.12",
+    "frameworkVersion": "0.36.0",
     "channel": "preview",
     "order": 99,
     "parentId": "base",
-    "parentVersion": "0.13.10",
-    "parentContentHash": "aa8041fd4f3e2b6cb9822a1f8fe38571",
-    "contentHash": "61bcb6554242597396482a411870ca2b",
-    "versionedContentHash": "61bcb6554242597396482a411870ca2b",
-    "migrations": [],
+    "parentVersion": "0.13.11",
+    "parentContentHash": "4ec62c2839be2bca4933ed0ba19bfb57",
+    "contentHash": "91fd43f92135ffffa7f146e74414b3f1",
+    "versionedContentHash": "91fd43f92135ffffa7f146e74414b3f1",
+    "migrations": [
+        {
+            "id": "Ember.Core.Editor.EmberSceneMigration",
+            "version": 1,
+            "introducedIn": "0.14.11",
+            "templateId": "platformer-2d",
+            "fromVersion": "0.14.10",
+            "fromSealHash": "61bcb6554242597396482a411870ca2b",
+            "targetContentHash": "a2e429cd6722fed591dfb79dc3a32b7c",
+            "structureSha256": "0942D1AFD4DBE894CF3436E25971466A1856E086B8A8E407B7B1EFF666033804",
+            "manifestSha256": "ACBB74F094641416EB142022923997602B9B0421F372DA0160056301FAA51090",
+            "factorySha256": "1DFA7FB140F5E0EBF2882FEAE7B4664F72C5D7593CA58AB9A5A0BCB5A05C5CFE"
+        }
+    ],
     "generatedFiles": [],
     "seededFiles": []
 }

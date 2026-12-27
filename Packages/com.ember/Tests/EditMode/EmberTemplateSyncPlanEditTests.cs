@@ -237,6 +237,25 @@ namespace Ember.UI.Tests
         }
 
         [Test]
+        public void ParentSyncPlan_FrameworkOnlyShouldPreserveChildSceneIdentity()
+        {
+            var setup = CreateScenePlanSetup("Parent", "Parent", "Child");
+            setup.Child.parentVersion = setup.Parent.version;
+            setup.Parent.frameworkVersion = "0.11.0";
+            setup.Child.frameworkVersion = "0.10.0";
+            WriteAsset(setup.Paths.CurrentChild, "Game/Scenes/FrameworkScene.unity",
+                CreateSceneYaml("Child"), "22222222222222222222222222222222");
+            setup.Child.contentHash = EmberTemplateInheritanceEngine.ComputeTemplateContentHash(
+                setup.Paths.CurrentChild);
+            setup.Child.versionedContentHash = setup.Child.contentHash;
+
+            var plan = BuildPlan(setup);
+
+            Assert.IsTrue(plan.CanApply);
+            Assert.AreEqual(0, plan.Changes.Count);
+        }
+
+        [Test]
         public void ParentSyncPlan_UnresolvedConflictShouldPreventApply()
         {
             var setup = CreateValidPlanSetup("old", "parent", "child");

@@ -167,6 +167,8 @@ namespace Game.Player.Editor
         {
             if (state == PlayModeStateChange.ExitingEditMode)
             {
+                var mode = AssetDatabase.LoadAssetAtPath<EmberSceneModeConfig>("Assets/Game/Config/EmberSceneModeConfig.asset");
+                if (mode && mode.Mode != EmberSceneMode.Example) return;
                 try { Freeze(); InstallBridge(); }
                 catch (Exception error)
                 {

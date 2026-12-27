@@ -18,6 +18,30 @@ namespace Ember.BuildPipeline.Editor
         public int subtarget;
         public string profileGuid, profilePath, profileFingerprint, settingsFingerprint, scenesFingerprint, source;
         public string[] scenes;
+        internal string bootstrap;
+        [System.NonSerialized] internal EmberBuildSceneRegistry.BuildProof proof;
+        internal static string Snapshot()
+        {
+            var profile = UnityEditor.Build.Profile.BuildProfile.GetActiveBuildProfile();
+            return EmberSceneModeService.Context() + "|" + EmberSceneModeService.BuildSignature + "|" + (profile ? UnityEditor.AssetDatabase.GetAssetPath(profile) + "|" + UnityEditor.AssetDatabase.AssetPathToGUID(UnityEditor.AssetDatabase.GetAssetPath(profile)) + "|" + profile.overrideGlobalScenes : "global")
+                + "|" + EmberBuildSceneRegistry.Fingerprint(EmberBuildSceneRegistry.ResolveBootstrap())
+                + "|" + string.Join(",", EmberBuildSceneRegistry.GetEffectiveScenes().Select(s => s.guid + ":" + s.enabled));
+        }
+
+        internal void CheckBootstrap()
+        {
+            CheckSnapshot();
+            EmberBuildSceneRegistry.ValidateActualScenes(scenes);
+            EmberSceneModeService.ValidateRequest(scenes,(options & BuildOptions.Development) != 0);
+        }
+
+        [NonSerialized] private string execution;
+        private string ExecutionKey() => string.Join("\n",target,subtarget,options,playerPath,string.Join("\n",scenes));
+
+        internal void CheckSnapshot()
+        {
+            if (bootstrap != Snapshot() || execution != null && execution != ExecutionKey()) throw new UnityEditor.Build.BuildFailedException("构建配置或启动场景已变化。");
+        }
         public string outputDirectory, playerPath, workDirectory;
         public bool appBundle, scriptDebugging, profiler, deepProfiling;
         public BuildOptions options;
@@ -36,7 +60,7 @@ namespace Ember.BuildPipeline.Editor
                 subtarget = selection.target == BuildTarget.StandaloneWindows64 ? (int)StandaloneBuildSubtarget.Player : 0,
                 profilePath = profile ? AssetDatabase.GetAssetPath(profile) : "",
                 source = profile && profile.overrideGlobalScenes ? "BuildProfile" : "Global",
-                scenes = scenes, workDirectory = work, appBundle = selection.appBundle,
+                bootstrap = Snapshot(), scenes = scenes, workDirectory = work, appBundle = selection.appBundle,
                 scriptDebugging = selection.scriptDebugging, profiler = selection.profiler, deepProfiling = selection.deepProfiling,
                 settingsFingerprint = EmberBuildStateStore.Fingerprint(EmberBuildStateStore.SettingsPath),
                 info = new EmberBuildInfoData
@@ -57,6 +81,7 @@ namespace Ember.BuildPipeline.Editor
             string root = EmberBuildPlatform.OutputRoot(string.IsNullOrWhiteSpace(selection.outputRoot) ? settings.outputRoot : selection.outputRoot);
             request.outputDirectory = Path.Combine(root, request.target.ToString(), environment.id, selection.buildType.ToString(), settings.ResourceVersion + "-b" + buildNo + "-" + attempt);
             request.playerPath = Path.Combine(request.outputDirectory, "player", selection.target == BuildTarget.Android ? "player." + (selection.appBundle ? "aab" : "apk") : "Player.exe");
+            request.execution = request.ExecutionKey();
             return request;
         }
     }

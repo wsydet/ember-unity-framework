@@ -39,12 +39,31 @@ namespace Ember.Core
             return operation;
         }
 
+        public EmberTransitionOperation RequestGameplayExtra(EmberModeSession session, string stableId,
+            object args = null, CancellationToken cancellation = default)
+        {
+            if (session == null || session != ModeSession || !session.IsCurrent ||
+                !session.Snapshot.TryGetExtra(stableId, EmberExtraUsage.Gameplay, out var path))
+                return Reject(EmberTransitionStatus.Rejected, "额外场景无权限：" + stableId);
+            return Request<GameplayState>(args, false, false, cancellation, path);
+        }
+
+        internal EmberTransitionOperation CommitInitial(CancellationToken cancellation) =>
+            Request<MainState>(null, true, false, cancellation, initial: true);
+
         private EmberTransitionOperation Request<T>(object args, bool skipSceneLoad, bool push,
-            CancellationToken cancellation) where T : EmberGameState
+            CancellationToken cancellation, string extra = null, bool initial = false) where T : EmberGameState
         {
             if (_stopped) return Reject(EmberTransitionStatus.Stopped, "状态机已停止。");
             if (_activeTransition != null || _evaluatingGuard) return Reject(EmberTransitionStatus.Busy, "上一转场仍在准备、提交或清理。");
             if (!TryGetState<T>(out var next)) return Reject(EmberTransitionStatus.Rejected, "目标状态未注册。");
+            if (ModeSession != null)
+            {
+                if (!ModeSession.IsCurrent || _current == null || _current is SettingsState || next is InitState ||
+                    initial != (_current is InitState) || skipSceneLoad != initial || (push && next is not SettingsState))
+                    return Reject(EmberTransitionStatus.Rejected, "非法场景角色、会话或跳过加载");
+                push = next is SettingsState;
+            }
             if (!push && _current == next && !next.AllowReEnter)
                 return Reject(EmberTransitionStatus.Rejected, "当前状态不允许重入。");
             try
@@ -57,8 +76,8 @@ namespace Ember.Core
             finally { _evaluatingGuard = false; }
             if (_stopped) return Reject(EmberTransitionStatus.Stopped, "Guard 期间状态机已停止。");
             string fromScene = _currentScenePath ?? _current?.ScenePath ?? "";
-            string toScene = next.ScenePath ?? "";
-            var type = push || (_current != null && (string.IsNullOrEmpty(toScene) || toScene == fromScene))
+            string toScene = extra ?? Resolve(next) ?? "";
+            var type = push || (ModeSession == null && _current != null && (string.IsNullOrEmpty(toScene) || toScene == fromScene))
                 ? TransitionType.Push : TransitionType.TransitionTo;
             QuickSceneLoad = type == TransitionType.TransitionTo && !skipSceneLoad
                 && (FindTransitionDescriptor(_current, typeof(T))?.QuickSceneLoad ?? false);
@@ -68,6 +87,10 @@ namespace Ember.Core
         private EmberTransitionOperation Begin(EmberGameState next, TransitionType type,
             string fromScene, string toScene, object args, bool skipSceneLoad, CancellationToken cancellation)
         {
+            if (ModeSession != null && (!ModeSession.IsCurrent || OnSceneTransitionAsync == null ||
+                (type == TransitionType.InPlace && !ModeSession.Snapshot.Allows(next, fromScene)) ||
+                (type == TransitionType.Pop && (_current is not SettingsState || !ModeSession.Snapshot.Allows(next, toScene)))))
+                return Reject(EmberTransitionStatus.Rejected, "场景会话、桥接或底场景无效");
             var operation = new EmberTransitionOperation(++_transitionId, cancellation);
             _activeTransition = operation;
             var scenesToRelease = new System.Collections.Generic.List<string>();
@@ -79,12 +102,25 @@ namespace Ember.Core
                         scenesToRelease.Add(scene);
             var context = new SceneTransitionContext
             {
+                RequiresAcquisition = ModeSession != null && type == TransitionType.Push && !string.IsNullOrEmpty(toScene),
                 FromState = _current, ToState = next, FromScene = fromScene, ToScene = toScene,
                 Type = type, Args = args, PreparedArgs = args, SkipSceneLoad = skipSceneLoad, Operation = operation,
                 ScenesToRelease = scenesToRelease.AsReadOnly()
             };
-            context.IsCurrent = () => !_stopped && _activeTransition == operation && _current == context.FromState;
-            context.Proceed = () => Commit(context);
+            context.IsCurrent = () => !_stopped && _activeTransition == operation && _current == context.FromState &&
+                (ModeSession == null || (ModeSession.IsCurrent && context.Type == type && context.ToState == next &&
+                 context.FromScene == fromScene && context.ToScene == toScene));
+            context.Proceed = () =>
+            {
+                try { Commit(context); }
+                catch
+                {
+                    // 桥接层仍可能异步清理，先封闭本代入口，保留提交现场直到正常退出。
+                    if (ModeSession != null && context.CommitStarted && !context.IsCommitted)
+                        ModeSession.CommitFailed = true;
+                    throw;
+                }
+            };
             RunTransitionAsync(context).Forget();
             return operation;
         }
@@ -212,6 +248,7 @@ namespace Ember.Core
 #if UNITY_EDITOR
                 LastResult = (context.Operation.RequestId, status);
 #endif
+                if (ModeSession != null && context.CommitStarted && !context.IsCommitted) StopTransitions();
                 context.Operation.Finish(status, error);
             }
         }

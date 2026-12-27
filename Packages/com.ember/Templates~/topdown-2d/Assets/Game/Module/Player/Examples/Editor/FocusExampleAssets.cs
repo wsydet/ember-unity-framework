@@ -18,6 +18,7 @@ namespace Game.Player.Examples.Editor
         #region 外部方法
         public static void Create()
         {
+            Game.Player.Editor.TopdownExampleAccess.Require();
             if(!EmberProjectSetup.IsTemplateActive("topdown-2d")||EditorApplication.isPlayingOrWillChangePlaymode||
                 ((EmberModuleAttribute)Attribute.GetCustomAttribute(typeof(PlayerModule),typeof(EmberModuleAttribute)))?.Enabled!=true)
                 throw new InvalidOperationException("扩展样例需要活动俯视模板与启用模块。");
@@ -43,6 +44,7 @@ namespace Game.Player.Examples.Editor
         /// <summary>仅续接本轮已创建的独立 Focus 方案；检查通过后补充输入并登记到 Arena。</summary>
         public static void Complete()
         {
+            Game.Player.Editor.TopdownExampleAccess.Require();
             if(!EmberProjectSetup.IsTemplateActive("topdown-2d")||EditorApplication.isPlayingOrWillChangePlaymode||
                 ((EmberModuleAttribute)Attribute.GetCustomAttribute(typeof(PlayerModule),typeof(EmberModuleAttribute)))?.Enabled!=true)
                 throw new InvalidOperationException("只能在俯视模板启用模块的空闲编辑状态续接。");

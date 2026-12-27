@@ -23,7 +23,20 @@ namespace Ember.Core.Editor
         public IReadOnlyList<TemplateChange> Changes { get; internal set; }
         internal string SourceHash, ProjectHash, BaselineHash, RecordJson, TemplateJson;
         internal string ProjectRoot, SourceAssets;
-        internal EmberTemplateRawTree SourceRaw, BaselineRaw, RecordRaw;
+        internal EmberSceneMigration Migration;
+        internal LegacySceneProtection ProtectedScenes;
+        internal EmberTemplateRawTree ParentSnapshotRaw;
+        internal string ParentSnapshot => Path.Combine(Path.GetDirectoryName(SourceAssets),"ParentSnapshot~","Assets");
+        internal void VerifySceneInputs()
+        {
+            ParentSnapshotRaw?.Verify(ParentSnapshot);
+            if (ProtectedScenes==null) return;
+            ProtectedScenes.Verify(Path.Combine(ProjectRoot,"Assets"));
+            EmberSceneMigration.Guard(ProtectedScenes.context,EmberSceneModeService.Context());
+        }
+        public string MigrationPreview => Migration?.Message;
+        internal EmberTemplateRawTree SourceRaw, BaselineRaw, RecordRaw, SourceMetadataRaw;
+        internal string SourceMetadataPath => Path.Combine(Path.GetDirectoryName(SourceAssets), "template.json");
         internal EmberTemplateRawTree[] ProjectRaw;
         internal string[] SidecarPaths;
         internal EmberTemplateRawTree[] SidecarRaw;
@@ -69,7 +82,7 @@ namespace Ember.Core.Editor
                 throw new InvalidOperationException("增量更新只能使用已 Bump 封存的模板。");
         }
 
-        private static string ValidateDeploymentBaseline(string projectRoot, DeployedTemplateRecord active)
+        internal static string ValidateDeploymentBaseline(string projectRoot, DeployedTemplateRecord active)
         {
             string root = Path.Combine(projectRoot, DeploymentBaselinePath);
             EmberTemplateTransaction.ValidateDirectorySafety(root);
@@ -144,9 +157,27 @@ namespace Ember.Core.Editor
             return string.Join("\n", hashes);
         }
 
+        internal static void BindPatchSourceMetadata(TemplatePatchPlan plan)
+        {
+            string path = plan.SourceMetadataPath;
+            plan.SourceMetadataRaw = EmberTemplateRawTree.Capture(path);
+            if (!File.Exists(path)) throw PatchStaleError("包内模板元数据缺失：" + path);
+            var disk = JsonUtility.FromJson<TemplateInfo>(File.ReadAllText(path));
+            if (plan.TemplateJson != JsonUtility.ToJson(EmberTemplateInheritanceEngine.Clone(disk)))
+                throw PatchStaleError("包内模板元数据与预览对象不符：" + path);
+            VerifyPatchSourceMetadata(plan);
+        }
+
+        internal static void VerifyPatchSourceMetadata(TemplatePatchPlan plan)
+        {
+            if (plan.SourceMetadataRaw != null)
+                VerifyPatchRaw(plan.SourceMetadataRaw, plan.SourceMetadataPath, "包内模板元数据 template.json");
+        }
+
         private static void ValidatePatchPlan(TemplatePatchPlan plan, TemplateInfo template)
         {
             if (plan == null) throw new ArgumentNullException(nameof(plan));
+            plan.VerifySceneInputs();
             if (plan.HashVersion > 0 && plan.HashVersion != EmberContentHash.CurrentVersion)
                 throw PatchStaleError("hashVersion 由 " + plan.HashVersion + " 变为 " + EmberContentHash.CurrentVersion);
 
@@ -155,6 +186,7 @@ namespace Ember.Core.Editor
             if (stale != null) throw PatchStaleError(stale);
 
             // 以下仍是权威 guard：字节级原始树 + 身份 + 基线校验，防止 stat 被伪造或时间戳未变。
+            VerifyPatchSourceMetadata(plan);
             VerifyPatchRaw(plan.SourceRaw, plan.SourceAssets, "包内模板");
             VerifyPatchRaw(plan.BaselineRaw, Path.Combine(plan.ProjectRoot, DeploymentBaselinePath), "部署基线目录");
             VerifyPatchRaw(plan.RecordRaw, Path.Combine(plan.ProjectRoot, DeployedRecordsPath), "部署记录");
@@ -386,9 +418,18 @@ namespace Ember.Core.Editor
             return false;
         }
 
+        internal static void CopyPatchFile(string source,string target,string relative,TemplateInfo template)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(target));
+            File.Copy(Path.Combine(source,relative),target,true);
+            if (!IsSkillSourcePath(relative, EmberAISkillInstaller.TemplateSourceDirectory))
+                RewriteVersionMarkerStrict(target, template.version, template.frameworkVersion);
+        }
+
         private static void ApplyPatchChanges(TemplatePatchPlan plan, string stagedAssets,
             IDictionary<string, TemplateConflictChoice> resolutions, TemplateInfo template)
         {
+            plan.ProtectedScenes?.RequireChoices(resolutions);
             foreach (var change in plan.Changes)
             {
                 var choice = change.RecommendedChoice;
@@ -408,15 +449,24 @@ namespace Ember.Core.Editor
                         if (File.Exists(target)) File.Delete(target);
                         continue;
                     }
-                    Directory.CreateDirectory(Path.GetDirectoryName(target));
-                    File.Copy(Path.Combine(plan.SourceAssets, file.RelativePath), target, true);
-                    if (!IsSkillSourcePath(file.RelativePath, EmberAISkillInstaller.TemplateSourceDirectory))
-                        RewriteVersionMarkerStrict(target, template.version, template.frameworkVersion);
+                    CopyPatchFile(plan.SourceAssets,target,file.RelativePath,template);
                 }
                 if (change.UnitKind == TemplateChangeUnitKind.DirectoryMetadata
                     && Directory.Exists(Path.Combine(plan.SourceAssets, change.UnitPath)))
                     Directory.CreateDirectory(Path.Combine(stagedAssets, change.UnitPath));
             }
+            plan.ProtectedScenes?.Verify(stagedAssets);
+            plan.Migration?.Stage(stagedAssets,plan.SourceAssets);
+            if (plan.Migration == null && EmberSceneMigration.Live(plan.ProjectRoot) && EmberSceneModeService.Declared)
+            {
+                var resolved = EmberSceneModeService.Resolve();
+                resolved.Check();
+                EmberSceneMigration.PreserveLegacy(stagedAssets,plan.SourceAssets,GetActiveDeployedTemplate());
+                var path = AssetDatabase.GetAssetPath(resolved.Proof.Config);
+                foreach (var suffix in new[]{"",".meta"})
+                    File.Copy(path+suffix,Path.Combine(stagedAssets,path.Substring(7)+suffix),true);
+            }
+            plan.ProtectedScenes?.Verify(stagedAssets);
             // 仅删除已无 .meta 且为空的目录，避免 Unity 重新为已删除目录生成 GUID。
             foreach (string directory in Directory.GetDirectories(stagedAssets, "*", SearchOption.AllDirectories)
                          .OrderByDescending(p => p.Length))
@@ -481,6 +531,7 @@ namespace Ember.Core.Editor
             string baseline = ValidateDeploymentBaseline(projectRoot, active);
             var plan = new TemplatePatchPlan
             {
+                Migration = EmberSceneMigration.Preview(projectRoot,sourceAssets,template,true),
                 TemplateId = template.id, FromVersion = active.version, ToVersion = template.version,
                 ProjectRoot = projectRoot, SourceAssets = sourceAssets, SourceHash = template.contentHash,
                 BaselineHash = ComputeTemplateContentHash(baseline), ProjectHash = PatchProjectHash(projectRoot),
@@ -490,6 +541,22 @@ namespace Ember.Core.Editor
                 RecordRaw = EmberTemplateRawTree.Capture(Path.Combine(projectRoot, DeployedRecordsPath)),
                 ProjectRaw = TemplateDirNames.Select(p => EmberTemplateRawTree.Capture(Path.Combine(projectRoot, "Assets", p))).ToArray()
             };
+            if (EmberSceneMigration.Live(projectRoot) && (plan.Migration?.Upgrade==true || active.sceneUpgrade))
+            {
+                var roles=plan.Migration ?? JsonUtility.FromJson<EmberSceneMigration>(
+                    File.ReadAllText(Path.Combine(sourceAssets,EmberSceneMigration.Manifest)));
+                if (plan.Migration==null)
+                {
+                    roles.VerifyLegacyRoles(projectRoot,sourceAssets,active);
+                    roles.RetainLevels(active,Path.Combine(projectRoot,"Assets"),sourceAssets);
+                }
+                plan.ProtectedScenes=LegacySceneProtection.Capture(roles,Path.Combine(projectRoot,"Assets"));
+                if (!string.IsNullOrEmpty(template.parentId))
+                    plan.ParentSnapshotRaw=EmberTemplateRawTree.Capture(plan.ParentSnapshot);
+            }
+            // 正式项目必须绑定来源原件。仅离线、无模板元数据的纯目录夹具沿用原输入。
+            if (EmberSceneMigration.Live(projectRoot) || File.Exists(plan.SourceMetadataPath))
+                BindPatchSourceMetadata(plan);
             plan.SidecarPaths = PatchOutsidePaths(projectRoot);
             plan.SidecarRaw = plan.SidecarPaths.Select(EmberTemplateRawTree.Capture).ToArray();
             // 失效指纹与算法版本在预览时绑定；应用前必须重新核对（提交期 guard 才是权威）。
@@ -508,9 +575,10 @@ namespace Ember.Core.Editor
                     new[] { old, incoming, local }.SelectMany(root =>
                         Directory.GetFiles(root, "*", SearchOption.AllDirectories).Select(file => RelativePath(root, file)))
                         .Distinct(StringComparer.Ordinal));
-                plan.Changes = ApplyTemplateFileOwnership(
-                        EmberTemplateInheritanceEngine.BuildThreeWayChanges(old, incoming, local), template)
-                    .AsReadOnly();
+                var changes = ApplyTemplateFileOwnership(
+                        EmberTemplateInheritanceEngine.BuildThreeWayChanges(old, incoming, local), template);
+                plan.ProtectedScenes?.Lock(changes,old,incoming,local);
+                plan.Changes=changes.AsReadOnly();
                 ValidatePatchPlan(plan, template);
                 return plan;
             });
@@ -529,6 +597,8 @@ namespace Ember.Core.Editor
             if (Path.GetFullPath(root) != Path.GetFullPath(plan.ProjectRoot)
                 || Path.GetFullPath(source) != Path.GetFullPath(plan.SourceAssets))
                 throw new InvalidOperationException("补丁预览不属于当前项目或包。");
+            plan.ProtectedScenes?.RequireChoices(resolutions);
+            plan.Migration?.Confirm(message=>EditorUtility.DisplayDialog("确认场景迁移",message,"确认","取消"));
             int count = CommitTemplatePatch(plan, template, resolutions, true);
             AssetDatabase.Refresh();
             RegisterBuildSettings(true);
@@ -542,6 +612,7 @@ namespace Ember.Core.Editor
             Action<EmberTemplateCommitOptions> configureCommitForTest = null, bool defaultCommitForTest = false)
         {
             ValidatePatchPlan(plan, template);
+            plan.ProtectedScenes?.RequireChoices(resolutions);
             EmberTemplateCommitOptions commitOptions = null;
             AssetDatabase.DisallowAutoRefresh();
             var startedAt = DateTime.UtcNow;
@@ -606,9 +677,11 @@ namespace Ember.Core.Editor
                     AddDeploymentBaseline(targets, stage, plan.ProjectRoot, plan.SourceAssets, template);
                     int dataTargetCount = targets.Count;
                     commitOptions = defaultCommitForTest ? null : EmberTemplateCommitOptions.ForWindows(stage, dataTargetCount);
-                    AddDeploymentRecord(targets, stage, plan.ProjectRoot, template);
+                    if (plan.Migration != null || plan.ProtectedScenes!=null) commitOptions ??= new EmberTemplateCommitOptions(stage,dataTargetCount);
+                    AddDeploymentRecord(targets, stage, plan.ProjectRoot, template, plan.Migration);
                     AddPreparedSkills(targets, skills, true, commitOptions?.StageRoot);
                     Action verifyRenderingLayers = PrepareRenderingLayers(targets, stage, plan.ProjectRoot, assets);
+                    plan.ProtectedScenes?.GuardTargets(Path.Combine(plan.ProjectRoot,"Assets"),targets.Select(t=>t.DestinationPath));
                     ValidatePatchPlan(plan, template);
                     EmberAISkillInstaller.ValidateTemplatePreview(skills);
                     EnsureNoTemplateGuidCollisions(plan.ProjectRoot, assets, true);
@@ -618,7 +691,15 @@ namespace Ember.Core.Editor
                         configureCommitForTest?.Invoke(commitOptions);
                     }
                     verifyRenderingLayers();
-                    EmberTemplateTransaction.CommitPreparedTargets(targets, faultInjector, commitOptions);
+                    EmberTemplateTransaction.CommitPreparedTargets(targets, faultInjector, commitOptions, () =>
+                    {
+                        VerifyPatchSourceMetadata(plan);
+                        if (plan.Migration == null && plan.ProtectedScenes==null) return;
+                        plan.ProtectedScenes?.RequireChoices(resolutions);
+                        plan.ProtectedScenes?.Verify(assets);
+                        ValidatePatchPlan(plan, template);
+                        plan.Migration?.Verify();
+                    });
                     return count;
                 }, committedOnSuccess: true, hooks: scopeHooksForTest, retainStage: () => commitOptions?.RetainStage == true);
                 EmberTemplateUpgradeReceipts.TryWriteApply(plan, template, resolutions, written,

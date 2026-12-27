@@ -18,7 +18,7 @@ namespace Ember.Core.Editor
         #region 内部参数
         private static readonly string _domain = Guid.NewGuid().ToString("N");
         private static readonly HashSet<string> _scheduled = new HashSet<string>();
-        private static readonly string[] ACTIONS = { "save", "load", "bump", "parent_sync", "template_skills", "general_skills_check", "general_skill_install", "scene_restore" };
+        private static readonly string[] ACTIONS = { "save", "load", "bump", "derived_adapt", "parent_sync", "template_skills", "general_skills_check", "general_skill_install", "scene_restore" };
         private static readonly string[] ROOTS = { "Game", "Resources", "Ember/Editor", "Settings", "GameResource" };
         internal static string TestRoot;
         internal static Func<EmberOperationRequest, EmberOperationResult> PreviewForTest;
@@ -31,10 +31,12 @@ namespace Ember.Core.Editor
         {
             internal EmberOperationResult Result;
             internal TemplateInfo Template;
+            internal string DefaultsReview;
             internal TemplateSyncPlan Parent;
             internal EmberAISkillInstaller.TemplatePreview Skills;
             internal EmberOperationResult ParentOperation;
         }
+        [Serializable] private sealed class DefaultsDetail { public string review; }
         [Serializable] private sealed class Capabilities
         {
             public int protocolVersion = 1;
@@ -84,6 +86,8 @@ namespace Ember.Core.Editor
                 throw new ArgumentException("projectRoot 与真实工程不匹配。");
             request.projectRoot = Root;
             request.parameters ??= new EmberOperationParameters();
+            if (request.action != "bump" && request.action != "derived_adapt" && !string.IsNullOrEmpty(request.parameters.sceneMigrationJson))
+                throw new ArgumentException("EMB-2113 场景迁移声明仅适用于 bump 或 derived_adapt。");
             if (request.parameters.bumpField < 0 || request.parameters.bumpField > 2)
                 throw new ArgumentException("bumpField 只允许 0/1/2。");
             if (request.parameters.versionPolicy != "seal_changed" && request.parameters.versionPolicy != "explicit_target")
@@ -105,10 +109,28 @@ namespace Ember.Core.Editor
             // 授权也属于同 ID 的参数，不能借重入扩大授权。
             return EmberProjectOperationJournal.Digest(JsonUtility.ToJson(copy));
         }
-        private static string[] Dirty(EmberOperationRequest request)
+        internal static void VerifyDerivedDirty(string id, string[] expected, params string[] copies)
         {
-            if (request.action != "save" && request.action != "load" && request.action != "template_skills" && request.action != "scene_restore"
-                && !(request.action == "parent_sync" && EmberProjectSetup.GetEditingTemplate()?.templateId == request.targetIds[0])) return Array.Empty<string>();
+            var request = new EmberOperationRequest { action = "derived_adapt", targetIds = new[] { id } };
+            var current = Dirty(request, out var approved, copies);
+            RequireDerivedProofs(expected, current, approved);
+        }
+
+        internal static void RequireDerivedProofs(string[] expected, string[] current, string[] approved)
+        {
+            if (expected == null || !expected.SequenceEqual(approved) || !current.SequenceEqual(approved))
+                throw new IOException("stale_preview:字体、场景或作者资产漂移 " + string.Join(", ", current.Except(approved)));
+        }
+
+        private static string[] Dirty(EmberOperationRequest request, out string[] readOnly, params string[] copies)
+        {
+            var approved = new List<string>();
+            if (request.action != "derived_adapt" && request.action != "save" && request.action != "load" && request.action != "template_skills" && request.action != "scene_restore"
+                && !(request.action == "parent_sync" && EmberProjectSetup.GetEditingTemplate()?.templateId == request.targetIds[0]))
+            {
+                readOnly = EmberProjectDirtyAssets.ReadOnly(request.action, request.targetIds?.FirstOrDefault());
+                return Array.Empty<string>();
+            }
             var dirty = new List<string>();
             for (int i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCount; i++)
             {
@@ -122,8 +144,20 @@ namespace Ember.Core.Editor
                 if (asset == null || !EditorUtility.IsPersistent(asset) || !EditorUtility.IsDirty(asset)) continue;
                 string path = AssetDatabase.GetAssetPath(asset);
                 if (ROOTS.Any(p => path.StartsWith("Assets/" + p + "/", StringComparison.Ordinal)))
-                    dirty.Add(EmberProjectDirtyAssets.Describe(asset));
+                {
+                    string description = EmberProjectDirtyAssets.Describe(asset);
+                    if (request.action == "derived_adapt")
+                    {
+                        bool ok = EmberDerivedFontGuard.Inspect(asset, request.targetIds?.FirstOrDefault(), out var proof, copies);
+                        description += proof;
+                        if (ok) approved.Add(description);
+                    }
+                    dirty.Add(description);
+                }
             }
+            if (request.action == "derived_adapt")
+                readOnly = approved.Distinct().OrderBy(x => x, StringComparer.Ordinal).ToArray();
+            else readOnly = EmberProjectDirtyAssets.ReadOnly(request.action, request.targetIds?.FirstOrDefault());
             return dirty.Distinct().OrderBy(x => x, StringComparer.Ordinal).ToArray();
         }
         private static string Raw(string path)
@@ -153,7 +187,7 @@ namespace Ember.Core.Editor
                 Path.Combine(Root, EmberExtensionProject.DefaultsPath),
                 Path.Combine(Root, EmberExtensionDocuments.CatalogPath)
             };
-            if (request.action == "save" || request.action == "load" || request.action == "template_skills"
+            if (request.action == "derived_adapt" || request.action == "save" || request.action == "load" || request.action == "template_skills"
                 || request.action == "parent_sync" && EmberProjectSetup.GetEditingTemplate()?.templateId == request.targetIds[0])
                 foreach (string name in ROOTS)
                 {
@@ -168,10 +202,13 @@ namespace Ember.Core.Editor
                     var template = result.identities?.Length > 0 ? JsonUtility.FromJson<TemplateInfo>(result.identities[0]) : null;
                     paths.Add(Path.Combine(Root, "ProjectSettings/EmberExtensions." + id + ".json"));
                     if (!string.IsNullOrEmpty(template?.parentId))
-                        paths.Add(Path.GetDirectoryName(EmberProjectSetup.GetTemplateAssetsPath(template.parentId)));
+                        foreach (var ancestor in EmberProjectSetup.MaintenanceChain(template).Skip(1))
+                            paths.Add(Path.GetDirectoryName(EmberProjectSetup.GetTemplateAssetsPath(ancestor.id)));
                 }
             foreach (string path in paths) text.Append('\n').Append(path).Append('\n').Append(Raw(path));
             text.Append('\n').Append(string.Join("\n", result.dirtyObjects ?? Array.Empty<string>())).Append(result.detailJson);
+            if (request.action == "derived_adapt")
+                text.Append("\nreadOnly\n").Append(string.Join("\n", result.readOnlyDirtyObjects ?? Array.Empty<string>()));
             return EmberProjectOperationJournal.Digest(text.ToString());
         }
         private static string[] Recoveries()
@@ -196,10 +233,10 @@ namespace Ember.Core.Editor
             {
                 action = request.action, projectRoot = Root, packagePath = Package,
                 frameworkVersion = EmberProjectSetup.GetFrameworkVersion(), sourceProject = IsSource(),
-                status = "preview", targetIds = request.targetIds ?? Array.Empty<string>(), dirtyObjects = Dirty(request),
+                status = "preview", targetIds = request.targetIds ?? Array.Empty<string>(), dirtyObjects = Dirty(request, out var readOnly),
                 backupSkillIds = Array.Empty<string>(), recoveryPaths = Recoveries()
             };
-            result.readOnlyDirtyObjects = EmberProjectDirtyAssets.ReadOnly(request.action, request.targetIds?.FirstOrDefault());
+            result.readOnlyDirtyObjects = readOnly;
             var plan = new Plan { Result = result };
             var blockers = new List<string>(); var changes = new List<EmberOperationDifference>();
             if (EditorApplication.isCompiling || EditorApplication.isUpdating || EditorApplication.isPlayingOrWillChangePlaymode)
@@ -242,6 +279,8 @@ namespace Ember.Core.Editor
                 if (request.action != "template_skills" && !result.sourceProject) blockers.Add("unsupported_context:仅框架源码项目可维护模板。");
                 if (request.action == "save")
                 {
+                    EmberProjectSetup.CheckSignedDefaults(Application.dataPath, template);
+                    EmberProjectSetup.GuardDerivedSave(template);
                     var report = EmberProjectValidationService.CompareEditingTemplate(id);
                     changes.AddRange(report.Issues.Where(i => i.Severity == EmberValidationSeverity.Difference)
                         .Select(i => new EmberOperationDifference { path = i.AssetPath, kind = i.Message }));
@@ -260,6 +299,35 @@ namespace Ember.Core.Editor
                     }
                     else if (template.contentHash != template.versionedContentHash)
                         changes.Add(new EmberOperationDifference { path = id + "/template.json", kind = "bump:" + request.parameters.bumpField });
+                    var declaration = request.parameters.sceneMigrationJson;
+                    if (changes.Count == 0 && !string.IsNullOrEmpty(declaration))
+                        blockers.Add("EMB-2113 无版本变化，不能添加迁移声明。");
+                    if (changes.Count > 0)
+                    {
+                        var updated = request.parameters.versionPolicy == "explicit_target"
+                            ? EmberTemplateInheritanceEngine.BuildVersionedMetadata(template, request.parameters.targetVersion)
+                            : EmberTemplateInheritanceEngine.BuildBumpedMetadata(template, request.parameters.bumpField);
+                        var assets = EmberProjectSetup.GetTemplateAssetsPath(id);
+                        var check = EmberTemplateInheritanceEngine.ValidateSealStructureChange(
+                            template, updated, Path.GetDirectoryName(assets), assets, declaration);
+                        if (check.Blocked) blockers.Add(check.Message);
+                        if (check.Candidate != null) result.detailJson = JsonUtility.ToJson(check.Candidate);
+                        plan.DefaultsReview = EmberProjectSetup.ReviewVersionDefaults(template, updated);
+                        if (plan.DefaultsReview != null)
+                        {
+                            if (check.Candidate != null) blockers.Add("首次结构迁移需要独立审核默认组合。");
+                            else result.detailJson = JsonUtility.ToJson(new DefaultsDetail { review = plan.DefaultsReview });
+                            foreach (var file in new[] { EmberExtensionProject.DefaultsPath, id + "/" + EmberExtensionProject.DefaultsPath,
+                                id + "/" + EmberTemplateBaseline.SealManifestFileName, "Assets/Editor/EmberEditingTemplate.json" })
+                                changes.Add(new EmberOperationDifference { path = file, kind = "seal_defaults" });
+                        }
+                        foreach (var path in check.MigrationPaths)
+                            changes.Add(new EmberOperationDifference { path = id + "/Assets/" + path, kind = "seal_added" });
+                    }
+                }
+                else if (request.action == "derived_adapt")
+                {
+                    EmberProjectSetup.PreviewDerived(template, request.parameters, changes, blockers, result);
                 }
                 else if (request.action == "parent_sync")
                 {
@@ -381,7 +449,7 @@ namespace Ember.Core.Editor
                 EmberProjectOperationGate.ConfigureWriteGuard(() =>
                 {
                     var current = JsonUtility.FromJson<EmberOperationResult>(JsonUtility.ToJson(plan.Result));
-                    current.dirtyObjects = Dirty(request);
+                    current.dirtyObjects = Dirty(request, out current.readOnlyDirtyObjects);
                     if (request.action == "load") EmberProjectLoadSceneLifecycle.ValidateParked(result);
                     if (request.action == "general_skill_install")
                         current.detailJson = EmberAISkillOperationService.PreviewInstall(request.parameters.catalogTicket, request.targetIds[0], result.frameworkVersion);
@@ -393,8 +461,11 @@ namespace Ember.Core.Editor
                 {
                     case "save": EmberProjectSetup.SaveTemplate(plan.Template.id, plan.Template.displayName, plan.Template.description); break;
                     case "bump":
-                        if (request.parameters.versionPolicy == "explicit_target") EmberProjectSetup.SetTemplateVersion(plan.Template.id, request.parameters.targetVersion);
-                        else EmberProjectSetup.BumpTemplateVersion(plan.Template.id, request.parameters.bumpField);
+                        if (request.parameters.versionPolicy == "explicit_target") EmberProjectSetup.SetTemplateVersion(plan.Template.id, request.parameters.targetVersion, request.parameters.sceneMigrationJson, plan.DefaultsReview);
+                        else EmberProjectSetup.BumpTemplateVersion(plan.Template.id, request.parameters.bumpField, request.parameters.sceneMigrationJson, plan.DefaultsReview);
+                        break;
+                    case "derived_adapt":
+                        result.backupPaths = new[] { EmberProjectSetup.CommitDerived(plan.Template, request.parameters, plan.Result.readOnlyDirtyObjects) };
                         break;
                     case "parent_sync":
                         EmberProjectSetup.ApplyParentSync(plan.Parent, plan.Parent.Changes.Where(c => c.IsConflict).ToDictionary(c => c.UnitPath, c => Choice(request, c)),
@@ -411,7 +482,7 @@ namespace Ember.Core.Editor
                 if (CommitForTest == null && plan.Template != null)
                     result.identities = new[] { JsonUtility.ToJson(EmberProjectSetup.GetTemplates().Find(t => t.id == plan.Template.id)),
                         JsonUtility.ToJson(EmberProjectSetup.GetEditingTemplate()), JsonUtility.ToJson(EmberProjectSetup.GetActiveDeployedTemplate()) };
-                result.backupPaths = plan.Skills?.LastBackupPath == null ? Array.Empty<string>() : new[] { plan.Skills.LastBackupPath };
+                if (request.action != "derived_adapt") result.backupPaths = plan.Skills?.LastBackupPath == null ? Array.Empty<string>() : new[] { plan.Skills.LastBackupPath };
                 result.recoveryPaths = Recoveries();
                 if (result.recoveryPaths.Length > 0) result.cleanupStatus = "pending";
                 if (request.action == "load" || request.action == "template_skills")

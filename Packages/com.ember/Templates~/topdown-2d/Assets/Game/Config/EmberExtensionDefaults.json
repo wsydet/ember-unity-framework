@@ -1,7 +1,7 @@
 {
     "schemaVersion": 2,
     "ownerTemplateId": "topdown-2d",
-    "ownerTemplateVersion": "0.1.1",
+    "ownerTemplateVersion": "0.2.12",
     "enabled": [
         "ember.fsm.blueprint",
         "ember.level.authoring",
@@ -11,32 +11,32 @@
         {
             "id": "ember.core",
             "contractVersion": 1,
-            "contentHash": "116c1446c206f8bc5065c65ba0c101fb9d47eb092bb0511c4a4097605dc04ebc"
+            "contentHash": "4e6d12d41b86b5475797862dcad02791293489e3e4e540a8ea7f8e8766abbff8"
         },
         {
             "id": "ember.fsm.blueprint",
             "contractVersion": 1,
-            "contentHash": "b3240af7e3938391f9bd558ebc2a671ea09e1a0f3d259a322a26f74998f89605"
+            "contentHash": "60a3589c775ab7d4e41866b65dc771a1fdd34786a5952c291e1feed7c18dcc17"
         },
         {
             "id": "ember.fsm.runtime",
             "contractVersion": 1,
-            "contentHash": "5b1a160369e9aa17b541832acf0d1c16d95bf75f0ea31e6a3da16b185c83a96b"
+            "contentHash": "2319a732d8a1e953442aeadfff33f81411c520ea400eacb2ec2cfdfdf34b1334"
         },
         {
             "id": "ember.level.authoring",
             "contractVersion": 1,
-            "contentHash": "76c15c2cea82252b6da5c885a4632f9646dc04a71a045123d5cf6a1d8e3fd990"
+            "contentHash": "f8dcb2d2fe17acb8f94c2a18b64afe7097c788b05b2239d3e8272233e4070eb3"
         },
         {
             "id": "ember.level.runtime",
             "contractVersion": 1,
-            "contentHash": "d932e5681c92cca92d622043a795ff88d54a07f3280333834682aa528b762e31"
+            "contentHash": "1ccc022bd316c0a621f59ab9604ad34faf88e9133c513333889653adf15d8cd5"
         },
         {
             "id": "ember.level.trial",
             "contractVersion": 1,
-            "contentHash": "418767ca2228c0bca042f6f42cf7edb7f5bafc0c169706051d9f019590ca9b17"
+            "contentHash": "f6ccfd217ce1c3a5685c7f2e8e02a80ab991f293ad0b5de309ce5d880743e33c"
         }
     ]
 }

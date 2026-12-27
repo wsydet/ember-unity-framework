@@ -49,7 +49,8 @@ namespace Ember.Core
         //[ReadOnly]
         //[GUIColor(0.7f, 0.7f, 0.7f)]
         //[Tooltip("场景名（自动从文件名提取）")]
-        //[SerializeField]
+        // Player 不包含 SceneAsset，必须持久化由编辑器写入的名称缓存。
+        [SerializeField, HideInInspector]
         private string _sceneName;
 
         #endregion

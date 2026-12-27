@@ -15,7 +15,7 @@ namespace Ember.Core.Editor
     {
         private const string ElementId = "Ember/FrameworkScene";
         private const string QuickOpenId = "Ember/QuickOpenScene";
-        private const string ScenePath = "Assets/Game/Scenes/FrameworkScene.unity";
+        private static string ScenePath => Ember.Core.Editor.EmberBuildSceneRegistry.ResolveBootstrap();
 
         static FrameworkSceneToolbarButton()
         {
@@ -78,7 +78,8 @@ namespace Ember.Core.Editor
         private static bool IsFrameworkSceneLoaded()
         {
             var active = EditorSceneManager.GetActiveScene();
-            return active.path == ScenePath;
+            try { return active.path == ScenePath; }
+            catch (System.InvalidOperationException) { return false; }
         }
 
         [MenuItem("Ember/跳转到 FrameworkScene %#F", false, 0)]

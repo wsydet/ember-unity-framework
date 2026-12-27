@@ -1,0 +1,27 @@
+{
+  "project": "ui-game",
+  "template": "ui-game",
+  "startup": "Game/Scenes/FrameworkScene.unity",
+  "config": "Game/Config/EmberSceneModeConfig.asset",
+  "factory": "Game/State/UiGameSceneFactories.cs",
+  "example": [
+    "Game/Scenes/ExampleMainScene.unity",
+    "Game/Scenes/ExampleGameplayScene.unity",
+    "Game/Scenes/ExampleSettingsScene.unity"
+  ],
+  "production": [
+    "Game/Scenes/MainScene.unity",
+    "Game/Scenes/GameplayScene.unity",
+    "Game/Scenes/SettingsScene.unity"
+  ],
+  "states": [
+    "Game/State/GameInitState.cs",
+    "Game/State/GameMainState.cs",
+    "Game/State/GameGameplayState.cs",
+    "Game/State/GameSettingsState.cs"
+  ],
+  "oldSettings": 1,
+  "legacyVersion": "0.3.12",
+  "legacyContentHash": "c109f757c2bd564196907584205622ce",
+  "legacyFactorySha256": "9110618628907007A525E6CDF5548F9D548960D44948098C229B43102EF14607"
+}

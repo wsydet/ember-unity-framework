@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.IO;
 using File = Ember.UPMManager.Editor.EmberTemplateFileSystem.File;
 using Directory = Ember.UPMManager.Editor.EmberTemplateFileSystem.Directory;
@@ -213,7 +214,7 @@ namespace Ember.Core.Editor
             TemplateInfo original,
             TemplateInfo updated,
             string templateRoot,
-            string assetsPath)
+            string assetsPath, string sceneMigrationJson = null)
         {
             if (original == null) throw new ArgumentNullException(nameof(original));
             if (updated == null) throw new ArgumentNullException(nameof(updated));
@@ -262,6 +263,54 @@ namespace Ember.Core.Editor
             bool migrationDeclared = HasMigrationCovering(updated, original.version, updated.version);
             int structural = added + removed + guidChanges;
             bool blocked = hasComparison && patchLevel && structural > 0 && !migrationDeclared;
+            TemplateMigrationDeclaration candidate = null;
+            string reason = null;
+            string[] paths = Array.Empty<string>();
+            if (EmberSceneMigration.Involved(assetsPath, updated) ||
+                !string.IsNullOrEmpty(original.parentId) && File.Exists(Path.Combine(templateRoot,"template.json")) &&
+                Path.GetFullPath(assetsPath) == Path.GetFullPath(EmberProjectSetup.GetTemplateAssetsPath(original.id)) &&
+                EmberProjectSetup.GuardDerivedStored(original) != null ||
+                previous?.files?.Any(f => f.path == EmberSceneMigration.Manifest) == true ||
+                !string.IsNullOrEmpty(sceneMigrationJson))
+            {
+                migrationDeclared = false;
+                try
+                {
+                    if (previous == null || previous.templateId != original.id || original.id != updated.id ||
+                        previous.templateVersion != original.version || previous.treeHash != original.versionedContentHash ||
+                        previous.hashVersion != current.hashVersion)
+                        throw new InvalidDataException("缺少匹配的独立模板封存基线。" + sealError);
+                    EmberProjectSetup.GuardDerivedVersion(original,updated,assetsPath);
+                    if (!TryValidateTemplateAssets(assetsPath, out var hash, out var error) || hash != updated.contentHash)
+                        throw new InvalidDataException("模板内容或 GUID 错误。" + error);
+                    if (!previous.files.Any(f => f.path == EmberSceneMigration.Manifest))
+                    {
+                        if (!patchLevel || removed + guidChanges != 0 || added == 0 ||
+                            updated.migrations.Any(EmberSceneMigration.IsHandler))
+                            throw new InvalidDataException("仅支持首次前向补丁，禁止删除、换 GUID 或重复声明。");
+                        var oldPaths = new HashSet<string>(previous.files.Select(f => f.path), StringComparer.Ordinal);
+                        paths = current.files.Where(f => !oldPaths.Contains(f.path)).Select(f => f.path).ToArray();
+                        candidate = EmberSceneMigration.Bind(assetsPath, previous, current, samples);
+                        EmberSceneMigration.RequireDeclaration(candidate, sceneMigrationJson);
+                        migrationDeclared = true;
+                        blocked = false;
+                    }
+                    else if (structural != 0 || !string.IsNullOrEmpty(sceneMigrationJson) ||
+                        updated.migrations.Count(EmberSceneMigration.IsHandler) != 1 ||
+                        !File.Exists(Path.Combine(assetsPath, EmberSceneMigration.Manifest)))
+                        throw new InvalidDataException("已接入模板仅支持保留声明的普通内容更新。");
+                    else
+                        EmberSceneMigration.CheckRetainedSource(assetsPath, original, updated);
+                }
+                catch (Exception exception)
+                {
+                    blocked = true;
+                    reason = "EMB-2113 " + exception.Message +
+                        (!string.IsNullOrEmpty(original.parentId) || original.migrations.Any(EmberSceneMigration.IsHandler)
+                            ? " 请核对封存、父链和已保存的兼容内容，保留旧声明。首次适配或父内容改变请使用 derived_adapt。"
+                            : " 请通过项目中心 bump 的 sceneMigrationJson 核对声明。");
+                }
+            }
             return new TemplateSealCheck(
                 updated.id,
                 original.version,
@@ -274,9 +323,10 @@ namespace Ember.Core.Editor
                 guidChanges,
                 migrationDeclared,
                 blocked,
-                BuildSealMessage(updated, original, sealError, hasComparison, patchLevel,
+                reason ?? BuildSealMessage(updated, original, sealError, hasComparison, patchLevel,
                     migrationDeclared, added, removed, guidChanges, samples),
-                samples);
+                samples) { Candidate = candidate, MigrationPaths = paths,
+                    OrdinaryPatchRestriction = blocked && reason == null && patchLevel && structural > 0 };
         }
 
         /// <summary>校验全部模板的单继承谱系，报告父缺失、id 冲突和循环。</summary>
@@ -575,7 +625,9 @@ namespace Ember.Core.Editor
                     false);
             }
 
-            var changes = BuildThreeWayChanges(oldParent, currentParent, currentChild);
+            var changes = IsFrameworkOnlySync(child, parent, oldParent.ContentHash, currentParent.ContentHash)
+                ? new List<TemplateChange>()
+                : BuildThreeWayChanges(oldParent, currentParent, currentChild);
             bool parentChanged = !string.Equals(child.parentVersion, parent.version, StringComparison.Ordinal)
                 || !string.Equals(child.parentContentHash, parent.contentHash, StringComparison.Ordinal)
                 || !string.Equals(child.frameworkVersion, parent.frameworkVersion, StringComparison.Ordinal);
@@ -589,6 +641,12 @@ namespace Ember.Core.Editor
                 changes,
                 parentChanged);
         }
+
+        /// <summary>仅更新框架兼容声明时，子模板独有的场景配置 GUID 不参与合并。</summary>
+        internal static bool IsFrameworkOnlySync(TemplateInfo child, TemplateInfo parent,
+            string snapshotHash, string parentHash)
+            => snapshotHash == parentHash && child.parentVersion == parent.version
+                && child.frameworkVersion != parent.frameworkVersion;
 
         /// <summary>直接构建 O/N/C 目录的文件级三方差异，供纯引擎测试与后续事务复用。</summary>
         internal static List<TemplateChange> BuildThreeWayChanges(
@@ -1324,7 +1382,11 @@ namespace Ember.Core.Editor
                 {
                     id = declaration.id,
                     version = declaration.version,
-                    introducedIn = declaration.introducedIn
+                    introducedIn = declaration.introducedIn,
+                    templateId = declaration.templateId, fromVersion = declaration.fromVersion,
+                    fromSealHash = declaration.fromSealHash, targetContentHash = declaration.targetContentHash,
+                    structureSha256 = declaration.structureSha256, manifestSha256 = declaration.manifestSha256,
+                    factorySha256 = declaration.factorySha256
                 });
             }
             return result;

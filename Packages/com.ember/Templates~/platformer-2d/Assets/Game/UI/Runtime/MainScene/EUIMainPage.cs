@@ -24,7 +24,17 @@ namespace Game.UI
             base.OnInit();
 
             Btn_Start.onClick.AddListener(() =>
-                GameLauncher.Instance.Fsm.TransitionTo<GameplayState>());
+            {
+                var flow = GameLauncher.Instance.Fsm;
+#if UNITY_EDITOR
+                if (flow.ModeSession?.Snapshot.Mode == EmberSceneMode.Example && Game.Player.PlayerLabEditorBridge.Active)
+                {
+                    flow.RequestGameplayExtra(flow.ModeSession, "lab");
+                    return;
+                }
+#endif
+                flow.TransitionTo<GameplayState>();
+            });
 
             Btn_Settings.onClick.AddListener(() =>
                 GameLauncher.Instance.Fsm.TransitionTo<SettingsState>(SettingsContext.Main));

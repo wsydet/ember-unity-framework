@@ -70,5 +70,14 @@ namespace Game.UI
         /// <summary>EUISoftGlassGMPage 页面</summary>
         public static readonly EUIPageDef EUISoftGlassGMPage = new("Assets/GameResource/Resources/UI/Module/UIFoundation/Prefabs/EUISoftGlassGMPage.prefab", UILayer.TopMost, PageType.FreePage, freePageSortingOrder: 30000);
 
+        /// <summary>EUIProductionMainPage 页面</summary>
+        public static readonly EUIPageDef EUIProductionMainPage = new("Assets/GameResource/Resources/UI/Module/SceneFlow/Prefabs/EUIProductionMainPage.prefab", UILayer.Normal, PageType.MainPage);
+
+        /// <summary>EUIProductionGameplayPage 页面</summary>
+        public static readonly EUIPageDef EUIProductionGameplayPage = new("Assets/GameResource/Resources/UI/Module/SceneFlow/Prefabs/EUIProductionGameplayPage.prefab", UILayer.Normal, PageType.MainPage);
+
+        /// <summary>EUIProductionSettingsPage 页面</summary>
+        public static readonly EUIPageDef EUIProductionSettingsPage = new("Assets/GameResource/Resources/UI/Module/SceneFlow/Prefabs/EUIProductionSettingsPage.prefab", UILayer.Popup, PageType.Popup);
+
     }
 }

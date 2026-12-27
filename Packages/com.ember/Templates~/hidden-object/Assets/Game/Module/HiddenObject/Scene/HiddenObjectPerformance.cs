@@ -63,7 +63,7 @@ namespace Game.HiddenObject
                         instantiateMs=_instantiateMilliseconds,measuredSeconds=_measuredSeconds,
                         frameP50Ms=Percent(.5f),frameP95Ms=Percent(.95f),frameP99Ms=Percent(.99f),mainCounterValid=_main.Valid,gcCounterValid=_gc.Valid,drawCounterValid=_draw.Valid,
                         mainMeanMs=_main.Valid?_mainTotal/_count:0,maxGcBytes=_maxGc,maxDrawCalls=_maxDraw};
-                    string dir=Path.Combine(Application.persistentDataPath,"HiddenObjectEvidence");Directory.CreateDirectory(dir);string path=Path.Combine(dir,_session.CompletionId+"-performance.json");
+                    string dir=Path.Combine(Application.persistentDataPath,HiddenObjectProfile.Example ? "HiddenObjectExampleEvidence" : "HiddenObjectEvidence");Directory.CreateDirectory(dir);string path=Path.Combine(dir,_session.CompletionId+"-performance.json");
                     File.WriteAllText(path,JsonUtility.ToJson(record,true));EmberDebug.LogSuccess("Game.HiddenObject","performance recorded "+path);
                 }
             }

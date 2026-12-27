@@ -3,16 +3,29 @@
     "id": "hidden-object",
     "displayName": "寻物游戏",
     "description": "继承 UI 游戏的横屏寻物模板：整体可完成随机生成、两种任务队列、二维物品与拖动、三道具、章节进度及可视化制作中心。两章三关中性示例，消费端扩展正式内容。",
-    "version": "0.4.0",
-    "frameworkVersion": "0.35.0",
+    "version": "0.4.1",
+    "frameworkVersion": "0.36.0",
     "channel": "preview",
     "order": 99,
     "parentId": "ui-game",
-    "parentVersion": "0.3.12",
-    "parentContentHash": "c109f757c2bd564196907584205622ce",
-    "contentHash": "1a90e60e74ffb0920a6215f5ccad675b",
-    "versionedContentHash": "1a90e60e74ffb0920a6215f5ccad675b",
-    "migrations": [],
+    "parentVersion": "0.3.13",
+    "parentContentHash": "1328421ec5399b2ac933ea58fc6f0d44",
+    "contentHash": "9b6c7128814a0787c0960d6690b27e32",
+    "versionedContentHash": "9b6c7128814a0787c0960d6690b27e32",
+    "migrations": [
+        {
+            "id": "Ember.Core.Editor.EmberSceneMigration",
+            "version": 1,
+            "introducedIn": "0.4.1",
+            "templateId": "hidden-object",
+            "fromVersion": "0.4.0",
+            "fromSealHash": "1a90e60e74ffb0920a6215f5ccad675b",
+            "targetContentHash": "9b6c7128814a0787c0960d6690b27e32",
+            "structureSha256": "D1AF98A065BEE47DD416142C49EEEE429A396214E84172F8FBB2D04FFB161221",
+            "manifestSha256": "B5F0C7D6003F4BD4D8AFF9BE01932EA54F998118788FAF92D97E5041EEFDFD4C",
+            "factorySha256": "ACEE779A48D6F6C4D50685F6027AE75E78AF612759F58F6193B14CA39F192094"
+        }
+    ],
     "generatedFiles": [],
     "seededFiles": []
 }

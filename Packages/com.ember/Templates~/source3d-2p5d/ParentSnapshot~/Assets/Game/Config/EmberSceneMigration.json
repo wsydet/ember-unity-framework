@@ -1,0 +1,14 @@
+{
+  "project": "base",
+  "template": "base",
+  "startup": "Game/Scenes/FrameworkScene.unity",
+  "config": "Game/Config/EmberSceneModeConfig.asset",
+  "factory": "Game/State/BaseSceneFactories.cs",
+  "example": ["Game/Scenes/ExampleMainScene.unity", "Game/Scenes/ExampleGameplayScene.unity", "Game/Scenes/ExampleSettingsScene.unity"],
+  "production": ["Game/Scenes/MainScene.unity", "Game/Scenes/GameplayScene.unity", "Game/Scenes/SettingsScene.unity"],
+  "states": ["Game/State/GameInitState.cs", "Game/State/GameMainState.cs", "Game/State/GameGameplayState.cs", "Game/State/GameSettingsState.cs"],
+  "oldSettings": 1,
+  "legacyVersion": "0.13.10",
+  "legacyContentHash": "aa8041fd4f3e2b6cb9822a1f8fe38571",
+  "legacyFactorySha256": "f716cedddfcf359e18eb7276f60365f61b9b7467567a3d8e26f3009cfce6eba1"
+}

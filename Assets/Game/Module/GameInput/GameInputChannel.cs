@@ -44,7 +44,7 @@ namespace Game.Input
                 try { handler(this); }
                 catch (Exception exception)
                 {
-                    EmberDebug.LogError("Game.Input", "输入可用性订阅失败：" + exception);
+                    EmberDebug.LogException("Game.Input", exception);
                 }
             }
         }

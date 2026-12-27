@@ -113,13 +113,10 @@ namespace Ember.Core.Editor
                                     EditorSceneManager.OpenScene(scene);
                             });
                 }
-                if (GUILayout.Button("从框架入口运行验证")) TryOperation(() =>
+                if (GUILayout.Button("从项目入口运行（可能不同于示例）")) TryOperation(() =>
                 {
                     RequireLoaded(selected.id);
-                    const string scene = "Assets/Game/Scenes/FrameworkScene.unity";
-                    if (!File.Exists(scene)) throw new InvalidOperationException("框架入口场景缺失，请先检查项目。");
-                    if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-                    EditorSceneManager.OpenScene(scene);
+                    EmberBuildSceneRegistry.ResolveBootstrap();
                     EditorApplication.isPlaying = true;
                 });
             }

@@ -14,15 +14,25 @@ namespace Game.State
     /// GMPage 是 FreePage 常驻调试页，整个运行期只需创建一次，
     /// 放在 Init 阶段（只执行一次）比放在 Main 阶段（每次进入 Main 都触发）更合理。
     /// </summary>
+    [ExplicitBootstrap]
     public class GameInitState : InitState
     {
+        [System.Diagnostics.Conditional("UNITY_EDITOR")]
+        internal static void ValidateTrial(EmberSceneModeSnapshot snapshot)
+        {
+#if UNITY_EDITOR
+            Game.Player.PlayerTrialBridge.ValidateLaunch(snapshot);
+#endif
+        }
+
         // [EmberManaged:begin OnEnter]
         public override void OnEnter(object args)
         // [EmberManaged:end]
         {
+            bool example = (args as EmberStateMachine)?.ModeSession?.Snapshot.Mode == EmberSceneMode.Example;
+            UIFrameRatePolicy.SelectStorage(example);
 #if UNITY_EDITOR
-            if(Game.Player.PlayerTrialBridge.Active)
-                Game.Module.PlayerDataModule.Instance.SetConfigurationForNextInit(Game.Player.PlayerTrialBridge.Storage,Game.Player.PlayerTrialBridge.StorageRoot);
+            Game.Player.PlayerTrialBridge.Inject((args as EmberStateMachine)?.ModeSession?.Snapshot);
 #endif
             base.OnEnter(args);
 
@@ -34,7 +44,13 @@ namespace Game.State
             // 框架就绪后立即创建 GM 调试页（FreePage 常驻，不随 MainPage 切换关闭）
             EUIViewEngine.Instance.TransitionHandler = new TopdownUITransitionHandler();
             EUIAppearanceBootstrap.InitializeUI();
-            EUIAppearanceBootstrap.ShowGM();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled)
+            {
+                GMFavorites.SetUserNamespace(example ? "topdown-2d.Example" : "local");
+                EUIAppearanceBootstrap.ShowGM();
+            }
+#endif
         }
     }
 }

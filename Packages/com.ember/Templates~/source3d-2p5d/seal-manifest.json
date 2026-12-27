@@ -1,15 +1,15 @@
 {
     "formatVersion": 1,
     "templateId": "source3d-2p5d",
-    "templateVersion": "0.7.12",
-    "frameworkVersion": "0.33.0",
+    "templateVersion": "0.7.13",
+    "frameworkVersion": "0.35.0",
     "hashVersion": 1,
-    "treeHash": "b01046c57bd875f2b427285b2cf68e02",
+    "treeHash": "21ab62669a6a732502eff7a9a5682c3b",
     "source": {
-        "packageVersion": "0.33.0",
-        "packageContentHash": "b01046c57bd875f2b427285b2cf68e02"
+        "packageVersion": "0.35.2",
+        "packageContentHash": "21ab62669a6a732502eff7a9a5682c3b"
     },
-    "createdAt": "2026-12-14T16:26:18.6517939Z",
+    "createdAt": "2026-12-26T09:08:46.6961139Z",
     "directories": [
         "Ember",
         "Ember/Editor",
@@ -349,6 +349,30 @@
             "size": 158
         },
         {
+            "path": "Game/Config/EmberSceneMigration.json",
+            "hash": "d35c3e65ce362a8b81291b18d0423cd3",
+            "guid": "fb538fd70c7cb852a7229c181308e869",
+            "size": 875
+        },
+        {
+            "path": "Game/Config/EmberSceneMigration.json.meta",
+            "hash": "03536498fbc60b4e5c9eec080a5d6dde",
+            "guid": "fb538fd70c7cb852a7229c181308e869",
+            "size": 158
+        },
+        {
+            "path": "Game/Config/EmberSceneModeConfig.asset",
+            "hash": "b4dc43ef99751a5ea8ccceeaedbae930",
+            "guid": "5782eea0cd08351635639af3ca5150ff",
+            "size": 1396
+        },
+        {
+            "path": "Game/Config/EmberSceneModeConfig.asset.meta",
+            "hash": "463ffebfd267ae6867ad7688468beba7",
+            "guid": "5782eea0cd08351635639af3ca5150ff",
+            "size": 189
+        },
+        {
             "path": "Game/Documentation.meta",
             "hash": "23d65dfd4d862668d5029bedf38c2c31",
             "guid": "dfc2739615cdcf8489b60e314882f3c0",
@@ -410,9 +434,9 @@
         },
         {
             "path": "Game/Documentation/base/README.md",
-            "hash": "d26702185a18a7fce93a185b58eb9267",
+            "hash": "05a45202cd97974c85861a930dfcd001",
             "guid": "a386131a79375a04bbdb88564450cb34",
-            "size": 1407
+            "size": 2941
         },
         {
             "path": "Game/Documentation/base/README.md.meta",
@@ -1843,10 +1867,46 @@
             "size": 172
         },
         {
+            "path": "Game/Scenes/ExampleGameplayScene.unity",
+            "hash": "d6886854aeea8a196c651a52cf0c8c8f",
+            "guid": "cfcf112bea82a1db65bfed7df54160bc",
+            "size": 52414
+        },
+        {
+            "path": "Game/Scenes/ExampleGameplayScene.unity.meta",
+            "hash": "9700cd4722a0e33c302dfc48e70155a3",
+            "guid": "cfcf112bea82a1db65bfed7df54160bc",
+            "size": 155
+        },
+        {
+            "path": "Game/Scenes/ExampleMainScene.unity",
+            "hash": "27e32b9696bc7a753f57866065c0d9ef",
+            "guid": "c413ca32778bad9ff1e293c5c4da0dc0",
+            "size": 7997
+        },
+        {
+            "path": "Game/Scenes/ExampleMainScene.unity.meta",
+            "hash": "c2250da145161465718e82762c71f979",
+            "guid": "c413ca32778bad9ff1e293c5c4da0dc0",
+            "size": 155
+        },
+        {
+            "path": "Game/Scenes/ExampleSettingsScene.unity",
+            "hash": "7ee69bcca3785908258f1f5e4d0490a7",
+            "guid": "478c3207b262a9b402bff1611c60ced4",
+            "size": 6686
+        },
+        {
+            "path": "Game/Scenes/ExampleSettingsScene.unity.meta",
+            "hash": "ad8763dd6ff792daa79465c2168e842e",
+            "guid": "478c3207b262a9b402bff1611c60ced4",
+            "size": 155
+        },
+        {
             "path": "Game/Scenes/FrameworkScene.unity",
-            "hash": "fca85cb09a6673ebd7f39b6282053ae2",
+            "hash": "951ba52fbe7f15d1f40fc896ca48eb75",
             "guid": "30fc7ce87c922d343a7920d067a6930e",
-            "size": 66160
+            "size": 66383
         },
         {
             "path": "Game/Scenes/FrameworkScene.unity.meta",
@@ -1856,9 +1916,9 @@
         },
         {
             "path": "Game/Scenes/GameplayScene.unity",
-            "hash": "d6886854aeea8a196c651a52cf0c8c8f",
+            "hash": "a3324d04f7df01c816e2e1bb55c530e9",
             "guid": "5ec98bca5bd440c6886024e8c003fc40",
-            "size": 52414
+            "size": 6695
         },
         {
             "path": "Game/Scenes/GameplayScene.unity.meta",
@@ -1897,10 +1957,22 @@
             "size": 172
         },
         {
+            "path": "Game/State/BaseProductionStates.cs",
+            "hash": "036c488b3541516d5215afaa07aa6446",
+            "guid": "573677e4ac60419409f18199e5ea5d57",
+            "size": 2610
+        },
+        {
+            "path": "Game/State/BaseProductionStates.cs.meta",
+            "hash": "1871146b74af692ee07513d14cb0b57e",
+            "guid": "573677e4ac60419409f18199e5ea5d57",
+            "size": 59
+        },
+        {
             "path": "Game/State/GameGameplayState.cs",
-            "hash": "d177ccaa72c15f928b222275143b9d01",
+            "hash": "8a99a560f8dbfa2818196840a2c0415a",
             "guid": "5ff80aa04dcd4604bba22977311c67c9",
-            "size": 2899
+            "size": 2923
         },
         {
             "path": "Game/State/GameGameplayState.cs.meta",
@@ -1910,9 +1982,9 @@
         },
         {
             "path": "Game/State/GameInitState.cs",
-            "hash": "72bc7640e68bd11192fe9d8cf097a48f",
+            "hash": "f9bc2efc2a9ad19ccd4f4a8001f907d0",
             "guid": "51fee0526f1c4ab4ea78fbc2f8a4b4da",
-            "size": 1538
+            "size": 1861
         },
         {
             "path": "Game/State/GameInitState.cs.meta",
@@ -1922,9 +1994,9 @@
         },
         {
             "path": "Game/State/GameMainState.cs",
-            "hash": "b1e262bd15627e5c5a52a73ea8388872",
+            "hash": "22443b58a715e3c38c48045e5af4ed18",
             "guid": "869531146be3e244f8d0c3d3e6594f20",
-            "size": 2362
+            "size": 2386
         },
         {
             "path": "Game/State/GameMainState.cs.meta",
@@ -1934,14 +2006,26 @@
         },
         {
             "path": "Game/State/GameSettingsState.cs",
-            "hash": "10f8eeb61e2182573635bccf02d5eb7d",
+            "hash": "024b55ff73c4ea0691468e01b993c585",
             "guid": "43ff9c7bc6e3bae4983e54233cd28942",
-            "size": 1294
+            "size": 1318
         },
         {
             "path": "Game/State/GameSettingsState.cs.meta",
             "hash": "229ce48a3b4ca53d0c5c6609a6f6fb5f",
             "guid": "43ff9c7bc6e3bae4983e54233cd28942",
+            "size": 59
+        },
+        {
+            "path": "Game/State/Source3DSceneFactories.cs",
+            "hash": "55f6e8c5863de598e545eb9d22d0c683",
+            "guid": "71218948b865f7c3aaff895f401599c0",
+            "size": 2838
+        },
+        {
+            "path": "Game/State/Source3DSceneFactories.cs.meta",
+            "hash": "14c8a3f565c86c7b6ebee5c3082bfee6",
+            "guid": "71218948b865f7c3aaff895f401599c0",
             "size": 59
         },
         {
@@ -2240,9 +2324,9 @@
         },
         {
             "path": "Game/UI/GamePages.User.cs",
-            "hash": "09c71b2c4ed54bc7beb263aee93a21fc",
+            "hash": "a90349961768d7797f6b0f598e0cb88d",
             "guid": "6aef4dfd1f5eb1842a8e73eba14e5eac",
-            "size": 4639
+            "size": 5430
         },
         {
             "path": "Game/UI/GamePages.User.cs.meta",
@@ -2518,6 +2602,78 @@
             "path": "Game/UI/Runtime/Module/SceneFlow/EUILoadingProgressItem.cs.meta",
             "hash": "42b2e1d4551512ad47c8e8aec82dba1c",
             "guid": "6e9b6e68eb5fe13439e6f89ad77a1b64",
+            "size": 59
+        },
+        {
+            "path": "Game/UI/Runtime/Module/SceneFlow/EUIProductionGameplayPage.Binding.cs",
+            "hash": "ee9a637339b30cc72540339655cfd4dd",
+            "guid": "fa875ecf0a51efe41acdc266f9bc3f9c",
+            "size": 980
+        },
+        {
+            "path": "Game/UI/Runtime/Module/SceneFlow/EUIProductionGameplayPage.Binding.cs.meta",
+            "hash": "a49a7d1729a6b006c46c6ae2caf043e6",
+            "guid": "fa875ecf0a51efe41acdc266f9bc3f9c",
+            "size": 59
+        },
+        {
+            "path": "Game/UI/Runtime/Module/SceneFlow/EUIProductionGameplayPage.cs",
+            "hash": "0fc09bd9be9d3b3d7f0ad3139ba4a504",
+            "guid": "ea89630cf34aefc4bb354d76793cb1a4",
+            "size": 2021
+        },
+        {
+            "path": "Game/UI/Runtime/Module/SceneFlow/EUIProductionGameplayPage.cs.meta",
+            "hash": "35aa6147ffd6c1c19dd4cb1c781d7dd1",
+            "guid": "ea89630cf34aefc4bb354d76793cb1a4",
+            "size": 59
+        },
+        {
+            "path": "Game/UI/Runtime/Module/SceneFlow/EUIProductionMainPage.Binding.cs",
+            "hash": "50eed1dd5bec220f6d85b7e398a67f79",
+            "guid": "dd2f7d14f3bf2c84cb391ebc1dbeb4a0",
+            "size": 972
+        },
+        {
+            "path": "Game/UI/Runtime/Module/SceneFlow/EUIProductionMainPage.Binding.cs.meta",
+            "hash": "6dac0223e41417d945187d24d5b23ab1",
+            "guid": "dd2f7d14f3bf2c84cb391ebc1dbeb4a0",
+            "size": 59
+        },
+        {
+            "path": "Game/UI/Runtime/Module/SceneFlow/EUIProductionMainPage.cs",
+            "hash": "adb784671fdb5c8b5db19b1e089a2121",
+            "guid": "3c2256c2b52355b41a08f141f7b88c4f",
+            "size": 2014
+        },
+        {
+            "path": "Game/UI/Runtime/Module/SceneFlow/EUIProductionMainPage.cs.meta",
+            "hash": "ec8d0a11f97ff546901c6806b27f1752",
+            "guid": "3c2256c2b52355b41a08f141f7b88c4f",
+            "size": 59
+        },
+        {
+            "path": "Game/UI/Runtime/Module/SceneFlow/EUIProductionSettingsPage.Binding.cs",
+            "hash": "1b3b8c1cd350bcfe7af8f98b72e32130",
+            "guid": "b77fe2247e416d348b1f67effa6a9243",
+            "size": 772
+        },
+        {
+            "path": "Game/UI/Runtime/Module/SceneFlow/EUIProductionSettingsPage.Binding.cs.meta",
+            "hash": "94e008c58d993088c3945ad86c3f80f9",
+            "guid": "b77fe2247e416d348b1f67effa6a9243",
+            "size": 59
+        },
+        {
+            "path": "Game/UI/Runtime/Module/SceneFlow/EUIProductionSettingsPage.cs",
+            "hash": "414b467b50c7631c7f5bfdb952d95b7a",
+            "guid": "39fb731a32f8c6b46ac7e6d2d3e4fb7c",
+            "size": 1659
+        },
+        {
+            "path": "Game/UI/Runtime/Module/SceneFlow/EUIProductionSettingsPage.cs.meta",
+            "hash": "95f01eeb729936ed88975e86be46a336",
+            "guid": "39fb731a32f8c6b46ac7e6d2d3e4fb7c",
             "size": 59
         },
         {
@@ -3884,9 +4040,9 @@
         },
         {
             "path": "Game/UI/Runtime/Module/UIFoundation/UIFrameRatePolicy.cs",
-            "hash": "50421591b588084f9cb2523478cbfbeb",
+            "hash": "5241f37f27b942d2f691c407c4e60f42",
             "guid": "74688f251faab1949a514409a6cc387f",
-            "size": 5806
+            "size": 6034
         },
         {
             "path": "Game/UI/Runtime/Module/UIFoundation/UIFrameRatePolicy.cs.meta",
@@ -5422,6 +5578,42 @@
             "path": "GameResource/Resources/UI/Module/SceneFlow/Prefabs/EUILoadingProgressItem.prefab.meta",
             "hash": "88c716972e57be154aec7389719b9c72",
             "guid": "23dd24018f7b4c444a50fdde3c742fd9",
+            "size": 154
+        },
+        {
+            "path": "GameResource/Resources/UI/Module/SceneFlow/Prefabs/EUIProductionGameplayPage.prefab",
+            "hash": "1d6b48976865e7a455e20cd438b7cf37",
+            "guid": "221711f950a50e9439a2ebc1de8df11b",
+            "size": 34197
+        },
+        {
+            "path": "GameResource/Resources/UI/Module/SceneFlow/Prefabs/EUIProductionGameplayPage.prefab.meta",
+            "hash": "650ee004ea734b8279813bd3c681dc7c",
+            "guid": "221711f950a50e9439a2ebc1de8df11b",
+            "size": 154
+        },
+        {
+            "path": "GameResource/Resources/UI/Module/SceneFlow/Prefabs/EUIProductionMainPage.prefab",
+            "hash": "33e9d0e4197fa2ef522e2fd00ef28bbb",
+            "guid": "1c7613ecb3c1f004e9ee620edf648b2c",
+            "size": 34188
+        },
+        {
+            "path": "GameResource/Resources/UI/Module/SceneFlow/Prefabs/EUIProductionMainPage.prefab.meta",
+            "hash": "f5e55bbce4a117566cf1a622fe9b076e",
+            "guid": "1c7613ecb3c1f004e9ee620edf648b2c",
+            "size": 154
+        },
+        {
+            "path": "GameResource/Resources/UI/Module/SceneFlow/Prefabs/EUIProductionSettingsPage.prefab",
+            "hash": "faeea3df1a9553bbc6d05310eabeac23",
+            "guid": "f52260ad1ba8e494fa53d5cb495489ad",
+            "size": 26258
+        },
+        {
+            "path": "GameResource/Resources/UI/Module/SceneFlow/Prefabs/EUIProductionSettingsPage.prefab.meta",
+            "hash": "780ee75e1b5d816bb9e9e9769db24cf8",
+            "guid": "f52260ad1ba8e494fa53d5cb495489ad",
             "size": 154
         },
         {

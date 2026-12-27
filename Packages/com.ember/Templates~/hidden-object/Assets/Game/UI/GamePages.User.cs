@@ -91,5 +91,11 @@ namespace Game.UI
         /// <summary>EUIHiddenObjectBriefingPage 页面</summary>
         public static readonly EUIPageDef EUIHiddenObjectBriefingPage = new("Assets/GameResource/Resources/UI/Module/HiddenObject/Prefabs/EUIHiddenObjectBriefingPage.prefab", UILayer.Normal, PageType.MainPage);
 
+        /// <summary>EUIProductionMainPage 页面</summary>
+        public static readonly EUIPageDef EUIProductionMainPage = new("Assets/GameResource/Resources/UI/Module/SceneFlow/Prefabs/EUIProductionMainPage.prefab", UILayer.Normal, PageType.MainPage);
+        /// <summary>EUIProductionGameplayPage 页面</summary>
+        public static readonly EUIPageDef EUIProductionGameplayPage = new("Assets/GameResource/Resources/UI/Module/SceneFlow/Prefabs/EUIProductionGameplayPage.prefab", UILayer.Normal, PageType.MainPage);
+        /// <summary>EUIProductionSettingsPage 页面</summary>
+        public static readonly EUIPageDef EUIProductionSettingsPage = new("Assets/GameResource/Resources/UI/Module/SceneFlow/Prefabs/EUIProductionSettingsPage.prefab", UILayer.Popup, PageType.Popup);
     }
 }

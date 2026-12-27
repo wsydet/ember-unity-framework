@@ -3,16 +3,29 @@
     "id": "lane-defense-2d",
     "displayName": "2D 横向分路塔防",
     "description": "直接继承 base 的通用横向分路塔防基础：棋盘、卡牌放置、基础战斗、波次和会话扩展接口。preview；功能与验证边界见随模板文档。",
-    "version": "0.2.10",
-    "frameworkVersion": "0.35.0",
+    "version": "0.2.11",
+    "frameworkVersion": "0.36.0",
     "channel": "preview",
     "order": 99,
     "parentId": "base",
-    "parentVersion": "0.13.10",
-    "parentContentHash": "aa8041fd4f3e2b6cb9822a1f8fe38571",
-    "contentHash": "0156992a372eebb7667aa486721a03d7",
-    "versionedContentHash": "0156992a372eebb7667aa486721a03d7",
-    "migrations": [],
+    "parentVersion": "0.13.11",
+    "parentContentHash": "4ec62c2839be2bca4933ed0ba19bfb57",
+    "contentHash": "df8e468456fabaf98ae5cae9a39f91bf",
+    "versionedContentHash": "df8e468456fabaf98ae5cae9a39f91bf",
+    "migrations": [
+        {
+            "id": "Ember.Core.Editor.EmberSceneMigration",
+            "version": 1,
+            "introducedIn": "0.2.11",
+            "templateId": "lane-defense-2d",
+            "fromVersion": "0.2.10",
+            "fromSealHash": "0156992a372eebb7667aa486721a03d7",
+            "targetContentHash": "df8e468456fabaf98ae5cae9a39f91bf",
+            "structureSha256": "3028B5E5A41F98BA4308DFC9DB148377D430D587955A0A1F6467765C2C6C3DB0",
+            "manifestSha256": "34106126AB716BAB21F7CF5C1B3E777DD168715DC1BF6AADC9D7976C7B18375A",
+            "factorySha256": "E02211C7888CDB9155E07601063E3E9E4B7DCA52E199CAE2EB690F757E0B21A6"
+        }
+    ],
     "generatedFiles": [],
     "seededFiles": []
 }

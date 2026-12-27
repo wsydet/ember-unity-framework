@@ -54,6 +54,11 @@ namespace Game.LevelAuthoring.Editor
             if(level?.configuration is not TopdownLevelDefinition definition){Error("缺少俯视关卡定义。");return errors;}
             if(level.id!=definition.Id||definition.ScenePath!=level.ScenePath||!File.Exists(level.ScenePath)||Discover().Count(l=>l.id==level.id)!=1)
             {Error("关卡路径、GUID或身份不唯一。");return errors;}
+            if (trial != null)
+            {
+                try { TopdownLevelTrial.CheckTarget(trial, definition.ScenePath); }
+                catch (Exception e) { Error(e.Message); return errors; }
+            }
             try{using var capture=definition.Scheme.Capture();}catch(Exception e){Error(e.Message);}
             if(trial!=null&&(!float.IsFinite(trial.position.x)||!float.IsFinite(trial.position.y)))Error("试玩位置必须有限。");
             var preview=EditorSceneManager.OpenPreviewScene(level.ScenePath);
@@ -79,6 +84,7 @@ namespace Game.LevelAuthoring.Editor
         public EmberLevelDescriptor Create(string folder,string name,EmberLevelDescriptor source)
         {
             RequireWrite();
+            Game.Player.Editor.TopdownExampleAccess.Require();
             if(string.IsNullOrWhiteSpace(name)||name.IndexOfAny(Path.GetInvalidFileNameChars())>=0||name.Contains("..")||name.Contains("/")||name.Contains("\\"))throw new ArgumentException("新关名称无效。");
             folder=(folder??"").Replace('\\','/').TrimEnd('/');
             if(!folder.StartsWith("Assets/Game/Scenes",StringComparison.Ordinal)||folder!="Assets/Game/Scenes"&&!folder.StartsWith("Assets/Game/Scenes/",StringComparison.Ordinal)||!AssetDatabase.IsValidFolder(folder))throw new ArgumentException("新关必须写入已存在的 Assets/Game/Scenes 目录。");
@@ -98,7 +104,8 @@ namespace Game.LevelAuthoring.Editor
                 var definition=ScriptableObject.CreateInstance<TopdownLevelDefinition>();definition.Configure(id,name,scenePath,AssetDatabase.LoadAssetAtPath<PlayerScheme>(schemePath));AssetDatabase.CreateAsset(definition,configPath);
                 using(var data=new SerializedObject(identity)){data.FindProperty("_configuration").objectReferenceValue=definition;data.ApplyModifiedPropertiesWithoutUndo();}
                 EditorSceneManager.SaveScene(scene);
-                var scenes=EditorBuildSettings.scenes.ToList();scenes.Add(new EditorBuildSettingsScene(scenePath,true));EditorBuildSettings.scenes=scenes.ToArray();AssetDatabase.SaveAssetIfDirty(definition);
+                // 新关需显式登记为示例 Gameplay extra。
+                AssetDatabase.SaveAssetIfDirty(definition);
             }
             finally{EditorSceneManager.RestoreSceneManagerSetup(setup);}
             return Describe(AssetDatabase.LoadAssetAtPath<TopdownLevelDefinition>(configPath));

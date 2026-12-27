@@ -123,6 +123,10 @@ namespace Game.Player
             GameInputModule input, PlayerDataModule data, CancellationToken cancellation = default,TopdownEntryRequest entry=null,bool replacement=false)
         {
             if (controller == null || input == null || data == null) throw new ArgumentNullException(nameof(controller));
+#if UNITY_EDITOR
+            long trialGeneration = PlayerTrialBridge.Generation;
+            string trialId = PlayerTrialBridge.RequestId;
+#endif
             cancellation.ThrowIfCancellationRequested();
             var inputResult = await input.WhenReady.AsUniTask().AttachExternalCancellation(cancellation);
             var dataResult = await data.WhenReady.AsUniTask().AttachExternalCancellation(cancellation);
@@ -133,7 +137,11 @@ namespace Game.Player
             if (input.Service.GetChannel("gameplay").IsStopped) throw new InvalidOperationException("玩法输入通道已停止。");
             var scheme=_scheme;
 #if UNITY_EDITOR
-            if(scheme==null&&PlayerTrialBridge.Active)scheme=PlayerTrialBridge.Scheme;
+            if (trialGeneration != PlayerTrialBridge.Generation || trialId != PlayerTrialBridge.RequestId ||
+                trialId != null && !PlayerTrialBridge.Owns(trialGeneration))
+                throw new OperationCanceledException("试玩代次已失效。");
+            if (scheme == null && trialId != null && controller.gameObject.scene.path == PlayerTrialBridge.ScenePath)
+                scheme = PlayerTrialBridge.Scheme;
 #endif
             if(scheme==null)
                 foreach(var root in controller.gameObject.scene.GetRootGameObjects())

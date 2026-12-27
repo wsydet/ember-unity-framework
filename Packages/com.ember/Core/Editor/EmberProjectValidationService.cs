@@ -30,6 +30,7 @@ namespace Ember.Core.Editor
 
         internal static EmberProjectValidationReport Scan()
         {
+            EmberBuildSceneRegistry.Disarm();
             var report = new EmberProjectValidationReport();
             if (EditorApplication.isCompiling || EditorApplication.isUpdating
                 || EditorApplication.isPlayingOrWillChangePlaymode)
@@ -86,6 +87,7 @@ namespace Ember.Core.Editor
                     report.Add(EmberValidationSeverity.Error, "扩展检查", $"{type.Name} 检查未完成：{ex.Message}");
                 }
             }
+            if (report.ErrorCount != 0) EmberBuildSceneRegistry.Disarm();
             return report;
         }
 
@@ -318,13 +320,10 @@ namespace Ember.Core.Editor
 
         private static void ValidateScenes(EmberProjectValidationReport report)
         {
-            const string framework = "Assets/Game/Scenes/FrameworkScene.unity";
-            var scenes = EditorBuildSettings.scenes;
-            if (File.Exists(framework) && (scenes.Length == 0 || scenes[0].path != framework || !scenes[0].enabled))
-                report.Add(EmberValidationSeverity.Error, "场景配置", "框架场景应位于构建列表首位且启用。", framework);
-            foreach (var scene in scenes.Where(scene => scene.enabled))
-                if (!File.Exists(scene.path))
-                    report.Add(EmberValidationSeverity.Error, "场景配置", "构建列表引用的场景不存在。", scene.path);
+            var scenes = EmberBuildSceneRegistry.GetEffectiveScenes();
+            foreach (var error in EmberBuildSceneRegistry.ValidateProjectScenes())
+                report.Add(EmberValidationSeverity.Error, "场景配置", error, MappingPath);
+            if (EmberSceneModeService.Declared) return;
             var mapping = AssetDatabase.LoadAssetAtPath<EmberSceneMapping>(MappingPath);
             if (mapping == null)
             {
@@ -348,7 +347,7 @@ namespace Ember.Core.Editor
                 {
                     var matches = scenes.Where(scene => Path.GetFileNameWithoutExtension(scene.path) == sceneName && scene.enabled).ToArray();
                     if (matches.Length != 1 || !File.Exists(matches[0].path))
-                        report.Add(EmberValidationSeverity.Error, "场景配置", $"{entry.stateName} 的场景不存在、未启用或名称重复。", MappingPath);
+                        report.Add(EmberValidationSeverity.Warning, "快捷映射", $"{entry.stateName} 的场景不存在、未启用或名称重复。", MappingPath);
                 }
             }
         }

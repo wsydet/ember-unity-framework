@@ -52,6 +52,14 @@ namespace Ember.Core
 
         #region 生命周期（密封 —— 子类 override OnMainEnter / OnOpeningAnimationEnd）
 
+        private Action _opening;
+        private int _epoch;
+        private void ClearOpening()
+        {
+            if (_opening != null) EmberEventBus.Unsubscribe(EmberBroadcastEvent.OpeningAnimationEnd, _opening);
+            _opening = null;
+        }
+
         public sealed override void OnEnter(object args)
         {
             EmberDebug.LogState(TAG, "MainState: entering lobby...");
@@ -59,12 +67,16 @@ namespace Ember.Core
             OnMainEnter(args);
 
             // ── 开屏动画事件链（先订阅再广播，与 InitState 模式对称）──
+            ClearOpening();
+            int epoch = ++_epoch;
+            _opening = OnAnimEnd;
             EmberEventBus.Subscribe(EmberBroadcastEvent.OpeningAnimationEnd, OnAnimEnd);
             EmberEventBus.OnNext(EmberBroadcastEvent.MainSceneReady);
 
             void OnAnimEnd()
             {
-                EmberEventBus.Unsubscribe(EmberBroadcastEvent.OpeningAnimationEnd, OnAnimEnd);
+                if (epoch != _epoch || _opening == null) return;
+                ClearOpening();
                 EmberDebug.LogEvent(TAG, "MainState: opening animation end.");
                 OnOpeningAnimationEnd();
             }
@@ -72,6 +84,7 @@ namespace Ember.Core
 
         public sealed override void OnExit()
         {
+            ClearOpening();
             OnMainExit();
             EmberDebug.LogState(TAG, "MainState: leaving lobby.");
         }

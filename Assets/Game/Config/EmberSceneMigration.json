@@ -1,0 +1,27 @@
+{
+  "project": "visual-novel",
+  "template": "visual-novel",
+  "startup": "Game/Scenes/FrameworkScene.unity",
+  "config": "Game/Config/EmberSceneModeConfig.asset",
+  "factory": "Game/State/NovelSceneFactories.cs",
+  "example": [
+    "Game/Scenes/ExampleMainScene.unity",
+    "Game/Scenes/ExampleGameplayScene.unity",
+    "Game/Scenes/ExampleSettingsScene.unity"
+  ],
+  "production": [
+    "Game/Scenes/MainScene.unity",
+    "Game/Scenes/GameplayScene.unity",
+    "Game/Scenes/SettingsScene.unity"
+  ],
+  "states": [
+    "Game/State/GameInitState.cs",
+    "Game/State/GameMainState.cs",
+    "Game/State/GameGameplayState.cs",
+    "Game/State/GameSettingsState.cs"
+  ],
+  "oldSettings": 1,
+  "legacyVersion": "0.23.13",
+  "legacyContentHash": "645b1708df4f102b6b4b38ed7cc70f23",
+  "legacyFactorySha256": "375708261468d01fc2ee527b841f3f81463ed03560853cbf4d45dc0cfd533e23"
+}

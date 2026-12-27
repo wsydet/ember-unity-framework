@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using Sirenix.Utilities.Editor;
 using Ember.Basic;
@@ -33,19 +34,59 @@ namespace Ember.Core.Editor
             window.Show();
         }
 
+        private EmberSceneMode? _pin;
+        private EmberSceneModeService.Result _result;
+        private string _identity, _stamp, _paintedStamp, _notice, _startup;
+        private bool _dirty, _opening, _ambiguous, _reselect;
+
+        private void OnDisable()
+        {
+            EmberSceneModeService.Changed -= Invalidate;
+            EmberSceneMapping.Rescanned -= Invalidate;
+            EditorApplication.playModeStateChanged -= OnPlay;
+        }
+
+        private void OnFocus() => Invalidate();
+        private void OnPlay(PlayModeStateChange state) => Invalidate();
+        private void Invalidate()
+        {
+            _dirty = true;
+            Repaint();
+        }
+
         private void OnEnable()
         {
-            RefreshMapping();
+            OnDisable();
+            EmberSceneModeService.Changed += Invalidate;
+            EmberSceneMapping.Rescanned += Invalidate;
+            EditorApplication.playModeStateChanged += OnPlay;
+            Invalidate();
         }
 
         private void RefreshMapping()
         {
-            var guids = AssetDatabase.FindAssets("t:EmberSceneMapping");
-            var mapping = guids
-                .Select(g => AssetDatabase.LoadAssetAtPath<EmberSceneMapping>(
-                    AssetDatabase.GUIDToAssetPath(g)))
-                .FirstOrDefault(m => m != null);
+            _dirty = false;
+            var identity = EmberSceneModeControls.Identity;
+            if (_identity != identity)
+            {
+                _pin = null;
+                _reselect = false;
+                _mainStates.Clear();
+                _overlayStates.Clear();
+                _identity = identity;
+            }
+            _result = EmberSceneModeService.Resolve();
+            if (_result.State != SceneModeState.Ready) _pin = null;
+            var ids = AssetDatabase.FindAssets("t:EmberSceneMapping").OrderBy(id => id).ToArray();
+            _ambiguous = ids.Length > 1;
+            var mapping = ids.Length == 1 ? AssetDatabase.LoadAssetAtPath<EmberSceneMapping>(
+                AssetDatabase.GUIDToAssetPath(ids[0])) : null;
             UpdateMapping(mapping);
+            _stamp = string.Join("\n", _mainStates.Concat(_overlayStates).Select(e =>
+            {
+                string path = ResolveScenePath(e.sceneField);
+                return e.stateName + "|" + path + "|" + (string.IsNullOrEmpty(path) ? "" : AssetDatabase.AssetPathToGUID(path));
+            }).Prepend($"{identity}|{_result.State}|{_result.Signature}|{_pin}|{string.Join(",", ids)}|{_startup}|{AssetDatabase.AssetPathToGUID(_startup ?? "")}"));
         }
 
         private void UpdateMapping(EmberSceneMapping mapping)
@@ -60,28 +101,77 @@ namespace Ember.Core.Editor
             _mainStates.Clear();
             _overlayStates.Clear();
             _overlayToggles.Clear();
-            _mainIndex = 0;
-            if (_mapping == null || _mapping.entries == null) return;
-
-            foreach (var e in _mapping.entries)
+            _startup = mapping && mapping.frameworkScene ? AssetDatabase.GetAssetPath(mapping.frameworkScene) : null;
+            var entries = mapping && mapping.entries != null ? mapping.entries : new List<StateSceneEntry>();
+            var proof = _result?.State == SceneModeState.Ready ? _result.Proof : null;
+            if (proof != null)
             {
-                if (e == null || string.IsNullOrEmpty(e.stateName)) continue;
-                if (e.stateName == "InitState") continue;       // 隐藏，无用户场景
-                if (e.stateName == "SettingsState")              // 可叠加
-                    _overlayStates.Add(e);
-                else
-                    _mainStates.Add(e);                          // 主场景
+                _startup = proof.Entries[0].Path;
+                Project(proof, _pin ?? proof.Mode);
+            }
+            if (_result?.State == SceneModeState.Conflict) entries = new List<StateSceneEntry>();
+            foreach (var group in entries.Where(e => !string.IsNullOrEmpty(e?.stateName) && e.stateName != "InitState")
+                         .GroupBy(e => e.stateName))
+            {
+                if (group.Count() != 1) continue;
+                var e = group.First();
+                if (proof != null && !EmberSceneMapping.IsShortcut(proof, e.stateName, ResolveScenePath(e.sceneField))) continue;
+                var item = new StateSceneEntry("Mapping · " + e.stateName, e.sceneField);
+                (e.stateName == "SettingsState" ? _overlayStates : _mainStates).Add(item);
             }
 
-            // 按状态身份保留选择，避免刷新后的顺序或数量变化选中另一个场景。
             int index = _mainStates.FindIndex(e => e.stateName == selectedState);
-            if (index >= 0) _mainIndex = index;
+            _mainIndex = !_reselect && selectedState == null && _mainStates.Count > 0 ? 0 : index;
+            if (selectedState != null && index < 0 || selectedOverlays.Except(_overlayStates.Select(e => e.stateName)).Any())
+            {
+                _reselect = true;
+                _notice = "原选项已失效，请重新选择主场景并核对叠加项。";
+                _mainIndex = -1;
+            }
             foreach (var entry in _overlayStates)
                 _overlayToggles.Add(selectedOverlays.Contains(entry.stateName));
         }
 
+        private void Project(EmberSceneProof proof, EmberSceneMode mode)
+        {
+            foreach (var row in proof.Entries.Skip(1))
+            {
+                var parts = row.Key.Split(new[] { '.' }, 3);
+                if (parts[0] != mode.ToString() && parts[0] != "Shared" && !proof.IncludesLegacy(mode,row.Key,row.Guid)) continue;
+                bool overlay = parts[1] == "Settings" || parts[1] == "Auxiliary";
+                string key = parts.Length == 3 ? "Extra · " + parts[2] : parts[1];
+                (overlay ? _overlayStates : _mainStates).Add(new StateSceneEntry(key, EmberSceneField.FromAssetPath(row.Path)));
+            }
+        }
+
         private void OnGUI()
         {
+            EmberSceneModeControls.DrawRuntime();
+            if (EditorApplication.isPlaying) return;
+            if (Event.current.type == EventType.Layout && !EmberSceneModeControls.Busy &&
+                (_dirty || _identity != EmberSceneModeControls.Identity)) RefreshMapping();
+            if (_result == null) return;
+            if (Event.current.type == EventType.Repaint) _paintedStamp = _stamp;
+            using var blocked = new EditorGUI.DisabledScope(EmberSceneModeControls.Busy || _opening);
+            GUILayout.Label(EmberSceneModeControls.Status(_result.State) + " · " + _startup, EditorStyles.wordWrappedLabel);
+            if (_notice != null) EditorGUILayout.HelpBox(_notice, MessageType.Warning);
+            if (_ambiguous) EditorGUILayout.HelpBox("存在多个 Mapping，请先消歧。快捷项已隐藏。", MessageType.Warning);
+            if (_result.State == SceneModeState.Ready)
+            {
+                var proof = _result.Proof;
+                var mode = _pin ?? proof.Mode;
+                var presentation = mode == EmberSceneMode.Example ? proof.Example : proof.Production;
+                GUILayout.Label($"项目共享 · {proof.Mode}   仅此窗口查看 · {mode}");
+                int choice = GUILayout.Toolbar(_pin.HasValue ? 1 + (int)_pin.Value : 0, new[] { "跟随当前", "示例", "正式" });
+                var next = choice == 0 ? (EmberSceneMode?)null : (EmberSceneMode)(choice - 1);
+                if (next != _pin) { _pin = next; Invalidate(); GUIUtility.ExitGUI(); }
+                if (presentation == EmberSettingsPresentation.Popup) GUILayout.Label("Popup 弹窗 · Settings 仅手动预览");
+            }
+            else
+            {
+                EditorGUILayout.HelpBox(_result.Diagnostic ?? "旧映射 · 请在项目中心核对接入或升级预览", MessageType.Info);
+                if (GUILayout.Button("项目中心")) EmberSetupWindow.ShowWindow();
+            }
             EditorGUILayout.BeginHorizontal();
             GUILayout.FlexibleSpace();
             bool refresh = GUILayout.Button("刷新", GUILayout.Width(50));
@@ -95,9 +185,9 @@ namespace Ember.Core.Editor
                 GUIUtility.ExitGUI(); // 列表可能改变，下一次 Layout 重新构建控件。
             }
 
-            if (_mapping == null)
+            if (_mapping == null && _result.State != SceneModeState.Ready)
             {
-                EditorGUILayout.HelpBox("EmberSceneMapping.asset 未找到，下次编译自动生成。", MessageType.Info);
+                EditorGUILayout.HelpBox("没有可用的唯一场景映射。", MessageType.Info);
                 return;
             }
 
@@ -108,12 +198,11 @@ namespace Ember.Core.Editor
             if (_mainStates.Count > 0)
             {
                 SirenixEditorGUI.BeginBox("主场景 · 单选");
-                var labels = _mainStates.Select(e => e.stateName.Replace("State", "")).ToArray();
-                _mainIndex = Mathf.Clamp(_mainIndex, 0, labels.Length - 1);
-                _mainIndex = EditorGUILayout.Popup("选择场景", _mainIndex, labels);
-
-                var selected = _mainStates[_mainIndex];
-                ShowSceneStatus(selected);
+                var labels = _mainStates.Select(e => e.stateName).ToArray();
+                int selected = EditorGUILayout.Popup("选择场景", _mainIndex, labels);
+                if (selected != _mainIndex) { _notice = null; _reselect = false; }
+                _mainIndex = selected;
+                if (selected >= 0) ShowSceneStatus(_mainStates[selected]);
                 SirenixEditorGUI.EndBox();
             }
 
@@ -125,7 +214,7 @@ namespace Ember.Core.Editor
                 for (int i = 0; i < _overlayStates.Count; i++)
                 {
                     _overlayToggles[i] = GUILayout.Toggle(_overlayToggles[i],
-                        _overlayStates[i].stateName.Replace("State", ""));
+                        _overlayStates[i].stateName);
                     ShowSceneStatus(_overlayStates[i]);
                 }
                 SirenixEditorGUI.EndBox();
@@ -144,16 +233,14 @@ namespace Ember.Core.Editor
         {
             var path = ResolveScenePath(entry.sceneField);
             if (!string.IsNullOrEmpty(path))
-                EditorGUILayout.LabelField($"  {System.IO.Path.GetFileNameWithoutExtension(path)}", EditorStyles.miniLabel);
+                GUILayout.Label(path, EditorStyles.wordWrappedMiniLabel);
             else
                 EditorGUILayout.LabelField("  (场景未设置、已丢失或名称不唯一 — 请在 SO 中指定)", EditorStyles.miniLabel);
         }
 
         private bool CanOpen()
         {
-            if (EditorApplication.isPlayingOrWillChangePlaymode) return false;
-            if (_mapping == null || _mapping.frameworkScene == null) return false;
-            if (string.IsNullOrEmpty(AssetDatabase.GetAssetPath(_mapping.frameworkScene))) return false;
+            if (EmberSceneModeControls.Busy || string.IsNullOrEmpty(_startup)) return false;
             if (_mainIndex < 0 || _mainIndex >= _mainStates.Count) return false;
             if (string.IsNullOrEmpty(ResolveScenePath(_mainStates[_mainIndex].sceneField))) return false;
             if (_overlayStates.Count != _overlayToggles.Count) return false;
@@ -163,26 +250,57 @@ namespace Ember.Core.Editor
             return true;
         }
 
-        private void OpenScenes()
+        private string[] Targets()
         {
-            if (!CanOpen()) return;
-            // 先解析全部路径，再询问保存与切换，避免打开框架后才发现目标场景无效。
-            var paths = new List<string> { AssetDatabase.GetAssetPath(_mapping.frameworkScene) };
-            var mainPath = ResolveScenePath(_mainStates[_mainIndex].sceneField);
-            if (!paths.Contains(mainPath)) paths.Add(mainPath);
-            for (int i = 0; i < _overlayStates.Count; i++)
+            if (!CanOpen()) return Array.Empty<string>();
+            return new[] { _startup, ResolveScenePath(_mainStates[_mainIndex].sceneField) }
+                .Concat(_overlayStates.Where((e, i) => _overlayToggles[i]).Select(e => ResolveScenePath(e.sceneField)))
+                .Distinct().ToArray();
+        }
+
+        private void OpenScenes() => OpenChecked(EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo, RefreshMapping);
+
+        private void OpenChecked(Func<bool> confirm, Action refresh)
+        {
+            if (_opening || !CanOpen()) return;
+            if (_paintedStamp != _stamp)
             {
-                if (!_overlayToggles[i]) continue;
-                var path = ResolveScenePath(_overlayStates[i].sceneField);
-                if (!paths.Contains(path)) paths.Add(path);
+                _notice = "场景组合已更新，请核对后再次打开。";
+                return;
             }
-            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-
-            for (int i = 0; i < paths.Count; i++)
-                EditorSceneManager.OpenScene(paths[i], i == 0 ? OpenSceneMode.Single : OpenSceneMode.Additive);
-
-            EmberDebug.LogSuccess(TAG, $"场景已打开: {string.Join(" + ", paths.Select(System.IO.Path.GetFileNameWithoutExtension))}");
-            Close();
+            _opening = true;
+            var opened = new List<string>();
+            string current = null;
+            try
+            {
+                string stamp = _stamp;
+                var paths = Targets();
+                void Validate()
+                {
+                    if (EmberSceneModeControls.Busy) throw new InvalidOperationException("编辑器忙");
+                    refresh();
+                    if (_stamp != stamp || !paths.SequenceEqual(Targets()) ||
+                        paths.Any(path => !AssetDatabase.LoadAssetAtPath<SceneAsset>(path)))
+                        throw new InvalidOperationException("项目或场景目标已变化，请重新确认");
+                }
+                Validate();
+                if (!confirm()) return;
+                Validate();
+                foreach (string path in paths)
+                {
+                    current = path;
+                    var scene = EditorSceneManager.OpenScene(path, opened.Count == 0 ? OpenSceneMode.Single : OpenSceneMode.Additive);
+                    if (!scene.isLoaded) throw new InvalidOperationException("打开失败");
+                    opened.Add(path);
+                }
+                EmberDebug.LogSuccess(TAG, $"场景已打开: {string.Join(" + ", paths.Select(System.IO.Path.GetFileNameWithoutExtension))}");
+                Close();
+            }
+            catch (Exception ex)
+            {
+                _notice = $"{ex.Message} {current}  已打开 {string.Join(", ", opened)}";
+            }
+            finally { _opening = false; }
         }
 
         private static string ResolveScenePath(EmberSceneField field)

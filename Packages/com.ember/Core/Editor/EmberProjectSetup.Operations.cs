@@ -13,7 +13,7 @@ namespace Ember.Core.Editor
         {
             EnsureTemplateDevelopmentAllowed();
             var template = GetTemplates().Find(t => t.id == id) ?? throw new InvalidOperationException("模板不存在。");
-            if (template.contentHash != template.versionedContentHash)
+            if (template.contentHash != template.versionedContentHash && GuardDerivedStored(template) == null)
                 throw new InvalidOperationException("Load 需要已封存模板。");
             string assets = GetTemplateAssetsPath(id);
             EnsureStoredContentMatchesMetadata(template, assets, "加载预览");

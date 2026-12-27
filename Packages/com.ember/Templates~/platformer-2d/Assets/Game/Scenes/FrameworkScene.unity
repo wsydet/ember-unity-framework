@@ -680,6 +680,13 @@ MonoBehaviour:
   _inputHost: {fileID: 2114933017}
   _uiCamera: {fileID: 1413517660}
   _mainCamera: {fileID: 330585545}
+  _modeRequired: 1
+  _modeSchema: 1
+  _modeProject: platformer-2d
+  _modeConfig: {fileID: 11400000, guid: b9778ac4e8215d87db7c5c98ff7d4111, type: 2}
+  _buildProof: 
+  _buildLauncher: {fileID: 0}
+  _buildConfig: {fileID: 0}
 --- !u!1 &1146627422
 GameObject:
   m_ObjectHideFlags: 0

@@ -33,6 +33,9 @@ namespace Ember.Core.Editor
         {
             ValidateParentSyncRequest(request);
             var applyModes = ResolveApplyModes(request.Plan, request.Resolutions);
+            var verifyPointer = request.Plan.SnapshotContentHash == request.Plan.ParentContentHash &&
+                EmberSceneMigration.Involved(request.ChildAssetsPath,request.Child)
+                ? EmberProjectSetup.GuardPointerWrite(request.Child,request.Parent) : null;
             var templatesRoot = Directory.GetParent(request.ChildTemplateRoot)?.FullName
                 ?? throw new InvalidOperationException("无法解析模板根目录。");
             var stageRoot = Path.Combine(
@@ -45,6 +48,18 @@ namespace Ember.Core.Editor
 
             try
             {
+                if (verifyPointer != null)
+                {
+                    if (request.VersionBumpField.HasValue || request.Resolutions?.Count > 0)
+                        throw new InvalidOperationException("纯指针更新不得夹带升版或路径选择");
+                    var pointer = EmberTemplateInheritanceEngine.Clone(request.Child);
+                    pointer.parentVersion = request.Parent.version;
+                    pointer.frameworkVersion = request.Parent.frameworkVersion;
+                    WriteTemplateJson(stagedMetadata,pointer);
+                    CommitPreparedTargets(new[] { new TemplateTransactionTarget(stagedMetadata,
+                        Path.Combine(request.ChildTemplateRoot,"template.json")) },request.FaultInjector,beforeWrite:verifyPointer);
+                    return pointer;
+                }
                 CopyDirectory(request.ChildAssetsPath, stagedAssets);
                 ApplyChangesToStage(request, applyModes, stagedAssets);
                 PruneEmptyDirectories(stagedAssets);
@@ -63,6 +78,8 @@ namespace Ember.Core.Editor
                     contentHash,
                     request.Child.contentHash,
                     StringComparison.Ordinal);
+                EmberSceneMigration.GuardParent(contentChanged || request.Plan.SnapshotContentHash != request.Plan.ParentContentHash, request.VersionBumpField.HasValue,
+                    request.ParentAssetsPath, request.ChildAssetsPath, stagedAssets);
                 if (contentChanged && !request.VersionBumpField.HasValue)
                 {
                     throw new InvalidOperationException(
@@ -84,6 +101,7 @@ namespace Ember.Core.Editor
                     updated = EmberTemplateInheritanceEngine.BuildBumpedMetadata(
                         updated,
                         request.VersionBumpField.Value);
+                    EmberProjectSetup.CheckSignedDefaults(stagedAssets, updated);
                 }
 
                 WriteTemplateJson(stagedMetadata, updated);
@@ -182,7 +200,7 @@ namespace Ember.Core.Editor
         internal static void CommitPreparedTargets(
             IReadOnlyList<TemplateTransactionTarget> targets,
             Action<int> faultInjector = null,
-            EmberTemplateCommitOptions options = null)
+            EmberTemplateCommitOptions options = null, Action beforeWrite = null)
         {
             if (System.Threading.Interlocked.CompareExchange(ref _commitActive, 1, 0) != 0)
                 throw new InvalidOperationException("模板事务正在提交，拒绝并发或嵌套提交。");
@@ -191,7 +209,7 @@ namespace Ember.Core.Editor
                 // 先拒绝并发，再读取只允许主线程访问的 SessionState/项目门禁。
                 Ember.UPMManager.Editor.EmberProjectOperationGate.EnsureAvailable();
                 Ember.UPMManager.Editor.EmberProjectOperationGate.ValidateWriteInputs();
-                CommitPreparedTargetsCore(targets, faultInjector, options);
+                CommitPreparedTargetsCore(targets, faultInjector, options, beforeWrite);
             }
             finally
             {
@@ -202,7 +220,7 @@ namespace Ember.Core.Editor
         }
 
         private static void CommitPreparedTargetsCore(
-            IReadOnlyList<TemplateTransactionTarget> targets, Action<int> faultInjector, EmberTemplateCommitOptions options)
+            IReadOnlyList<TemplateTransactionTarget> targets, Action<int> faultInjector, EmberTemplateCommitOptions options, Action beforeWrite)
         {
             if (targets == null || targets.Count == 0)
                 throw new ArgumentException("事务目标不能为空。", nameof(targets));
@@ -218,6 +236,8 @@ namespace Ember.Core.Editor
                 }
                 throw;
             }
+            // 所有计划回调与外部门禁均已返回，尚未创建备份或移动正式文件。
+            beforeWrite?.Invoke();
             var states = plan == null
                 ? targets.Select((target, i) => new TemplateTransactionState(target, i)).ToList()
                 : plan.Nodes.Select(node => new TemplateTransactionState(node.Target, node.LogicalIndex, node)).ToList();
@@ -434,10 +454,13 @@ namespace Ember.Core.Editor
                 request.Plan.SnapshotContentHash,
                 request.Plan.ParentContentHash,
                 request.Plan.ChildContentHash,
-                EmberTemplateInheritanceEngine.BuildThreeWayChanges(
-                    request.ParentSnapshotAssetsPath,
-                    request.ParentAssetsPath,
-                    request.ChildAssetsPath),
+                EmberTemplateInheritanceEngine.IsFrameworkOnlySync(request.Child, request.Parent,
+                    request.Plan.SnapshotContentHash, request.Plan.ParentContentHash)
+                    ? new List<TemplateChange>()
+                    : EmberTemplateInheritanceEngine.BuildThreeWayChanges(
+                        request.ParentSnapshotAssetsPath,
+                        request.ParentAssetsPath,
+                        request.ChildAssetsPath),
                 true);
             if (!EmberTemplateSceneMergePlanner.TryValidatePreviewPlan(
                     request.Plan,

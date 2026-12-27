@@ -119,6 +119,69 @@ namespace Game.PlayerData.Tests
         }
 
         [Test]
+        public void ExampleSlotZeroPreservesLegacyProgress()
+        {
+            _module.UseDefaultConfigurationForNextInit();
+            var config = Resources.Load<PlayerDataConfig>(PlayerDataModule.CONFIG_PATH);
+            var legacy = _module.ResolveStorageRoot(_root, EmberSceneMode.Production);
+            var example = _module.ResolveStorageRoot(_root, EmberSceneMode.Example);
+            Assert.That(legacy, Is.EqualTo(_root));
+            Assert.That(_module.ResolveStorageRoot(_root, null), Is.EqualTo(_root));
+            Assert.That(example, Is.EqualTo(Path.Combine(_root, "TopdownExample")));
+            var original = config.CreateOptions(legacy).RootDirectory;
+            var sample = config.CreateOptions(example).RootDirectory;
+            Assert.That(original, Is.EqualTo(Path.Combine(_root, "EmberProgress", "TopdownProgress")));
+            Assert.That(sample, Is.EqualTo(Path.Combine(example, "EmberProgress", "TopdownProgress")));
+
+            // 使用测试编解码器，目录与真实配置一致，只在本用例根下写入。
+            _config.Configure("TopdownProgress", _codec.DataTypeId, new[] { 0 });
+            _module.SetConfigurationForNextInit(_config, legacy);
+            Ready();
+            Assert.That(Await(Save(17).Completion).Succeeded, Is.True);
+            Await(_module.StopAsync());
+            var before = Directory.GetFiles(original).ToDictionary(path => path, File.ReadAllBytes);
+
+            _module.SetConfigurationForNextInit(_config, example);
+            Ready();
+            Assert.That(Read().Status, Is.EqualTo(ReadStatus.NotFound));
+            Assert.That(Await(Save(29).Completion).Succeeded, Is.True);
+            Assert.That(Read().Progress.coins, Is.EqualTo(29));
+            Await(_module.StopAsync());
+            Assert.That(Directory.GetFiles(original), Is.EquivalentTo(before.Keys));
+            foreach (var file in before) CollectionAssert.AreEqual(file.Value, File.ReadAllBytes(file.Key));
+
+            _module.SetConfigurationForNextInit(_config, legacy);
+            Ready();
+            Assert.That(Read().Progress.coins, Is.EqualTo(17));
+        }
+
+        [Test]
+        public void TrialWaitsForAcceptedWriteBeforeRestoringExplicitRoot()
+        {
+            var trialRoot = Path.Combine(_root, "Trial");
+            var restore = _module.PushTrialConfiguration(_config, trialRoot);
+            Assert.That(_module.ResolveStorageRoot(_root, EmberSceneMode.Example), Is.EqualTo(trialRoot));
+            Ready();
+            _files.Release.Reset();
+            _files.BlockSave = 1;
+            var pending = Save(31);
+            WaitUntil(() => _files.Entered.IsSet);
+            var stopped = _module.StopAsync();
+            try
+            {
+                Assert.Throws<InvalidOperationException>(() => restore());
+                Assert.That(_module.ResolveStorageRoot(_root, EmberSceneMode.Example), Is.EqualTo(trialRoot));
+            }
+            finally { _files.Release.Set(); }
+            Await(pending.Completion);
+            Await(stopped);
+            restore();
+            Assert.That(_module.ResolveStorageRoot(_root, EmberSceneMode.Example), Is.EqualTo(_root));
+            Ready();
+            Assert.That(Read().Status, Is.EqualTo(ReadStatus.NotFound));
+        }
+
+        [Test]
         public void ConstructionAndConfigurationDoNotActivateOrTouchDisk()
         {
             Assert.That(_module.State, Is.EqualTo(SaveServiceState.Uninitialized));

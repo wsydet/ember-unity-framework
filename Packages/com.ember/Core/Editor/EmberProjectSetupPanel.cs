@@ -138,6 +138,22 @@ namespace Ember.Core.Editor
             if (EmberProjectSetup.IsEmbeddedPackage())
             {
                 var editing = EmberProjectSetup.GetEditingTemplate();
+                if (editing?.templateId == template.id)
+                {
+                    if (!string.IsNullOrEmpty(EmberBuildSceneDeclarations.instance.enrollmentBefore))
+                    {
+                        if (GUILayout.Button("预览撤回编辑接入及原清单"))
+                        {
+                            try { EmberBuildSceneRegistry.WithdrawEditing(); }
+                            catch (System.Exception ex) { EditorUtility.DisplayDialog("撤回失败",ex.Message,"关闭"); }
+                        }
+                    }
+                    else if (EmberSceneModeService.Declared && GUILayout.Button("核对并接入编辑模板的场景配置"))
+                    {
+                        try { EmberSceneModeService.EnrollEditing(); }
+                        catch (System.Exception ex) { EditorUtility.DisplayDialog("接入失败",ex.Message,"关闭"); }
+                    }
+                }
                 EditorGUILayout.LabelField("模板 ID", template.id);
                 EditorGUILayout.LabelField("父模板", string.IsNullOrEmpty(template.parentId) ? "独立模板" : $"{template.parentId} · v{template.parentVersion}");
                 EditorGUILayout.HelpBox(editing?.templateId == template.id ? GetCurrentStatus(template) : "此模板尚未载入当前编辑副本。", MessageType.Info);
@@ -156,6 +172,14 @@ namespace Ember.Core.Editor
                     MessageType.Warning);
             }
 
+            EditorGUILayout.LabelField("启动场景", EmberBuildSceneRegistry.Describe());
+            var choice = EditorGUILayout.ObjectField("选择并预览", null, typeof(SceneAsset), false) as SceneAsset;
+            try
+            {
+                if (choice) EmberBuildSceneRegistry.SelectBootstrap(choice);
+                if (GUILayout.Button("预览恢复默认入口")) EmberBuildSceneRegistry.SelectBootstrap(null);
+            }
+            catch (System.Exception error) { EditorUtility.DisplayDialog("启动配置", error.Message, "关闭"); }
             DrawConsumer(template, active, activeTemplate, replacingActiveTemplate, ambiguous);
             if (activeTemplate)
             {
@@ -367,6 +391,7 @@ namespace Ember.Core.Editor
                 case TemplateChangeKind.IdentityDrift: return "仅身份不同，保留本地";
                 case TemplateChangeKind.KeepChildGenerated: return "项目生成物，保留本地";
                 case TemplateChangeKind.KeepChildSeeded: return "模板种子，保留本地";
+                case TemplateChangeKind.KeepLegacyScene: return "旧版正式场景与 meta，锁定保留本地";
                 case TemplateChangeKind.KeepChildModification: return "仅本地修改";
                 case TemplateChangeKind.KeepChildAddition: return "仅本地新增";
                 case TemplateChangeKind.KeepChildDeletion: return "仅本地删除";
@@ -416,7 +441,8 @@ namespace Ember.Core.Editor
         private static bool HasTemplateScenesRegistered(List<string> scenes)
         {
             if (scenes == null || scenes.Count == 0) return false;
-            var paths = new HashSet<string>(EditorBuildSettings.scenes.Select(scene => scene.path));
+            if (EmberSceneModeService.Declared) return EmberBuildSceneRegistry.ValidateEffectiveScenes(null).Length == 0;
+            var paths = new HashSet<string>(EmberBuildSceneRegistry.GetEffectiveScenes().Select(scene => scene.path));
             return scenes.All(paths.Contains);
         }
 

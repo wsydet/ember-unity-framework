@@ -11,6 +11,20 @@ namespace Ember.Core.Editor
     public static partial class EmberProjectSetup
     {
         #region 内部方法
+        internal static void FinishSceneInstall(Action install, Action verify, Action seal, Action restore)
+        {
+            try
+            {
+                install();
+                verify();
+                seal();
+            }
+            catch
+            {
+                restore();
+                throw;
+            }
+        }
         private static string[] PatchOutsidePaths(string projectRoot) => TemplateDirNames.Select(p => Path.Combine(projectRoot, "Assets", p) + ".meta")
             .Concat(new[] { Path.Combine(projectRoot, "Assets/Ember.meta"),
                 Path.Combine(projectRoot, DeployedRecordsPath) + ".meta" }).ToArray();
@@ -18,6 +32,7 @@ namespace Ember.Core.Editor
             IReadOnlyList<TemplateTransactionTarget> targets, TemplatePatchPlan plan,
             TemplateInfo template, EmberAISkillInstaller.TemplatePreview skills)
         {
+            var journal = plan.Migration == null ? null : EmberSceneMigrationJournal.Capture(targets,plan.ProtectedScenes);
             var expected = targets
                 .Select(t => EmberTemplateRawTree.Capture(t.StagedPath)).ToArray();
             var sidecars = PatchOutsidePaths(plan.ProjectRoot);
@@ -27,6 +42,8 @@ namespace Ember.Core.Editor
                 EmberTemplateRawTree.Capture(Path.Combine(options.StageRoot, "Assets", p))).ToArray();
             void VerifyOutside()
             {
+                plan.ParentSnapshotRaw?.Verify(plan.ParentSnapshot);
+                plan.ProtectedScenes?.Verify(Path.Combine(plan.ProjectRoot,"Assets"));
                 source.Verify(plan.SourceAssets);
                 for (int i = 0; i < sidecars.Length; i++) outside[i].Verify(sidecars[i]);
             }
@@ -48,6 +65,7 @@ namespace Ember.Core.Editor
             options.ValidateOriginalData = (index, path) =>
             {
                 if (index != 0) return;
+                plan.Migration?.Verify();
                 ValidatePatchPlan(plan, template);
                 VerifyOutside();
                 EmberAISkillInstaller.ValidateTemplatePreview(skills);
@@ -66,6 +84,7 @@ namespace Ember.Core.Editor
                 for (int i = 0; i < targets.Count; i++) expected[i].Verify(targets[i].DestinationPath);
                 var record = ReadPatchDeploymentData(plan.ProjectRoot);
                 var active = ResolveActiveDeployment(record);
+                plan.ProtectedScenes?.RequireRecord(active);
                 var baseline = UnityEngine.JsonUtility.FromJson<TemplateInfo>(
                     Ember.UPMManager.Editor.EmberTemplateFileSystem.File.ReadAllText(
                         Path.Combine(plan.ProjectRoot, DeploymentBaselinePath, "template.json")));
@@ -80,6 +99,12 @@ namespace Ember.Core.Editor
                 if (!manifest.Fresh || !string.Equals(manifest.Manifest.treeHash, template.contentHash, StringComparison.Ordinal))
                     throw new InvalidDataException("Patch 最终基线清单不可用（" + manifest.Status + "）："
                         + (manifest.Error ?? "treeHash 与部署记录不一致") + "。");
+                if (journal != null)
+                {
+                    FinishSceneInstall(() => EmberSceneMigration.Install(journal),
+                        () => plan.ProtectedScenes?.Verify(Path.Combine(plan.ProjectRoot,"Assets")),
+                        () => journal.Seal(), () => journal.RestoreSettings());
+                }
             };
         }
         #endregion

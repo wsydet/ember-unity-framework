@@ -59,14 +59,14 @@ $ember-template-conflict-recovery 合并这份模板增量冲突日志对应的�
 
 固定旧标签不会包含新技能；仅在框架开发目录新增文件也不会自动安装到其他项目。随包首次安装还需在技能源提交后运行 `scripts/build-ai-skill-bundle.ps1` 并通过 `-Check`，再随框架发布；不能手工修改生成 bundle 或用未提交源伪造 sourceCommit。0.14.7 包内 bundle 已包含全部 10 项框架技能；已有项目仍需显式检查并安装新技能。
 
-## 0.13.1 技能目录
+## 0.13.1 历史技能目录
 
 | 技能 | 用途 |
 |---|---|
 | `ember-eui-build` | Ember EUI 制作 |
 | `ember-commit-review` | Ember 提交审查 |
 | `ember-region-organizer` | Ember 代码分块 |
-| `ember-solution-design` | Ember 方案评估 |
+| 方案评估技能（现用 `ember-dev-workflow`） | 旧版用于方案评估。当前请使用 [Ember AI 开发工作流](ai-workflow.md) |
 | `ember-package-scan` | Ember 包清单同步 |
 | `ember-generate-doc` | Ember API 文档 |
 | `ember-odin-inspector` | Ember Odin 面板检查 |

@@ -1,0 +1,27 @@
+{
+  "project": "lane-defense-2d",
+  "template": "lane-defense-2d",
+  "startup": "Game/Scenes/FrameworkScene.unity",
+  "config": "Game/Config/EmberSceneModeConfig.asset",
+  "factory": "Game/State/LaneDefenseSceneFactories.cs",
+  "example": [
+    "Game/Scenes/ExampleMainScene.unity",
+    "Game/Scenes/ExampleGameplayScene.unity",
+    "Game/Scenes/ExampleSettingsScene.unity"
+  ],
+  "production": [
+    "Game/Scenes/MainScene.unity",
+    "Game/Scenes/GameplayScene.unity",
+    "Game/Scenes/SettingsScene.unity"
+  ],
+  "states": [
+    "Game/State/GameInitState.cs",
+    "Game/State/GameMainState.cs",
+    "Game/State/GameGameplayState.cs",
+    "Game/State/GameSettingsState.cs"
+  ],
+  "oldSettings": 1,
+  "legacyVersion": "0.2.10",
+  "legacyContentHash": "0156992a372eebb7667aa486721a03d7",
+  "legacyFactorySha256": "e02211c7888cdb9155e07601063e3e9e4b7dca52e199cae2eb690f757e0b21a6"
+}

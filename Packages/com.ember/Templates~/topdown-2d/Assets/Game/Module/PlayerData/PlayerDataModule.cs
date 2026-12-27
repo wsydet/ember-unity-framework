@@ -64,6 +64,15 @@ namespace Game.Module
             if (_state != SaveServiceState.Uninitialized && _state != SaveServiceState.Stopped)
                 throw new InvalidOperationException("请先停止当前存档服务，再设置下一次初始化配置。");
         }
+
+        // 试玩和工具指定的根保持原样。只有普通示例使用独立目录，旧业务继续读取原槽。
+        internal string ResolveStorageRoot(string persistentRoot, EmberSceneMode? mode)
+        {
+            if (_persistentRootOverride != null) return _persistentRootOverride;
+            return mode == EmberSceneMode.Example
+                ? System.IO.Path.Combine(persistentRoot, "TopdownExample")
+                : persistentRoot;
+        }
         #endregion
 
         // --------------------------------------------------------
@@ -86,6 +95,27 @@ namespace Game.Module
             _override = null; _persistentRootOverride = persistentRoot; _hasOverride = false;
         }
 
+#if UNITY_EDITOR
+        public Action PushTrialConfiguration(PlayerDataConfig config, string root)
+        {
+            CheckConfigurationChange();
+            if (config == null || !_stopped.IsCompletedSuccessfully || _hasOverride && !_override)
+                throw new InvalidOperationException("存档服务未停止或旧覆盖配置无法恢复。");
+            bool hadOverride = _hasOverride;
+            var previous = _override;
+            string previousRoot = _persistentRootOverride;
+            SetConfigurationForNextInit(config, root);
+            return () =>
+            {
+                if (!_stopped.IsCompletedSuccessfully || !_hasOverride || !ReferenceEquals(_override, config) ||
+                    _persistentRootOverride != root || hadOverride && !previous)
+                    throw new InvalidOperationException("试玩存档仍在使用或配置所有权已变化。");
+                if (hadOverride) SetConfigurationForNextInit(previous, previousRoot);
+                else UseDefaultConfigurationForNextInit(previousRoot);
+            };
+        }
+#endif
+
         void IEmberModule.OnInit()
         {
             if (_state != SaveServiceState.Uninitialized && _state != SaveServiceState.Stopped) return;
@@ -100,7 +130,9 @@ namespace Game.Module
                 var config = _hasOverride ? _override : Resources.Load<PlayerDataConfig>(CONFIG_PATH);
                 if (config == null) throw new ArgumentException("缺少 PlayerDataConfig：" + CONFIG_PATH);
                 // 在等待旧 I/O 前冻结 SO 设置，Inspector 后续修改不影响本世代。
-                var options = config.CreateOptions(_persistentRootOverride ?? Application.persistentDataPath);
+                var mode = GameLauncher.CurrentLifetime == null
+                    ? null : GameLauncher.Instance.Fsm?.ModeSession?.Snapshot.Mode;
+                var options = config.CreateOptions(ResolveStorageRoot(Application.persistentDataPath, mode));
                 _ = PrepareGenerationAsync(ServiceEpoch, options, config.QueueCapacity, FilesForNextInit, _stopped, _preparing);
             }
             catch (Exception exception)

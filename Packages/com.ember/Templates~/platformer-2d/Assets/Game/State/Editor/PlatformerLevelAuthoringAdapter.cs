@@ -54,7 +54,7 @@ namespace Game.State.Editor
             { if (EmberLevelTrialSession.Request?.adapterId == ADAPTER_ID) EmberLevelTrialSession.ReportFailure(message); };
             EditorApplication.playModeStateChanged += state =>
             {
-                if (state == PlayModeStateChange.EnteredPlayMode && EmberLevelTrialSession.Request?.adapterId == ADAPTER_ID) Instance.Enter().Forget();
+                if (state == PlayModeStateChange.EnteredPlayMode && Instance._entry != null && EmberLevelTrialSession.Request?.adapterId == ADAPTER_ID) Instance.Enter().Forget();
                 if (state == PlayModeStateChange.ExitingPlayMode)
                 {
                     if (EmberLevelTrialSession.Request?.adapterId == ADAPTER_ID && PlayerDataModule.TryGetInstance(out var data) &&

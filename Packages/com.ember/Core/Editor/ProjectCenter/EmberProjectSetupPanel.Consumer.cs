@@ -11,7 +11,6 @@ namespace Ember.Core.Editor
     {
         private Plans.Plan _consumer;
         private int _filter, _page;
-        private bool _protected;
 
         private int _reviewRevision;
         private bool _reviewBusy;
@@ -62,7 +61,6 @@ namespace Ember.Core.Editor
             _consumer = null;
             _patchPlan = null;
             _patchChoices.Clear();
-            _protected = false;
             _filter = _page = 0;
         }
 
@@ -104,11 +102,7 @@ namespace Ember.Core.Editor
                         if (!same || patch || active.version == template.version && active.contentHash == template.contentHash)
                             if (GUILayout.Button(change ? "预览更换模板" : patch ? "预览补丁增量更新" : same ? "预览补齐缺失" : "预览首次部署"))
                                 StartPreview(template, change);
-                        if (same)
-                        {
-                            using (new EditorGUI.DisabledScope(patch))
-                                if (GUILayout.Button("预览完整重新部署")) StartPreview(template, true);
-                        }
+                        if (same && GUILayout.Button("预览全量部署")) StartPreview(template, true);
                     }
                     if (patch)
                     {
@@ -185,16 +179,17 @@ namespace Ember.Core.Editor
                 if (GUILayout.Button("下一页")) _page = Mathf.Min(last, _page + 1);
             }
             EditorGUILayout.HelpBox("提交后处理 Build Settings、场景映射、资源刷新" +
-                (plan.Patch == null ? "，可能打开 FrameworkScene" : "") + "。\nSkill：" +
+                (plan.Patch == null ? "，可能打开 " + EmberBuildSceneRegistry.Describe() : "") + "。\nSkill：" +
                 (string.IsNullOrEmpty(plan.Skills) ? "无差异" : plan.Skills), MessageType.Info);
             if (_moduleProjection != null && _moduleProjection != plan.Candidate) ClearModules();
             if (_moduleDelta.Count > 0) EditorGUILayout.HelpBox(ModuleChanges(), MessageType.Warning);
-            if (plan.Replace) _protected = EditorGUILayout.ToggleLeft("已保护本地改动，确认替换五个受管目录并移除额外文件", _protected);
-            using (new EditorGUI.DisabledScope(_context.OperationsBlocked || plan.Replace && !_protected ||
+            using (new EditorGUI.DisabledScope(_context.OperationsBlocked ||
                 _reviewBusy || !plan.Live || ModuleAssemblyReview.Pending != ""))
             {
-                if (GUILayout.Button(plan.Replace ? "确认应用   ·   覆盖受管目录" : "确认应用已审阅的变更", GUILayout.Height(32)) && EditorUtility.DisplayDialog(plan.Title,
-                    "将提交已审阅的文件及部署记录。完整替换将覆盖本地修改。" + ModuleChanges(), "确认应用", "取消"))
+                if (GUILayout.Button(plan.Replace ? "全量部署" : "确认应用已审阅的变更", GUILayout.Height(32)) &&
+                    (plan.Replace ? Plans.ConfirmReplacement(plan.Title, ModuleChanges() +
+                        (string.IsNullOrEmpty(plan.Skills) ? "" : "\n同步模板 Skill 并备份旧副本：\n" + plan.Skills), EditorUtility.DisplayDialog)
+                    : EditorUtility.DisplayDialog(plan.Title,"将提交已审阅的文件及部署记录。" + ModuleChanges(), "确认应用", "取消")))
                 {
                     QueueReview(() =>
                     {

@@ -39,6 +39,27 @@ namespace Ember.UI.Tests
 
     public sealed class EmberAssemblyRevisionTests
     {
+        [Test]
+        public void AuthorDefaults_OnlySelectedToolsRenewAndDriftBlocksSeal()
+        {
+            var source = new Project.Configuration { ownerTemplateId = "fixture", ownerTemplateVersion = "1.0.0" };
+            Assert.IsNull(Project.ReviewDefaults(source, "fixture", "1.0.1", false));
+            source.enabled = new[] { Project.LevelTrial, Project.FsmBlueprint, Project.LevelAuthoring };
+            var next = Project.ReviewDefaults(source, "fixture", "1.0.1", false);
+            Assert.AreEqual("1.0.0", source.ownerTemplateVersion);
+            CollectionAssert.AreEquivalent(source.enabled, next.enabled);
+            Assert.IsFalse(Project.ResolveConfiguration(next, "fixture", "1.0.0").IsEnabled(Project.LevelTrial));
+            var signed = Project.ReviewDefaults(next, "fixture", "1.0.1", true);
+            Assert.IsTrue(Project.ResolveConfiguration(signed, "fixture", "1.0.1").IsEnabled(Project.LevelTrial));
+            signed.bindings.Single(x => x.id == Project.LevelRuntime).contentHash = "drift";
+            Assert.Throws<InvalidDataException>(() => Project.ReviewDefaults(signed, "fixture", "1.0.1", true));
+            Assert.Throws<InvalidDataException>(() => Project.ReviewDefaults(source, "other", "1.0.1", false));
+            source.enabled = new[] { Project.LevelTrial, Project.LevelTrial };
+            Assert.Throws<InvalidDataException>(() => Project.ReviewDefaults(source, "fixture", "1.0.1", false));
+            source.enabled = new[] { Project.LevelTrial, "fixture.missing" };
+            Assert.Throws<InvalidOperationException>(() => Project.ReviewDefaults(source, "fixture", "1.0.1", false));
+        }
+
         private const string M = "Game/M.cs";
         private const string Meta = "guid: 0123456789abcdef0123456789abcdef";
         private const string Code = "using Ember.Core; [EmberModule(1, Enabled = true)] public partial class M : EmberSingleton<M>, IEmberModule {}";

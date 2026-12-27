@@ -17,6 +17,7 @@ namespace Game.State
     /// <see cref="OnOpeningAnimationEnd"/> 在 MainState 收到 OpeningAnimationEnd 事件后调用。
     /// 此时 MainScene 已就绪，开屏动画已播放完毕。
     /// </summary>
+    [ExplicitBootstrap]
     public class GameMainState : MainState
     {
         private System.IDisposable _viewportContext;

@@ -19,19 +19,16 @@ namespace Game.State
     /// <b>退出玩法 → 关闭所有 UI：</b>
     /// <see cref="OnGameplayExit"/> 在离开玩法前调用，清理 UI。
     /// </summary>
+    [ExplicitBootstrap]
     public class GameGameplayState : GameplayState, IEmberInPlaceState
     {
         private PlayerPauseRequest _overlayPause;
         private GameSceneSession _sceneSession;
         private IDisposable _viewportContext;
         private string _requestedScene;
-        public override bool AllowReEnter => _requestedScene != null;
-#if UNITY_EDITOR
-        public override string ScenePath => _requestedScene ?? (PlayerLabEditorBridge.Active
-            ? PlayerLabEditorBridge.GameplayScenePath : base.ScenePath);
-#else
         public override string ScenePath => _requestedScene ?? base.ScenePath;
-#endif
+        public override bool AllowReEnter => _requestedScene != null;
+
 
         /// <summary>跨关请求只在同步读取目标 ScenePath 时开放重入；配置已由 ForLevel 冻结。</summary>
         public EmberTransitionOperation EnterLevel(EmberStateMachine flow, PlayerEntryRequest entry,
@@ -43,9 +40,27 @@ namespace Game.State
             if (EmberModuleCollector.Instance.TryGetModule<PlayerModule>(out var player) && player.HasSession &&
                 player.Controller.gameObject.scene.name == System.IO.Path.GetFileNameWithoutExtension(entry.ScenePath))
                 throw new InvalidOperationException("同场景续玩使用 RestoreCheckpoint；跨关入口不能隐式创建覆盖层。");
+            var session = flow.ModeSession;
+            if (session != null)
+            {
+                var scene = ResolveLevel(session.Snapshot, entry);
+                _requestedScene = scene;
+                try { return flow.RequestGameplayExtra(session, entry.LevelId, entry, cancellation); }
+                finally { _requestedScene = null; }
+            }
             _requestedScene = entry.ScenePath;
             try { return flow.RequestTransitionTo<GameplayState>(entry, cancellation: cancellation); }
             finally { _requestedScene = null; }
+        }
+
+        internal static string ResolveLevel(EmberSceneModeSnapshot snapshot, PlayerEntryRequest entry)
+        {
+            // 迁移后的正式业务只能访问冻结清单中的正式或共享关卡。
+            if ((snapshot.Mode != EmberSceneMode.Example && (!snapshot.UsesLegacyBusiness || entry.Trial != null)) ||
+                !snapshot.TryGetExtra(entry.LevelId, EmberExtraUsage.Gameplay, out var scene) ||
+                System.IO.Path.GetFileNameWithoutExtension(entry.ScenePath) != scene)
+                throw new InvalidOperationException("当前模式未声明此关卡或不允许试玩。");
+            return scene;
         }
 
         public override TransitionDescriptor[] GetEdges()

@@ -82,14 +82,39 @@ namespace Ember.Core.Editor
             // Preparation only copies backups; commit remains owned by the template transaction.
         }
 
+        internal static void SetSceneDeployment(DeployedTemplateRecord record,EmberSceneMigration migration,
+            bool upgrade,EmberSceneMigration approved)
+        {
+            if (upgrade && (approved?.Upgrade != true || approved.LegacyId != migration.LegacyId))
+                throw new InvalidDataException("旧关卡缺少对应迁移预览。");
+            record.sceneSchema = 1;
+            record.sceneProject = migration.project;
+            record.sceneUpgrade = upgrade;
+            record.sceneLegacyId = upgrade ? migration.LegacyId : "";
+            record.sceneLegacyGameplay = upgrade ? approved.ConfirmedGameplay() : null;
+            record.sceneLegacySettings = upgrade ? migration.oldSettings : EmberSettingsPresentation.Unspecified;
+        }
+
         private static void AddDeploymentRecord(List<TemplateTransactionTarget> targets, string stageRoot,
-            string projectRoot, TemplateInfo template)
+            string projectRoot, TemplateInfo template, EmberSceneMigration approved = null,bool replace = false)
         {
             string path = Path.Combine(projectRoot, DeployedRecordsPath);
             var data = File.Exists(path) ? JsonUtility.FromJson<DeployedTemplatesData>(File.ReadAllText(path))
                 : new DeployedTemplatesData();
             if (data?.records == null) throw new InvalidDataException("部署记录损坏，不能提交模板技能。");
+            var old = ResolveActiveDeployment(data);
+            bool upgrade = !replace && old != null && old.templateId == template.id && old.version != template.version;
             UpdateDeploymentRecord(data, template);
+            if (EmberSceneMigration.Live(projectRoot))
+            {
+                var file = Path.Combine(GetTemplateAssetsPath(template.id),EmberSceneMigration.Manifest);
+                var record = ResolveActiveDeployment(data);
+                if ((replace || record.sceneSchema == 0) && File.Exists(file))
+                {
+                    var migration = JsonUtility.FromJson<EmberSceneMigration>(File.ReadAllText(file));
+                    SetSceneDeployment(record,migration,upgrade,approved);
+                }
+            }
             string staged = Path.Combine(stageRoot, "deployment.json");
             EmberTemplateTransaction.WriteJson(staged, data);
             targets.Add(new TemplateTransactionTarget(staged, path));
@@ -297,6 +322,8 @@ namespace Ember.Core.Editor
             if (!editing && previousData?.records == null)
                 throw new InvalidDataException("部署记录损坏，不能部署模板。");
             var previous = ResolveActiveDeployment(previousData);
+            bool full = intent == TemplateDeploymentIntent.ConsumerReplacement;
+            var sceneInstall = editing ? null : EmberSceneMigration.Preview(projectRoot,sourceAssets,template,false,full);
             if (!editing && !replace && previous != null
                 && (previous.templateId != template.id || previous.version != template.version || previous.contentHash != template.contentHash))
                 throw new InvalidOperationException("补齐缺失不能升级模板；同 major.minor 请使用增量更新，跨 major.minor 请保护本地改动后完整部署。");
@@ -334,7 +361,7 @@ namespace Ember.Core.Editor
                 }
                 else if (replace || previous == null)
                 {
-                    AddDeploymentRecord(targets, stageRoot, projectRoot, template);
+                    AddDeploymentRecord(targets, stageRoot, projectRoot, template,replace:full);
                     AddDeploymentBaseline(targets, stageRoot, projectRoot, sourceAssets, template);
                 }
                 if (skills != null)
@@ -342,18 +369,40 @@ namespace Ember.Core.Editor
                     AddPreparedSkills(targets, skills, true, commitOptions?.StageRoot);
                     EmberAISkillInstaller.ValidateTemplatePreview(skills);
                 }
+                // 全量部署由原文件事务回滚，仅保留本次事务内的场景设置保护，不签发迁移撤回票。
+                var journal = sceneInstall == null ? null : EmberSceneMigrationJournal.Capture(
+                    full ? Array.Empty<TemplateTransactionTarget>() : targets);
+                void InstallScenes()
+                {
+                    if (journal == null) return;
+                    try
+                    {
+                        EmberSceneMigration.Install(journal,full);
+                        if (!full) journal.Seal();
+                    }
+                    catch { journal.RestoreSettings(); throw; }
+                }
                 if (commitOptions == null)
                 {
                     verifyRenderingLayers();
-                    EmberTemplateTransaction.CommitPreparedTargets(targets, faultInjector);
+                    EmberTemplateTransaction.CommitPreparedTargets(targets, i=>
+                    {
+                        faultInjector?.Invoke(i);
+                        if (i == targets.Count-1) InstallScenes();
+                    },beforeWrite:()=>sceneInstall?.Verify());
                 }
                 else
                 {
                     ConfigureTemplateProjection(commitOptions, targets, projectRoot, sourceAssets, template, skills, sourceRaw);
                     configureCommit?.Invoke(commitOptions);
+                    if (journal != null)
+                    {
+                        commitOptions.ValidateOriginalData += (i,_)=>{ if (i==0) sceneInstall.Verify(); };
+                        commitOptions.FinalValidation += InstallScenes;
+                    }
                     verifyRenderingLayers();
                     AssetDatabase.DisallowAutoRefresh();
-                    try { EmberTemplateTransaction.CommitPreparedTargets(targets, faultInjector, commitOptions); }
+                    try { EmberTemplateTransaction.CommitPreparedTargets(targets, faultInjector, commitOptions, ()=>sceneInstall?.Verify()); }
                     finally { AssetDatabase.AllowAutoRefresh(); }
                 }
                 return count;

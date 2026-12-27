@@ -22,6 +22,10 @@ namespace Ember.Core.Editor
 
             internal enum Mode { First, Repair, Switch, Replace, Reinstall, Patch }
 
+            internal static bool ConfirmReplacement(string title, string details, Func<string,string,string,string,bool> dialog)
+                => dialog(title, "全量部署将覆盖模板管理范围内的本地内容，包括场景、代码和配置。请自行备份，部署后自行恢复所需修改。"
+                    + details, "确认全量部署", "取消");
+
             internal sealed class Projection
             {
                 private readonly Dictionary<string, byte[]> _files = new(StringComparer.Ordinal);
@@ -73,16 +77,17 @@ namespace Ember.Core.Editor
                 if (old == null && !replace) return Mode.First;
                 if (old == null || !StrictVersion(old.version) || string.IsNullOrWhiteSpace(old.contentHash))
                     throw new InvalidOperationException("部署身份、版本或历史 hash 无效。");
+                if (replace && target.contentHash != target.versionedContentHash)
+                    throw new InvalidOperationException("全量部署需要已封存目标。");
                 if (old.templateId != target.id)
                     return replace ? Mode.Switch : throw new InvalidOperationException("更换模板须明确选择完整替换。");
+                bool same = old.version == target.version && old.contentHash == target.contentHash;
+                if (replace) return same ? Mode.Reinstall : Mode.Replace;
                 if (IsForwardTemplatePatch(old.version, target.version))
                 {
-                    if (replace) throw new InvalidOperationException("前向补丁不能降级为完整替换。");
                     ValidatePatchVersion(old, target);
                     return Mode.Patch;
                 }
-                bool same = old.version == target.version && old.contentHash == target.contentHash;
-                if (replace) return same ? Mode.Reinstall : Mode.Replace;
                 if (!same) throw new InvalidOperationException("同版异 hash、倒退或跨版本不能补齐或增量升级。");
                 return Mode.Repair;
             }
@@ -111,9 +116,9 @@ namespace Ember.Core.Editor
                 var reader = new EmberProjectCenterReader();
                 if (reader.Error != null || reader.Ambiguous || !reader.Compatible.Contains(id))
                     throw new InvalidOperationException(reader.Error ?? "模板或当前身份不可用。");
-                return reader.Scope + "|" + GetTemplateAssetsPath(id) + "|" +
+                return EmberSceneModeService.Context() + EmberSceneModeService.Resolve().Signature + reader.Scope + "|" + GetTemplateAssetsPath(id) + "|" +
                     string.Join("|", EditorSceneManager.GetSceneManagerSetup().Select(s => s.path + s.isLoaded + s.isActive)) +
-                    string.Join("|", EditorBuildSettings.scenes.Select(s => s.path + s.enabled));
+                    UnityEngine.JsonUtility.ToJson(EmberBuildSceneDeclarations.instance) + string.Join("|", EditorBuildSettings.globalScenes.Select(s => s.path + s.enabled));
             }
 
             private static string Hash(IEnumerable<KeyValuePair<string, string>> nodes)
@@ -204,6 +209,11 @@ namespace Ember.Core.Editor
                 var p = new Plan { Root = root, Source = source, Target = target,
                     Action = mode, Scene = scene, Token = Latest(root)?.id,
                     Title = $"{label}     {old?.templateId ?? "未部署"} {old?.version}   →   {target.id} {target.version}" };
+                if (p.Live)
+                {
+                    var migration = EmberSceneMigration.Preview(root,source,target,mode == Mode.Patch,p.Replace);
+                    if (migration != null) p.Title += "\n" + migration.Message;
+                }
                 p.Snapshot = Inputs(p);
                 p.Input = Hash(p.Snapshot);
                 EnsureStoredContentMatchesMetadata(target, source, "部署预览");
@@ -215,6 +225,7 @@ namespace Ember.Core.Editor
             internal static void Resolve(Plan p, IDictionary<string, TemplateConflictChoice> choices)
             {
                 Verify(p);
+                p.Patch?.ProtectedScenes?.RequireChoices(choices);
                 p.Candidate = null;
                 p.Choices = new Dictionary<string, TemplateConflictChoice>(choices);
                 if (p.Patch != null && p.Patch.Changes.Any(c => c.IsConflict &&

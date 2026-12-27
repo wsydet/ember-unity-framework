@@ -30,6 +30,7 @@ namespace Ember.BuildPipeline.Editor
         public void Validate(EmberBuildRequest request) => EmberBuildPreflight.Validate(request);
         public EmberPlayerOutcome Execute(EmberBuildRequest request)
         {
+            request.CheckBootstrap();
             var profile = BuildProfile.GetActiveBuildProfile();
             BuildReport report = profile
                 ? UnityEditor.BuildPipeline.BuildPlayer(new BuildPlayerWithProfileOptions { buildProfile = profile, locationPathName = request.playerPath, options = request.options })
@@ -97,6 +98,8 @@ namespace Ember.BuildPipeline.Editor
                     transaction.Journal.phase = "BuildStarted"; transaction.Save();
                     ActiveRequest = result.request; ActiveResult = result;
                     stages.Add("Execute " + DateTime.UtcNow.ToString("O"));
+                    result.request.CheckBootstrap();
+                    result.request.proof = Ember.Core.Editor.EmberBuildSceneRegistry.PrepareBuild(result.request.scenes);
                     var outcome = executor.Execute(result.request);
                     result.playerResult = outcome.result.ToString(); result.actualOptions = outcome.options;
                     result.playerSeconds = outcome.seconds; result.totalSize = outcome.size;
@@ -110,6 +113,8 @@ namespace Ember.BuildPipeline.Editor
                 }
                 finally
                 {
+                    EmberSceneBuildProcessor.Clear();
+                    result.request.proof = null;
                     ActiveRequest = null; ActiveResult = null;
                     stages.Add("Restore " + DateTime.UtcNow.ToString("O"));
                     result.restorationErrors = transaction.Restore();

@@ -3,16 +3,29 @@
     "id": "ui-game",
     "displayName": "UI 游戏",
     "description": "基于 base 的通用 UI 游戏模板：中性步骤示例、主页、局内、暂停设置、结果与重开；产品规则由消费项目实现。",
-    "version": "0.3.12",
-    "frameworkVersion": "0.35.0",
+    "version": "0.3.13",
+    "frameworkVersion": "0.36.0",
     "channel": "preview",
     "order": 99,
     "parentId": "base",
-    "parentVersion": "0.13.10",
-    "parentContentHash": "aa8041fd4f3e2b6cb9822a1f8fe38571",
-    "contentHash": "c109f757c2bd564196907584205622ce",
-    "versionedContentHash": "c109f757c2bd564196907584205622ce",
-    "migrations": [],
+    "parentVersion": "0.13.11",
+    "parentContentHash": "4ec62c2839be2bca4933ed0ba19bfb57",
+    "contentHash": "1328421ec5399b2ac933ea58fc6f0d44",
+    "versionedContentHash": "1328421ec5399b2ac933ea58fc6f0d44",
+    "migrations": [
+        {
+            "id": "Ember.Core.Editor.EmberSceneMigration",
+            "version": 1,
+            "introducedIn": "0.3.13",
+            "templateId": "ui-game",
+            "fromVersion": "0.3.12",
+            "fromSealHash": "c109f757c2bd564196907584205622ce",
+            "targetContentHash": "1328421ec5399b2ac933ea58fc6f0d44",
+            "structureSha256": "7FA15BC0319E11BFF8344CC5F8703B8083E4C7B5A7373C9DD43F10CACFDA4047",
+            "manifestSha256": "43ED389D366D00F594D37CBE6504234ED6B58999F5AFB7A32762A0DF6145C414",
+            "factorySha256": "9110618628907007A525E6CDF5548F9D548960D44948098C229B43102EF14607"
+        }
+    ],
     "generatedFiles": [],
     "seededFiles": []
 }

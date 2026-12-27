@@ -646,16 +646,26 @@ namespace Ember.Core.Editor
             GUI.enabled = true;
         }
 
+        internal static bool CanSealBeyondPatch(TemplateInfo selected,TemplateSealCheck patch)
+        {
+            if (patch == null || patch.TemplateId != selected.id || patch.FromVersion != selected.version) return false;
+            if (!string.IsNullOrEmpty(selected.parentId) && selected.migrations.Any(EmberSceneMigration.IsHandler))
+                return false;
+            return !patch.Blocked || patch.OrdinaryPatchRestriction;
+        }
+
         private void DrawVersionSection(TemplateInfo selected)
         {
             GUILayout.Space(6);
             var sealCheck = GetPatchSealCheck(selected);
             bool patchBlocked = sealCheck != null && sealCheck.Blocked;
+            bool derived = !string.IsNullOrEmpty(selected.parentId) && selected.migrations.Any(EmberSceneMigration.IsHandler);
+            if (derived) EditorGUILayout.HelpBox("已适配派生模板仅封存已保存的兼容变更，限下一补丁，原声明保持不变。",MessageType.Info);
             EditorGUILayout.BeginHorizontal();
             EditorGUILayout.LabelField("封存模板版本", GUILayout.Width(95));
-            GUI.enabled = !_context.OperationsBlocked && !patchBlocked;
+            GUI.enabled = !_context.OperationsBlocked && sealCheck != null && !patchBlocked;
             if (GUILayout.Button("补丁 " + NextVersion(selected, 2))) BumpVersion(selected, 2);
-            GUI.enabled = !_context.OperationsBlocked;
+            GUI.enabled = !_context.OperationsBlocked && CanSealBeyondPatch(selected,sealCheck);
             if (GUILayout.Button("次版 " + NextVersion(selected, 1))) BumpVersion(selected, 1);
             if (GUILayout.Button("主版 " + NextVersion(selected, 0))) BumpVersion(selected, 0);
             GUI.enabled = true;
@@ -692,7 +702,7 @@ namespace Ember.Core.Editor
             EditorGUILayout.LabelField(
                 dirty ? "⚠ 当前内容尚未封存到版本" : "✅ 当前内容已封存",
                 dirty ? WarningStyle : OkStyle);
-            EditorGUILayout.LabelField("补丁用于修复，次版本用于结构变化，主版本用于破坏性改动。封存只包含已保存到模板的内容。", EditorStyles.wordWrappedMiniLabel);
+            EditorGUILayout.LabelField("封存只包含已保存到模板的内容。", EditorStyles.wordWrappedMiniLabel);
         }
 
         private void DrawFrameworkSection(TemplateInfo selected)
@@ -833,7 +843,10 @@ namespace Ember.Core.Editor
             using (new EditorGUILayout.HorizontalScope())
             {
                 _versionField = EditorGUILayout.TextField("手动版本", _versionField);
-                using (new EditorGUI.DisabledScope(_context.OperationsBlocked || !IsValidVersion(_versionField)))
+                var check = GetPatchSealCheck(selected);
+                bool onlyPatch = !string.IsNullOrEmpty(selected.parentId) && selected.migrations.Any(EmberSceneMigration.IsHandler);
+                using (new EditorGUI.DisabledScope(_context.OperationsBlocked || !IsValidVersion(_versionField) ||
+                    check == null || check.Blocked && (onlyPatch || selected.migrations.Any(EmberSceneMigration.IsHandler)) || onlyPatch && _versionField != NextVersion(selected,2)))
                     if (GUILayout.Button("应用", GUILayout.Width(55))) ApplyVersion(selected);
             }
             EditorGUILayout.SelectableLabel("内容 hash：" + selected.contentHash, EditorStyles.miniLabel, GUILayout.Height(18));
@@ -892,7 +905,7 @@ namespace Ember.Core.Editor
         private TemplateSealCheck GetPatchSealCheck(TemplateInfo selected)
         {
             string key = selected.id + "|" + selected.version + "|" + selected.contentHash + "|"
-                + selected.versionedContentHash;
+                + selected.versionedContentHash + "|" + _context.Revision;
             if (_sealCheckKey == key) return _sealCheck;
             _sealCheckKey = key;
             _sealCheck = null;
@@ -1155,10 +1168,12 @@ namespace Ember.Core.Editor
             if (_context.OperationsBlocked) return;
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             if (!EditorUtility.DisplayDialog("保存项目资源", "生成模板比较前将保存所有未保存资源，取消后不会继续保存资源。", "保存资源并继续", "取消")) return;
+            string reviewedProjection;
             try
             {
                 _context.VerifyScope(true);
                 AssetDatabase.SaveAssets();
+                reviewedProjection = EmberProjectSetup.GuardDerivedSave(selected);
                 _comparison = EmberProjectValidationService.CompareEditingTemplate(selected.id);
                 _comparisonRevision = _context.Revision;
                 _detailTab = 1;
@@ -1176,7 +1191,7 @@ namespace Ember.Core.Editor
                 int count = EmberProjectSetup.SaveTemplate(
                     selected.id,
                     _metaName,
-                    _metaDescription);
+                    _metaDescription,reviewedProjection);
                 ClearSyncPlan();
                 _metaForId = string.Empty;
                 _lastResult = $"✅ 模板 [{selected.id}] 已保存（{count} 文件）；可进入“版本与设置”封存版本。";
@@ -1240,10 +1255,12 @@ namespace Ember.Core.Editor
 
         private void BumpVersion(TemplateInfo selected, int field)
         {
-            if (!EditorUtility.DisplayDialog("封存模板版本", $"将已保存的模板封存为 {NextVersion(selected, field)}。\n项目中尚未保存到模板的修改不会包含在内。", "封存版本", "取消")) return;
             RunOperation(() =>
             {
-                EmberProjectSetup.BumpTemplateVersion(selected.id, field);
+                var target = EmberTemplateInheritanceEngine.BuildBumpedMetadata(selected, field);
+                var review = EmberProjectSetup.ReviewVersionDefaults(selected, target);
+                if (!EditorUtility.DisplayDialog("封存模板版本", $"将已保存的模板封存为 {target.version}。\n项目中尚未保存到模板的修改不会包含在内。\n" + review, "封存版本", "取消")) return;
+                EmberProjectSetup.BumpTemplateVersion(selected.id, field, null, review);
                 var fresh = EmberProjectSetup.GetTemplates().Find(template => template.id == selected.id);
                 _versionField = fresh?.version ?? _versionField;
                 _lastResult = $"✅ 模板 [{selected.id}] 已更新为 v{_versionField}。";
@@ -1254,7 +1271,10 @@ namespace Ember.Core.Editor
         {
             RunOperation(() =>
             {
-                EmberProjectSetup.SetTemplateVersion(selected.id, _versionField);
+                var target = EmberTemplateInheritanceEngine.BuildVersionedMetadata(selected, _versionField);
+                var review = EmberProjectSetup.ReviewVersionDefaults(selected, target);
+                if (review != null && !EditorUtility.DisplayDialog("确认封存默认组合", review, "封存版本", "取消")) return;
+                EmberProjectSetup.SetTemplateVersion(selected.id, _versionField, null, review);
                 var fresh = EmberProjectSetup.GetTemplates().Find(template => template.id == selected.id);
                 _versionField = fresh?.version ?? _versionField;
                 _lastResult = $"✅ 模板 [{selected.id}] 版本已设为 v{_versionField}。";

@@ -45,6 +45,7 @@ namespace Game.Player.Editor
         #region 外部方法
         public static void Create()
         {
+            Game.Player.Editor.TopdownExampleAccess.Require();
             PlayerEditorAccess.RequireWrite();
             if(File.Exists(CONFIG+"PlayerPowers.asset"))throw new InvalidOperationException("战斗示例已装配，禁止重复覆盖。");
             var source=AssetDatabase.LoadAssetAtPath<PlayerScheme>(CONFIG+"PlayerScheme.asset");
@@ -89,7 +90,7 @@ namespace Game.Player.Editor
                 }
                 finally{PrefabUtility.UnloadPrefabContents(prefab);}
                 var enemy=ActorPrefab("Chaser","enemy.training",true,sprite);var dummy=ActorPrefab("TrainingTarget","target.training",false,sprite);
-                var scene=EditorSceneManager.OpenScene("Assets/Game/Scenes/GameplayScene.unity");
+                var scene=EditorSceneManager.OpenScene(Game.Player.TopdownLevelIdentity.ExamplePath);
                 var enemyInstance=(GameObject)PrefabUtility.InstantiatePrefab(enemy,scene);enemyInstance.transform.position=new Vector3(-5,2,0);
                 var targetInstance=(GameObject)PrefabUtility.InstantiatePrefab(dummy,scene);targetInstance.transform.position=new Vector3(2,-2,0);
                 EditorSceneManager.SaveScene(scene);AssetDatabase.SaveAssets();using(var captured=source.Capture()){}

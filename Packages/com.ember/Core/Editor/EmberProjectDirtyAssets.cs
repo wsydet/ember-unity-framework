@@ -28,6 +28,7 @@ namespace Ember.Core.Editor
         }
         internal static bool ReadOnlyFor(UnityEngine.Object asset, string action, string templateId)
         {
+            if (action == "derived_adapt") return EmberDerivedFontGuard.Inspect(asset, templateId, out _);
             if (!ImportedFontTexture(asset)) return false;
             if (action == "scene_restore") return true; // 只开关scene，业务raw另有写后冻结核对。
             if (action == "bump" || action == "parent_sync") return true; // 只写模板快照/metadata，当前Assets字体保持原位。

@@ -35,6 +35,15 @@ namespace Ember.Scene
             _fsm = GameLauncher.Instance.Fsm;
             _runner = new EmberSceneTransitionRunner(EmberSceneManager.Instance);
             _fsm.OnSceneTransitionAsync = HandleSceneTransitionAsync;
+            var manager = EmberSceneManager.Instance;
+            _fsm.LoadInitialScene = async (path, cancellation) =>
+            {
+                var loaded = await manager.LoadForTransitionAsync(path, cancellation);
+                if (loaded.Error == null) return loaded.Acquired;
+                if (loaded.Acquired) await manager.UnloadForTransitionAsync(path);
+                throw new InvalidOperationException(loaded.Error);
+            };
+            _fsm.ReleaseInitialScene = manager.UnloadForTransitionAsync;
             _fsm.LoadSceneAsync = (sceneName, onComplete) =>
                 EmberSceneManager.Instance.LoadSceneAsync(sceneName, onComplete);
         }
@@ -46,6 +55,8 @@ namespace Ember.Scene
                 _fsm.StopTransitions();
                 _fsm.OnSceneTransitionAsync = null;
                 _fsm.LoadSceneAsync = null;
+                _fsm.LoadInitialScene = null;
+                _fsm.ReleaseInitialScene = null;
             }
             _fsm = null;
         }

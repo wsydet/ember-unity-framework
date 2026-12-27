@@ -14,6 +14,764 @@ using Object = UnityEngine.Object;
 namespace Ember.Scene.Tests
 {
     /// <summary>真实 EUI 页面生命周期与请求 Runner 集成，场景端口由受控测试替身提供。</summary>
+    public sealed class BootstrapFlowTests
+    {
+        [ExplicitBootstrap]
+        private sealed class Lobby : MainState
+        {
+            public int Count;
+            public string Path = "ProjectLobby";
+            public int Entries, Backgrounds;
+            public UniTaskCompletionSource Background;
+            public override string ScenePath => Path;
+            protected override void OnMainEnter(object args) => Entries++;
+            protected override UniTask LoadBackgroundAsync()
+            {
+                Backgrounds++;
+                return Background?.Task ?? UniTask.CompletedTask;
+            }
+            protected override void OnOpeningAnimationEnd() => Count++;
+        }
+
+        [ExplicitBootstrap]
+        private sealed class ProbeInit : InitState
+        {
+            public int Entries, Ticks;
+            public override void OnEnter(object args)
+            {
+                Entries++;
+                typeof(EmberLifetime).GetMethod("MarkReady", BindingFlags.NonPublic | BindingFlags.Instance)
+                    .Invoke(GameLauncher.CurrentLifetime, null);
+            }
+            public override void OnUpdate() => Ticks++;
+            public UniTask Load(EmberStateMachine machine) => (UniTask)typeof(InitState)
+                .GetMethod("LoadMainSceneAsync", BindingFlags.NonPublic | BindingFlags.Instance)
+                .Invoke(this, new object[] { machine });
+        }
+
+        private sealed class ModeProof : IEmberSceneProofSource
+        {
+            public EmberSceneProof Value;
+            public EmberSceneProof Verify(GameLauncher launcher, EmberSceneModeConfig config) => Value;
+        }
+
+        private static EmberSceneProof Proof(EmberSceneModeConfig config, string lobby)
+        {
+            string Id() => System.Guid.NewGuid().ToString("N");
+            config.ProjectId = "fixture";
+            config.Example = new EmberSceneGroup { Main = lobby, Gameplay = "Game", Settings = "Popup",
+                Presentation = EmberSettingsPresentation.Popup };
+            config.Production = new EmberSceneGroup { Main = "Prod", Gameplay = "World", Settings = "Overlay",
+                Presentation = EmberSettingsPresentation.Additive };
+            config.Extras = new[]
+            {
+                new EmberSceneExtra { Id = "both", Usage = EmberExtraUsage.Gameplay, Scope = EmberSceneScope.Shared, Scene = "Both" },
+                new EmberSceneExtra { Id = "demo", Usage = EmberExtraUsage.Gameplay, Scene = "Demo" },
+                new EmberSceneExtra { Id = "aux", Usage = EmberExtraUsage.Auxiliary, Scene = "Aux" }
+            };
+            return new EmberSceneProof
+            {
+                Schema = 1, Config = config, ConfigGuid = Id(), Token = Id(), ProjectId = config.ProjectId,
+                Fingerprint = "fixture", Mode = config.Mode, Example = config.Example.Presentation,
+                Production = config.Production.Presentation,
+                Entries = new[]
+                {
+                    ("Startup", Id(), "Assets/Boot.unity"),
+                    ("Example.Main", Id(), "Assets/" + lobby + ".unity"),
+                    ("Example.Gameplay", Id(), "Assets/Game.unity"),
+                    ("Example.Settings", Id(), "Assets/Popup.unity"),
+                    ("Production.Main", Id(), "Assets/Prod.unity"),
+                    ("Production.Gameplay", Id(), "Assets/World.unity"),
+                    ("Production.Settings", Id(), "Assets/Overlay.unity"),
+                    ("Shared.Gameplay.both", Id(), "Assets/Both.unity"),
+                    ("Example.Gameplay.demo", Id(), "Assets/Demo.unity"),
+                    ("Example.Auxiliary.aux", Id(), "Assets/Aux.unity")
+                }
+            };
+        }
+
+        [ExplicitBootstrap]
+        private sealed class ModeGame : GameplayState, IEmberInPlaceState
+        {
+            public bool Fail, FailCommit;
+            public int Ticks, Aborts;
+            public Action<SceneTransitionContext> DuringPrepare, DuringAbort;
+            public override UniTask PrepareEnterAsync(SceneTransitionContext request)
+            {
+                DuringPrepare?.Invoke(request);
+                if (Fail) throw new InvalidOperationException("prepare");
+                return UniTask.CompletedTask;
+            }
+            public override UniTask AbortPrepareAsync(SceneTransitionContext request)
+            {
+                Aborts++;
+                DuringAbort?.Invoke(request);
+                return UniTask.CompletedTask;
+            }
+            protected override void OnGameplayEnter(object args)
+            {
+                if (FailCommit) throw new InvalidOperationException("commit failure");
+            }
+            protected override void OnGameplayUpdate() => Ticks++;
+            public override string ScenePath => throw new InvalidOperationException("untrusted");
+            public override TransitionDescriptor[] GetEdges() => new[]
+            {
+                new TransitionDescriptor(typeof(GameplayState), "same"),
+                new TransitionDescriptor(typeof(SettingsState), "options"),
+                new TransitionDescriptor(typeof(MainState), "back")
+            };
+            public UniTask PrepareInPlaceAsync(SceneTransitionContext request) => UniTask.CompletedTask;
+            public void CommitInPlace(SceneTransitionContext request) { }
+            public UniTask AbortInPlaceAsync(SceneTransitionContext request) => UniTask.CompletedTask;
+        }
+
+        private abstract class CountModule<T> : IEmberModule where T : new()
+        {
+            public static int Created, Started, Stopped;
+            public static T Instance { get { Created++; return new T(); } }
+            public void OnInit() => Started++;
+            public void OnDestroy() => Stopped++;
+            public void ResetModuleData() { }
+        }
+
+        // 开放泛型不会进入旧工程的程序集扫描，仅在显式许可闭合类型时可实例化。
+        [EmberModule(ModulePhase.Global)]
+        private sealed class GlobalProbe<T> : CountModule<GlobalProbe<T>> { }
+
+        [EmberModule(ModulePhase.Gameplay)]
+        private sealed class GameProbe<T> : CountModule<GameProbe<T>> { }
+
+        private sealed class ModePort : IEmberTransitionScenes
+        {
+            public int Loads, Releases;
+            public string Released;
+            public bool Borrow;
+            public bool IsSceneLoaded(string scene) => true;
+            public UniTask<EmberTransitionSceneLoad> LoadForTransitionAsync(string scene, CancellationToken cancellation)
+            {
+                Loads++;
+                return UniTask.FromResult(new EmberTransitionSceneLoad(!Borrow));
+            }
+            public UniTask UnloadForTransitionAsync(string scene) { Released = scene; Releases++; return UniTask.CompletedTask; }
+            public void SetCurrentScene(string scene) { }
+        }
+
+        [UnityTest]
+        public IEnumerator ModeRoutesFreezeAndSurviveSameDomainRestart()
+        {
+            EmberModeSession previous = null;
+            foreach (var mode in new[] { EmberSceneMode.Example, EmberSceneMode.Production, EmberSceneMode.Example })
+            {
+                bool demo = mode == EmberSceneMode.Example;
+                string path = demo ? "ModeLobby" : "Prod";
+                var scene = UnityEngine.SceneManagement.SceneManager.CreateScene(path);
+                var config = ScriptableObject.CreateInstance<EmberSceneModeConfig>();
+                var root = new GameObject("Mode test");
+                root.SetActive(false);
+                var launcher = root.AddComponent<GameLauncher>();
+                const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Instance;
+                void Set(string field, object value) => typeof(GameLauncher).GetField(field, flags).SetValue(launcher, value);
+                try
+                {
+                    config.Mode = mode;
+                    var proof = Proof(config, "ModeLobby");
+                    proof.Launcher = launcher;
+                    Set("_modeRequired", true);
+                    Set("_modeSchema", 1);
+                    Set("_modeProject", "fixture");
+                    Set("_modeConfig", config);
+                    var init = new ProbeInit();
+                    int calls = 0, loads = 0, guards = 0;
+                    int global = GlobalProbe<int>.Created, gameplay = GameProbe<int>.Created;
+                    var modules = new[] { typeof(GlobalProbe<int>), typeof(GameProbe<int>) };
+                    EmberSceneModeBootstrap.RegisterProof(new ModeProof { Value = proof });
+                    EmberSceneModeBootstrap.RegisterFactories("fixture", 1, snapshot => new EmberModeFactories
+                    {
+                        Mode = snapshot.Mode, Modules = modules, Guard = _ => guards++,
+                        Init = () => { calls++; return init; },
+                        Main = () => { calls++; return new Lobby(); },
+                        Gameplay = () => { calls++; return new ModeGame(); },
+                        Settings = () => { calls++; return new SettingsState(); }
+                    });
+                    typeof(GameLauncher).GetMethod("InitializeLauncher", flags).Invoke(launcher, new object[] { "Assets/Boot.unity" });
+                    var machine = launcher.Fsm;
+                    var session = machine.ModeSession;
+                    Assert.AreEqual(4, calls);
+                    modules[0] = typeof(GlobalProbe<bool>);
+                    var collector = EmberModuleCollector.Instance;
+                    collector.InitPhase(ModulePhase.Global);
+                    Assert.IsFalse(collector.IsModuleEnabled<GlobalProbe<bool>>());
+                    Assert.IsTrue(collector.IsModuleEnabled<GameProbe<int>>());
+                    Assert.AreEqual(global + 1, GlobalProbe<int>.Started);
+                    Assert.AreEqual(gameplay + 1, GameProbe<int>.Created);
+                    Assert.Zero(GlobalProbe<bool>.Created + GameProbe<bool>.Created);
+                    Set("_booted", true);
+                    typeof(GameLauncher).GetMethod("OnBootStart", flags).Invoke(launcher, null);
+                    Assert.AreEqual(2, guards);
+                    config.Mode = demo ? EmberSceneMode.Production : EmberSceneMode.Example;
+                    config.Extras = Array.Empty<EmberSceneExtra>();
+                    var port = new ModePort();
+                    machine.OnSceneTransitionAsync = new EmberSceneTransitionRunner(port).RunAsync;
+                    machine.LoadInitialScene = (name, token) => { loads++; return UniTask.FromResult(true); };
+                    machine.ReleaseInitialScene = name => UniTask.CompletedTask;
+                    void Check(EmberTransitionOperation operation, EmberTransitionStatus status = EmberTransitionStatus.Completed)
+                    {
+                        Assert.IsTrue(operation.Completion.IsCompleted);
+                        Assert.AreEqual(status, operation.Completion.Result.Status, operation.Completion.Result.Error);
+                        if (status == EmberTransitionStatus.Completed)
+                        {
+                            Assert.IsTrue(operation.WhenPrepared.IsCompleted && operation.WhenRunning.IsCompleted &&
+                                operation.WhenInteractive.IsCompleted);
+                            Assert.AreEqual(status, operation.WhenPrepared.Result.Status);
+                            Assert.AreEqual(status, operation.WhenRunning.Result.Status);
+                            Assert.AreEqual(status, operation.WhenInteractive.Result.Status);
+                        }
+                    }
+                    Check(machine.RequestTransitionTo<MainState>(skipSceneLoad: true), EmberTransitionStatus.Rejected);
+                    yield return init.Load(machine).ToCoroutine();
+                    Assert.AreEqual(path, machine.CurrentScenePath);
+                    Assert.AreEqual(1, loads);
+                    Check(machine.RequestGameplayExtra(previous, "both"), EmberTransitionStatus.Rejected);
+                    Check(machine.RequestGameplayExtra(session, "aux"), EmberTransitionStatus.Rejected);
+                    if (!demo)
+                    {
+                        Check(machine.RequestGameplayExtra(session, "demo"), EmberTransitionStatus.Rejected);
+                        port.Borrow = true;
+                        Check(machine.RequestPush<SettingsState>(), EmberTransitionStatus.PreparationFailed);
+                        Assert.AreEqual(0, port.Releases);
+                        port.Borrow = false;
+                    }
+                    var game = machine.GetState<ModeGame>();
+                    game.Fail = true;
+                    foreach (var borrow in new[] { true, false })
+                    {
+                        int before = port.Releases;
+                        port.Borrow = borrow;
+                        Check(machine.RequestTransitionTo<GameplayState>(), EmberTransitionStatus.PreparationFailed);
+                        Assert.AreEqual(before + (borrow ? 0 : 1), port.Releases);
+                        Assert.AreEqual(path, machine.CurrentScenePath);
+                    }
+                    game.Fail = false;
+                    foreach (string backing in new[] { path, "Both" })
+                    {
+                        if (backing == "Both")
+                        {
+                            Check(machine.RequestGameplayExtra(session, "both"));
+                            Check(machine.RequestInPlace<GameplayState>());
+                        }
+                        int released = port.Releases;
+                        Check(machine.RequestTransitionTo<SettingsState>());
+                        Assert.AreEqual(demo ? backing : "Overlay", machine.CurrentScenePath);
+                        Check(machine.RequestTransitionTo<MainState>(), EmberTransitionStatus.Rejected);
+                        Check(machine.RequestPop());
+                        Assert.AreEqual(backing, machine.CurrentScenePath);
+                        Assert.AreEqual(released + (demo ? 0 : 1), port.Releases);
+                    }
+                    Check(machine.RequestTransitionTo<MainState>());
+                    Check(machine.RequestTransitionTo<GameplayState>());
+                    Assert.AreEqual(demo ? "Game" : "World", machine.CurrentScenePath);
+                    machine.OnSceneTransitionAsync = null;
+                    Check(machine.RequestTransitionTo<MainState>(), EmberTransitionStatus.Rejected);
+                    previous = session;
+                }
+                finally
+                {
+                    typeof(GameLauncher).GetMethod("ShutdownFramework", flags).Invoke(launcher, new object[] { EmberStopReason.Quit });
+                    Object.Destroy(root);
+                    Object.Destroy(config);
+                    UnityEngine.SceneManagement.SceneManager.UnloadSceneAsync(scene);
+                }
+                Assert.IsFalse(previous.IsCurrent);
+                Assert.AreEqual(GlobalProbe<int>.Started, GlobalProbe<int>.Stopped);
+                Assert.AreEqual(GameProbe<int>.Started, GameProbe<int>.Stopped);
+                for (int i = 0; i < 60 && scene.isLoaded; i++) yield return null;
+                Assert.IsFalse(scene.isLoaded);
+            }
+        }
+
+        [Test]
+        public void ModeStartupRejectsLostDeclarationsReplayAndBrokenFactories()
+        {
+            const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Instance;
+            var root = new GameObject("Mode failures");
+            root.SetActive(false);
+            var launcher = root.AddComponent<GameLauncher>();
+            var config = ScriptableObject.CreateInstance<EmberSceneModeConfig>();
+            config.Mode = EmberSceneMode.Production;
+            var proof = Proof(config, "Lobby");
+            proof.Launcher = launcher;
+            var source = new ModeProof { Value = proof };
+            void Set(string field, object value) => typeof(GameLauncher).GetField(field, flags).SetValue(launcher, value);
+            Set("_modeProject", "fixture");
+            Set("_modeSchema", 1);
+            Set("_modeConfig", config);
+            try
+            {
+                for (int index = -5; index <= 9; index++)
+                {
+                    if (index != 9) proof.Token = Guid.NewGuid().ToString("N");
+                    Set("_modeRequired", index != -5);
+                    int calls = 0;
+                    T Make<T>(T state) where T : class
+                    {
+                        calls++;
+                        if (calls == index) throw new InvalidOperationException("broken factory");
+                        return calls + 4 == index ? null : state;
+                    }
+                    if (index != -4) EmberSceneModeBootstrap.RegisterProof(source);
+                    if (index == -2) EmberSceneModeBootstrap.RegisterProof(source);
+                    if (index != -3)
+                        EmberSceneModeBootstrap.RegisterFactories("fixture", 1, snapshot => new EmberModeFactories
+                        {
+                            Mode = index == -1 ? EmberSceneMode.Example : snapshot.Mode, Modules = Array.Empty<Type>(),
+                            Guard = _ => { if (index == 0) throw new InvalidOperationException("stale trial"); },
+                            Init = () => Make(new ProbeInit()), Main = () => Make(new Lobby()),
+                            Gameplay = () => Make(new ModeGame()), Settings = () => Make(new SettingsState())
+                        });
+                    try
+                    {
+                        var error = Assert.Throws<TargetInvocationException>(() => typeof(GameLauncher)
+                            .GetMethod("InitializeLauncher", flags).Invoke(launcher, new object[] { "Assets/Boot.unity" }));
+                        Assert.IsInstanceOf<InvalidOperationException>(error.InnerException);
+                        Assert.AreEqual(index <= 0 || index == 9 ? 0 : (index - 1) % 4 + 1, calls);
+                        Assert.IsFalse(launcher.IsInitialized);
+                    }
+                    finally
+                    {
+                        typeof(GameLauncher).GetMethod("ShutdownFramework", flags).Invoke(launcher, new object[] { EmberStopReason.Quit });
+                        typeof(EmberSceneModeBootstrap).GetMethod("ClearPending", BindingFlags.NonPublic | BindingFlags.Static)
+                            .Invoke(null, null);
+                    }
+                }
+            }
+            finally { Object.Destroy(root); Object.Destroy(config); }
+        }
+
+        private sealed class ModeHarness : IDisposable
+        {
+            private const BindingFlags Flags = BindingFlags.NonPublic | BindingFlags.Instance;
+            private readonly GameObject _root = new("Mode ownership");
+            private readonly EmberSceneModeConfig _config = ScriptableObject.CreateInstance<EmberSceneModeConfig>();
+            public readonly GameLauncher Launcher;
+            public readonly ModePort Port = new();
+            public readonly ModeGame Game = new();
+            public readonly ProbeInit Init = new();
+            public EmberStateMachine Machine => Launcher.Fsm;
+            public int Loads, Released;
+
+            public ModeHarness()
+            {
+                _root.SetActive(false);
+                Launcher = _root.AddComponent<GameLauncher>();
+            }
+
+            public void Start(string path, UniTask<bool> load)
+            {
+                var proof = Proof(_config, path);
+                proof.Launcher = Launcher;
+                void Set(string key, object value) => typeof(GameLauncher).GetField(key, Flags).SetValue(Launcher, value);
+                Set("_modeRequired", true);
+                Set("_modeProject", "fixture");
+                Set("_modeSchema", 1);
+                Set("_modeConfig", _config);
+                EmberSceneModeBootstrap.RegisterProof(new ModeProof { Value = proof });
+                EmberSceneModeBootstrap.RegisterFactories("fixture", 1, _ => new EmberModeFactories
+                {
+                    Modules = Array.Empty<Type>(), Init = () => Init, Main = () => new Lobby(),
+                    Gameplay = () => Game, Settings = () => new SettingsState()
+                });
+                try
+                {
+                    typeof(GameLauncher).GetMethod("InitializeLauncher", Flags).Invoke(Launcher, new object[] { "Assets/Boot.unity" });
+                }
+                catch
+                {
+                    typeof(EmberSceneModeBootstrap).GetMethod("ClearPending", BindingFlags.NonPublic | BindingFlags.Static)
+                        .Invoke(null, null);
+                    throw;
+                }
+                Set("_booted", true);
+                typeof(GameLauncher).GetMethod("OnBootStart", Flags).Invoke(Launcher, null);
+                Machine.OnSceneTransitionAsync = new EmberSceneTransitionRunner(Port).RunAsync;
+                Machine.LoadInitialScene = (name, token) => { Loads++; return load; };
+                Machine.ReleaseInitialScene = name => { Released++; return UniTask.CompletedTask; };
+                typeof(InitState).GetMethod("StartInitialLoad", Flags).Invoke(Init, new object[] { Machine });
+            }
+
+            public void Stop() => typeof(GameLauncher).GetMethod("ShutdownFramework", Flags)
+                .Invoke(Launcher, new object[] { EmberStopReason.Quit });
+
+            public void Dispose()
+            {
+                Stop();
+                Object.Destroy(_root);
+                Object.Destroy(_config);
+            }
+        }
+
+        private static IEnumerator WithMain(Action<ModeHarness> check)
+        {
+            var scene = UnityEngine.SceneManagement.SceneManager.CreateScene("Mode" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                using var rig = new ModeHarness();
+                rig.Start(scene.name, UniTask.FromResult(true));
+                for (int frame = 0; frame < 60 && rig.Machine.Current is InitState; frame++) yield return null;
+                Assert.AreEqual(scene.name, rig.Machine.CurrentScenePath);
+                check(rig);
+            }
+            finally { UnityEngine.SceneManagement.SceneManager.UnloadSceneAsync(scene); }
+            for (int frame = 0; frame < 60 && scene.isLoaded; frame++) yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator ModePrepareAndAbortCannotRedirectRelease() => WithMain(rig =>
+        {
+            var machine = rig.Machine;
+            string main = machine.CurrentScenePath;
+            foreach (string step in new[] { "prepare", "abort", "cancel", "return" })
+            foreach (bool borrowed in new[] { false, true })
+            {
+                rig.Port.Borrow = borrowed;
+                int before = rig.Port.Releases;
+                int aborted = rig.Game.Aborts;
+                rig.Game.DuringPrepare = context =>
+                {
+                    if (step != "abort") context.ToScene = main;
+                    if (step == "prepare")
+                    {
+                        context.Type = TransitionType.InPlace;
+                        context.ToState = context.FromState;
+                    }
+                    if (step == "cancel") machine.CancelTransition();
+                    if (step == "prepare" || step == "abort") throw new InvalidOperationException("fixture");
+                };
+                rig.Game.DuringAbort = context => context.ToScene = main;
+                var operation = machine.RequestTransitionTo<GameplayState>();
+                Assert.IsTrue(operation.Completion.IsCompleted);
+                Assert.AreEqual(step == "cancel" || step == "return" ? EmberTransitionStatus.Cancelled :
+                    EmberTransitionStatus.PreparationFailed, operation.Completion.Result.Status);
+                Assert.AreEqual(before + (borrowed ? 0 : 1), rig.Port.Releases);
+                Assert.AreEqual(aborted + 1, rig.Game.Aborts);
+                if (!borrowed) Assert.AreEqual("Game", rig.Port.Released, step);
+                Assert.AreEqual(main, machine.CurrentScenePath);
+            }
+        });
+
+        [UnityTest]
+        public IEnumerator ModeCommitFailureStopsTicksAndRetainsScene() => WithMain(rig =>
+        {
+            var machine = rig.Machine;
+            var session = machine.ModeSession;
+            rig.Game.FailCommit = true;
+            var operation = machine.RequestTransitionTo<GameplayState>();
+            Assert.IsTrue(operation.Completion.IsCompleted);
+            Assert.AreEqual(EmberTransitionStatus.CommitFailed, operation.Completion.Result.Status);
+            Assert.AreSame(rig.Game, machine.Current);
+            Assert.Zero(rig.Port.Releases);
+            foreach (string method in new[] { "OnBootUpdate", "OnBootFixedUpdate", "OnBootLateUpdate" })
+                typeof(GameLauncher).GetMethod(method, BindingFlags.NonPublic | BindingFlags.Instance).Invoke(rig.Launcher, null);
+            Assert.Zero(rig.Game.Ticks);
+            Assert.IsFalse(rig.Launcher.IsInitialized);
+            Assert.IsFalse(session.IsCurrent);
+            Assert.AreEqual(EmberTransitionStatus.Stopped, machine.RequestTransitionTo<MainState>().Completion.Result.Status);
+            rig.Stop();
+            Assert.IsNull(rig.Launcher.Fsm);
+        });
+
+        [UnityTest]
+        public IEnumerator ModeStopDrainsDelayedAcquisitionBeforeRestart()
+        {
+            var scene = UnityEngine.SceneManagement.SceneManager.CreateScene("Mode" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                foreach (bool acquired in new[] { true, false })
+                {
+                    using var rig = new ModeHarness();
+                    var gate = new UniTaskCompletionSource<bool>();
+                    try
+                    {
+                        rig.Start(scene.name, gate.Task);
+                        for (int frame = 0; frame < 60 && rig.Loads == 0; frame++) yield return null;
+                        Assert.AreEqual(1, rig.Loads);
+                        var old = rig.Machine.ModeSession;
+                        rig.Stop();
+                        Assert.IsFalse(old.IsCurrent);
+                        using (var blocked = new ModeHarness())
+                        {
+                            var error = Assert.Throws<TargetInvocationException>(() => blocked.Start(scene.name, UniTask.FromResult(true)));
+                            StringAssert.Contains("未排空", error.InnerException.Message);
+                            Assert.Zero(blocked.Init.Entries);
+                        }
+                        gate.TrySetResult(acquired);
+                        for (int frame = 0; frame < 5; frame++) yield return null;
+                        Assert.AreEqual(acquired ? 1 : 0, rig.Released);
+                        using var fresh = new ModeHarness();
+                        fresh.Start(scene.name, UniTask.FromResult(true));
+                        for (int frame = 0; frame < 60 && fresh.Machine.Current is InitState; frame++) yield return null;
+                        Assert.AreEqual(scene.name, fresh.Machine.CurrentScenePath);
+                        Assert.AreEqual(EmberTransitionStatus.Rejected,
+                            fresh.Machine.RequestGameplayExtra(old, "both").Completion.Result.Status);
+                        Assert.AreEqual(EmberLifetimeState.Faulted, rig.Launcher.Lifetime.State);
+                    }
+                    finally { gate.TrySetResult(acquired); }
+                }
+            }
+            finally { UnityEngine.SceneManagement.SceneManager.UnloadSceneAsync(scene); }
+            for (int frame = 0; frame < 60 && scene.isLoaded; frame++) yield return null;
+        }
+
+        private sealed class ProbeLauncher : GameLauncher
+        {
+            public int Fail, Starts, Updates, Late, Fixed;
+            public readonly ProbeInit Init = new();
+            public readonly Lobby Main = new();
+            public readonly GameplayState Game = new();
+            public readonly SettingsState Settings = new();
+            private T Factory<T>(int index, T state) =>
+                Fail == index ? throw new InvalidOperationException("factory-" + index) : state;
+            protected override InitState CreateInitState() => Factory(1, Init);
+            protected override MainState CreateMainState() => Factory(2, Main);
+            protected override GameplayState CreateGameplayState() => Factory(3, Game);
+            protected override SettingsState CreateSettingsState() => Factory(4, Settings);
+            protected override void OnBootStart() { Starts++; base.OnBootStart(); }
+            protected override void OnBootUpdate() { Updates++; base.OnBootUpdate(); }
+            protected override void OnBootLateUpdate() { Late++; base.OnBootLateUpdate(); }
+            protected override void OnBootFixedUpdate() { Fixed++; base.OnBootFixedUpdate(); }
+        }
+
+        [UnityTest]
+        public IEnumerator DefaultAwakeRejectsUnexpectedDeclaration()
+        {
+            var expectation = typeof(GameLauncher).GetField("_expected", BindingFlags.Static | BindingFlags.NonPublic);
+            var saved = expectation.GetValue(null);
+            foreach (var branch in new[] { "default", "unmarked" })
+            {
+                var root = new GameObject(branch);
+                root.SetActive(false);
+                try
+                {
+                    expectation.SetValue(null, null);
+                    var launcher = root.AddComponent<ProbeLauncher>();
+                    bool valid = branch == "default";
+                    if (!valid) GameLauncher.ExpectLauncher<ProbeLauncher>();
+                    if (!valid) LogAssert.Expect(LogType.Error, new System.Text.RegularExpressions.Regex("启动器重复或类型不符"));
+                    root.SetActive(true);
+                    for (int frame = 0; frame < 30 && launcher.Updates < 2; frame++) yield return null;
+                    Assert.Greater(launcher.Updates, 0);
+                    Assert.AreEqual(valid ? 1 : 0, launcher.Init.Entries, branch);
+                    if (valid)
+                    {
+                        Assert.IsTrue(launcher.IsInitialized);
+                        Assert.Greater(launcher.Init.Ticks, 0);
+                        Assert.IsNull(launcher.Fsm.ModeSession);
+                        Assert.AreEqual(4, launcher.Fsm.RegisteredStates.Count);
+                        Assert.AreSame(launcher.Init, launcher.Fsm.Current);
+                        Assert.AreSame(launcher.Main, launcher.Fsm.GetState<MainState>());
+                        Assert.AreSame(launcher.Game,
+                            launcher.Fsm.GetState<GameplayState>());
+                        Assert.AreSame(launcher.Settings, launcher.Fsm.GetState<SettingsState>());
+                    }
+                    else
+                    {
+                        Assert.IsNull(launcher.Fsm);
+                        Assert.Zero(launcher.Init.Ticks);
+                    }
+                }
+                finally { expectation.SetValue(null, saved); Object.Destroy(root); }
+                yield return null;
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator FactoryFailuresBlockStartAndTicks()
+        {
+            for (int i = 1; i <= 4; i++)
+            {
+                var root = new GameObject("Failure probe");
+                try
+                {
+                    root.SetActive(false);
+                    var launcher = root.AddComponent<ProbeLauncher>();
+                    launcher.Fail = i;
+                    LogAssert.Expect(LogType.Error, new System.Text.RegularExpressions.Regex("factory-" + i));
+                    root.SetActive(true);
+                    for (int frame = 0; frame < 60 && (launcher.Fixed == 0 || launcher.Late == 0); frame++)
+                        yield return null;
+                    Assert.AreEqual(1, launcher.Starts);
+                    Assert.Greater(launcher.Updates, 0);
+                    Assert.Greater(launcher.Fixed, 0);
+                    Assert.Greater(launcher.Late, 0);
+                    Assert.AreEqual(0, launcher.Init.Entries + launcher.Init.Ticks);
+                    Assert.IsNull(launcher.Fsm);
+                    Assert.IsFalse(launcher.IsInitialized);
+                    Assert.IsTrue(launcher.Lifetime.Cancellation.IsCancellationRequested);
+                    Assert.IsNull(GameLauncher.CurrentLifetime);
+                }
+                finally { Object.DestroyImmediate(root); }
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator InitialLoadTransfersOrReleasesOwnership()
+        {
+            var scene = UnityEngine.SceneManagement.SceneManager.CreateScene("ProbeLobby" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                foreach (var mode in new[] { "success", "busy", "failure", "borrowed", "missing", "throw", "empty",
+                    "unloaded", "late", "background", "legacy" })
+                    yield return ExerciseLoad(scene.name, mode);
+            }
+            finally { UnityEngine.SceneManagement.SceneManager.UnloadSceneAsync(scene); }
+            for (int i = 0; i < 60 && scene.isLoaded; i++) yield return null;
+            Assert.IsFalse(scene.isLoaded);
+        }
+
+        private static IEnumerator ExerciseLoad(string path, string mode)
+        {
+            var root = new GameObject("Load probe " + mode);
+            var gate = new UniTaskCompletionSource<bool>();
+            var bg = new UniTaskCompletionSource();
+            Action callback = null;
+            try
+            {
+                var launcher = root.AddComponent<ProbeLauncher>();
+                yield return null;
+                var machine = launcher.Fsm;
+                var main = launcher.Main;
+                Assert.AreSame(launcher.Init, machine.Current);
+                Assert.AreSame(main, machine.GetState<MainState>());
+                Assert.AreSame(launcher.Game, machine.GetState<GameplayState>());
+                Assert.AreSame(launcher.Settings, machine.GetState<SettingsState>());
+                main.Path = mode == "empty" ? "" : mode == "unloaded" ? path + "Absent" : path;
+                if (mode == "background") main.Background = bg;
+                int loads = 0, releases = 0, transitions = 0;
+                bool skip = false;
+                var token = launcher.Lifetime.Cancellation;
+                machine.LoadInitialScene = (name, cancellation) =>
+                {
+                    loads++;
+                    Assert.AreEqual(main.Path, name);
+                    Assert.AreEqual(token, cancellation);
+                    Assert.AreEqual(1, main.Backgrounds);
+                    if (mode == "throw") throw new InvalidOperationException("port-error");
+                    return mode == "late" ? gate.Task : UniTask.FromResult(mode != "borrowed" && mode != "unloaded");
+                };
+                machine.ReleaseInitialScene = name =>
+                {
+                    Assert.AreEqual(path, name);
+                    releases++;
+                    return UniTask.CompletedTask;
+                };
+                if (mode == "legacy" || mode == "missing") machine.LoadInitialScene = null;
+                if (mode == "legacy") machine.LoadSceneAsync = (_, done) => callback = done;
+                machine.OnSceneTransitionAsync = async context =>
+                {
+                    transitions++;
+                    if (transitions == 1) skip = context.SkipSceneLoad;
+                    if (mode == "failure" || mode == "borrowed") throw new InvalidOperationException("bridge-error");
+                    if (mode == "busy") await bg.Task;
+                    await context.PrepareAsync();
+                    context.Proceed();
+                };
+                if (mode == "busy") machine.RequestTransitionTo<GameplayState>();
+                var error = mode switch
+                {
+                    "busy" => "Main 转场失败 Busy", "failure" or "borrowed" => "Main 转场失败",
+                    "missing" => "未绑定首载接口", "throw" => "port-error", "empty" => "Main 状态或路径缺失",
+                    "unloaded" => "首载未完成", _ => null
+                };
+                if (error != null) LogAssert.Expect(LogType.Error, new System.Text.RegularExpressions.Regex(error));
+                var task = launcher.Init.Load(machine).AsTask();
+                if (mode == "late" || mode == "background" || mode == "legacy")
+                {
+                    for (int i = 0; i < 30 && loads == 0 && callback == null && main.Backgrounds == 0; i++) yield return null;
+                    Assert.IsFalse(task.IsCompleted);
+                    Assert.AreEqual(1, main.Backgrounds);
+                    if (mode == "legacy") Assert.NotNull(callback);
+                    Object.DestroyImmediate(root);
+                    Assert.IsTrue(token.IsCancellationRequested);
+                    gate.TrySetResult(true);
+                }
+                for (int i = 0; i < 60 && !task.IsCompleted; i++) yield return null;
+                Assert.IsTrue(task.IsCompleted, mode);
+                task.GetAwaiter().GetResult();
+                callback?.Invoke();
+                bg.TrySetResult();
+                yield return null;
+                Assert.AreEqual(mode is "busy" or "failure" or "late" ? 1 : 0, releases, mode);
+                Assert.AreEqual(mode is "empty" or "missing" or "legacy" or "background" ? 0 : 1, loads, mode);
+                Assert.AreEqual(mode == "success" ? 1 : 0, main.Entries, mode);
+                if (mode != "success") yield break;
+                Assert.IsTrue(skip);
+                Assert.AreSame(main, machine.Current);
+                for (int i = 0; i < 2; i++)
+                {
+                    machine.RequestPush<SettingsState>();
+                    Assert.AreSame(launcher.Settings, machine.Current);
+                    machine.RequestPop();
+                    Assert.AreSame(main, machine.Current);
+                    machine.RequestTransitionTo<GameplayState>();
+                    Assert.AreSame(launcher.Game, machine.Current);
+                    machine.RequestTransitionTo<MainState>();
+                    Assert.AreSame(main, machine.Current);
+                }
+                Assert.AreEqual(1, loads);
+                main.OnExit();
+            }
+            finally
+            {
+                if (root) Object.DestroyImmediate(root);
+                gate.TrySetResult(true);
+                bg.TrySetResult();
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator WrongLauncherAwakeCannotStartOrTick()
+        {
+            var expected = typeof(GameLauncher).GetField("_expected", BindingFlags.NonPublic | BindingFlags.Static);
+            var previous = expected.GetValue(null);
+            var root = new GameObject("Wrong launcher fixture");
+            try
+            {
+                GameLauncher.ExpectLauncher<GameLauncher>();
+                LogAssert.Expect(LogType.Error, new System.Text.RegularExpressions.Regex("启动器重复或类型不符"));
+                var launcher = root.AddComponent<GameLauncher>();
+                yield return null;
+                Assert.That(launcher.Fsm, Is.Null);
+                Assert.That(launcher.Lifetime, Is.Null);
+                Assert.That(launcher.IsInitialized, Is.False);
+            }
+            finally
+            {
+                expected.SetValue(null, previous);
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void RegisteredMainAndOpeningAreScopedToEntry()
+        {
+            var machine = new EmberStateMachine();
+            var main = new Lobby();
+            machine.Register(main);
+            Assert.That(machine.GetState<MainState>().ScenePath, Is.EqualTo("ProjectLobby"));
+            main.OnEnter(null);
+            main.OnExit();
+            EmberEventBus.OnNext(EmberBroadcastEvent.OpeningAnimationEnd);
+            Assert.That(main.Count, Is.Zero);
+            main.OnEnter(null);
+            try
+            {
+                EmberEventBus.OnNext(EmberBroadcastEvent.OpeningAnimationEnd);
+                EmberEventBus.OnNext(EmberBroadcastEvent.OpeningAnimationEnd);
+                Assert.That(main.Count, Is.EqualTo(1));
+            }
+            finally { main.OnExit(); }
+        }
+    }
+
     public sealed class EmberTransitionLoadingTests
     {
         private EUIViewEngine _engine;

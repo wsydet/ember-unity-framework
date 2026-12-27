@@ -3,6 +3,7 @@ using Ember.Core;
 using Ember.UI;
 using Game.UI;
 using Game.Input;
+using Game.Module;
 using Game.Player;
 using UnityEngine;
 
@@ -16,19 +17,31 @@ namespace Game.State
     /// GMPage 是 FreePage 常驻调试页，整个运行期只需创建一次，
     /// 放在 Init 阶段（只执行一次）比放在 Main 阶段（每次进入 Main 都触发）更合理。
     /// </summary>
+    [ExplicitBootstrap]
     public class GameInitState : InitState
     {
         // [EmberManaged:begin OnEnter]
         public override void OnEnter(object args)
         // [EmberManaged:end]
         {
+            var mode = (args as EmberStateMachine)?.ModeSession?.Snapshot;
+            bool example = mode?.Mode == EmberSceneMode.Example;
+            UIFrameRatePolicy.SelectStorage(example);
+            // 旧业务沿用原根目录。开发工具可在下面的 Prepare 中注入更窄的试玩目录。
+            if (mode != null)
+                PlayerDataModule.Instance.UseDefaultConfigurationForNextInit(example
+                    ? System.IO.Path.Combine(Application.persistentDataPath, "platformer-2d.Example")
+                    : null);
 #if UNITY_EDITOR
-            PlayerLabEditorBridge.Prepare?.Invoke();
-            PlayerLabEditorBridge.PrepareLevelAuthoring?.Invoke();
+            if (example)
+            {
+                PlayerLabEditorBridge.Prepare?.Invoke();
+                PlayerLabEditorBridge.PrepareLevelAuthoring?.Invoke();
+            }
 #endif
             base.OnEnter(args);
 #if UNITY_EDITOR
-            PlayerLabEditorBridge.ObserveStorage?.Invoke();
+            if (example) PlayerLabEditorBridge.ObserveStorage?.Invoke();
 #endif
 
             if (args is EmberStateMachine fsm
@@ -43,7 +56,13 @@ namespace Game.State
 
             // 框架就绪后立即创建 GM 调试页（FreePage 常驻，不随 MainPage 切换关闭）
             EUIAppearanceBootstrap.InitializeUI();
-            EUIAppearanceBootstrap.ShowGM();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled)
+            {
+                GMFavorites.SetUserNamespace(example ? "platformer-2d.Example" : "local");
+                EUIAppearanceBootstrap.ShowGM();
+            }
+#endif
         }
     }
 }

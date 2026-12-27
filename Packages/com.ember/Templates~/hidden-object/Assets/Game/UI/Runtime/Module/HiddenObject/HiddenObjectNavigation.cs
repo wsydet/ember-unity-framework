@@ -31,8 +31,8 @@ namespace Game.UI
         {
             HiddenObjectPlan.ResourcesChanged-=ResourcesChanged;HiddenObjectPlan.ResourcesChanged+=ResourcesChanged;
             // GameInitState owns the input service's single transition binding.
-            EmberAudioManager.Instance.SetBGMVolume(PlayerPrefs.GetFloat("HiddenObject.Settings.Music",.8f));
-            EmberAudioManager.Instance.SetSFXVolume(PlayerPrefs.GetFloat("HiddenObject.Settings.Sound",1f));
+            EmberAudioManager.Instance.SetBGMVolume(PlayerPrefs.GetFloat(Game.HiddenObject.HiddenObjectProfile.SettingsKey("Music"),.8f));
+            EmberAudioManager.Instance.SetSFXVolume(PlayerPrefs.GetFloat(Game.HiddenObject.HiddenObjectProfile.SettingsKey("Sound"),1f));
         }
         internal static async UniTask StartAsync(string levelId,int? seed=null,object owner=null,Func<bool> isCurrent=null,HiddenObjectEntryOptions options=null)
         {

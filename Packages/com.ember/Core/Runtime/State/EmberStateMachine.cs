@@ -179,9 +179,12 @@ namespace Ember.Core
         public System.Threading.CancellationToken Cancellation => Operation.Cancellation;
         public bool CommitStarted => Operation.CommitStarted;
         public bool IsCommitted { get; internal set; }
+        public bool RequiresAcquisition { get; internal set; }
         public bool SkipSceneLoad { get; internal set; }
         public IReadOnlyList<string> ScenesToRelease { get; internal set; }
         internal bool PreparationStarted;
+        private EmberGameState _preparationOwner;
+        private bool _preparingInPlace;
         internal bool PreparationCompleted;
         public Exception CleanupFailure { get; private set; }
         private bool _preparationAborted;
@@ -200,9 +203,11 @@ namespace Ember.Core
             }
             if (PreparationStarted) throw new InvalidOperationException("准备仍在执行，不能重复进入。");
             PreparationStarted = true;
-            if (Type == TransitionType.InPlace)
-                await ((IEmberInPlaceState)ToState).PrepareInPlaceAsync(this);
-            else await ToState.PrepareEnterAsync(this);
+            _preparationOwner = ToState;
+            _preparingInPlace = Type == TransitionType.InPlace;
+            if (_preparingInPlace)
+                await ((IEmberInPlaceState)_preparationOwner).PrepareInPlaceAsync(this);
+            else await _preparationOwner.PrepareEnterAsync(this);
             ThrowIfObsolete();
             PreparationCompleted = true;
             Operation.MarkPrepared();
@@ -224,9 +229,9 @@ namespace Ember.Core
             _preparationAborted = true;
             try
             {
-                if (Type == TransitionType.InPlace)
-                    await ((IEmberInPlaceState)ToState).AbortInPlaceAsync(this);
-                else await ToState.AbortPrepareAsync(this);
+                if (_preparingInPlace)
+                    await ((IEmberInPlaceState)_preparationOwner).AbortInPlaceAsync(this);
+                else await _preparationOwner.AbortPrepareAsync(this);
             }
             catch (Exception failure) { ReportCleanupFailure(failure); throw; }
         }
@@ -282,6 +287,25 @@ namespace Ember.Core
         // === 场景追踪 ===
 
         private string _currentScenePath;
+        public EmberModeSession ModeSession { get; private set; }
+
+        internal void BindMode(EmberModeSession session)
+        {
+            if (_states.Count != 4 || GetState<InitState>() == null || GetState<MainState>() == null ||
+                GetState<GameplayState>() == null || GetState<SettingsState>() == null || _current != null)
+                throw new InvalidOperationException("场景模式必须注册四个唯一角色");
+            ModeSession = session;
+        }
+
+        internal string Resolve(EmberGameState state)
+        {
+            var snapshot = ModeSession?.Snapshot;
+            if (snapshot == null) return state?.ScenePath;
+            if (state is MainState) return snapshot.Main;
+            if (state is GameplayState) return snapshot.Gameplay;
+            if (state is SettingsState) return snapshot.Settings;
+            return "";
+        }
         private readonly Stack<string> _popScenePathStack = new();
 
         /// <summary>当前加载的场景路径</summary>
@@ -309,6 +333,8 @@ namespace Ember.Core
         /// 供状态在 TransitionTo 之前预加载场景（如 InitState 预加载 MainScene）。
         /// </summary>
         public Action<string, Action> LoadSceneAsync;
+        public Func<string, System.Threading.CancellationToken, UniTask<bool>> LoadInitialScene;
+        public Func<string, UniTask> ReleaseInitialScene;
 
         /// <summary>
         /// 快速场景转场开关（一次性）：下一次 TransitionTo 触发的场景加载将跳过 Loading 假进度，
@@ -331,6 +357,7 @@ namespace Ember.Core
         /// </summary>
         public void Register(EmberGameState state)
         {
+            if (ModeSession != null) throw new InvalidOperationException("场景角色已锁定");
             if (state == null) return;
 
             var type = state.GetType();
@@ -382,6 +409,7 @@ namespace Ember.Core
         /// <returns>是否成功注销</returns>
         public bool Unregister<T>() where T : EmberGameState
         {
+            if (ModeSession != null) return false;
             var type = typeof(T);
 
             if (_states.TryGetValue(type, out var state) && state.IsRequired)
@@ -408,10 +436,11 @@ namespace Ember.Core
         public void Start<T>(object args = null) where T : EmberGameState
         {
             if (_stopped || _activeTransition != null || _evaluatingGuard || !TryGetState<T>(out var state)) return;
+            if (ModeSession != null && (!ModeSession.IsCurrent || _current != null || state is not InitState)) return;
             _enteredTransition?.InvalidateEntry();
             _enteredTransition = null;
             _current = state;
-            _currentScenePath = state.ScenePath;
+            _currentScenePath = Resolve(state);
             state.OnEnter(args);
             EmberEventBus.OnNext(EmberBroadcastEvent.GameStateChanged);
         }

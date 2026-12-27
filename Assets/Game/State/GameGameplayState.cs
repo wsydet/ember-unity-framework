@@ -16,6 +16,7 @@ namespace Game.State
     /// <b>退出玩法 → 关闭所有 UI：</b>
     /// <see cref="OnGameplayExit"/> 在离开玩法前调用，清理 UI。
     /// </summary>
+    [ExplicitBootstrap]
     public class GameGameplayState : GameplayState
     {
         private NarrativeModule _narrative;

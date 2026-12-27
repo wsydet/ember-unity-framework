@@ -16,7 +16,21 @@ namespace Game.LevelAuthoring
         #region 内部参数
         public string Id=>_id;
         public string DisplayName=>_displayName;
-        public string ScenePath=>_scenePath;
+        public string ScenePath
+        {
+            get
+            {
+                if (_id != "starter" || _scenePath != TopdownLevelIdentity.LegacyPath) return _scenePath;
+#if UNITY_EDITOR
+                if (!Application.isPlaying || Ember.Core.GameLauncher.CurrentLifetime == null)
+                    return UnityEditor.AssetDatabase.AssetPathToGUID(TopdownLevelIdentity.ExamplePath) == "4124c234681aec670e9a386bea90ebe6" &&
+                        UnityEditor.AssetDatabase.AssetPathToGUID(UnityEditor.AssetDatabase.GetAssetPath(this)) == "0944b8f937fed024e95a4cea47299997"
+                        ? TopdownLevelIdentity.ExamplePath : _scenePath;
+#endif
+                return Ember.Core.GameLauncher.Instance?.Fsm?.ModeSession?.Snapshot.Mode == Ember.Core.EmberSceneMode.Example
+                    ? TopdownLevelIdentity.ExamplePath : _scenePath;
+            }
+        }
         public PlayerScheme Scheme=>_scheme;
         #endregion
         // --------------------------------------------------------

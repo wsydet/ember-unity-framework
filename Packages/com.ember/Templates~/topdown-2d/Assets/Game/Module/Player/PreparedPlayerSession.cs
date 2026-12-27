@@ -36,7 +36,8 @@ namespace Game.Player
             Restore=restore;Replacement=replacement;Interactions=interactions;
             StartPosition=restore?.Position;
 #if UNITY_EDITOR
-            if(restore==null&&PlayerTrialBridge.Active)StartPosition=PlayerTrialBridge.Position;
+            if (restore == null && PlayerTrialBridge.Active && controller.gameObject.scene.path == PlayerTrialBridge.ScenePath)
+                StartPosition = PlayerTrialBridge.Position;
 #endif
             Runtime=new PlayerRuntime(controller,scheme,input.Service.GetChannel("gameplay"),restore,rules);
             try

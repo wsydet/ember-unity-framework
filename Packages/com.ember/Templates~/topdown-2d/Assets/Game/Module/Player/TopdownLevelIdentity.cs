@@ -20,7 +20,11 @@ namespace Game.Player
         #region 内部参数
         public string LevelId=>_levelId;
         public string SpawnId=>_spawnId;
-        public string ScenePath=>_scenePath;
+        public const string ExamplePath = "Assets/Game/Scenes/ExampleGameplayScene.unity";
+        public const string LegacyPath = "Assets/Game/Scenes/GameplayScene.unity";
+        public string ScenePath => _levelId == "starter" && _scenePath == LegacyPath &&
+            gameObject.scene.path == ExamplePath && _configuration is IPlayerLevelConfiguration level &&
+            level.Id == _levelId && level.ScenePath == ExamplePath ? ExamplePath : _scenePath;
         public ScriptableObject Configuration=>_configuration;
         public PlayerScheme Scheme=>(_configuration as IPlayerLevelConfiguration)?.Scheme;
         #endregion

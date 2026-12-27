@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 using Sirenix.OdinInspector;
 using System.Threading.Tasks;
 using UnityEngine;
@@ -9,6 +10,9 @@ using Ember.Basic;
 #endif
 namespace Ember.Core
 {
+    [AttributeUsage(AttributeTargets.Class, Inherited = false)]
+    public sealed class ExplicitBootstrapAttribute : Attribute { }
+
     /// <summary>
     /// 游戏启动器 —— 框架的集中入口点。
     ///
@@ -83,7 +87,8 @@ namespace Ember.Core
         [BoxGroup(ODIN_GROUP + "/运行时")]
         /// <summary>启动器是否已完成初始化。</summary>
         [ShowInInspector, ReadOnly, LabelText("已初始化")]
-        public bool IsInitialized => Lifetime != null && Lifetime.IsReady && Fsm != null;
+        public bool IsInitialized => Lifetime != null && Lifetime.IsReady && Fsm != null &&
+            (_session == null || _session.IsCurrent);
 
         /// <summary>当前会话；跨脚本重载不会恢复。</summary>
         [field: NonSerialized] public EmberLifetime Lifetime { get; private set; }
@@ -115,10 +120,89 @@ namespace Ember.Core
         // ======== Awake / Start / Destroy ========
 
         /// <inheritdoc />
+        private static Type _expected;
+        private bool _booted;
+        [SerializeField] private bool _modeRequired;
+        [SerializeField] private int _modeSchema;
+        [SerializeField] private string _modeProject;
+        [SerializeField] private EmberSceneModeConfig _modeConfig;
+        [SerializeField, HideInInspector] private string _buildProof;
+        [SerializeField, HideInInspector] private GameLauncher _buildLauncher;
+        [SerializeField, HideInInspector] private EmberSceneModeConfig _buildConfig;
+        private EmberModeSession _session;
+        private EmberModeFactories _factories;
+        private bool UsesModes => _modeRequired || _modeSchema != 0 || !string.IsNullOrEmpty(_modeProject) ||
+            _modeConfig != null || EmberSceneModeBootstrap.Declared;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetExpectation()
+        {
+            _expected = null;
+            EmberSceneModeBootstrap.Reset();
+        }
+
+        public static void ExpectLauncher<T>() where T : GameLauncher
+            => _expected = _expected == null || _expected == typeof(T) ? typeof(T) : typeof(void);
+
+        private static bool HasSingleLauncher()
+        {
+#if UNITY_6000_5_OR_NEWER
+            return FindObjectsByType<GameLauncher>(FindObjectsInactive.Include).Length == 1;
+#else
+            return FindObjectsByType<GameLauncher>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length == 1;
+#endif
+        }
+
         protected override void OnBootAwake()
+        {
+            _booted = false;
+            try
+            {
+                if (UsesModes && (GetType() != typeof(GameLauncher) || !isActiveAndEnabled ||
+                    Active != null || !HasSingleLauncher()))
+                    throw new InvalidOperationException("场景模式需要唯一默认启动器");
+                bool marked = GetType().IsDefined(typeof(ExplicitBootstrapAttribute), false);
+                if ((_expected != null || marked) && (!marked || _expected != GetType() || !isActiveAndEnabled ||
+                    !HasSingleLauncher()))
+                    throw new InvalidOperationException("启动器重复或类型不符：" + _expected);
+                InitializeLauncher(gameObject.scene.path);
+                if (marked)
+                    foreach (var role in new[] { typeof(InitState), typeof(MainState), typeof(GameplayState), typeof(SettingsState) })
+                    {
+                        var state = Fsm.RegisteredStates.Single(role.IsInstanceOfType);
+                        if ((state is MainState || state is GameplayState) &&
+                            (!state.GetType().IsDefined(typeof(ExplicitBootstrapAttribute), false) || string.IsNullOrWhiteSpace(state.ScenePath)))
+                            throw new InvalidOperationException("显式状态未标注或场景为空：" + role);
+                    }
+                _booted = true;
+            }
+            catch (Exception error)
+            {
+                EmberSceneModeBootstrap.ClearPending();
+                _factories = null;
+                EmberDebug.LogError(TAG, error.ToString());
+                ShutdownFramework(EmberStopReason.InitializationFailed);
+            }
+        }
+
+        private void InitializeLauncher(string startupPath)
         {
             Active = this;
             Lifetime = new EmberLifetime();
+            _shutdownTask = null;
+            if (UsesModes)
+            {
+#if !UNITY_EDITOR
+                if (string.IsNullOrEmpty(_buildProof)) throw new InvalidOperationException("启动场景缺少构建证明");
+                var source = JsonUtility.FromJson<EmberPlayerSceneProof>(_buildProof);
+                source.launcher = _buildLauncher;
+                source.config = _buildConfig;
+                EmberSceneModeBootstrap.RegisterProof(source);
+#endif
+                _session = EmberSceneModeBootstrap.Open(this, startupPath, _modeConfig, _modeRequired, _modeProject, _modeSchema, out _factories);
+                EmberModuleCollector.Instance.BindModules(_factories.Modules);
+                _session.Validate();
+            }
             _isQuitting = false;
             EmberQuitCurtain.Reset();  // 同域重进 Play Mode 时清掉上一次的封屏标记
             EmberDebug.LoadConfig();  // 自动同步 SO 配置到 EmberFileLog
@@ -129,6 +213,12 @@ namespace Ember.Core
             // 创建状态机并注册所有游戏状态
             Fsm = new EmberStateMachine();
             ConfigureStateMachine(Fsm);
+            _factories = null;
+            if (_session != null)
+            {
+                if (EmberSceneModeBootstrap.HasConflict) throw new InvalidOperationException("工厂重复登记");
+                Fsm.BindMode(_session);
+            }
 
             // Manager 初始化推迟到 InitState.OnEnter() 中执行（对齐 burner InitProcedure 模式）
             EmberDebug.LogFlow(TAG, "GameLauncher: state machine ready. Entering InitState...");
@@ -137,8 +227,9 @@ namespace Ember.Core
         /// <inheritdoc />
         protected override void OnBootStart()
         {
+            if (!_booted || Active != this || Lifetime == null || Lifetime.Cancellation.IsCancellationRequested) return;
             // InitState.OnEnter → InitializeAll → CoreReady → TransitionTo<MainState>
-            try { Fsm.Start<InitState>(args: Fsm); }
+            try { _session?.Validate(); Fsm.Start<InitState>(args: Fsm); }
             catch (Exception failure)
             {
                 EmberDebug.LogError(TAG, failure.ToString());
@@ -159,6 +250,7 @@ namespace Ember.Core
         /// <inheritdoc />
         protected override void OnBootUpdate()
         {
+            if (!_booted || Active != this || Lifetime == null || Lifetime.Cancellation.IsCancellationRequested) return;
             if (!IsInitialized) return;
 
             EmberEventBus.FlushPostQueue();  // 消费上一帧 PostNext 的延迟事件
@@ -171,6 +263,7 @@ namespace Ember.Core
         /// <inheritdoc />
         protected override void OnBootLateUpdate()
         {
+            if (!_booted || Active != this || Lifetime == null || Lifetime.Cancellation.IsCancellationRequested) return;
             if (!IsInitialized) return;
 
             EmberUpdateManager.Instance.DoLateUpdate();
@@ -179,6 +272,7 @@ namespace Ember.Core
         /// <inheritdoc />
         protected override void OnBootFixedUpdate()
         {
+            if (!_booted || Active != this || Lifetime == null || Lifetime.Cancellation.IsCancellationRequested) return;
             if (!IsInitialized) return;
 
             EmberUpdateManager.Instance.DoFixedUpdate();
@@ -226,7 +320,8 @@ namespace Ember.Core
             catch (Exception error) { success = false; EmberDebug.LogError(TAG, error.ToString()); }
             success &= Lifetime.AbortOwners();
             // Forced teardown cannot claim that Unity-context cleanup has completed.
-            if (!Lifetime.WhenOwnersStopped.IsCompleted || Lifetime.WhenOwnersStopped.IsFaulted || Fsm?.IsTransitioning == true)
+            if (!Lifetime.WhenOwnersStopped.IsCompleted || Lifetime.WhenOwnersStopped.IsFaulted || Fsm?.IsTransitioning == true ||
+                (_session != null && _session.Initial.Status != TaskStatus.RanToCompletion))
             {
                 success = false;
                 EmberDebug.LogWarning(TAG, "同步停止仍有异步所有权未确认；Unity 场景由退出接管，不能将此状态视为清理完成。");
@@ -237,6 +332,7 @@ namespace Ember.Core
             catch (Exception error) { success = false; EmberDebug.LogError(TAG, error.ToString()); }
             finally
             {
+                ReleaseMode();
                 Fsm = null;
                 EmberEventBus.ClearAllSubscribers();
                 EmberBootSplashBridge.WaitForFadeOut = null;
@@ -278,6 +374,13 @@ namespace Ember.Core
             _ = QuitAfterStopAsync();
         }
 
+        private void ReleaseMode()
+        {
+            if (_session == null) return;
+            EmberSceneModeBootstrap.Close(_session, Fsm?.StopTransitionsAsync());
+            _session = null;
+        }
+
         private async Task QuitAfterStopAsync()
         {
             try { await ShutdownFrameworkAsync(); ApplicationQuitUtil.Quit(); }
@@ -308,7 +411,7 @@ namespace Ember.Core
             try
             {
                 // Await both even when one faults; never destroy managers while another owner is running.
-                await Task.WhenAll(transitions ?? Task.CompletedTask, Lifetime.WhenOwnersStopped);
+                await Task.WhenAll(transitions ?? Task.CompletedTask, Lifetime.WhenOwnersStopped, _session?.Initial ?? Task.CompletedTask);
                 if (transitions != null && transitions.Result != null &&
                     (transitions.Result.Status == EmberTransitionStatus.CleanupFailed ||
                      transitions.Result.Status == EmberTransitionStatus.CommitFailed))
@@ -319,6 +422,7 @@ namespace Ember.Core
             catch (Exception error) { success = false; EmberDebug.LogError(TAG, error.ToString()); }
             try { if (EmberManagerCollector.TryGetInstance(out var managers)) managers.DestroyAll(); }
             catch (Exception error) { success = false; EmberDebug.LogError(TAG, error.ToString()); }
+            ReleaseMode();
             Fsm = null;
             EmberEventBus.ClearAllSubscribers();
             EmberBootSplashBridge.WaitForFadeOut = null;
@@ -350,6 +454,7 @@ namespace Ember.Core
         /// </summary>
         protected virtual InitState CreateInitState()
         {
+            if (_session != null) return _factories.Init() ?? throw new InvalidOperationException("Init 工厂返回空");
             var found = FindSubclass<InitState>();
             return found != null ? (InitState)Activator.CreateInstance(found) : new InitState();
         }
@@ -361,6 +466,7 @@ namespace Ember.Core
         /// </summary>
         protected virtual MainState CreateMainState()
         {
+            if (_session != null) return _factories.Main() ?? throw new InvalidOperationException("Main 工厂返回空");
             var found = FindSubclass<MainState>();
             return found != null ? (MainState)Activator.CreateInstance(found) : new MainState();
         }
@@ -372,6 +478,7 @@ namespace Ember.Core
         /// </summary>
         protected virtual GameplayState CreateGameplayState()
         {
+            if (_session != null) return _factories.Gameplay() ?? throw new InvalidOperationException("Gameplay 工厂返回空");
             var found = FindSubclass<GameplayState>();
             return found != null ? (GameplayState)Activator.CreateInstance(found) : new GameplayState();
         }
@@ -382,6 +489,7 @@ namespace Ember.Core
         /// </summary>
         protected virtual SettingsState CreateSettingsState()
         {
+            if (_session != null) return _factories.Settings() ?? throw new InvalidOperationException("Settings 工厂返回空");
             var found = FindSubclass<SettingsState>();
             return found != null ? (SettingsState)Activator.CreateInstance(found) : new SettingsState();
         }
@@ -395,6 +503,7 @@ namespace Ember.Core
         private static Type FindSubclass<T>() where T : EmberGameState
         {
             var baseType = typeof(T);
+            var candidates = new System.Collections.Generic.List<Type>();
             foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
             {
                 Type[] types;
@@ -403,11 +512,13 @@ namespace Ember.Core
 
                 foreach (var t in types)
                 {
-                    if (t != null && t.IsSubclassOf(baseType) && !t.IsAbstract)
-                        return t;
+                    if (t != null && t.IsSubclassOf(baseType) && !t.IsAbstract && !t.IsDefined(typeof(ExplicitBootstrapAttribute), false))
+                        candidates.Add(t);
                 }
             }
-            return null;
+            if (candidates.Count > 1)
+                EmberDebug.LogWarning(TAG, $"{baseType.Name} 有多个候选，沿用首个：{string.Join(", ", candidates.Select(t => t.FullName))}");
+            return candidates.FirstOrDefault();
         }
 
         protected virtual void ConfigureStateMachine(EmberStateMachine fsm)
@@ -416,6 +527,12 @@ namespace Ember.Core
             // 框架核心三状态（始终注册，不可删除）
             // Init → Main → Gameplay，单机/网游通用
             // ============================================================
+            if (_session != null)
+            {
+                var states = new EmberGameState[] { CreateInitState(), CreateMainState(), CreateGameplayState(), CreateSettingsState() };
+                foreach (var state in states) fsm.Register(state);
+                return;
+            }
             fsm.Register(CreateInitState());
             fsm.Register(CreateMainState());
             fsm.Register(CreateGameplayState());

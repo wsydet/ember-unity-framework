@@ -96,6 +96,10 @@ namespace Game.HiddenObject.Editor
         public static void ConfigureGameplayScene()
         {
             if (!HiddenObjectAuthoringWindow.Allowed) throw new InvalidOperationException("制作门禁未满足");
+            const string scenePath = "Assets/Game/Scenes/ExampleGameplayScene.unity";
+            if (!File.Exists(scenePath) || SceneManager.GetSceneByPath(scenePath).isLoaded ||
+                File.ReadAllText(scenePath).Contains("m_Name: HiddenObject"))
+                throw new InvalidOperationException("示例玩法场缺失、已打开或已有寻物对象");
             const string prefabPath = ART + "Prefabs/HiddenObjectWorldItem.prefab";
             if (File.Exists(prefabPath)) throw new InvalidOperationException("物品Prefab已存在，拒绝重建");
             Directory.CreateDirectory(Path.GetDirectoryName(prefabPath));
@@ -108,7 +112,7 @@ namespace Game.HiddenObject.Editor
             }
             finally { UnityEngine.Object.DestroyImmediate(item); }
             var current=EditorSceneManager.GetSceneManagerSetup();
-            var scene=EditorSceneManager.OpenScene("Assets/Game/Scenes/GameplayScene.unity",OpenSceneMode.Additive);
+            var scene=EditorSceneManager.OpenScene(scenePath,OpenSceneMode.Additive);
             try
             {
                 var scope=GameSceneScope.Require(scene);

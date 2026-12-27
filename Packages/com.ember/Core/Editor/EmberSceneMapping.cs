@@ -57,16 +57,26 @@ namespace Ember.Core.Editor
         [GUIColor(0.4f, 0.8f, 1f)]
         private void Rescan()
         {
+            if (EmberSceneModeControls.Busy) return;
             PopulateFromStates();
             EditorUtility.SetDirty(this);
-            AssetDatabase.SaveAssets();
+            AssetDatabase.SaveAssetIfDirty(this);
+            NotifyScan();
         }
+
+        public static event Action Rescanned;
+        internal static void NotifyScan() => Rescanned?.Invoke();
 
         // ============================================================
 
         /// <summary>扫描所有 EmberGameState 子类，创建条目并自动匹配同名场景。</summary>
         public void PopulateFromStates()
         {
+            if (EmberSceneModeService.Declared)
+            {
+                SyncNewStates();
+                return;
+            }
             // 自动查找 FrameworkScene
             if (frameworkScene == null)
                 frameworkScene = TryFindSceneAsset("FrameworkScene");
@@ -94,7 +104,10 @@ namespace Ember.Core.Editor
         }
 
         /// <summary>同步新增的状态（保留已有的手动赋值）。</summary>
-        public void SyncNewStates()
+        public void SyncNewStates() => MergeNewStates(true);
+
+        // 自动补齐或映射已移动时只追加，保留自定义快捷项。
+        internal void MergeNewStates(bool removeUnknown = false)
         {
             var stateTypes = AppDomain.CurrentDomain.GetAssemblies()
                 .Where(a => !IsSystemAssembly(a))
@@ -108,16 +121,33 @@ namespace Ember.Core.Editor
                 .Select(t => t.Name)
                 .ToHashSet();
 
-            entries.RemoveAll(e => !stateTypes.Contains(e.stateName));
+            var result = EmberSceneModeService.Declared ? EmberSceneModeService.Resolve() : null;
+            if (result != null && result.State != SceneModeState.Ready) return;
+            if (result == null && removeUnknown) entries.RemoveAll(e => e == null || !stateTypes.Contains(e.stateName));
 
             foreach (var name in stateTypes)
             {
-                if (!entries.Any(e => e.stateName == name))
+                if (!entries.Any(e => e?.stateName == name))
                 {
                     var sceneName = DeriveSceneName(name);
-                    entries.Add(new StateSceneEntry(name, TryFindScene(sceneName)));
+                    var field = TryFindScene(sceneName, result != null);
+                    if (result == null || IsShortcut(result.Proof, name, field.EditorScenePath))
+                        entries.Add(new StateSceneEntry(name, field));
                 }
             }
+        }
+
+        public static bool IsShortcut(EmberSceneProof proof, string state, string path)
+        {
+            var id = state.EndsWith("State") ? state[..^5] : state;
+            if (string.IsNullOrEmpty(path) || new[] { "Main", "Gameplay", "Settings", "Init" }
+                .Contains(id, StringComparer.OrdinalIgnoreCase)) return false;
+            string guid = AssetDatabase.AssetPathToGUID(path);
+            string name = Path.GetFileNameWithoutExtension(path);
+            return !proof.Entries.Any(e => e.Guid == guid || e.Path == path ||
+                string.Equals(Path.GetFileNameWithoutExtension(e.Path), name, StringComparison.OrdinalIgnoreCase) ||
+                e.Key.Split(new[] { '.' }, 3) is { Length: 3 } parts && (string.Equals(parts[2], id, StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(parts[2], state, StringComparison.OrdinalIgnoreCase)));
         }
 
         private static string DeriveSceneName(string stateName)
@@ -140,7 +170,7 @@ namespace Ember.Core.Editor
             return null;
         }
 
-        private static EmberSceneField TryFindScene(string sceneName)
+        private static EmberSceneField TryFindScene(string sceneName, bool unique = false)
         {
             if (string.IsNullOrEmpty(sceneName)) return EmberSceneField.None;
 
@@ -148,8 +178,10 @@ namespace Ember.Core.Editor
             foreach (var guid in guids)
             {
                 var path = AssetDatabase.GUIDToAssetPath(guid);
-                if (Path.GetFileNameWithoutExtension(path) == sceneName)
-                    return EmberSceneField.FromAssetPath(path);
+                if (Path.GetFileNameWithoutExtension(path) != sceneName) continue;
+                if (unique && guids.Count(g => Path.GetFileNameWithoutExtension(AssetDatabase.GUIDToAssetPath(g)) == sceneName) != 1)
+                    return EmberSceneField.None;
+                return EmberSceneField.FromAssetPath(path);
             }
             return EmberSceneField.None;
         }

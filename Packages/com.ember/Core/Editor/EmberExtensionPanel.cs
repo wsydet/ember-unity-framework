@@ -37,6 +37,17 @@ namespace Ember.Core.Editor
             using (new EditorGUI.DisabledScope(_draft == null || _scope != context.Scope || context.OperationsBlocked ||
                 !string.IsNullOrEmpty(EmberExtensionDiscovery.Error)))
             {
+                if (model.Embedded && model.Source && GUILayout.Button("核对作者默认组合", GUILayout.Height(27)))
+                    Attempt(() =>
+                    {
+                        if (_input != Input()) throw new IOException("项目输入已变化，请先核对草稿并重新读取。");
+                        RequireCleanDraft(_input);
+                        var review = EmberProjectSetup.PreviewAuthorDefaults();
+                        if (!EditorUtility.DisplayDialog("仅更新作者默认组合", review, "签收作者默认组合", "取消")) return;
+                        EmberProjectSetup.ApplyAuthorDefaults(review);
+                        _draft = null;
+                        _stamp = _preview = _impact = _error = null;
+                    });
                 if (GUILayout.Button("预览绑定与 Skill", GUILayout.Height(27))) Attempt(() => Preview(context));
                 using (new EditorGUI.DisabledScope(_stamp == null))
                     if (GUILayout.Button("确认保存项目组合", GUILayout.Height(27)) &&
@@ -55,6 +66,14 @@ namespace Ember.Core.Editor
         private static string Raw(string path) => File.Exists(path) ? ModuleDeclarationReader.Hash(File.ReadAllBytes(path)) : "missing";
         private static string Input() => Project.ConfigurationPath + "|" + Raw(Project.ConfigurationPath) + "|" + Raw(Project.DefaultsPath)
             + "|" + Raw("Assets/Editor/EmberEditingTemplate.json") + "|" + Raw("Assets/Editor/EmberDeployedTemplates.json");
+        private static string DraftKey(string input) => "Ember.Extensions.Draft." +
+            ModuleDeclarationReader.Hash(Encoding.UTF8.GetBytes(Application.dataPath + input));
+
+        internal static void RequireCleanDraft(string input = null)
+        {
+            if (SessionState.GetString(DraftKey(input ?? Input()), "") != "")
+                throw new IOException("项目组合尚有未保存草稿。请先签收项目组合或明确放弃草稿，再更新作者默认组合。");
+        }
         private static string List(System.Collections.Generic.IEnumerable<string> items) => items != null && items.Any() ? string.Join(", ", items) : "无";
         private static string Source(Project.Configuration c) => c == null ? "无文件" :
             $"{c.ownerTemplateId}  v{c.ownerTemplateVersion}    schema {c.schemaVersion}    显式项  {List(c.enabled)}";
@@ -70,7 +89,7 @@ namespace Ember.Core.Editor
             var current = Project.Load();
             if (JsonUtility.ToJson(current) != JsonUtility.ToJson(_project ?? _defaults ?? current))
                 throw new IOException("磁盘配置与正式读取结果不一致，请刷新后重读。");
-            _session = "Ember.Extensions.Draft." + ModuleDeclarationReader.Hash(Encoding.UTF8.GetBytes(Application.dataPath + _input));
+            _session = DraftKey(_input);
             string saved = SessionState.GetString(_session, "");
             _draft = saved == "" ? current : JsonUtility.FromJson<Project.Configuration>(saved);
             if (saved != "") _impact = "已恢复同一身份的未保存草稿，请重新预览。";

@@ -78,8 +78,8 @@ namespace Game.UI
         /// <summary>用户打开钩子：框架 OnOpen 结束时调用。</summary>
         private void OnOpenUser(object param)
         {
-            Music.SetValueWithoutNotify(UnityEngine.PlayerPrefs.GetFloat("HiddenObject.Settings.Music", .8f));
-            Sound.SetValueWithoutNotify(UnityEngine.PlayerPrefs.GetFloat("HiddenObject.Settings.Sound", 1f));
+            Music.SetValueWithoutNotify(UnityEngine.PlayerPrefs.GetFloat(Game.HiddenObject.HiddenObjectProfile.SettingsKey("Music"), .8f));
+            Sound.SetValueWithoutNotify(UnityEngine.PlayerPrefs.GetFloat(Game.HiddenObject.HiddenObjectProfile.SettingsKey("Sound"), 1f));
         }
 
         /// <summary>用户显示钩子：框架 OnShow 结束时调用。</summary>
@@ -110,14 +110,14 @@ namespace Game.UI
         private void SetMusic(float value)
         {
             Ember.Audio.EmberAudioManager.Instance.SetBGMVolume(value);
-            UnityEngine.PlayerPrefs.SetFloat("HiddenObject.Settings.Music", value);
+            UnityEngine.PlayerPrefs.SetFloat(Game.HiddenObject.HiddenObjectProfile.SettingsKey("Music"), value);
             UnityEngine.PlayerPrefs.Save();
         }
 
         private void SetSound(float value)
         {
             Ember.Audio.EmberAudioManager.Instance.SetSFXVolume(value);
-            UnityEngine.PlayerPrefs.SetFloat("HiddenObject.Settings.Sound", value);
+            UnityEngine.PlayerPrefs.SetFloat(Game.HiddenObject.HiddenObjectProfile.SettingsKey("Sound"), value);
             UnityEngine.PlayerPrefs.Save();
         }
     }

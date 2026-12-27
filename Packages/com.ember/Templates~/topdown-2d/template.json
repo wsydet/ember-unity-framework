@@ -3,16 +3,29 @@
     "id": "topdown-2d",
     "displayName": "2D 俯视",
     "description": "直接继承 base 的二维俯视模板：平面移动与瞄准、可选近战与冲刺、生命与世界进度、正式场景准备及制作工具。实施中的 preview，验收范围见阶段记录。",
-    "version": "0.2.10",
-    "frameworkVersion": "0.35.0",
+    "version": "0.2.12",
+    "frameworkVersion": "0.36.0",
     "channel": "preview",
     "order": 99,
     "parentId": "base",
-    "parentVersion": "0.13.10",
-    "parentContentHash": "aa8041fd4f3e2b6cb9822a1f8fe38571",
-    "contentHash": "3079b1d16704416dbca7aaeef6d616cc",
-    "versionedContentHash": "3079b1d16704416dbca7aaeef6d616cc",
-    "migrations": [],
+    "parentVersion": "0.13.11",
+    "parentContentHash": "4ec62c2839be2bca4933ed0ba19bfb57",
+    "contentHash": "549ea428721f02a75ec74eea3297ef1f",
+    "versionedContentHash": "549ea428721f02a75ec74eea3297ef1f",
+    "migrations": [
+        {
+            "id": "Ember.Core.Editor.EmberSceneMigration",
+            "version": 1,
+            "introducedIn": "0.2.11",
+            "templateId": "topdown-2d",
+            "fromVersion": "0.2.10",
+            "fromSealHash": "3079b1d16704416dbca7aaeef6d616cc",
+            "targetContentHash": "4ed39781ffc60813871f8b43bff91393",
+            "structureSha256": "28A5FBD385B125CD42B9CEAE7184E2BCCCFCA0593EC8704B1A7969BBE2954EC7",
+            "manifestSha256": "8A6BF61A7FCC09E1FFA6BB6D03F6D76D51C166FD190D0AC577F564504C0208D8",
+            "factorySha256": "28A163273A8BE07E22A7041C4164C6E7EE34208399CD751665E83DAB40451729"
+        }
+    ],
     "generatedFiles": [],
     "seededFiles": []
 }

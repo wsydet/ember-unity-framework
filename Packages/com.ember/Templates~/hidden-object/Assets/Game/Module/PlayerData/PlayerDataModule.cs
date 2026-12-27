@@ -22,6 +22,7 @@ namespace Game.Module
         private PlayerDataConfig _override;
         private string _persistentRootOverride;
         private bool _hasOverride;
+        private string _scopedDefaultRoot;
         private SaveServiceState _state;
         private TaskCompletionSource<PrepareResult> _preparing;
         private Task _stopped = Task.CompletedTask;
@@ -86,6 +87,25 @@ namespace Game.Module
             _override = null; _persistentRootOverride = persistentRoot; _hasOverride = false;
         }
 
+        /// <summary>仅在同步初始化期间使用独立默认配置，保留调用方跨 Reset 的注入。</summary>
+        public void WithDefaultConfiguration(string root, Action initialize)
+        {
+            CheckConfigurationChange();
+            if (string.IsNullOrEmpty(root)) throw new ArgumentException(nameof(root));
+            if (initialize == null) throw new ArgumentNullException(nameof(initialize));
+            var previous = _scopedDefaultRoot;
+            _scopedDefaultRoot = root;
+            try { initialize(); }
+            finally { _scopedDefaultRoot = previous; }
+        }
+
+        private (PlayerDataConfig config, string root) ResolveConfiguration()
+        {
+            var config = _scopedDefaultRoot == null && _hasOverride
+                ? _override : Resources.Load<PlayerDataConfig>(CONFIG_PATH);
+            return (config, _scopedDefaultRoot ?? _persistentRootOverride ?? Application.persistentDataPath);
+        }
+
         void IEmberModule.OnInit()
         {
             if (_state != SaveServiceState.Uninitialized && _state != SaveServiceState.Stopped) return;
@@ -97,10 +117,10 @@ namespace Game.Module
             WhenReady = _preparing.Task;
             try
             {
-                var config = _hasOverride ? _override : Resources.Load<PlayerDataConfig>(CONFIG_PATH);
+                var (config, root) = ResolveConfiguration();
                 if (config == null) throw new ArgumentException("缺少 PlayerDataConfig：" + CONFIG_PATH);
                 // 在等待旧 I/O 前冻结 SO 设置，Inspector 后续修改不影响本世代。
-                var options = config.CreateOptions(_persistentRootOverride ?? Application.persistentDataPath);
+                var options = config.CreateOptions(root);
                 _ = PrepareGenerationAsync(ServiceEpoch, options, config.QueueCapacity, FilesForNextInit, _stopped, _preparing);
             }
             catch (Exception exception)

@@ -222,6 +222,13 @@ namespace Game.Player
             {
                 candidate.SchemeCapture = entry.LevelCapture?.Retain() ?? new PlayerSchemeCapture(candidate.Config);
                 candidate.Config = candidate.SchemeCapture.Config;
+                // 仅投影本次主玩法的私有配置；独立关卡与白盒各自带有场景身份。
+                var mode = GameLauncher.CurrentLifetime == null ? null : GameLauncher.Instance.Fsm?.ModeSession?.Snapshot;
+                if (mode?.UsesLegacyBusiness == true && entry.Trial != null)
+                    throw new InvalidOperationException("正式关卡不接受试玩参数。");
+                if (entry.LevelCapture == null && mode?.Mode == EmberSceneMode.Example &&
+                    controller.gameObject.scene.name == mode.Gameplay)
+                    candidate.Config.BindCapturedScene(mode.Gameplay);
                 candidate.InputChannel = candidate.Config.Channel;
                 var inputReady = await input.WhenReady.AsUniTask().AttachExternalCancellation(candidate.Cancellation);
                 var dataReady = await data.WhenReady.AsUniTask().AttachExternalCancellation(candidate.Cancellation);

@@ -1,5 +1,7 @@
 ﻿using System;
 using System.IO;
+using System.Linq;
+using Ember.Core.Editor;
 using NUnit.Framework;
 using UnityEditor;
 
@@ -7,6 +9,57 @@ namespace Ember.BuildPipeline.Editor.Tests
 {
     public sealed class EmberBuildPreflightTests
     {
+        [Test]
+        public void FrozenProfileAndSceneListRejectDrift()
+        {
+            var profile = UnityEditor.Build.Profile.BuildProfile.GetActiveBuildProfile();
+            var path = profile ? AssetDatabase.GetAssetPath(profile) : "";
+            var scenes = EmberBuildSceneRegistry.GetEffectiveScenes();
+            var request = new EmberBuildRequest
+            {
+                target = EditorUserBuildSettings.activeBuildTarget, profilePath = path,
+                profileFingerprint = profile ? EmberBuildStateStore.Fingerprint(path) : "",
+                settingsFingerprint = EmberBuildStateStore.Fingerprint(EmberBuildStateStore.SettingsPath),
+                bootstrap = EmberBuildRequest.Snapshot(),
+                scenes = scenes.Where(s => s.enabled).Select(s => s.path).ToArray()
+            };
+            string Key(EditorBuildSettingsScene[] list) => string.Join("\n", list.Select(s => s.path + "|" + s.enabled));
+            request.scenesFingerprint = Key(scenes);
+            EmberBuildPreflight.Recheck(request, true);
+            request.profilePath += ".changed";
+            Assert.Throws<InvalidOperationException>(() => EmberBuildPreflight.Recheck(request, false));
+            request.profilePath = path;
+            request.scenesFingerprint = Key(scenes.Reverse().ToArray()) + "|changed";
+            Assert.Throws<InvalidOperationException>(() => EmberBuildPreflight.Recheck(request, true));
+            request.scenesFingerprint = Key(scenes);
+            request.bootstrap += "|changed";
+            Assert.Throws<UnityEditor.Build.BuildFailedException>(() => EmberBuildPreflight.Recheck(request, false));
+            Assert.AreEqual(Key(scenes), Key(EmberBuildSceneRegistry.GetEffectiveScenes()));
+        }
+
+        [Test]
+        public void ActualOptionsRequireExactFrozenOrderAndMembership()
+        {
+            var request = new EmberBuildRequest { target = BuildTarget.StandaloneWindows64, playerPath = "player",
+                scenes = new[] { "root", "a", "b" }, options = BuildOptions.CompressWithLz4HC };
+            var actual = new BuildPlayerOptions { target = request.target, locationPathName = request.playerPath, options = request.options };
+            foreach (var paths in new[] { Array.Empty<string>(), new[] { "a", "root", "b" }, new[] { "root", "a" },
+                new[] { "root", "b", "a" }, new[] { "root", "a", "b", "c" } })
+            {
+                actual.scenes = paths;
+                Assert.Throws<UnityEditor.Build.BuildFailedException>(() => EmberBuildPlatform.ValidateActual(request, actual));
+            }
+        }
+
+        [Test]
+        public void RejectChangedBootstrapAfterFreeze()
+        {
+            var request = new EmberBuildRequest { bootstrap = EmberBuildRequest.Snapshot(), scenes = new[] { "Assets/Wrong.unity" } };
+            Assert.Throws<InvalidOperationException>(() => request.CheckBootstrap());
+            request.bootstrap += "changed";
+            Assert.Throws<UnityEditor.Build.BuildFailedException>(() => request.CheckBootstrap());
+        }
+
         [Test]
         public void ReleaseRejectsContradictoryAndActualDevelopmentOptions()
         {

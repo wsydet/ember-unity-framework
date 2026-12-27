@@ -2,6 +2,8 @@
 
 ## 必读规则
 
+未经用户明确授权，AI 禁止自行创建隔离工程，包括为开发、测试或验收而新建或复制的临时工程。
+
 调用 `ember-dev-workflow` 时遵循[公共工作流规范](Packages/com.ember/Documentation~/maintenance/ai-workflow.md)。新任务仅自动分级，禁止提供执行模式或 A/B 选项。小型由当前对话直接完成，中型由一个主对话经授权调度子智能体，大型由总对话确认需求并拆给多个中小任务对话。跨项目沿用任务主责工程的同一份工作流。验收地点独立安排，待消费端验收时保留任务及证据。普通小修复可直接处理。
 
 对话简化用语先按 [通用术语字典](Packages/com.ember/Documentation~/maintenance/glossary.md) 理解，再按正式活动模板读取其专属字典。

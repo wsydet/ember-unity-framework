@@ -95,6 +95,7 @@ namespace Game.Player.Editor
         #region 外部方法
         public static void Create()
         {
+            Game.Player.Editor.TopdownExampleAccess.Require();
             PlayerEditorAccess.RequireWrite();
             if (!EmberProjectSetup.IsTemplateActive("topdown-2d") || EditorApplication.isPlayingOrWillChangePlaymode ||
                 EditorApplication.isCompiling || EditorApplication.isUpdating)
@@ -124,7 +125,7 @@ namespace Game.Player.Editor
                     }
                 }
                 EditorSceneManager.SaveScene(framework);
-                var scene = EditorSceneManager.OpenScene("Assets/Game/Scenes/GameplayScene.unity");
+                var scene = EditorSceneManager.OpenScene(Game.Player.TopdownLevelIdentity.ExamplePath);
                 var scope = scene.GetRootGameObjects().SelectMany(x => x.GetComponentsInChildren<GameSceneScope>(true)).Single();
                 var player = new GameObject("Topdown Player") { layer = 2 };
                 var body = player.AddComponent<Rigidbody2D>(); body.bodyType = RigidbodyType2D.Kinematic; body.gravityScale = 0;

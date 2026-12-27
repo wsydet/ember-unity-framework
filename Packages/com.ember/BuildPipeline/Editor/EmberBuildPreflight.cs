@@ -30,7 +30,7 @@ namespace Ember.BuildPipeline.Editor
             if (profile && (string.IsNullOrEmpty(AssetDatabase.GetAssetPath(profile)) || EditorUtility.IsDirty(profile))) throw new InvalidOperationException("活动 Profile 未保存；请先显式保存。");
             for (int i = 0; i < SceneManager.sceneCount; i++)
                 if (SceneManager.GetSceneAt(i).isDirty) throw new InvalidOperationException("存在未保存场景；本工具不会自动保存。");
-            string[] errors = EmberBuildSceneRegistry.ValidateEffectiveScenes("Assets/Game/Scenes/FrameworkScene.unity");
+            string[] errors = EmberBuildSceneRegistry.ValidateEffectiveScenes(null);
             if (errors.Length != 0) throw new InvalidOperationException(string.Join("\n", errors));
             if (request.scenes.Length == 0) throw new InvalidOperationException("有效场景为空。");
             string defines = PlayerSettings.GetScriptingDefineSymbols(NamedBuildTarget.FromBuildTargetGroup(UnityEditor.BuildPipeline.GetBuildTargetGroup(request.target)));
@@ -52,6 +52,7 @@ namespace Ember.BuildPipeline.Editor
         {
             var profile = BuildProfile.GetActiveBuildProfile();
             string path = profile ? AssetDatabase.GetAssetPath(profile) : "";
+            request.CheckBootstrap();
             if (path != request.profilePath || EditorUserBuildSettings.activeBuildTarget != request.target ||
                 EmberBuildStateStore.Fingerprint(EmberBuildStateStore.SettingsPath) != request.settingsFingerprint ||
                 string.Join("\n", EmberBuildSceneRegistry.GetEffectiveScenes().Select(s => s.path + "|" + s.enabled)) != request.scenesFingerprint ||

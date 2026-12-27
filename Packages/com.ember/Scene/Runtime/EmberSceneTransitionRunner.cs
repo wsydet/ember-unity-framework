@@ -39,34 +39,40 @@ namespace Ember.Scene
         {
             if (_running) throw new InvalidOperationException("已有场景转场仍在执行或清理。");
             _running = true;
+            // 业务准备及回退钩子持有可写上下文，资源所有权始终绑定本次取得的对象。
+            var target = request.ToScene;
+            var type = request.Type;
+            var previous = request.ScenesToRelease;
             bool acquired = false;
             try
             {
                 request.ThrowIfObsolete();
-                if (!string.IsNullOrEmpty(request.ToScene))
+                if (!string.IsNullOrEmpty(target))
                 {
-                    if (request.SkipSceneLoad || request.Type == TransitionType.Pop)
+                    if (request.SkipSceneLoad || type == TransitionType.Pop)
                     {
-                        if (!_scenes.IsSceneLoaded(request.ToScene))
-                            throw new InvalidOperationException("目标场景尚未就绪：" + request.ToScene);
+                        if (!_scenes.IsSceneLoaded(target))
+                            throw new InvalidOperationException("目标场景尚未就绪：" + target);
                     }
                     else
                     {
-                        var loaded = await _scenes.LoadForTransitionAsync(request.ToScene, request.Cancellation);
+                        var loaded = await _scenes.LoadForTransitionAsync(target, request.Cancellation);
                         acquired = loaded.Acquired;
+                        if (request.RequiresAcquisition && !acquired)
+                            throw new InvalidOperationException("不能接管已加载的设置场景：" + target);
                         if (loaded.Error != null) throw new InvalidOperationException(loaded.Error);
-                        if (!_scenes.IsSceneLoaded(request.ToScene))
-                            throw new InvalidOperationException("场景加载未成功：" + request.ToScene);
+                        if (!_scenes.IsSceneLoaded(target))
+                            throw new InvalidOperationException("场景加载未成功：" + target);
                     }
                 }
                 request.ThrowIfObsolete();
                 await request.PrepareAsync();
                 request.ThrowIfObsolete();
                 request.Proceed();
-                if (request.IsCommitted && request.Type != TransitionType.InPlace && !string.IsNullOrEmpty(request.ToScene))
-                    _scenes.SetCurrentScene(request.ToScene);
+                if (request.IsCommitted && type != TransitionType.InPlace && !string.IsNullOrEmpty(target))
+                    _scenes.SetCurrentScene(target);
                 if (request.IsCommitted)
-                    foreach (var scene in request.ScenesToRelease)
+                    foreach (var scene in previous)
                         await _scenes.UnloadForTransitionAsync(scene);
             }
             finally
@@ -81,7 +87,7 @@ namespace Ember.Scene
                         {
                             if (acquired)
                             {
-                                try { await _scenes.UnloadForTransitionAsync(request.ToScene); }
+                                try { await _scenes.UnloadForTransitionAsync(target); }
                                 catch (Exception failure) { request.ReportCleanupFailure(failure); throw; }
                             }
                         }

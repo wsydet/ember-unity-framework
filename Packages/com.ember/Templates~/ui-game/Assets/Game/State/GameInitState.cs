@@ -14,12 +14,15 @@ namespace Game.State
     /// GMPage 是 FreePage 常驻调试页，整个运行期只需创建一次，
     /// 放在 Init 阶段（只执行一次）比放在 Main 阶段（每次进入 Main 都触发）更合理。
     /// </summary>
+    [ExplicitBootstrap]
     public class GameInitState : InitState
     {
         // [EmberManaged:begin OnEnter]
         public override void OnEnter(object args)
         // [EmberManaged:end]
         {
+            bool example = (args as EmberStateMachine)?.ModeSession?.Snapshot.Mode == EmberSceneMode.Example;
+            UIFrameRatePolicy.SelectStorage(example);
             base.OnEnter(args);
 
             // base 已完成 Global 激活；登记不代表 Ready。未选装 GameInput 时无需输入接线。
@@ -30,7 +33,11 @@ namespace Game.State
             // 框架就绪后立即创建 GM 调试页（FreePage 常驻，不随 MainPage 切换关闭）
             EUIAppearanceBootstrap.InitializeUI();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            if (Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled) EUIAppearanceBootstrap.ShowGM();
+            if (Ember.BuildPipeline.EmberDevelopmentPolicy.IsEnabled)
+            {
+                GMFavorites.SetUserNamespace(example ? "ui-game.Example" : "local");
+                EUIAppearanceBootstrap.ShowGM();
+            }
 #endif
         }
     }

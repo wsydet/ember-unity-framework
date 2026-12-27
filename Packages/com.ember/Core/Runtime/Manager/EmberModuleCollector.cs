@@ -46,6 +46,27 @@ namespace Ember.Core
         private readonly List<ModuleEntry> _all = new();
 
         private bool _scanned;
+        private HashSet<Type> _allowed;
+        private Type[] _ordered;
+
+        internal void BindModules(Type[] modules)
+        {
+            if (_scanned || _allowed != null) throw new InvalidOperationException("模块已发现，无法绑定许可");
+            var allowed = new HashSet<Type>(modules);
+            if (allowed.Contains(null) || allowed.Count != modules.Length)
+                throw new InvalidOperationException("模块许可重复或为空");
+            _allowed = allowed;
+            _ordered = (Type[])modules.Clone();
+        }
+
+        internal void VerifyModules()
+        {
+            if (_allowed == null) return;
+            foreach (var type in _allowed)
+                if (!_all.Exists(entry => entry.Module.GetType() == type &&
+                    (entry.Phase != ModulePhase.Global || entry.IsActive)))
+                    throw new InvalidOperationException("必要模块未就绪：" + type);
+        }
 
         /// <summary>已发现的模块总数</summary>
         public int ModuleCount => _all.Count;
@@ -80,7 +101,7 @@ namespace Ember.Core
             where TModule : class, IEmberModule
         {
             var metadata = typeof(TModule).GetCustomAttribute<EmberModuleAttribute>(false);
-            return metadata != null && metadata.Enabled;
+            return metadata != null && metadata.Enabled && (_allowed == null || _allowed.Contains(typeof(TModule)));
         }
 
         /// <summary>从已发现模块中取实例；不会扫描，也不会创建任何单例。</summary>
@@ -242,6 +263,8 @@ namespace Ember.Core
             Declarations.Clear();
 #endif
             _scanned = false;
+            _allowed = null;
+            _ordered = null;
             if (failures.Count != 0) throw new AggregateException(failures);
         }
 
@@ -257,6 +280,19 @@ namespace Ember.Core
             if (_scanned) return;
             _scanned = true;
 
+            foreach (var types in Candidates())
+                foreach (var type in types)
+                    Discover(type);
+            EmberDebug.LogInit(TAG, $"Scanned {_all.Count} business module(s) across {_phaseMap.Count} phase(s).");
+        }
+
+        private IEnumerable<Type[]> Candidates()
+        {
+            if (_ordered != null)
+            {
+                yield return _ordered;
+                yield break;
+            }
             foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
             {
                 if (IsSystemAssembly(assembly)) continue;
@@ -265,42 +301,42 @@ namespace Ember.Core
                 try { types = assembly.GetTypes(); }
                 catch (ReflectionTypeLoadException) { continue; }
 
-                foreach (var type in types)
-                {
-                    if (!typeof(IEmberModule).IsAssignableFrom(type)) continue;
-                    if (type.IsAbstract || type.IsInterface) continue;
+                yield return types;
+            }
+        }
 
-                    var metadata = type.GetCustomAttribute<EmberModuleAttribute>(false);
-                    if (metadata == null)
-                    {
-                        EmberDebug.LogWarning(
-                            TAG,
-                            $"IEmberModule type '{type.Name}' has no EmberModuleAttribute. Skipping without creating Instance.");
-                        continue;
-                    }
+        private void Discover(Type type)
+        {
+            if (!typeof(IEmberModule).IsAssignableFrom(type)) return;
+            if (type.IsAbstract || type.ContainsGenericParameters) return;
 
-#if UNITY_EDITOR
-                    Declarations.Add((type, metadata.Phase, metadata.Enabled));
-#endif
-                    if (!metadata.Enabled)
-                        continue;
-
-                    var module = GetSingletonInstance(type);
-                    if (module == null) continue;
-
-                    var entry = new ModuleEntry(module, metadata.Phase);
-                    _all.Add(entry);
-
-                    if (!_phaseMap.TryGetValue(metadata.Phase, out var list))
-                    {
-                        list = new List<ModuleEntry>();
-                        _phaseMap[metadata.Phase] = list;
-                    }
-                    list.Add(entry);
-                }
+            var metadata = type.GetCustomAttribute<EmberModuleAttribute>(false);
+            if (metadata == null)
+            {
+                EmberDebug.LogWarning(
+                    TAG,
+                    $"IEmberModule type '{type.Name}' has no EmberModuleAttribute. Skipping without creating Instance.");
+                return;
             }
 
-            EmberDebug.LogInit(TAG, $"Scanned {_all.Count} business module(s) across {_phaseMap.Count} phase(s).");
+#if UNITY_EDITOR
+            Declarations.Add((type, metadata.Phase, metadata.Enabled));
+#endif
+            if (!metadata.Enabled || (_allowed != null && !_allowed.Contains(type)))
+                return;
+
+            var module = GetSingletonInstance(type);
+            if (module == null) return;
+
+            var entry = new ModuleEntry(module, metadata.Phase);
+            _all.Add(entry);
+
+            if (!_phaseMap.TryGetValue(metadata.Phase, out var list))
+            {
+                list = new List<ModuleEntry>();
+                _phaseMap[metadata.Phase] = list;
+            }
+            list.Add(entry);
         }
 
         /// <summary>通过反射获取模块单例 Instance（支持 EmberSingleton）。</summary>

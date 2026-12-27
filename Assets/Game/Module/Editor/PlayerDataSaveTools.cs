@@ -29,7 +29,7 @@ namespace Game.Module.Editor
                 if (Directory.Exists(root)) EditorUtility.RevealInFinder(root);
                 else EmberDebug.LogData(LogTags.Game, "存储目录尚未创建：" + root);
             }
-            catch (Exception exception) { EmberDebug.LogError(LogTags.Game, exception.Message); }
+            catch (Exception exception) { EmberDebug.LogError(LogTags.Game, $"打开玩家存档目录失败 | 原因={exception.Message}"); }
         }
 
         [MenuItem("Ember/存档/选择存储配置", true)]

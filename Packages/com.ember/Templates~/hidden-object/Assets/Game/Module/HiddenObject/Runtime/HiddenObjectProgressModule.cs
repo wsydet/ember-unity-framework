@@ -225,24 +225,51 @@ namespace Game.HiddenObject
         #endregion
     }
 
-    internal static class HiddenObjectProfile
+    public static class HiddenObjectProfile
     {
         #region 内部方法
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-        private static void Configure()
+        public static bool Example { get; private set; }
+        public static string SettingsKey(string key) => (Example ? "Example." : "") + "HiddenObject.Settings." + key;
+
+        public static void Initialize(bool example, Action initialize)
         {
-            if (!UnityEngine.Debug.isDebugBuild && !Application.isEditor) return;
-            string[] args = Environment.GetCommandLineArgs();
+            var args = UnityEngine.Debug.isDebugBuild || Application.isEditor
+                ? Environment.GetCommandLineArgs() : Array.Empty<string>();
+            InitializeStorage(PlayerDataModule.Instance, example, Application.persistentDataPath, args, initialize);
+        }
+
+        private static void InitializeStorage(PlayerDataModule storage, bool example, string persistentRoot,
+            string[] args, Action initialize)
+        {
+            var root = ResolveRoot(example, persistentRoot, args);
+            bool previous = Example;
+            Example = example;
+            try
+            {
+                if (root == null) initialize();
+                else storage.WithDefaultConfiguration(root, initialize);
+            }
+            catch
+            {
+                Example = previous;
+                throw;
+            }
+        }
+
+        private static string ResolveRoot(bool example, string persistentRoot, string[] args)
+        {
+            string dataRoot = example ? Path.Combine(persistentRoot, "HiddenObjectExample") : persistentRoot;
             for (int i = 0; i + 1 < args.Length; i++)
             {
                 if (args[i] != "-hiddenObjectProfile") continue;
                 string profile = args[i + 1];
                 if (profile.Length is < 1 or > 48 || profile.Any(c => !((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-')))
                     throw new ArgumentException("hiddenObjectProfile只接受1~48个小写字母/数字/横线");
-                string root = Path.Combine(Application.persistentDataPath, "Profiles", profile);
-                PlayerDataModule.Instance.UseDefaultConfigurationForNextInit(root);
-                EmberDebug.LogInit("Game.HiddenObject", "profile=" + profile + " persistentRoot=" + root); return;
+                string root = Path.Combine(dataRoot, "Profiles", profile);
+                EmberDebug.LogInit("Game.HiddenObject", "profile=" + profile + " persistentRoot=" + root);
+                return root;
             }
+            return example ? dataRoot : null;
         }
         #endregion
     }

@@ -99,6 +99,8 @@ namespace Ember.LevelAuthoring.Editor
         public static void Start(EmberLevelDescriptor level, EmberLevelStartMode mode, Vector2 position, string checkpoint = "")
         {
             EmberExtensionProject.Require(EmberExtensionProject.LevelTrial, true);
+            if (Ember.Core.Editor.EmberBuildSceneRegistry.RequiresBootstrap)
+                throw new System.InvalidOperationException("独立启动项目尚未接入关卡试玩。");
             if (Active || !string.IsNullOrEmpty(SessionState.GetString(KEY + ".Retry", ""))
                 || EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorApplication.isUpdating || EditorUtility.scriptCompilationFailed)
                 throw new InvalidOperationException("请等待上一轮试玩、导入或编译结束，并修复编译错误。");
@@ -133,7 +135,7 @@ namespace Ember.LevelAuthoring.Editor
             SessionState.SetBool(RESTORE, true); Save(); LastError = null; SessionState.EraseString(KEY + ".Error");
             try
             {
-                EditorSceneManager.OpenScene("Assets/Game/Scenes/FrameworkScene.unity", OpenSceneMode.Single);
+                EditorSceneManager.OpenScene(Ember.Core.Editor.EmberBuildSceneRegistry.ResolveBootstrap(), OpenSceneMode.Single);
                 adapter.BeginTrial(JsonUtility.FromJson<EmberLevelTrialRequest>(JsonUtility.ToJson(request)));
             }
             catch (Exception error)

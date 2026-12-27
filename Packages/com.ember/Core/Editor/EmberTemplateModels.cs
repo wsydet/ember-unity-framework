@@ -52,6 +52,8 @@ namespace Ember.Core.Editor
 
         /// <summary>该迁移首次生效的模板版本（x.y.z），必须落在本次封存的版本区间内。</summary>
         public string introducedIn;
+        public string templateId, fromVersion, fromSealHash, targetContentHash;
+        public string structureSha256, manifestSha256, factorySha256;
 
         #endregion
     }
@@ -97,6 +99,12 @@ namespace Ember.Core.Editor
     [Serializable]
     public class DeployedTemplateRecord
     {
+        public int sceneSchema;
+        public string sceneProject;
+        public bool sceneUpgrade;
+        public string sceneLegacyId;
+        public EmberLegacyGameplay[] sceneLegacyGameplay;
+        public EmberSettingsPresentation sceneLegacySettings;
         #region 编辑器面板参数
 
         public string templateId;
@@ -184,7 +192,8 @@ namespace Ember.Core.Editor
         KeepChildGenerated,
 
         /// <summary>seededFiles 声明或内置约定范围：自动保留本地、不提示、不阻断。</summary>
-        KeepChildSeeded
+        KeepChildSeeded,
+        KeepLegacyScene
     }
 
     /// <summary>文件所有权三分类；None 表示普通模板文件。</summary>
@@ -511,6 +520,10 @@ namespace Ember.Core.Editor
 
         /// <summary>template.json 中存在覆盖本次版本的迁移声明。</summary>
         public bool MigrationDeclared { get; }
+        public TemplateMigrationDeclaration Candidate { get; internal set; }
+        // 只有普通结构变化的补丁限制可通过选择次版、主版解除。
+        internal bool OrdinaryPatchRestriction { get; set; }
+        internal string[] MigrationPaths { get; set; } = Array.Empty<string>();
 
         /// <summary>结构变化且无迁移声明时阻断封存（EMB-2113）。</summary>
         public bool Blocked { get; }
@@ -687,6 +700,7 @@ namespace Ember.Core.Editor
                 case TemplateChangeKind.IdentityDrift: return "IdentityDrift";
                 case TemplateChangeKind.KeepChildGenerated: return "GeneratedKept";
                 case TemplateChangeKind.KeepChildSeeded: return "SeededKept";
+                case TemplateChangeKind.KeepLegacyScene: return "LegacySceneLocked";
                 case TemplateChangeKind.KeepChildModification: return "LocalOnly";
                 case TemplateChangeKind.AdoptParentModification:
                 case TemplateChangeKind.AdoptParentAddition: return "TemplateOnly";
