@@ -7,11 +7,11 @@ Ember 是以单个 UPM 包交付的 Unity 游戏框架，包含事件、资源�
 
 ## 安装
 
-Ember **0.36.1** 为八套模板提供示例与正式模式。新部署默认启动示例，可在运行蓝图切换模式并同步全局清单，也可在项目中心调整绑定。已有项目先核对增量预览，全量部署前请自行备份受管内容。
+Ember **0.37.0** 新增通用 2D 关卡工作台，支持跨层编辑、草稿恢复、Game 制作试玩和片段复用。已有项目升级后先在项目中心核对模板兼容性和扩展绑定，再接入项目适配器。
 
 ```json
 {
-  "com.ember": "https://github.com/wsydet/ember-unity-framework.git?path=/Packages/com.ember#v0.36.1"
+  "com.ember": "https://github.com/wsydet/ember-unity-framework.git?path=/Packages/com.ember#v0.37.0"
 }
 ```
 
@@ -24,7 +24,7 @@ UniRx 从 OpenUPM 解析，消费项目需配置 `com.neuecc` scope。Unity Regi
 
 Rainbow 两包、Console Pro、InputDeviceDetector、Feel 也已确定纳入团队第三方交付，统一存放于私有 `ember-thirdparty-upm`，不内嵌到本包。可选包可通过 UPM Manager 按需安装；升级本包不会自动同步所有第三方依赖，详见开发仓库的包清单与交付维护文档。
 
-完整工程的依赖见随包 [消费端依赖声明](Dependencies~/README.md) 与 [0.36.1 manifest](Dependencies~/manifest-0.36.1.json)。本版第三方依赖保持不变；已有项目通过 UPM Manager 升级。
+完整工程的依赖见随包 [消费端依赖声明](Dependencies~/README.md) 与 [0.37.0 manifest](Dependencies~/manifest-0.37.0.json)。本版第三方依赖保持不变；已有项目通过 UPM Manager 升级。
 
 0.21.5 正式发布后，已有 platformer-2d 0.11.1 项目需先通过 UPM Manager 更新框架，再对0.11.2进行模板三方补丁预览，保护定制。包升级不会自动修复已部署的 Player/Entity 源码，详见[本版准备说明](../../docs/dev/release-0.21.5.md)。
 
