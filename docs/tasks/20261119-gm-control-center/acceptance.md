@@ -1,4 +1,4 @@
-> 当前验收索引（2026-11-19，V2）：四个V1问题已由I2修复并通过独立定向复验，AC06/08/19改为通过；当前本地范围AC01—AC24全部通过。见 [acceptance-v2.md](acceptance-v2.md) 与 [evidence/v2/](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/v2)。以下V1原始失败结论、问题及证据完整保留为历史，不回写成当时通过。
+> 当前验收索引（2026-11-19，V2）：四个V1问题已由I2修复并通过独立定向复验，AC06/08/19改为通过；当前本地范围AC01—AC24全部通过。见 [acceptance-v2.md](acceptance-v2.md) 与 evidence/v2/（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/v2`）。以下V1原始失败结论、问题及证据完整保留为历史，不回写成当时通过。
 
 # V1 独立验收：需返工（历史）
 

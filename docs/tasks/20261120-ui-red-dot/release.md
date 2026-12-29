@@ -28,7 +28,7 @@
 
 ## 精确拟提交及排除
 
-发布阶段原候选为142文件，未暂存、未提交；完整路径及当前原始SHA256见 [commit-candidates.json](../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/release/commit-candidates.json)，纯路径见 [commit-candidates.txt](../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/release/commit-candidates.txt)。主对话收取后明确：fixture应排除在正式模板保存范围之外，但属于本次已验收、需可复现的测试与示例，应纳入Git提交。因此本轮提交追加130个fixture文件及红点正式记录；最终准确清单见 `docs/tasks/20261120-ui-red-dot/commit-files.json`。不把6个原有草稿混入提交。
+发布阶段原候选为142文件，未暂存、未提交；完整路径及当前原始SHA256见 commit-candidates.json（原路径 `../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/release/commit-candidates.json`），纯路径见 commit-candidates.txt（原路径 `../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/release/commit-candidates.txt`）。主对话收取后明确：fixture应排除在正式模板保存范围之外，但属于本次已验收、需可复现的测试与示例，应纳入Git提交。因此本轮提交追加130个fixture文件及红点正式记录；最终准确清单见 `docs/tasks/20261120-ui-red-dot/commit-files.json`。不把6个原有草稿混入提交。
 
 | 分组 | 文件数 | 范围 |
 |---|---:|---|
@@ -41,18 +41,18 @@
 | 公共说明 | 7 | 两项手册、UI导航、两项技能维护说明、包README、API速查 |
 | 上两任务正式记录 | 19 | ui-feature-gate 10、skill-bundle-newlines 9 |
 
-排除 **136文件**，原字节保留，见 [commit-exclusions.json](../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/release/commit-exclusions.json)：
+排除 **136文件**，原字节保留，见 commit-exclusions.json（原路径 `../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/release/commit-exclusions.json`）：
 
 - 130个隔离验收 fixture 文件及meta：FeatureGateSkillFixture四套根（Module、UI、UI资源、TableSources），RedDotFixture三套根（Module、UI、UI资源）。这是发布阶段最初对“不夹带fixture”的提交范围理解；主对话已纠正为只排除模板保存，最终Git提交纳入这些已验收测试与示例，保持测试Phase/UNITY_INCLUDE_TESTS隔离。
 - 6个原有字体/自动日志配置/项目设置/解决方案草稿：DefaultLightSans.asset、钉钉SDF.asset、EmberDebugConfig.asset、QualitySettings.asset、EditorBuildSettings.asset、ember-unity-framework.slnx。
 
-全部受管Assets与已存base的原始比较为1049对915文件、139项差异；其中7项是上述兼容层白名单，130项fixture与2项字体/自动日志配置均应在未来正式模板保存窗口中保护排除。本轮没有执行该窗口。详见 [managed-assets-diff.json](../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/release/managed-assets-diff.json) 和 [save-plan.json](../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/release/save-plan.json)。未来其他任务可能改变此计划，不能未经重比直接执行旧清单。
+全部受管Assets与已存base的原始比较为1049对915文件、139项差异；其中7项是上述兼容层白名单，130项fixture与2项字体/自动日志配置均应在未来正式模板保存窗口中保护排除。本轮没有执行该窗口。详见 managed-assets-diff.json（原路径 `../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/release/managed-assets-diff.json`） 和 save-plan.json（原路径 `../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/release/save-plan.json`）。未来其他任务可能改变此计划，不能未经重比直接执行旧清单。
 
 ## 证据与后续
 
-- [paused-state.json](../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/release/paused-state.json)：HEAD、版本、index、278保护文件和14,658模板文件原字节复核结果。
-- [pre-files.json](../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/release/pre-files.json)及pre-files/：进入发布阶段时原字节SHA和备份。
-- [template-files-before.json](../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/release/template-files-before.json)：模板全文件原始SHA，不用于替代正式API封存hash。
+- paused-state.json（原路径 `../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/release/paused-state.json`）：HEAD、版本、index、278保护文件和14,658模板文件原字节复核结果。
+- pre-files.json（原路径 `../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/release/pre-files.json`）及pre-files/：进入发布阶段时原字节SHA和备份。
+- template-files-before.json（原路径 `../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/release/template-files-before.json`）：模板全文件原始SHA，不用于替代正式API封存hash。
 - 技能catalog仍为维护阶段最低版本0.27.0，技能维护页仍标注“工作区0.27.0，待发布”。按用户暂停发版新安排，本轮不把它改成尚不存在的0.28正式能力。未来统一发版时必须同步最终最低版本、手册与发布指针，并保留ui-feature-bind-v1真实API检查；不能让消费端误认旧v0.27.0已具备本次能力。
 - 当前下一步仅为主对话归档本任务有效记录、核对并回派选择性提交。AC08正式模板封存/六子同步、AC10正式bundle/版本/tag/推送继续暂停，待用户后续任务完成后统一发版；不登记为通过，也不预写远端成功。
 - dispatch.json及主对话负责的handoff状态未改写，正常结束供主对话收取。

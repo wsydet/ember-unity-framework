@@ -40,7 +40,7 @@ Console保留1条 TMP NativeFormatImporter inconsistent-result Warning（DingTal
 
 没有发现初版门内需要产品返工的阻断缺口。已知 seed `-1413436804` 在64M下仍 AdaptiveQualityUnmet，旧32M失败保留；成功 seed `-1133619150` 仅证明该一次正常恢复，随机成功率未知、不能称失败罕见。旧9.5708ms及新正常8.8907ms均超8ms。完整81矩阵/300压力、冷暖P95/分配、自然补空案例/取消回滚、完整GUI/多设备/自定义效果/生命周期等，按用户接受延期继续由正式 `docs/tasks/20261126-hidden-object-distribution/backlog.md` 承接，均未签通过。
 
-证据入口：[evidence/v1-a1/README.md](../../../.utmp/ember-task-archives/20261126-hidden-object-distribution/v1-editor-closeout/evidence/v1-a1/README.md)。根对话收取后统一安排报告笔误承接、正式归档和精确清理；本阶段不归档、不清理任务根、不创建或反向派发阶段。
+证据入口：evidence/v1-a1/README.md（原路径 `../../../.utmp/ember-task-archives/20261126-hidden-object-distribution/v1-editor-closeout/evidence/v1-a1/README.md`）。根对话收取后统一安排报告笔误承接、正式归档和精确清理；本阶段不归档、不清理任务根、不创建或反向派发阶段。
 
 ## 根收束承接
 

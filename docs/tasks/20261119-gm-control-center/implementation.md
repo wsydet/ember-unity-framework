@@ -47,11 +47,11 @@ Loading 根 Camera Canvas 增加 EUIBackdropGroup，使既有进度玻璃使用�
 ## 编译与资源证据
 
 - 最终脚本批次通过 Unity MCP refresh_unity compile=request 主动提交；编译完成、域重载完成、编辑器非编译/更新状态和新程序集 MVID 均已确认。
-- 证据：[compilation.json](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/i1/compilation.json)、[compile-completion-state.json](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/i1/compile-completion-state.json)。业务 MVID 989b9fd3-bcb5-4e2d-9b04-2d02bd3e53e1；UI MVID 8da9108d-adb1-4585-be1d-8b6e2c8bceea；Extension MVID 95c1008b-3e54-4e42-afde-01398716563b；Editor MVID 2ba7b34b-f502-489d-a52a-acbfc0753ff6。
-- 编译错误为0。最终资源回读有一条 NativeFormatImporter 对既有共享 DingTalk SDF 的 inconsistent-result 警告，完整栈在 [final-console.json](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/i1/final-console.json)；该字体磁盘字节与任务前 HEAD 一致，未为消警修改字体。
+- 证据：compilation.json（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/i1/compilation.json`）、compile-completion-state.json（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/i1/compile-completion-state.json`）。业务 MVID 989b9fd3-bcb5-4e2d-9b04-2d02bd3e53e1；UI MVID 8da9108d-adb1-4585-be1d-8b6e2c8bceea；Extension MVID 95c1008b-3e54-4e42-afde-01398716563b；Editor MVID 2ba7b34b-f502-489d-a52a-acbfc0753ff6。
+- 编译错误为0。最终资源回读有一条 NativeFormatImporter 对既有共享 DingTalk SDF 的 inconsistent-result 警告，完整栈在 final-console.json（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/i1/final-console.json`）；该字体磁盘字节与任务前 HEAD 一致，未为消警修改字体。
 - Play中显式销毁 Loading 视图的故障注入触发既有 OnResetDefault 对已销毁 Slider 的 MissingReference 警告；异常被原清理链捕获，session Released、边界2→1。未把故障注入当正常用户路径，也未扩展修复旧重置逻辑。
-- 备份在 evidence/i1/before/，入口清单 [backup-manifest.json](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/i1/backup-manifest.json)。受保护字体最终SHA-256为14C9718D55D832593C689643CD752A277E0915FE418BB71F8F85C883653C0E4D，与进场一致。制作器保护既有项目/共享字体字节，且只保存指定配置，不再全局 SaveAssets。
-- [static-final-checks.json](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/i1/static-final-checks.json)：23项通过，九个目标 GUID 与Binding目标完整；无模板快照、无测试Fixture生产落盘、QualitySettings和共享回退字体无遗留差异。
+- 备份在 evidence/i1/before/，入口清单 backup-manifest.json（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/i1/backup-manifest.json`）。受保护字体最终SHA-256为14C9718D55D832593C689643CD752A277E0915FE418BB71F8F85C883653C0E4D，与进场一致。制作器保护既有项目/共享字体字节，且只保存指定配置，不再全局 SaveAssets。
+- static-final-checks.json（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/i1/static-final-checks.json`）：23项通过，九个目标 GUID 与Binding目标完整；无模板快照、无测试Fixture生产落盘、QualitySettings和共享回退字体无遗留差异。
 
 ## 相关自检与逐项 AC
 

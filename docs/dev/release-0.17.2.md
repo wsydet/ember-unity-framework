@@ -31,6 +31,6 @@ visual-novel 0.18.1 / preview，实际内容、contentHash、versionedContentHas
 
 采用流程能力时，visual-novel 0.17.x → 0.18.1 跨 minor，先保护本地定制及旧模板基线，再按模板冲突恢复流程迁移；不能以“补齐缺失”替代升级。结构调整导致存档指纹失配时应安排重开或显式版本迁移。旧小说项目还需遵循 0.17.0 的同 GUID 字体迁移要求。
 
-使用说明见 [NovelFlow.md](../../Assets/Game/Documentation/NovelFlow.md)，编码修复证据见 [编码修复记录](template-skill-encoding-fix.md)。
+使用说明见 [NovelFlow.md](../../Packages/com.ember/Templates~/visual-novel/Assets/Game/Documentation/NovelFlow.md)，编码修复证据见 [编码修复记录](template-skill-encoding-fix.md)。
 
 发布声明：[release-0.17.2.json](../../Packages/com.ember/Dependencies~/release-0.17.2.json)。完整依赖：[manifest-0.17.2.json](../../Packages/com.ember/Dependencies~/manifest-0.17.2.json)。

@@ -70,7 +70,7 @@
 - Ember：工作区 package.json 为 0.25.1；本次能力未进入旧 tag。正式编辑身份为 topdown-2d 0.1.1，本次没有切换、保存或 Bump 模板。
 - 修改前完整 Git 状态与受影响文件原始备份保存在 `.utmp/ai-workflow/before/`；既有大量业务、模板和发现副本变动均保留，不混入本次交付。
 - 本轮通过 MCP 显式 `refresh_unity compile=request`，编译开始/结束时间为 Unix ms `1794368885366` / `1794368894876`，域重载完成为 `1794368902011`。随后 editor state 非编译/非更新；新程序集 MVID 从 `ec3256f4-3771-4c50-ae43-3b950dc6bba8` 变为 `ab42f070-6e0b-45ef-b30c-119c7888ed9d`，反射可读到新 WORKFLOW_PATH，Console error 查询为 0。
-- Unity 仅运行 `Ember.UPMManager.Editor.Tests.EmberProjectRulesSyncEditTests`：20 passed / 0 failed / 0 skipped，测试执行约 1.51 秒。完整结果见[测试证据](evidence/ai-workflow/rules-sync-tests.json)。没有执行全量测试或 PlayMode。
+- Unity 仅运行 `Ember.UPMManager.Editor.Tests.EmberProjectRulesSyncEditTests`：20 passed / 0 failed / 0 skipped，测试执行约 1.51 秒。完整结果见测试证据（原路径 `evidence/ai-workflow/rules-sync-tests.json`）。没有执行全量测试或 PlayMode。
 - `python -X utf8 .../skill-creator/scripts/quick_validate.py .agents/skills/ember-solution-design` 通过；需显式 UTF-8，因为本机默认 GBK。`python scripts/check-skill-headers.py` 检查 41 项头部，0 错误。
 - 文档维护脚本 framework 模式严格检查前后均为 67 项既有坏链接，新增问题为 0；本次范围逐项核对本地目标及标题锚点。历史问题未扩张修复范围。
 - 本次范围 `git diff --check` 通过。

@@ -1,4 +1,4 @@
-> 正式归档副本。记录中的 `evidence/`、`prompts/`、`player-witness/` 等相对历史路径统一映射到[完整原件目录](../../../.utmp/ember-task-archives/20261124-build-pipeline-gm-isolation/originals/)。当前状态以 [handoff.md](handoff.md) 为准。
+> 正式归档副本。记录中的 `evidence/`、`prompts/`、`player-witness/` 等相对历史路径统一映射到完整原件目录（原路径 `../../../.utmp/ember-task-archives/20261124-build-pipeline-gm-isolation/originals/`）。当前状态以 [handoff.md](handoff.md) 为准。
 
 # V1：构建管线与 GM 隔离独立验收
 

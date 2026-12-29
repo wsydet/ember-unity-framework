@@ -15,7 +15,7 @@
 | 布局与标题 | HorizontalListHost、GridHost、TitleBar、SectionTitle |
 | 输入 | Input、SearchField |
 
-`Assets/GameResource/Resources/UI/Module/UIFoundation/Prefabs/` 新增 EUIAlertPage、EUIConfirmPage、EUIExpandedLibraryPage。页面均通过创建中心创建和再生成，弹窗 PageType=Popup；没有改写 Binding.cs。资产完整 GUID、实际 Variant 状态及 Binding 快照见 [expanded-assets.json](expanded-assets.json)。
+`Assets/GameResource/Resources/UI/Module/UIFoundation/Prefabs/` 新增 EUIAlertPage、EUIConfirmPage、EUIExpandedLibraryPage。页面均通过创建中心创建和再生成，弹窗 PageType=Popup；没有改写 Binding.cs。资产完整 GUID、实际 Variant 状态及 Binding 快照见 `expanded-assets.json`。
 
 真实继承包括按钮样式、关闭/返回按钮、分段控件、输入搜索、列表宿主、弹窗及预览页。Item 复用已有 EUIButtonEx、EUIToggleEx、EUIToggleGroupEx、TMPEx、EUIImageEx、ContentSizeFitterEx。原有 OptionRow 的资源/Binding 双继承示例继续保留。EnableState 与 interactable 没有合并。
 
@@ -31,22 +31,22 @@ TabGroup 复用固定子 Toggle；预览页用四个预置面板演示切换。�
 - 扩充预览：Play 后 `EUIManager.Instance.ShowMainPage(GamePages.EUIExpandedLibraryPage)`，不接默认主菜单。
 - 弹窗：`ShowPopup(GamePages.EUIConfirmPage, new EUIDialogRequest { Title=..., Message=..., Completed=... })`；结果 Accepted / Cancelled / Dismissed 在关闭完成后回调。Alert 用同一请求结构。
 - 创建：`EUICreationService.TryBuildPlan/Create`；绑定 `EUIBindingEditorUtility`；生成 `EUIBindingCodeGenUtility.TryRegenerateCode`。制作记录脚本 `Assets/Game/UI/Editor/UIFoundation/ExpandedUILibraryBuilder.cs` 只创建缺失项，不用于覆盖重做美术。
-- 每条真实槽位声明可覆盖文字/字号/颜色、图片、interactable 等属性；配置 family、GUID:localId 及目录摘要已接入 S1 导出。完整预览契约 [Expanded.eui.contract.json](Expanded.eui.contract.json)，连续导出差异 0。
+- 每条真实槽位声明可覆盖文字/字号/颜色、图片、interactable 等属性；配置 family、GUID:localId 及目录摘要已接入 S1 导出。完整预览契约 `Expanded.eui.contract.json`，连续导出差异 0。
 
 ## 图片和视觉
 
-新增 Close、Back、Search、Help、Plus、Minus、Chevron、Lock 八张 imagegen 透明图标。正式文件位于 `Common/Atlas/DefaultLight/`，不是 Unity 内置 Sprite 或字体符号。背景、空态和 Checkmark 复用已有正式素材，不重复生成。素材提示词、用途、SHA256 和导入记录见 [expanded-materials.json](expanded-materials.json)。
+新增 Close、Back、Search、Help、Plus、Minus、Chevron、Lock 八张 imagegen 透明图标。正式文件位于 `Common/Atlas/DefaultLight/`，不是 Unity 内置 Sprite 或字体符号。背景、空态和 Checkmark 复用已有正式素材，不重复生成。素材提示词、用途、SHA256 和导入记录见 `expanded-materials.json`。
 
 真实 UI 使用浅色表面、圆角、边界、留白、轻阴影、动态 TMP。新增控件复用已修正的 RoundedSurfaceHiDPI 九宫格。首轮发现滑杆手柄纵向拉长、标签选中背景未随实例伸展，已修复源 Prefab 和制作脚本；标签组默认选中也修正为首项。
 
 最终截图：
-- [控件修正后](expanded-controls-final.png)
-- [表单和下拉](expanded-dropdown.png)（此图在滑杆手柄修正前，仅证明输入与下拉状态）
-- [反馈组件](expanded-feedback.png)
-- [确认弹窗](expanded-confirm.png)
-- [长正文弹窗](expanded-dialog-long.png)
-- [静态布局](expanded-layout.png)
-- [1024×768](expanded-4x3.png)
+- 控件修正后（原路径 `expanded-controls-final.png`）
+- 表单和下拉（原路径 `expanded-dropdown.png`）（此图在滑杆手柄修正前，仅证明输入与下拉状态）
+- 反馈组件（原路径 `expanded-feedback.png`）
+- 确认弹窗（原路径 `expanded-confirm.png`）
+- 长正文弹窗（原路径 `expanded-dialog-long.png`）
+- 静态布局（原路径 `expanded-layout.png`）
+- 1024×768（原路径 `expanded-4x3.png`）
 
 ## 已验证
 
@@ -66,7 +66,7 @@ TabGroup 复用固定子 Toggle；预览页用四个预置面板演示切换。�
 
 ## 普通保存与 S3 入口
 
-项目中心普通保存 base 成功567文件，保存后比较差异0。base0.8.4、framework0.22.0、contentHash=`20a0b4a5bfb39b175a5ca567ed4229b9`、versionedContentHash=`936dcb1d411afefcacd961cbad1d1d0d`。见 [expanded-template-save.json](expanded-template-save.json)。没有 Bump、Git提交、推送、发布或消费部署。
+项目中心普通保存 base 成功567文件，保存后比较差异0。base0.8.4、framework0.22.0、contentHash=`20a0b4a5bfb39b175a5ca567ed4229b9`、versionedContentHash=`936dcb1d411afefcacd961cbad1d1d0d`。见 `expanded-template-save.json`。没有 Bump、Git提交、推送、发布或消费部署。
 
 用户要求不进入 S3，本轮在此停止。将来 S3 从 [03-items-and-containers.md](../../03-items-and-containers.md) 开始，复用 ContentHost/HorizontalListHost/GridHost 的 Viewport/Content、IconCard 展示接口及 EUIItemFactory，另行确立批量刷新、取消和释放的单一所有者。
 

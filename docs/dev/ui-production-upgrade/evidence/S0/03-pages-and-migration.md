@@ -1,6 +1,6 @@
 # S0 页面与 S1 迁移输入
 
-真实资产完整读取见 [prefab-inventory.json](prefab-inventory.json)，所有路径均在 `Assets/GameResource/Resources/UI/Common/Prefabs/`。本轮只盘点，没有改名。
+真实资产完整读取见 `prefab-inventory.json`，所有路径均在 `Assets/GameResource/Resources/UI/Common/Prefabs/`。本轮只盘点，没有改名。
 
 | 旧文件/根名 | S1 目标名与现有逻辑类 | GUID | PageType | ClassPath |
 | --- | --- | --- | --- | --- |
@@ -28,7 +28,7 @@ EUISafeArea.prefab GUID=`89b5f16b84d545f45b919cfc3f1c61d3`，无 EUIBinding，�
 
 ## 生成与引用迁移
 
-[panel-references.txt](panel-references.txt) 记录 39 处现场旧名引用；[generator-references.txt](generator-references.txt) 记录生成入口。迁移至少覆盖：
+`panel-references.txt` 记录 39 处现场旧名引用；`generator-references.txt` 记录生成入口。迁移至少覆盖：
 
 1. Unity AssetDatabase 移动六个 Prefab 并保留上述 GUID；同步根名和 Binding.PrefabName；PageName/逻辑类已经是目标 Page 名，保持大小写。
 2. `Assets/Game/Scenes/FrameworkScene.unity` 有六个实例根 m_Name 旧名覆盖，GUID 移动不会自动消除此类 override，必须核对。

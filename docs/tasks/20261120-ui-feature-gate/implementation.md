@@ -1,4 +1,4 @@
-> 正式归档记录。当前状态以 [handoff.md](handoff.md) 和 [独立验收 A2](acceptance.md) 为准；文中非链接形式的 `evidence/` 路径相对于 [完整原始资料](../../../.utmp/ember-task-archives/20261120-ui-feature-gate/raw/)。阶段回交中的“待验收”及 A1 失败为保留的历史。
+> 正式归档记录。当前状态以 [handoff.md](handoff.md) 和 [独立验收 A2](acceptance.md) 为准；文中非链接形式的 `evidence/` 路径相对于 完整原始资料（原路径 `../../../.utmp/ember-task-archives/20261120-ui-feature-gate/raw/`）。阶段回交中的“待验收”及 A1 失败为保留的历史。
 
 # UI 功能开放：实施返工 I2
 

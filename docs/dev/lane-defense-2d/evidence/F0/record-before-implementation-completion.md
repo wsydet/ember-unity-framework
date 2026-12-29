@@ -1,6 +1,6 @@
 # lane-defense-2d 实施记录
 
-核对日期：2026-10-29（Asia/Shanghai）。执行依据：[F0～F7 执行文档](lane-defense-2d-template-execution.md)。
+核对日期：2026-10-29（Asia/Shanghai）。执行依据：[F0～F7 执行文档](../../../lane-defense-2d-template-execution.md)。
 
 ## 当前状态
 
@@ -33,9 +33,9 @@
 | 模板继承图 | 中心 ValidateTemplateGraph 返回空问题列表 |
 | lane-defense-2d | 不存在；创建请求在父校验处拒绝，未产生模板目录 |
 
-现有 Git 工作区在本轮新增记录前包含 1,218 个删除项、127 个修改项、3,392 个未跟踪项，暂存列表为空。这些属于进入任务时的现场，不视为本轮删除/修改。完整现场清单见 [git-status.txt](lane-defense-2d/evidence/F0/git-status.txt)。没有执行 reset/clean。
+现有 Git 工作区在本轮新增记录前包含 1,218 个删除项、127 个修改项、3,392 个未跟踪项，暂存列表为空。这些属于进入任务时的现场，不视为本轮删除/修改。完整现场清单见 [git-status.txt](git-status.txt)。没有执行 reset/clean。
 
-中心、hash、编辑副本比较和模板存在性原始结果见 [baseline.json](lane-defense-2d/evidence/F0/baseline.json)；场景、dirty 资产和窗口原始结果见 [editor-inspection.json](lane-defense-2d/evidence/F0/editor-inspection.json)。查询覆盖的是当前加载和持久化的对象，不宣称检查了所有外部文件或未打开工具的内存草稿。
+中心、hash、编辑副本比较和模板存在性原始结果见 [baseline.json](baseline.json)；场景、dirty 资产和窗口原始结果见 [editor-inspection.json](editor-inspection.json)。查询覆盖的是当前加载和持久化的对象，不宣称检查了所有外部文件或未打开工具的内存草稿。
 
 ## 父模板与创建阻塞
 
@@ -66,7 +66,7 @@ JSON 声明 schemaVersion=2、ownerTemplateId=base、ownerTemplateVersion=0.10.0
 
 备份目录：`Library/EmberBackups/lane-defense-2d-F0-20261029/`。该目录由 Library 管理，不随包或 Git 交付。
 
-已复制 `Assets/Game`、`GameResource`、`Resources`、`Settings`、`Ember/Editor`、`Assets/Editor`、`.agents/skills` 和 `UserSettings`，并保留对应目录 .meta。目录内 1,111 个文件、12,356,227 字节逐文件核对 SHA-256，备份与源一致；[校验清单](lane-defense-2d/evidence/F0/backup-manifest.csv) 留在实施证据目录。
+已复制 `Assets/Game`、`GameResource`、`Resources`、`Settings`、`Ember/Editor`、`Assets/Editor`、`.agents/skills` 和 `UserSettings`，并保留对应目录 .meta。目录内 1,111 个文件、12,356,227 字节逐文件核对 SHA-256，备份与源一致；[校验清单](backup-manifest.csv) 留在实施证据目录。
 
 当前未切换，原现场可直接继续使用。日后切换后如需恢复，应先保护新现场，再经项目中心加载 topdown-2d，保留人工弹窗流程；若需恢复本机设置或未受模板管理内容，再依据本备份清单逐项处理，不能全目录覆盖其他会话后续工作。
 

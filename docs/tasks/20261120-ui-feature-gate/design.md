@@ -1,9 +1,9 @@
-> 正式归档记录。当前状态以 [handoff.md](handoff.md) 和 [独立验收 A2](acceptance.md) 为准；文中非链接形式的 `evidence/` 路径相对于 [完整原始资料](../../../.utmp/ember-task-archives/20261120-ui-feature-gate/raw/)。阶段回交中的“待验收”及 A1 失败为保留的历史。
+> 正式归档记录。当前状态以 [handoff.md](handoff.md) 和 [独立验收 A2](acceptance.md) 为准；文中非链接形式的 `evidence/` 路径相对于 完整原始资料（原路径 `../../../.utmp/ember-task-archives/20261120-ui-feature-gate/raw/`）。阶段回交中的“待验收”及 A1 失败为保留的历史。
 
 # UI 功能开放方案
 
 - 任务：20261120-ui-feature-gate；方案 D1；2026-11-20，Asia/Shanghai。
-- 输入：[requirements.md](requirements.md) R1、[handoff.md](handoff.md) H1、[方案任务](../../../.utmp/ember-task-archives/20261120-ui-feature-gate/raw/prompts/02-design.md)。覆盖 R01–R12、AC01–AC10。
+- 输入：[requirements.md](requirements.md) R1、[handoff.md](handoff.md) H1、方案任务（原路径 `../../../.utmp/ember-task-archives/20261120-ui-feature-gate/raw/prompts/02-design.md`）。覆盖 R01–R12、AC01–AC10。
 - 性质：源码只读核对后的实施方案。本文 API 为计划新增接口，不代表已实现；现有 API 在“事实基线”列明。
 - 本轮仅新增本文、更新交接；没有修改产品、测试、资源，没有请求编译、执行测试、运行时探针、提交或构建 bundle。
 - 结论：可以交付实施。无需新增用户决策；保留现有完整模式与独立验收安排。实现阶段发现公开 API 的必要调整时更新本文/实施偏差，不能降低 AC。

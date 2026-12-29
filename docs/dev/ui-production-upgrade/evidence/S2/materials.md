@@ -10,7 +10,7 @@ EmberDefaultLight 1.0.0，2026-10-26。几何、控件、文字为真实 Unity U
 | Fonts/DefaultLight/LiberationSans.ttf、OFL.txt | 复用本项目 TMP Essentials 已有 Liberation Sans 与授权 | 可分发源字体；没有下载/使用系统字体 |
 | Fonts/DefaultLight/DefaultLightSans.asset | TMP_FontAsset.CreateFontAsset 建立动态字体及材质/Atlas 子资产 | 固定字体皮肤4；正文槽位1、标题槽位2；符号/CJK 回退框架 DingTalk |
 
-主操作蓝色约 #0967F2，浅灰白底，次操作白底细边框；按下变暗、禁用降对比度，选中使用明确勾选而非只靠颜色。轻阴影/边缘为 Unity UI 效果与九宫格。图片像素检查见 [image-inspection.json](image-inspection.json)。字体依赖已有 TMP Shader/Essentials 和框架字体，均为工程/包资产，不依赖本机缓存。
+主操作蓝色约 #0967F2，浅灰白底，次操作白底细边框；按下变暗、禁用降对比度，选中使用明确勾选而非只靠颜色。轻阴影/边缘为 Unity UI 效果与九宫格。图片像素检查见 `image-inspection.json`。字体依赖已有 TMP Shader/Essentials 和框架字体，均为工程/包资产，不依赖本机缓存。
 
 背景原始提示词：
 

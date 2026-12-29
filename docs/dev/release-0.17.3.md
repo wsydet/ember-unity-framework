@@ -25,4 +25,4 @@ base 0.7.0、source3d-2p5d 0.4.0、框架兼容声明 0.17.0、第三方依赖�
 - **本次未完成 Unity 编译验证。请在 Unity 中手动触发编译；如果仍有报错，请将首条编译错误及其完整堆栈发回当前对话。**
 - 实际颜色与屏幕外定位的视觉验收、消费端迁移、完整 PlayMode、Player 构建及设备测试尚未完成。
 
-[使用说明](../../Assets/Game/Documentation/NovelFlow.md#选择关联标记) · [实施与封存记录](visual-novel-flow-nodes.md) · [发布声明](../../Packages/com.ember/Dependencies~/release-0.17.3.json) · [完整依赖](../../Packages/com.ember/Dependencies~/manifest-0.17.3.json)
+[使用说明](../../Packages/com.ember/Templates~/visual-novel/Assets/Game/Documentation/NovelFlow.md#选择关联标记) · [实施与封存记录](visual-novel-flow-nodes.md) · [发布声明](../../Packages/com.ember/Dependencies~/release-0.17.3.json) · [完整依赖](../../Packages/com.ember/Dependencies~/manifest-0.17.3.json)

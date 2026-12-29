@@ -7,11 +7,11 @@
 - 用户方式保持方案/实施两阶段；必要本地事项通过后由本实施对话直接正式归档到 `docs/tasks/20261111-patch-preview-long-paths/`，无须独立验收、消费端回传或回入口。没有修改通用流程/skill；没有重新请求实施审批。
 - 已完成实际修复：共享长路径门面迁入 UPMManager（GUID保留），补 Core 各 partial/UPM/defaults IO 缺口；严格补丁版本头与原 best-effort 分离；owned lease/精确安全清理、主次异常与已提交结果语义；事务重入/未知备份保护、全部回滚错误及恢复路径；新增定向回归。
 - 基线仍为分支 `codex/local-snapshot-20261111-162819`、HEAD `16cff3d85d3b40a5ddab11e30801dfa5e36ed0c2`；UPM 实测 Embedded 0.25.2，解析至本仓库 Packages/com.ember；正式 topdown-2d 0.1.2 未变。MCP 已重新枚举并核对 projectRoot，只操作框架实例，没有沿用旧身份假定或操作 Windward。
-- 历史未决编译查询后发现 CS1501 缺 Encoding 重载，已修。之后 4 轮主动 MCP 编译均有完成/域重载及新程序集加载证据；最终 Console error/warning=0。[最终编译状态](evidence/compile4state.json)、[MVID](evidence/compile4loaded.json)。最后 C# 修改后已再次主动编译。
+- 历史未决编译查询后发现 CS1501 缺 Encoding 重载，已修。之后 4 轮主动 MCP 编译均有完成/域重载及新程序集加载证据；最终 Console error/warning=0。[最终编译状态](../compile4state.json)、[MVID](../compile4loaded.json)。最后 C# 修改后已再次主动编译。
 - 测试：首轮 72/41 passed/29 failed/2 skipped（46.6209秒）用于揭示并修复 lease 共享等问题；复跑 74/73 passed/0 failed/1 skipped（57.0378秒）；最后修正真正短树夹具后只补跑受影响 3 例，3/3 passed（3.5140秒）。完整具名过滤和各例 output 见 evidence；不相加宣称77个独立case，不称全量通过。
 - 实测 WindowsEditor 6000.5.4f1，CLR4.0.30319.42000，Windows NT10.0.26200.0，NTFS，LongPathsEnabled=0。源meta227/live235普通读成功；保留原Temp/GUID结构的Old/Incoming/Local=289/294/291成功；真正短树=249/254/251普通读成功且计划/hash等价；备份后缀272提交/回滚通过。
 - **唯一环境阻断：AC06 文件 symlink 场景**，`Owned_LinksAreRejectedWithoutFollowingTargets("file")` 因 Win32 1314 skipped。目录 junction、真实ACL拒绝、并发/嵌套、归属标记/占用/残留/清理等已通过；不能用它们或静态检查代填文件 symlink 通过。UNC只有格式验证、实网未测；其他OS未测。
-- 源码未提交身份：[source-identity.json](evidence/source-identity.json)，16个文件聚合SHA256 `84084d51b877aacabf644720ab149b07d7a2b5f4d241112436e64fad91e6ce75`。[改前实际工作区备份](evidence/implementation-start/)，不是HEAD替代草稿。两份用户字体及既有规则/skill/流程等其他改动保留；没有提交/发版/推送、消费升级、真实部署/快照修改或全量/长时测试。
+- 源码未提交身份：[source-identity.json](../source-identity.json)，16个文件聚合SHA256 `84084d51b877aacabf644720ab149b07d7a2b5f4d241112436e64fad91e6ce75`。[改前实际工作区备份](../implementation-start)，不是HEAD替代草稿。两份用户字体及既有规则/skill/流程等其他改动保留；没有提交/发版/推送、消费升级、真实部署/快照修改或全量/长时测试。
 - 已准备可独立使用的 [consumer-validation-prompt.md](consumer-validation-prompt.md)，完整嵌入背景、未发布身份/逐文件指纹、接入需另行授权、当前消费包核对、普通读取前提、只读指纹保护与结果格式；当前为未完成交付草稿，消费端尚未验证。
 
 恢复：在具备文件 symlink 创建权限的 WindowsEditor 环境核对同一工程根/UPM/代码指纹，MCP主动编译并确认加载后，只补跑上述文件链接参数case（约1秒；方法过滤若带出其余3个case应如实记录）。确认实际执行通过及目标字节未变后更新AC06；再直接正式归档所有有效资料与证据/备份，核对独立可读/链接、完成日期和精确任务目录所有权后才清理。本次不改系统全局策略或提权来制造通过，不要求用户重新审批原有实施范围。

@@ -18,8 +18,8 @@
 
 同一窗口对照（上为补前，下为补后）：
 
-![受控输入：同窗补物前后](../../../.utmp/ember-task-archives/20261126-hidden-object-distribution/v1-editor-closeout/evidence/r6-i4-controlled-empty/pictures/同窗补物前后.png)
+受控输入：同窗补物前后（原路径 `../../../.utmp/ember-task-archives/20261126-hidden-object-distribution/v1-editor-closeout/evidence/r6-i4-controlled-empty/pictures/同窗补物前后.png`）
 
-完整原件、标注、账本和原始失败保留于完整证据归档：[证据索引](../../../.utmp/ember-task-archives/20261126-hidden-object-distribution/v1-editor-closeout/evidence/r6-i4-controlled-empty/README.md)。归档位置及SHA见[归档索引](archive.md)；必要原件独立保留，临时工作目录由根按规范收束。
+完整原件、标注、账本和原始失败保留于完整证据归档：证据索引（原路径 `../../../.utmp/ember-task-archives/20261126-hidden-object-distribution/v1-editor-closeout/evidence/r6-i4-controlled-empty/README.md`）。归档位置及SHA见[归档索引](archive.md)；必要原件独立保留，临时工作目录由根按规范收束。
 
 正式自然随机触发的大空区修复案例、补物取消/回滚及其它验收仍分别待验证。本受控输入不替代正式分布样本，不用于签自然度或生产扩容行为。

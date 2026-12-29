@@ -1,11 +1,11 @@
 # 编辑器性能：有限基线与框架交接回执
 
-2026-11-13，上海时间。任务接续原方案 B。**当前只完成有限基线和框架交接，问题尚未修复。** 用户在本轮明确调整分工：“如果需要修改框架，请给我对应的提示词我去修改框架，然后消费端更新”。因此未在框架落盘实现，未进行框架编译、测试、发布或消费升级。后续使用[框架修复提示词](framework-fix-prompt.md)。
+2026-11-13，上海时间。任务接续原方案 B。**当前只完成有限基线和框架交接，问题尚未修复。** 用户在本轮明确调整分工：“如果需要修改框架，请给我对应的提示词我去修改框架，然后消费端更新”。因此未在框架落盘实现，未进行框架编译、测试、发布或消费升级。后续使用[框架修复提示词](consumer-reference/framework-fix-prompt.md.txt)。
 
 ## 实际基线与保护
 
 - Windward：Unity 6000.5.4f1，Ember 0.25.3，manifest 指向 v0.25.3，实际包 `Library/PackageCache/com.ember@941a945e9797`；正式身份 platformer-2d 0.13.2，扩展 Resolve problems=0。Git HEAD `0a45f7ac5a041bd97adbc04a57e647271147d65f`，已有大量修改。
-- 框架开发仓库确认在 `C:/Users/wuyu/My/ember-unity-framework`，包自报 0.25.3，Git HEAD `16cff3d85d3b40a5ddab11e30801dfa5e36ed0c2`，已有未提交的扩展、模板事务、长路径 IO 等修改。只读核对，不认为这些改动是本轮实现。实际状态保存在[框架差异清单](framework-workspace-status.txt)，后续框架对话必须重新核对。
+- 框架开发仓库确认在 `C:/Users/wuyu/My/ember-unity-framework`，包自报 0.25.3，Git HEAD `16cff3d85d3b40a5ddab11e30801dfa5e36ed0c2`，已有未提交的扩展、模板事务、长路径 IO 等修改。只读核对，不认为这些改动是本轮实现。实际状态保存在框架差异清单（原路径 `framework-workspace-status.txt`），后续框架对话必须重新核对。
 - 本轮开始重新查询到 FrameworkScene 编辑模式、无活动试玩、未编译／未导入、Profiler/profileEditor 均关闭、项目中心未打开；未依据上一对话现场启动。
 - 读取两工程根规则与其公共工作流、Unity 验证和改动归属约束，使用 unity-mcp-orchestrator 执行本轮 Unity 操作。现有 MCP 仅连接 Windward，未把该实例当成框架源码的编译验证入口。
 - 普通入口采用 `PlayerDevelopmentEnvironment.Play(true)` 创建全新隔离库，通过实际主菜单重新开始按钮及确认按钮进入现行序章；trialActive=false。随后通过正常框架 Shutdown 完成清理再退出 Play。
@@ -20,7 +20,7 @@
 
 有效 CPU 通过 `GetRawFrameDataView` 记录帧时长和样本名／inclusive 耗时／样本索引／直接子项数。首份有效关闭中心样本还保留完整 `.raw`；后续以 JSON 原始 CPU 样本为准，避免重复产生大型 raw。后续 JSON 保留大于等于 1ms 的样本及 Trial Tick、ConditionalMenu、项目中心、Physics2D 和 GC.Collect 指定样本；不是所有 marker 的完整树。每帧同 marker 的最大 inclusive 样本单独汇总，不叠加嵌套时间。第一条游戏 delta 起点早于采样窗口，汇总明确排除它。
 
-现场渲染尺寸读数 3840×2160，Game 窗口约 933×543（编辑器坐标），targetFrameRate=-1、vSyncCount=0、timeScale=1。采样时的[窗口与环境](sampling-environment.json)已保存；未改画质、分辨率、FixedUpdate 或限帧。
+现场渲染尺寸读数 3840×2160，Game 窗口约 933×543（编辑器坐标），targetFrameRate=-1、vSyncCount=0、timeScale=1。采样时的窗口与环境（原路径 `sampling-environment.json`）已保存；未改画质、分辨率、FixedUpdate 或限帧。
 
 **前台与样本数限制不能省略：**
 
@@ -33,7 +33,7 @@
 
 ## 结果与可用结论
 
-下表为录制时 Editor CPU 整帧；试玩关闭中心一项排除上述 1 个明确的长 MCP 观察开销帧，其余无需此过滤。完整原值、过滤、焦点、游戏 delta 和逐 marker 统计见[统计结果](baseline-summary.json)，通过[汇总脚本](analyze-baseline.py)由原始 JSON 生成。
+下表为录制时 Editor CPU 整帧；试玩关闭中心一项排除上述 1 个明确的长 MCP 观察开销帧，其余无需此过滤。完整原值、过滤、焦点、游戏 delta 和逐 marker 统计见统计结果（原路径 `baseline-summary.json`），通过汇总脚本（原路径 `analyze-baseline.py`）由原始 JSON 生成。
 
 |入口／项目中心|CPU 帧数|p50 ms|p95 ms|p99 ms|说明|
 |---|---:|---:|---:|---:|---|
@@ -55,12 +55,12 @@
 
 ## 收尾、证据和后续
 
-试玩使用当前 requestId 调用原 `EmberLevelTrialSession.Stop(requestId)`，不解绑回调；等待 owner 清理和编辑现场恢复。11:23:39（上海时间）[最终现场](final-state.json)：FrameworkScene、playing=false、trial=false、cleaning=false、compiling=false、updating=false，场景无 dirty；项目中心关闭。Profiler、ProfilerDriver、profileEditor、Deep Profile 和 CPU 区域均恢复初始 false。
+试玩使用当前 requestId 调用原 `EmberLevelTrialSession.Stop(requestId)`，不解绑回调；等待 owner 清理和编辑现场恢复。11:23:39（上海时间）最终现场（原路径 `final-state.json`）：FrameworkScene、playing=false、trial=false、cleaning=false、compiling=false、updating=false，场景无 dirty；项目中心关闭。Profiler、ProfilerDriver、profileEditor、Deep Profile 和 CPU 区域均恢复初始 false。
 
-[最终 Console](final-console.json)在 error/warning 过滤下返回 0 error、2 条 Unity Android ADB server 冲突警告。保留原文，未清空 Console，未把这些环境警告当成本问题根因。
+最终 Console（原路径 `final-console.json`）在 error/warning 过滤下返回 0 error、2 条 Unity Android ADB server 冲突警告。保留原文，未清空 Console，未把这些环境警告当成本问题根因。
 
-本轮落盘仅为本任务文档、采样程序文本、分析脚本与证据；未改业务／框架 C#、PackageCache、模板快照、manifest/lock、配置绑定或资源，因此未触发项目重编译，也不宣称本轮编译通过。`execute_code` 的内存编译是临时诊断，不是项目编译证据。记录末段保存的[输入指纹](consumer-input-fingerprints.json)与[收尾复核](consumer-inputs-unchanged.json)六项均一致；这是该时间段的定向核对，不扩称全仓保护哈希证明。[工作区状态](windward-workspace-status.txt)保留已有修改背景。
+本轮落盘仅为本任务文档、采样程序文本、分析脚本与证据；未改业务／框架 C#、PackageCache、模板快照、manifest/lock、配置绑定或资源，因此未触发项目重编译，也不宣称本轮编译通过。`execute_code` 的内存编译是临时诊断，不是项目编译证据。记录末段保存的输入指纹（原路径 `consumer-input-fingerprints.json`）与收尾复核（原路径 `consumer-inputs-unchanged.json`）六项均一致；这是该时间段的定向核对，不扩称全仓保护哈希证明。工作区状态（原路径 `windward-workspace-status.txt`）保留已有修改背景。
 
-主要原始证据：[普通关闭](ordinary-closed-valid.json)、[普通打开](ordinary-open.json)、[试玩关闭](trial-closed.json)、[试玩打开](trial-open.json)、[采样代码文本](capture-bounded.cs.txt)。采样文本保存最后一个条件的版本；普通条件原始 JSON 另有其实际时长和目标计数，不能把最后版参数追溯套到全部样本。
+主要原始证据：普通关闭（原路径 `ordinary-closed-valid.json`）、普通打开（原路径 `ordinary-open.json`）、试玩关闭（原路径 `trial-closed.json`）、试玩打开（原路径 `trial-open.json`）、采样代码文本（原路径 `capture-bounded.cs.txt`）。采样文本保存最后一个条件的版本；普通条件原始 JSON 另有其实际时长和目标计数，不能把最后版参数追溯套到全部样本。
 
-下一步由用户在框架工程粘贴[完整修复提示词](framework-fix-prompt.md)。框架实现、对应 MCP 编译和定向验证完成后，再按各自授权推进发布以及 Windward 的 `Ember/UPM Manager` 升级；必要的内容 hash 绑定先展示正式预览。消费升级后需同环境补齐前台四条件前后复测与直接相关功能验证。此前不将本方案或整个低帧率问题标为已修复。
+下一步由用户在框架工程粘贴[完整修复提示词](consumer-reference/framework-fix-prompt.md.txt)。框架实现、对应 MCP 编译和定向验证完成后，再按各自授权推进发布以及 Windward 的 `Ember/UPM Manager` 升级；必要的内容 hash 绑定先展示正式预览。消费升级后需同环境补齐前台四条件前后复测与直接相关功能验证。此前不将本方案或整个低帧率问题标为已修复。

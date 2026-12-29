@@ -2,7 +2,7 @@
 
 日期：2026-10-29。执行仓库：`C:\Users\wuyu\My\ember-unity-framework`。
 
-配套文档：[胆小鱼之梦消费项目执行方案](timid-fish-nightmare-project-execution.md)。
+配套文档：胆小鱼之梦消费项目执行方案（原路径 `timid-fish-nightmare-project-execution.md`）。
 
 本方案要求在 Ember 中新增直接继承 `base` 的 `lane-defense-2d` 模板，提供横向棋盘、分路敌人、卡牌放置、基础战斗、波次、胜负和正式启动流程。胆小鱼的彩色弹丸、转向、反射、分裂、传送、合成、护盾组合、养成和剧情全部由消费项目实现。
 

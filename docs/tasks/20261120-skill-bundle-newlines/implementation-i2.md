@@ -38,7 +38,7 @@ fixture目录已存在并留证，重跑应使用新目录名或省略--work-dir
 
 ## 证据、保护与回交
 
-证据根：[evidence/i2/](../../../.utmp/ember-task-archives/20261120-skill-bundle-newlines/materials/evidence/i2/)。重点：`text-regression-command.json`/output、`text-fixtures/results.json`与summary及12份进程日志、`real-check.json`、`protection-final.json`、`entry-fingerprints.json`、`implementation-fingerprints.json`及两份I2精确diff。before目录保留I2进场文本，V1原四失败仍可在evidence/v1核对。
+证据根：evidence/i2/（原路径 `../../../.utmp/ember-task-archives/20261120-skill-bundle-newlines/materials/evidence/i2/`）。重点：`text-regression-command.json`/output、`text-fixtures/results.json`与summary及12份进程日志、`real-check.json`、`protection-final.json`、`entry-fingerprints.json`、`implementation-fingerprints.json`及两份I2精确diff。before目录保留I2进场文本，V1原四失败仍可在evidence/v1核对。
 
 13190份原tracked技能/bundle文件和四个用户保护文件SHA均与I1基线一致；真实HEAD仍e30a81c7800cbbd65a29917e65973ff1d38074ea，v0.27.0对象仍569ebe43c0d97ca388f15da53b48c2bf81a63713，index原字节与I2进场一致且暂存为空，Git配置前后不变。生产bundle/catalog/sourceCommit、旧包版本/标签及旧归档未改。原两字体缓存和QualitySettings用户修改仍保留，EditorSettings原字节保持。
 

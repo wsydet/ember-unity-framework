@@ -32,7 +32,7 @@
 
 - 当前入口：[acceptance.md](acceptance.md)；有效结论：[acceptance-a2.md](acceptance-a2.md)，历史A1正文按原字节保存[acceptance-a1.md](acceptance-a1.md)。源码与真实UI独立验收通过，RD-A01～04均关闭，无新增返工问题；整体任务尚未完成。
 - 本轮主动MCP编译/域重载完成：started1795168883163/finished1795168886594/reload1795168904651；恢复后加载I2四程序集MVID。最终Console错误0，6条预期FeatureGate状态诊断警告。
-- 实际定向重跑103Editor/4Play全部通过；原A1五方法体原样重跑，失败条件全消除；另独立补4个矩阵共29组（首次/更新Read重入6、三类target回调含不同Badge与SetService18、两旧节点通知各重建3、双Host/真实gate终止与业务真终止区别2）。共9次探针/34场景通过，不混入107有名测试数。[证据汇总](../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/acceptance-A2/validation-summary.json)。
+- 实际定向重跑103Editor/4Play全部通过；原A1五方法体原样重跑，失败条件全消除；另独立补4个矩阵共29组（首次/更新Read重入6、三类target回调含不同Badge与SetService18、两旧节点通知各重建3、双Host/真实gate终止与业务真终止区别2）。共9次探针/34场景通过，不混入107有名测试数。证据汇总（原路径 `../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/acceptance-A2/validation-summary.json`）。
 - RD-A01：Dispose终态不可复活，较新合法Activate保持Ready/一份来源且最终Dispose归零；不是把active=true一律认作泄漏。RD-A02：三类回调后的旧写入失效，暂停/换绑/换服务/旧句柄均正确。RD-A03：整代旧facade先失效，多节点最后通知内连续重建不抛异常且最新代一致。RD-A04：gate完成/错误局部抑制，健康key继续更新，业务真完成/错误仍SourceCompleted/Fault。
 - 受影响AC04/05/06/07/09及AC08源码兼容、AC10源码文档通过；AC01/02/03/11相关回归保持通过。AC08正式Save/Bump/六子同步及AC10正式bundle/版本/tag/远端发布仍待后续，本轮没有执行。
 - 277个当前保护文件、97 I2任务文件及I1/A1/I2证据714文件核对无A2字节变化；A1历史正文哈希一致。未改产品/生成Binding/Prefab、模板快照或dispatch.json，未用HEAD覆盖原有修改。
@@ -41,19 +41,19 @@
 
 ## 实施I2回交（历史轮次）
 
-- 有效记录：[implementation-i2.md](implementation-i2.md)；证据：[evidence/implementation-I2/validation-summary.json](../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation-I2/validation-summary.json)。103个Editor/4个PlayMode定向用例通过，其中新增37个问题回归；A1五个原脚本原样MCP执行，原失败条件全部消除。仅实施自检，待独立A2。
+- 有效记录：[implementation-i2.md](implementation-i2.md)；证据：evidence/implementation-I2/validation-summary.json（原路径 `../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation-I2/validation-summary.json`）。103个Editor/4个PlayMode定向用例通过，其中新增37个问题回归；A1五个原脚本原样MCP执行，原失败条件全部消除。仅实施自检，待独立A2。
 - RD-A01：旧源先断开/关闭状态先提交，再释放；较新生命周期请求生效，Dispose终态；外层激活每个回调边界检查代次并返回Superseded失败。原Dispose探针active=false/新源0；原Deactivate内Activate探针最终active=true/Ready7，最终Dispose全部归零，消除了inactive+残留源组合。
 - RD-A02：标准target修订与Scope租约复核覆盖mapSpecial/mapText/formatNumber返回后的每个写入及Clear；Dispose/Suspend/同target/新target换绑均验证。原探针badge/special=false、订阅0；公开扩展接口保留。
 - RD-A03：全体旧facade先结束代次并取走最后事件，再停旧Host并通知；外层初始化票据被替换后不填新字典。原探针重入成功、外层false、error=null，新代Host/facade一致，旧句柄无效。
 - RD-A04：gate完成/错误按feature局部抑制，业务来源终止仍SourceFault/Completed；共享decorator会话不因另一Host订阅而重置故障。原gate.Dispose探针4→4/Ready，健康key继续变化；真正底层完成/错误另有回归。
-- 精确增量：[changed-files.json](../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation-I2/changed-files.json)，9修改+2新增（测试C#/meta）；合并I1有效97文件SHA：[task-files-current.json](../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation-I2/task-files-current.json)。275原保护文件中266字节未变，9修改全部属于本任务；字体图集/slnx/自动日志标签已恢复，I1历史证据与A1原字节一致。
+- 精确增量：changed-files.json（原路径 `../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation-I2/changed-files.json`），9修改+2新增（测试C#/meta）；合并I1有效97文件SHA：task-files-current.json（原路径 `../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation-I2/task-files-current.json`）。275原保护文件中266字节未变，9修改全部属于本任务；字体图集/slnx/自动日志标签已恢复，I1历史证据与A1原字节一致。
 - MCP本轮compile started1795168306473/finished1795168315754/domain reload1795168324779，新Runtime/UI/Legacy/Decorator程序集MVID已加载。最后Console错误0；原FrameworkScene、无脏场景、非Play，两个服务及目标租约0。
 - 受影响AC04/05/06/07/08源码/09/10文档本地复验通过待A2；AC08正式模板与AC10打包发布仍留后续。未Save/Bump/改模板快照、提交/推送/升版；未改dispatch.json、未反向消息/创建阶段。
 - 下一步仅由主对话收取、交原独立验收对话A2复验；I2不预写独立验收或整体任务通过。
 
 ## 独立验收A1回交（历史轮次）
 
-- 有效历史记录：[acceptance-a1.md](acceptance-a1.md) A1；证据：[evidence/acceptance-A1/validation-summary.json](../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/acceptance-A1/validation-summary.json)。A1当轮结论不通过；不能因66个Editor和4个PlayMode本轮定向用例全部通过而覆盖额外5个独立探针复现的4项缺陷。四问题已在上述A2关闭，历史正文不改写。
+- 有效历史记录：[acceptance-a1.md](acceptance-a1.md) A1；证据：evidence/acceptance-A1/validation-summary.json（原路径 `../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/acceptance-A1/validation-summary.json`）。A1当轮结论不通过；不能因66个Editor和4个PlayMode本轮定向用例全部通过而覆盖额外5个独立探针复现的4项缺陷。四问题已在上述A2关闭，历史正文不改写。
 - RD-A01/P1：Host释放旧来源时重入Dispose后外层Activate继续，已Dispose Host被重新激活并留下不能再Dispose的订阅；另有Deactivate期间重入Activate残留订阅。影响AC04/06/09。
 - RD-A02/P2：标准target的mapSpecial回调Dispose Scope后，旧Present继续把Badge/Special打开。影响AC04/05/09。
 - RD-A03/P2：旧NumChanged清理通知内TryInitialize，外层TryInitialize继续Add导致重复键异常及代次错配。影响AC04/08/09。
@@ -68,10 +68,10 @@
 
 ## 实施I1回交（历史轮次）
 
-- 实施记录：[implementation.md](implementation.md) I1；完整产品/样例文件与SHA：[evidence/implementation/task-files.json](../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation/task-files.json)，共95文件（89新增、6修改，含meta）。没有本任务Templates~/ParentSnapshot~变化。
+- 实施记录：[implementation.md](implementation.md) I1；完整产品/样例文件与SHA：evidence/implementation/task-files.json（原路径 `../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation/task-files.json`），共95文件（89新增、6修改，含meta）。没有本任务Templates~/ParentSnapshot~变化。
 - 已实现：实例化通用Host及源/聚合/呈现公开契约、可选Module、稳定slot EUI Scope/target/presenter、可选FeatureGate decorator、base旧API/序列化/GUID兼容、两类领域和独立双Host样例、自定义EventBus来源/Max策略/真实EUI特殊presenter、正式手册/导航。
 - UI由中心真实制作Page和Item，生成Binding未手改；用户文件接生命周期。制作回执、绑定快照、GUID、真实EUI轨迹及两个截图在evidence/implementation/。
-- 最终定向自检：66个不同Editor用例、4个不同PlayMode用例通过。原始失败及修正保留，汇总不把含失败job改写为全通过：[validation-summary.json](../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation/validation-summary.json)。既有FG重入/Module和真实EUI相关回归通过；未全量测试、未外部消费验收。
+- 最终定向自检：66个不同Editor用例、4个不同PlayMode用例通过。原始失败及修正保留，汇总不把含失败job改写为全通过：validation-summary.json（原路径 `../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation/validation-summary.json`）。既有FG重入/Module和真实EUI相关回归通过；未全量测试、未外部消费验收。
 - 最后代码批MCP主动编译、域重载、新程序集MVID及Console完成；最终错误/警告0。原FrameworkScene恢复、非Play/无脏场景；红点/FG服务和目标租约均清回0。
 - 182文件原保护基线中180字节不变；API速查和包README仅追加红点内容。自动字体图集/slnx/日志标签变化已保护并还原。原字体、QualitySettings、EditorBuildSettings及已验收任务均保留；Git分支/HEAD未变。
 - 方案偏差：无需求取舍变化；额外InvalidateConfiguration供旧配置导入器保持精确诊断；State.Contributions携带原始候选身份。销毁监测曾发现AddTo自取消已修复，NeverActivated回归有界三帧通过，详见实施记录。

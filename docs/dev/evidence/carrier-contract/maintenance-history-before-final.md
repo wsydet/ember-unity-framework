@@ -2,7 +2,7 @@
 
 2026-10-21。本轮只修改框架开发仓库的项目 Assets；Windward、Mountain 和消费项目 PackageCache 均未写入。归属判定为**模板升级**：Entity/Player 是 platformer-2d 部署到 Assets 的可定制玩法组件，不提升为所有游戏必需的 Package Manager。模板交付仍需未来框架发布 tag；本轮未发布。
 
-最新进展：原821项回归任务已取得最终结果，**821/821通过、0失败、0跳过**，未重复启动，完整结果见 [regression-821.json](evidence/carrier-contract/regression-821.json)。随后准备P04当前版本正式基线复现，刷新后的首次Console查询失去Editor响应；基线尚未运行。现已恢复与这821项受测草稿一致的所有运行源，未验证采样脚本撤回Assets外。模板保存/Bump仍未执行。以下历史中断记录保留原貌，以上述最终回归结果取代旧“全套结果未知”的状态。
+最新进展：原821项回归任务已取得最终结果，**821/821通过、0失败、0跳过**，未重复启动，完整结果见 [regression-821.json](regression-821.json)。随后准备P04当前版本正式基线复现，刷新后的首次Console查询失去Editor响应；基线尚未运行。现已恢复与这821项受测草稿一致的所有运行源，未验证采样脚本撤回Assets外。模板保存/Bump仍未执行。以下历史中断记录保留原貌，以上述最终回归结果取代旧“全套结果未知”的状态。
 
 ## 实际基线与证据边界
 
@@ -14,9 +14,9 @@
 
 只读来源：Windward `S3-T02-carrier-collision-gap.md`、`S3-T03-carrier-expiry-order-gap.md`、`S3-generated-support-blueprints.md`、`Migration/Mountain/s3-moving-platform-plan.json` 及两组原始碰撞/乘员报告与 TSV。原规格的 60 个生成支撑、独立盒接缝和机器不对称参数均不由本轮改写。
 
-当前版本的隔离物理 P01 诊断见 [baseline-current.txt](evidence/carrier-contract/baseline-current.txt)：41 × 0.02 秒，目标 `(4,-4)`，直接 SetVelocity 位移 `(3.28,-3.28)`；现有整向量扫掠最终约 `(1.22732,-1.22732)`，切向一起停止。与旧报告数值略有差异，不复用旧报告当作新测试。该诊断在真实 Play 中使用独立 PhysicsScene2D 同步推进，**不是渲染 FPS 或唯一 PlayerModule 正式流程验收**。
+当前版本的隔离物理 P01 诊断见 [baseline-current.txt](baseline-current.txt)：41 × 0.02 秒，目标 `(4,-4)`，直接 SetVelocity 位移 `(3.28,-3.28)`；现有整向量扫掠最终约 `(1.22732,-1.22732)`，切向一起停止。与旧报告数值略有差异，不复用旧报告当作新测试。该诊断在真实 Play 中使用独立 PhysicsScene2D 同步推进，**不是渲染 FPS 或唯一 PlayerModule 正式流程验收**。
 
-首次探针误在 Edit Mode 创建 LocalPhysicsMode 场景，创建前抛异常；记录保留在 [first-attempt.txt](evidence/carrier-contract/first-attempt.txt)，不计物理证据。
+首次探针误在 Edit Mode 创建 LocalPhysicsMode 场景，创建前抛异常；记录保留在 [first-attempt.txt](first-attempt.txt)，不计物理证据。
 
 P04 当前版本在修改前只完成源码定位，**没有完成当前版本、正式 PlayerModule 的首次失败复现**。原版独立 FixedUpdate 与 GameLauncher 的顺序仍不受约束，但不将此静态事实称为新实测。原 0.20.4 报告第 11 步的平台 Y0 / 玩家 Support、Command Y20 和实际 FPS106.34/109.79 保留原含义，不标成稳定120。
 
@@ -71,7 +71,7 @@ private void FixedUpdate()
 
 ## 已完成测试与中断
 
-[tests-first.json](evidence/carrier-contract/tests-first.json) 保存完整 MCP 结果、每项名字、输出和耗时；[retest-traces.txt](evidence/carrier-contract/retest-traces.txt) 保存逐步原始文本。Job `7a8e3d2b72674b42a226d9d5fb62039f`，PlayMode **25/25通过，0失败，0跳过**，测试耗时约0.586秒。
+[tests-first.json](tests-first.json) 保存完整 MCP 结果、每项名字、输出和耗时；[retest-traces.txt](retest-traces.txt) 保存逐步原始文本。Job `7a8e3d2b72674b42a226d9d5fb62039f`，PlayMode **25/25通过，0失败，0跳过**，测试耗时约0.586秒。
 
 这些是测试程序集中的同步隔离物理，不额外驱动生产会话。记录明确标注 `FPS=N/A-synchronous`；不得据此宣称真实120FPS或正式Module自动顺序已验收。
 
@@ -93,7 +93,7 @@ private void FixedUpdate()
 | P02/P03/P06、长短跳、惯性、墙滑/墙跳 | 原821项Entity/Player回归全部通过；不代替尚未完成的正式载具流程与Windward专属回归 |
 | Windward地面旗跳、空中挥旗准备→回弹→自有风、原路线、听感、手柄 | **未验证且不得本轮代签** |
 
-随后启动 Entity/Player 全套 PlayMode Job `de09f55c68c84c9a8d413d3c52053519`；第一次有界状态等待返回 `success=false,error=TimeoutError`。遵循仓库 [Unity验证规则](../../Packages/com.ember/Documentation~/maintenance/unity-validation.md)，停止自动验证，不重试、读Editor.log或用其他编译器。该批未知，既不记通过，也不把MCP超时当成具体用例行为失败。完整中断记录见 [validation-interruption.json](evidence/carrier-contract/validation-interruption.json)。超时之后没有修改受测运行代码。
+随后启动 Entity/Player 全套 PlayMode Job `de09f55c68c84c9a8d413d3c52053519`；第一次有界状态等待返回 `success=false,error=TimeoutError`。遵循仓库 [Unity验证规则](../../../../Packages/com.ember/Documentation~/maintenance/unity-validation.md)，停止自动验证，不重试、读Editor.log或用其他编译器。该批未知，既不记通过，也不把MCP超时当成具体用例行为失败。完整中断记录见 [validation-interruption.json](validation-interruption.json)。超时之后没有修改受测运行代码。
 
 请在 Unity 中手动触发编译；如果仍有报错，发回首条编译错误及完整堆栈。本轮整体 Unity 编译及回归验证未完成；此前25项专项成功的证据仍独立有效。
 
@@ -101,15 +101,15 @@ private void FixedUpdate()
 
 ### 续轮 MCP 恢复检查
 
-第三次续轮遵照用户要求先读取原Job，不重复启动。持续取得389、417、491、538、628、654、698、703、741、744、768、770、803项进度，最终取得821/821通过（0失败/0跳过，2022.923秒）。编译重载前的准备工作仅在Assets外写入正式流程及交叉用例草稿，不改变原回归受测代码。保存范围静态核对仅含本任务3个运行源修改和新增Sweep/专项测试及meta，见 [pre-save-differences.json](evidence/carrier-contract/pre-save-differences.json)。
+第三次续轮遵照用户要求先读取原Job，不重复启动。持续取得389、417、491、538、628、654、698、703、741、744、768、770、803项进度，最终取得821/821通过（0失败/0跳过，2022.923秒）。编译重载前的准备工作仅在Assets外写入正式流程及交叉用例草稿，不改变原回归受测代码。保存范围静态核对仅含本任务3个运行源修改和新增Sweep/专项测试及meta，见 [pre-save-differences.json](pre-save-differences.json)。
 
-821项结束后，临时将EntityTranslationSupport2D、TranslationSupportLaunchTarget2D、PlayerSupportMotion恢复为封存0.10.0原源，SHA逐一相同（[核对记录](evidence/carrier-contract/p04-baseline-source-verification.json)），导入正式采样草稿并请求MCP刷新。首次Console查询返回 `Unity session not ready for 'read_console' (ping not answered)`，按规则停止验证；没有启动基线Play。因此仍不能宣称P04当前版本正式复现或正式流程通过。已立即恢复修复稿及原专项测试，并撤回新采样脚本，逐文件SHA与原受测草稿相同（[恢复记录](evidence/carrier-contract/post-baseline-attempt-restoration.json)）。详细中断见 [p04-baseline-attempt-interruption.json](evidence/carrier-contract/p04-baseline-attempt-interruption.json)。
+821项结束后，临时将EntityTranslationSupport2D、TranslationSupportLaunchTarget2D、PlayerSupportMotion恢复为封存0.10.0原源，SHA逐一相同（[核对记录](p04-baseline-source-verification.json)），导入正式采样草稿并请求MCP刷新。首次Console查询返回 `Unity session not ready for 'read_console' (ping not answered)`，按规则停止验证；没有启动基线Play。因此仍不能宣称P04当前版本正式复现或正式流程通过。已立即恢复修复稿及原专项测试，并撤回新采样脚本，逐文件SHA与原受测草稿相同（[恢复记录](post-baseline-attempt-restoration.json)）。详细中断见 [p04-baseline-attempt-interruption.json](p04-baseline-attempt-interruption.json)。
 
-待编译的正式流程与新增交叉用例保存在 [staging说明](evidence/carrier-contract/staging/README.md)，不是已执行证据。带乘员上穿单向平台存在源码疑点，尚未实测，未应用计划中的过滤修复。当前MCP失去Editor响应，本次恢复后的Unity编译验证未完成；请在Unity中手动触发编译，若有报错提供首条错误和完整堆栈。保存/Bump与发布均未执行。
+待编译的正式流程与新增交叉用例保存在 [staging说明](staging/README.md)，不是已执行证据。带乘员上穿单向平台存在源码疑点，尚未实测，未应用计划中的过滤修复。当前MCP失去Editor响应，本次恢复后的Unity编译验证未完成；请在Unity中手动触发编译，若有报错提供首条错误和完整堆栈。保存/Bump与发布均未执行。
 
-第二次重连检查：框架实例唯一在线，Editor状态查询成功，确认上轮821项Job仍在PlayMode运行；一次即时job查询返回已完成382/821、报告失败列表为空、stuckSuspected=false。这只是中间进度，不计382项通过。准备正式流程采样期间，下次即时job查询返回 `Unity plugin session 0521ac58-6499-491d-b0a6-11ec9ddffb6c disconnected while awaiting command_result`。按规则再次停止自动验证；没有新运行代码、新测试、保存或Bump。详见 [mcp-recovery-check-2.json](evidence/carrier-contract/mcp-recovery-check-2.json)。本次未完成Unity编译验证，请在Unity中手动触发编译；仍有报错时提供首条编译错误及完整堆栈。
+第二次重连检查：框架实例唯一在线，Editor状态查询成功，确认上轮821项Job仍在PlayMode运行；一次即时job查询返回已完成382/821、报告失败列表为空、stuckSuspected=false。这只是中间进度，不计382项通过。准备正式流程采样期间，下次即时job查询返回 `Unity plugin session 0521ac58-6499-491d-b0a6-11ec9ddffb6c disconnected while awaiting command_result`。按规则再次停止自动验证；没有新运行代码、新测试、保存或Bump。详见 [mcp-recovery-check-2.json](mcp-recovery-check-2.json)。本次未完成Unity编译验证，请在Unity中手动触发编译；仍有报错时提供首条编译错误及完整堆栈。
 
-2026-10-21，用户明确授权重新检查MCP、补齐验证后保存并Bump。实例列表与框架会话选择成功，但首次 `mcpforunity://editor/state` 返回 `success=false`、`Unity session not ready for 'get_editor_state' (ping not answered)`。工具目录可读不代表Editor就绪。按Unity验证规则停止本轮自动验证，未重试、未增加运行代码、未执行新测试。P04当前版本正式流程复现、完整回归、保存和Bump仍待完成；上轮全套job结果仍未知。证据见 [mcp-recovery-check.json](evidence/carrier-contract/mcp-recovery-check.json)。本轮未完成Unity编译验证；请在Unity中手动触发编译，仍有报错时提供首条编译错误及完整堆栈。
+2026-10-21，用户明确授权重新检查MCP、补齐验证后保存并Bump。实例列表与框架会话选择成功，但首次 `mcpforunity://editor/state` 返回 `success=false`、`Unity session not ready for 'get_editor_state' (ping not answered)`。工具目录可读不代表Editor就绪。按Unity验证规则停止本轮自动验证，未重试、未增加运行代码、未执行新测试。P04当前版本正式流程复现、完整回归、保存和Bump仍待完成；上轮全套job结果仍未知。证据见 [mcp-recovery-check.json](mcp-recovery-check.json)。本轮未完成Unity编译验证；请在Unity中手动触发编译，仍有报错时提供首条编译错误及完整堆栈。
 
 **未执行中心保存、Bump、提交、推送或发布。** 因验证中断且验收矩阵未完成，当前只保留项目Assets维护草稿；未直接写Templates~或ParentSnapshot~，未伪造新版本/hash，不能消费为已发布修复。中心保存尚未尝试，不能声称中心保存失败或中心本身不可用。
 

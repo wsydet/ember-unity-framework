@@ -68,4 +68,4 @@ final-confirmed.json/editor-final.json：base0.12.0/cad30f…/FrameworkScene、�
 
 本轮本地准备无阻塞；主聊天下一步核对666条完整候选、CHECK-N01与验证边界，派原独立验收聊天。通过后再派P1选择性commit、annotated v0.27.0、origin/main和单tag atomic非force推送及远端peeled确认。用户原发布授权继续有效，无需重复审批；本阶段不代做P1。
 
-本页证据简写均位于[evidence/r2/](../../../.utmp/ember-task-archives/20261120-gm-release/materials/evidence/r2/)，R1原始失败及备份保持不变。待验证边界：Player/VSync性能、移动/XR、真实触摸/多指/安全区/硬件切Hz、其它消费项目；不将七模板静态封存验证等同七模板运行验收。任务保留等待独立验收和发布，不归档、不清理。
+本页证据简写均位于evidence/r2/（原路径 `../../../.utmp/ember-task-archives/20261120-gm-release/materials/evidence/r2/`），R1原始失败及备份保持不变。待验证边界：Player/VSync性能、移动/XR、真实触摸/多指/安全区/硬件切Hz、其它消费项目；不将七模板静态封存验证等同七模板运行验收。任务保留等待独立验收和发布，不归档、不清理。

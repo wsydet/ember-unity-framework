@@ -63,4 +63,4 @@ platformer与topdown的GameInit冲突不能只KeepChild或AcceptParent：前者�
 
 字体DefaultLightSans进场及最终SHA256均`14C9718D55D832593C689643CD752A277E0915FE418BB71F8F85C883653C0E4D`，只留未暂存原修改。正式Save会复制原字节，没有内置字体规范化；故本轮已备份原缓存，Save期间暂用HEAD干净源字体，之后精确恢复。没有把缓存收进模板或源提交。ProjectSettings/QualitySettings和EditorSettings保持原字节；当前base0.12.0/FrameworkScene，非Play/非编译/非更新，原DisableDomainReload保持。未改偏好或GameView；未切模板，无用户草稿被覆盖。
 
-下一步由主聊天处理R1-B01人工恢复并派续接R2，完成剩余正式同步/两启动合并、release_metadata预览+write及当前指针、候选增量检查，然后安排独立验收，最后才派P1。任务不归档、不标完成。所有本页简写证据位于[evidence/r1/](../../../.utmp/ember-task-archives/20261120-gm-release/materials/evidence/r1/)。
+下一步由主聊天处理R1-B01人工恢复并派续接R2，完成剩余正式同步/两启动合并、release_metadata预览+write及当前指针、候选增量检查，然后安排独立验收，最后才派P1。任务不归档、不标完成。所有本页简写证据位于evidence/r1/（原路径 `../../../.utmp/ember-task-archives/20261120-gm-release/materials/evidence/r1/`）。

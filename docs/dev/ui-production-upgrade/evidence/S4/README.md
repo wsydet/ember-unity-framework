@@ -10,28 +10,28 @@
 | `art/ui/S4` | 仓库外部美术工作资料；真实source/renamed PSD、BUI、PNG、状态预览、EUI映射与请求记录 |
 | 当前目录、`10-progress.md`、PSD规范入口 | 实施证据与后续阶段交接 |
 
-没有修改 Unity Prefab、Assets 业务代码、Binding、EmberManaged 或共享皮肤；没有写参考工程/PackageCache、Templates~ 或 ParentSnapshot~。基线 Git 状态与后置比较没有丢失既有状态项；原模板切换删除保持。本轮 Assets 无改动，故不重复普通保存：[template-save.json](template-save.json)。仍为 base0.8.4/framework0.22.0、585文件前次保存、contentHash c58c6c5ed41b18efc8fe38fd4999dd5f、versionedContentHash 936dcb1d411afefcacd961cbad1d1d0d。未 Bump/提交/推送/发布/消费升级。
+没有修改 Unity Prefab、Assets 业务代码、Binding、EmberManaged 或共享皮肤；没有写参考工程/PackageCache、Templates~ 或 ParentSnapshot~。基线 Git 状态与后置比较没有丢失既有状态项；原模板切换删除保持。本轮 Assets 无改动，故不重复普通保存：`template-save.json`。仍为 base0.8.4/framework0.22.0、585文件前次保存、contentHash c58c6c5ed41b18efc8fe38fd4999dd5f、versionedContentHash 936dcb1d411afefcacd961cbad1d1d0d。未 Bump/提交/推送/发布/消费升级。
 
 ## 真实输入与输出
 
-仓库根为 `C:/Users/wuyu/My/ember-unity-framework`。相对路径与所有摘要在 [artifacts.json](artifacts.json)，S5入口为：
+仓库根为 `C:/Users/wuyu/My/ember-unity-framework`。相对路径与所有摘要在 `artifacts.json`，S5入口为：
 
-- [源稿](../../../../../art/ui/S4/EmberPilot.source.psd)：Photoshop原生创建，1280×720，保留中文原层名、8个可编辑文字层、组件/Item/状态分组，非扁平图。SHA256 `7254350f66baf66bdf89b47fa7c8395d6808603703b79aaa4e2eb0d1eefcb8a2`。
-- [工作稿](../../../../../art/ui/S4/EmberPilot.renamed.psd)：原稿复制后按真实layerId改名，并仅在工作稿着色提高对比度。SHA256 `81ef4a3c69a9fa2ec710f06f3ccf877a59989dd71952d58fd3f7ab1e0519baa9`。
-- [真实BUI](../../../../../art/ui/S4/EmberPilot.bui)：schema3，3 Target/24节点，SHA256 `4b28841b937af76cf728eafabc2d93054cf679a3d7564386860d92bdad2b6f48`。
-- [必需EUI映射](../../../../../art/ui/S4/EmberPilot.eui-map.json)：绑定当前BUI/PSD与真实契约、公共目录、源逻辑及资产摘要。不是伪造的BUI字段，也不是S5执行结果。
+- 源稿（原路径 `../../../../../art/ui/S4/EmberPilot.source.psd`）：Photoshop原生创建，1280×720，保留中文原层名、8个可编辑文字层、组件/Item/状态分组，非扁平图。SHA256 `7254350f66baf66bdf89b47fa7c8395d6808603703b79aaa4e2eb0d1eefcb8a2`。
+- 工作稿（原路径 `../../../../../art/ui/S4/EmberPilot.renamed.psd`）：原稿复制后按真实layerId改名，并仅在工作稿着色提高对比度。SHA256 `81ef4a3c69a9fa2ec710f06f3ccf877a59989dd71952d58fd3f7ab1e0519baa9`。
+- 真实BUI（原路径 `../../../../../art/ui/S4/EmberPilot.bui`）：schema3，3 Target/24节点，SHA256 `4b28841b937af76cf728eafabc2d93054cf679a3d7564386860d92bdad2b6f48`。
+- 必需EUI映射（原路径 `../../../../../art/ui/S4/EmberPilot.eui-map.json`）：绑定当前BUI/PSD与真实契约、公共目录、源逻辑及资产摘要。不是伪造的BUI字段，也不是S5执行结果。
 - `EmberPilot_bui_assets`：当前BUI引用8张PNG。最终productFiles另有4张文字合成参考PNG，共12张；BUI单独记摘要。目录中保留前轮未引用图，不可按最新文件或目录全集替换BUI引用。
-- [主界面预览](../../../../../art/ui/S4/previews/main-final.png)、[普通行](../../../../../art/ui/S4/previews/list-normal-final.png)、[选中行](../../../../../art/ui/S4/previews/list-selected-final.png)、[禁用外观](../../../../../art/ui/S4/previews/list-disabled-final.png)：由Photoshop临时复制文档切换可见性原生保存，原PSD未被预览步骤修改。
+- 主界面预览（原路径 `../../../../../art/ui/S4/previews/main-final.png`）、普通行（原路径 `../../../../../art/ui/S4/previews/list-normal-final.png`）、选中行（原路径 `../../../../../art/ui/S4/previews/list-selected-final.png`）、禁用外观（原路径 `../../../../../art/ui/S4/previews/list-disabled-final.png`）：由Photoshop临时复制文档切换可见性原生保存，原PSD未被预览步骤修改。
 
 试点选择主界面两个按钮及独立动态列表/行模板，不重做完整设置页。外观变化为左对齐标题/按钮、S2背景、右侧九宫样本、1040宽动态行、图标/动态文字/进度与独立状态。列表PSD只有一个模板，标题中的3 items为可编辑设计占位，并非3个运行实例。Toolbar计数/重排/删除及Back真实控件保留于现有页面，PSD中的Back仅为标签对照。试点不是完整换肤候选。
 
-素材均来自S2正式资源，见 [materials.json](materials.json)；本轮未生成新图片、未复用Burner产品美术。工作稿将白色Help/Checkmark着色为灰蓝/蓝，将Start文字改白；色值、逐层对应、切图与公开复用见 [rename-plan.json](rename-plan.json)。
+素材均来自S2正式资源，见 `materials.json`；本轮未生成新图片、未复用Burner产品美术。工作稿将白色Help/Checkmark着色为灰蓝/蓝，将Start文字改白；色值、逐层对应、切图与公开复用见 `rename-plan.json`。
 
 ## 版本、能力与消费者
 
 参考工程实际manifest/lock解析 `com.burner.ui.prefabmaker 2.0.0-preview.17`，读取其Rename/Maker边界、UXP源码、Reader/schema/tests；并未按文档旧版本猜测。上游UXP3.0.14，Ember插件1.0.0，命名1.5.0，文件桥1，BUI3，EUI契约1/tool1.1。完整兼容表、安装、人工面板与桥接入口见 [插件说明](../../../../../Packages/com.ember/Extensions~/ember-psd-to-bui/README.md)，逐文件上游/适配摘要见其 `provenance.json`。
 
-本轮主界面用正式EUIContractService.Export/Write重新读取为 [EUIMainPage.eui.contract.json](EUIMainPage.eui.contract.json)，Framework/MainPage/GUID和框架绑定保持，blockers为空；没有把S1历史资源快照当作当前资产。S3三份最终契约按原摘要引用，早期DynamicList快照不使用。原契约中未展开序列化/未登记嵌套语义仍保留；主菜单行为由真实Btn_Start/Btn_Settings与逻辑文件证明，不从画面猜测。
+本轮主界面用正式EUIContractService.Export/Write重新读取为 `EUIMainPage.eui.contract.json`，Framework/MainPage/GUID和框架绑定保持，blockers为空；没有把S1历史资源快照当作当前资产。S3三份最终契约按原摘要引用，早期DynamicList快照不使用。原契约中未展开序列化/未登记嵌套语义仍保留；主菜单行为由真实Btn_Start/Btn_Settings与逻辑文件证明，不从画面猜测。
 
 | 表达 | 已验证内容 | 下游限制 |
 | --- | --- | --- |
@@ -53,20 +53,20 @@
 | P02 | 通过（本试点） | 实际inspect识别3目标、隐藏状态与独立Item；未知关键语义/重复身份的阻断在本轮相关测试覆盖，未称真实PS负面稿测试 |
 | P03 | 通过（BUI3/current-psd） | Photoshop27.5.0+实际加载Ember UXP1.0.0；最终请求e6736f3a6f1f4d4fb7ca32ae058e5402终态completed/productSaved=true/recordStatus=saved |
 | P04 | 通过 | [validation.json](validation.json)：全部8张引用PNG及4张可用文字参考的存在、SHA、尺寸检查；3目标/24节点/List/公开引用/契约能力检查 |
-| P05 | 通过（试点无原生阴影/描边） | [pixels.json](pixels.json)：alpha框与设计框、九宫四角零差；实际查看最终PS预览；原生效果及Unity/TMP渲染不在此次通过范围 |
+| P05 | 通过（试点无原生阴影/描边） | `pixels.json`：alpha框与设计框、九宫四角零差；实际查看最终PS预览；原生效果及Unity/TMP渲染不在此次通过范围 |
 | P06 | 通过（实际与夹具分列） | 真实5秒等待超时后query原ID完成；覆盖快照拒绝→修复；真实过期源摘要写入前失败；相同字节原ID重复调用返回同终态且BUI未变；部分写入/丢失终态用模拟宿主验证，不称真实PS故障注入 |
 | P07 | 通过 | 原生Photoshop保存/重开源与工作PSD；可编辑文字、组件/Item/隐藏状态与S2来源齐全，实际UXP生成BUI和PNG |
 
-相关测试见 [tests.txt](tests.txt)，仅15项S4门禁/桥接用例，非Unity全量。Unity本轮MCP显式compile=request，编译/域重载完成、Console错误警告0；时间戳见 [unity-compilation.json](unity-compilation.json)。未运行S3整套Play回归，因为无运行代码/Unity资产修改。
+相关测试见 `tests.txt`，仅15项S4门禁/桥接用例，非Unity全量。Unity本轮MCP显式compile=request，编译/域重载完成、Console错误警告0；时间戳见 `unity-compilation.json`。未运行S3整套Play回归，因为无运行代码/Unity资产修改。
 
 ## 失败、修复与恢复
 
 1. UDT文件框不接受正斜杠路径，使用Windows路径后成功加载。沙箱COM和桥接硬链接受限，通过授权本地执行入口成功；首次失败请求目录检查为空，未盲目重放未知写入。
-2. 首次Rename导致Photoshop隐藏层显示；原稿不变。保存首轮BUI和Rename报告于 [first-export](first-export/rename-report.json)，脚本修复为改名后从子到父恢复visibility，重开核对。最终BUI中Selected/Disabled为false。
+2. 首次Rename导致Photoshop隐藏层显示；原稿不变。保存首轮BUI和Rename报告于 first-export（原路径 `first-export/rename-report.json`），脚本修复为改名后从子到父恢复visibility，重开核对。最终BUI中Selected/Disabled为false。
 3. 首次视觉预览白图标对白底不清楚、Start文字偏暗。仅工作稿着色，真实重导出；旧引用文件保留，最终BUI精确引用新Checkmark_01。
 4. 只读门禁首次报PUBLIC_SLOT_UNKNOWN，查实际catalog发现SecondaryButton槽ID差异；加入明确alias映射后通过，没有改库或降低校验。
-5. 每次覆盖先真实返回OVERWRITE_DECISION_REQUIRED，按本轮产物范围核对snapshot/decisionSha256后新请求导出。所有真实回包在 [bridge](bridge/final-request.json)。过期输入请求640114ca92794b0e957497e4043714d7返回EXPORT_SOURCE_SHA_MISMATCH、partialOutputPossible=false，无对应产物。
-6. [repeat-result.json](repeat-result.json)证明原请求重复调用保持原结果/BUI摘要。现无pending/unknown写入。若未来超时，先query原ID；claim无终态须保留现场，不新ID重放。
+5. 每次覆盖先真实返回OVERWRITE_DECISION_REQUIRED，按本轮产物范围核对snapshot/decisionSha256后新请求导出。所有真实回包在 bridge（原路径 `bridge/final-request.json`）。过期输入请求640114ca92794b0e957497e4043714d7返回EXPORT_SOURCE_SHA_MISMATCH、partialOutputPossible=false，无对应产物。
+6. `repeat-result.json`证明原请求重复调用保持原结果/BUI摘要。现无pending/unknown写入。若未来超时，先query原ID；claim无终态须保留现场，不新ID重放。
 
 ## S5接续
 

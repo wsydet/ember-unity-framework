@@ -10,7 +10,7 @@
 
 开始时核对A1保护清单275/275文件SHA一致，原字节重新备份到 `evidence/implementation-I2/pre-files/`。分支仍 `codex/release-0.26.0`，HEAD `e30a81c7800cbbd65a29917e65973ff1d38074ea`；embedded Ember0.27.0，Unity6000.5.4f1，base0.12.0及编辑hash不变。
 
-本轮9修改、2新增（新测试C#与meta），其余266保护文件字节不变。逐文件前后SHA见[changed-files.json](../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation-I2/changed-files.json)及[平面清单](../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation-I2/changed-files.txt)。合并I1后当前任务97文件的有效SHA见[task-files-current.json](../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation-I2/task-files-current.json)，I1原95文件清单不覆盖。
+本轮9修改、2新增（新测试C#与meta），其余266保护文件字节不变。逐文件前后SHA见changed-files.json（原路径 `../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation-I2/changed-files.json`）及平面清单（原路径 `../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation-I2/changed-files.txt`）。合并I1后当前任务97文件的有效SHA见task-files-current.json（原路径 `../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation-I2/task-files-current.json`），I1原95文件清单不覆盖。
 
 修改文件：
 
@@ -26,7 +26,7 @@
 
 新增 `Packages/com.ember/RedDot/Tests/Editor/EmberRedDotLifecycleReentrancyTests.cs` 及Unity生成meta。公开来源/策略/presenter接口、旧API、枚举、序列化字段和原GUID均保留；未改生成Binding、Prefab或生产装配开关。
 
-测试引发的DefaultLightSans动态图集、slnx和EmberDebugConfig自动FeatureGate标签变化已备份并还原，两个asset通过MCP重新导入。见[automatic-restore.json](../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation-I2/automatic-restore.json)、`automatic-deltas/`。本轮UI截图/轨迹另存 `runtime-ui/`；与A1备份核对，I1历史证据原字节没有变化：[i1-evidence-restoration.json](../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation-I2/i1-evidence-restoration.json)。既有字体/项目设置及两个已验收任务保持。
+测试引发的DefaultLightSans动态图集、slnx和EmberDebugConfig自动FeatureGate标签变化已备份并还原，两个asset通过MCP重新导入。见automatic-restore.json（原路径 `../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation-I2/automatic-restore.json`）、`automatic-deltas/`。本轮UI截图/轨迹另存 `runtime-ui/`；与A1备份核对，I1历史证据原字节没有变化：i1-evidence-restoration.json（原路径 `../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation-I2/i1-evidence-restoration.json`）。既有字体/项目设置及两个已验收任务保持。
 
 ## 2. 按问题修复
 
@@ -68,9 +68,9 @@ decorator独立记录每个feature的观察错误/完成：该feature映射key�
 
 ## 3. Unity 编译与本轮定向自检
 
-MCP实例 `ember-unity-framework@b23e9b768e85ed30`，每次C#/asmdef修改后显式compile=request。首批新增测试发现缺少UIExtension直接引用和目标类型推断错误，补齐引用并显式指定DisplayOptions后重新请求编译；首错保留[compile-first-errors.json](../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation-I2/compile-first-errors.json)。随后一次状态ping暂时未就绪，至少30秒后第一次恢复；没有重复发送结果未知的请求。
+MCP实例 `ember-unity-framework@b23e9b768e85ed30`，每次C#/asmdef修改后显式compile=request。首批新增测试发现缺少UIExtension直接引用和目标类型推断错误，补齐引用并显式指定DisplayOptions后重新请求编译；首错保留compile-first-errors.json（原路径 `../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation-I2/compile-first-errors.json`）。随后一次状态ping暂时未就绪，至少30秒后第一次恢复；没有重复发送结果未知的请求。
 
-最终请求及完成：[compile-request.json](../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation-I2/compile-request.json)、[compile-state.json](../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation-I2/compile-state.json)。本轮compile started `1795168306473`、finished `1795168315754`、domain reload after `1795168324779`（Unix毫秒）。四个新程序集已加载：
+最终请求及完成：compile-request.json（原路径 `../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation-I2/compile-request.json`）、compile-state.json（原路径 `../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation-I2/compile-state.json`）。本轮compile started `1795168306473`、finished `1795168315754`、domain reload after `1795168324779`（Unix毫秒）。四个新程序集已加载：
 
 | 程序集 | 本轮 MVID |
 | --- | --- |
@@ -79,25 +79,25 @@ MCP实例 `ember-unity-framework@b23e9b768e85ed30`，每次C#/asmdef修改后显
 | Legacy | 4c356f47-c74d-4e89-807d-8107fd40f09c |
 | Decorator | 42cf1188-cea3-424b-b5c4-34186c335341 |
 
-编译后Console无编译错误，仅MCP连接恢复警告；最终错误0，警告是有意触发的FeatureGate状态诊断，分别见[最终错误](../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation-I2/final-console-errors.json)、[最终警告](../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation-I2/final-console-warnings.json)。未使用dotnet、BatchMode、Editor.log或自动刷新替代本轮编译/域重载证据。
+编译后Console无编译错误，仅MCP连接恢复警告；最终错误0，警告是有意触发的FeatureGate状态诊断，分别见最终错误（原路径 `../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation-I2/final-console-errors.json`）、最终警告（原路径 `../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation-I2/final-console-warnings.json`）。未使用dotnet、BatchMode、Editor.log或自动刷新替代本轮编译/域重载证据。
 
 | 实际过滤范围 | 结果 | Job / 证据 |
 | --- | --- | --- |
-| EmberRedDotHostTests、EmberRedDotScopeTests、EmberRedDotLifecycleReentrancyTests、RedDotFixtureIntegrationTests、相关既有FG重入/Module | 103/103，无跳过，2.86秒；含37个新增问题回归 | 34cfa086cae047b6bb9485a1c16c2974 / [editmode-first.json](../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation-I2/editmode-first.json) |
-| RedDotFixturePlayTests 3例 + 既有FG真实EUI生命周期1例 | 4/4，无跳过，1.79秒 | e8c59c4b5d6c4e8c940dda911ce13651 / [playmode.json](../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation-I2/playmode.json) |
+| EmberRedDotHostTests、EmberRedDotScopeTests、EmberRedDotLifecycleReentrancyTests、RedDotFixtureIntegrationTests、相关既有FG重入/Module | 103/103，无跳过，2.86秒；含37个新增问题回归 | 34cfa086cae047b6bb9485a1c16c2974 / editmode-first.json（原路径 `../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation-I2/editmode-first.json`） |
+| RedDotFixturePlayTests 3例 + 既有FG真实EUI生命周期1例 | 4/4，无跳过，1.79秒 | e8c59c4b5d6c4e8c940dda911ce13651 / playmode.json（原路径 `../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation-I2/playmode.json`） |
 | A1五个原始公开API探针 | 原失败条件全部消除，结果见下一节 | 本轮MCP execute_code逐个串行执行；原脚本不改 |
 
-本次仅新增及受影响类/用例，未全量或长时测试。汇总见[validation-summary.json](../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation-I2/validation-summary.json)。源、聚合与UI可扩展实际接入仍保留并在本轮真实EUI复跑通过。原FeatureGate任务既有范围不撤回，仅复跑直接受影响部分。
+本次仅新增及受影响类/用例，未全量或长时测试。汇总见validation-summary.json（原路径 `../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation-I2/validation-summary.json`）。源、聚合与UI可扩展实际接入仍保留并在本轮真实EUI复跑通过。原FeatureGate任务既有范围不撤回，仅复跑直接受影响部分。
 
 ## 4. 原探针复跑结果
 
 | 原探针 | I2 实际结果 |
 | --- | --- |
-| [来源释放时Dispose](../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation-I2/probe-host-dispose-during-activate.json) | activationSucceeded=false，active=false，Host/旧/新来源租约全0，count=null |
-| [Deactivate释放时Activate](../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation-I2/probe-host-source-dispose.json) | 较新Activate生效：active=true、Ready、count7、Host/新来源各1；最终Dispose后两者0。没有inactive+残留来源组合 |
-| [mapSpecial中Dispose](../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation-I2/probe-target-dispose-in-map.json) | 回调1，scopeBindings/observers均0，badge/special均false |
-| [旧facade清零回调重建](../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation-I2/probe-legacy-reinitialize.json) | reentered=true，外层false且error=null，新代Host active、source1、root存在、facade观察2 |
-| [真实gate.Dispose](../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation-I2/probe-gate-dispose.json) | before4→after4，Ready，FeatureUnavailable抑制，无SourceCompleted诊断 |
+| 来源释放时Dispose（原路径 `../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation-I2/probe-host-dispose-during-activate.json`） | activationSucceeded=false，active=false，Host/旧/新来源租约全0，count=null |
+| Deactivate释放时Activate（原路径 `../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation-I2/probe-host-source-dispose.json`） | 较新Activate生效：active=true、Ready、count7、Host/新来源各1；最终Dispose后两者0。没有inactive+残留来源组合 |
+| mapSpecial中Dispose（原路径 `../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation-I2/probe-target-dispose-in-map.json`） | 回调1，scopeBindings/observers均0，badge/special均false |
+| 旧facade清零回调重建（原路径 `../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation-I2/probe-legacy-reinitialize.json`） | reentered=true，外层false且error=null，新代Host active、source1、root存在、facade观察2 |
+| 真实gate.Dispose（原路径 `../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation-I2/probe-gate-dispose.json`） | before4→after4，Ready，FeatureUnavailable抑制，无SourceCompleted诊断 |
 
 这些是原样脚本实际执行结果，不是静态推断。Deactivate探针中active=true是已记录的较新请求优先语义，不将正常活动租约描述为泄漏；终态清理均明确归零。
 
@@ -112,7 +112,7 @@ MCP实例 `ember-unity-framework@b23e9b768e85ed30`，每次C#/asmdef修改后显
 | AC01、02、03、11相关回归 | 本轮103 Editor/4 PlayMode受影响用例通过 | 原公开契约、真实扩展接入及旧显示投影未破坏 |
 | AC08正式模板 / AC10打包发布 | 仍待后续 | 源码A2通过后按D1正式Save/Bump/六子同步、bundle和发布复核 |
 
-收尾FrameworkScene原场景、无脏场景、非Play/编译/更新，红点/FG服务均未注册、目标租约均0：[cleanup.json](../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation-I2/cleanup.json)。原GUID及序列化字段不变，无模板快照/版本/远端变化。
+收尾FrameworkScene原场景、无脏场景、非Play/编译/更新，红点/FG服务均未注册、目标租约均0：cleanup.json（原路径 `../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation-I2/cleanup.json`）。原GUID及序列化字段不变，无模板快照/版本/远端变化。
 
 尚未独立验收A2，不预写通过或整体完成。保留I1/A1/I2记录、275原保护副本和全部证据。下一步由主对话收取并交原验收对话定向复验；本轮不Save/Bump/提交/推送/升版，不改dispatch.json，不创建阶段或反向发消息。
 

@@ -2,7 +2,7 @@
 
 2026-11-22，Asia/Shanghai。发布标识 **v0.28.0**，基线为已发布 v0.27.0。包为 `com.ember 0.28.0`，Unity 验证基线为 Windows Editor 6000.5.4f1；第三方依赖保持上一版声明。
 
-本版正式内容经原开发验收及七模板 A2 独立验收通过。发布身份以远端 `origin/main` 与 annotated `v0.28.0` 的 peeled commit 一致为准；本文随 tag 封存，不单凭文档断言远端推送成功。精确提交、tag 对象/peeled、推送与最终保护回执由主对话汇入[发布收尾索引](../../.utmp/ember-task-archives/20261120-ui-viewport-backdrop/release-review/index.md)，完整工作流保存在[full-workflow.zip](../../.utmp/ember-task-archives/20261120-ui-viewport-backdrop/full-workflow.zip)。两个最终归档由主对话在发布后生成，原冻结效果包保持不变。
+本版正式内容经原开发验收及七模板 A2 独立验收通过。发布身份以远端 `origin/main` 与 annotated `v0.28.0` 的 peeled commit 一致为准；本文随 tag 封存，不单凭文档断言远端推送成功。精确提交、tag 对象/peeled、推送与最终保护回执由主对话汇入发布收尾索引（原路径 `../../.utmp/ember-task-archives/20261120-ui-viewport-backdrop/release-review/index.md`），完整工作流保存在full-workflow.zip（原路径 `../../.utmp/ember-task-archives/20261120-ui-viewport-backdrop/full-workflow.zip`）。两个最终归档由主对话在发布后生成，原冻结效果包保持不变。
 
 ## 新增与维护
 

@@ -17,9 +17,9 @@ Git 仍为 `codex/release-0.26.0` / `e30a81c7800cbbd65a29917e65973ff1d38074ea`�
 - `docs/dev/ember-api-reference.md`：追加通用红点 API 段落。
 - `Packages/com.ember/README.md`：追加红点手册导航行。
 
-本任务精确清单共95文件（含Unity生成meta）：89新增、6修改。完整路径、前后SHA-256及来源见 [task-files.json](../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation/task-files.json)，平面清单见 [task-files.txt](../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation/task-files.txt)。六个修改文件是旧RedDotDefine/Module/Node、上述两个文档及 `Packages/com.ember/Documentation~/ui/README.md`。原 `RedDotConfig.cs` 与四个原脚本meta/GUID均保持。
+本任务精确清单共95文件（含Unity生成meta）：89新增、6修改。完整路径、前后SHA-256及来源见 task-files.json（原路径 `../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation/task-files.json`），平面清单见 task-files.txt（原路径 `../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation/task-files.txt`）。六个修改文件是旧RedDotDefine/Module/Node、上述两个文档及 `Packages/com.ember/Documentation~/ui/README.md`。原 `RedDotConfig.cs` 与四个原脚本meta/GUID均保持。
 
-Unity制作/运行过程中自动改动了DefaultLightSans的内嵌动态图集、生成slnx，以及EmberDebugConfig自动收集的FeatureGate标签。已备份自动变化，分别从182文件原始备份、初始干净HEAD恢复；通过MCP重新导入两个asset，逐字节校验字体/slnx恢复原hash。见 [automatic-restore.json](../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation/automatic-restore.json) 和 `automatic-deltas/`。字体、QualitySettings、EditorBuildSettings、slnx、既有两个已验收任务及所有其他基线修改均保留。
+Unity制作/运行过程中自动改动了DefaultLightSans的内嵌动态图集、生成slnx，以及EmberDebugConfig自动收集的FeatureGate标签。已备份自动变化，分别从182文件原始备份、初始干净HEAD恢复；通过MCP重新导入两个asset，逐字节校验字体/slnx恢复原hash。见 automatic-restore.json（原路径 `../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation/automatic-restore.json`） 和 `automatic-deltas/`。字体、QualitySettings、EditorBuildSettings、slnx、既有两个已验收任务及所有其他基线修改均保留。
 
 ## 2. 实际实现
 
@@ -46,7 +46,7 @@ Observe首值同步、多消费者独立；源同步首发/终止和Scope首值�
 
 ### 旧 API 可执行兼容
 
-旧四脚本GUID及原字段/枚举值见 [asset-guids.json](../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation/asset-guids.json)。明确固定枚举1/2；沿整数生成legacy节点和贡献ID，不用枚举名称。配置重复/空链/null/缺引用/循环/冲突父级整份失败并使旧代失效。
+旧四脚本GUID及原字段/枚举值见 asset-guids.json（原路径 `../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation/asset-guids.json`）。明确固定枚举1/2；沿整数生成legacy节点和贡献ID，不用枚举名称。配置重复/空链/null/缺引用/循环/冲突父级整份失败并使旧代失效。
 
 Initialize/SetRedNode/GetRedNodeNum/GetNode/NumChanged/SetNum保持。Num及GetRedNodeNum仍是终点节点的旧int显示投影，数字cap99；State.TotalCount提供真实计数，QueryContribution提供功能当前sample。-1/-2/-3只在兼容边界转换，其他负值InvalidValue失败关闭。Children返回拓扑副本，SetNum仅写当前节点本地已配置贡献；重建/Reset后旧facade清零最后通知一次并断监听，旧写入不能进入新代。
 
@@ -59,20 +59,20 @@ Initialize/SetRedNode/GetRedNodeNum/GetNode/NumChanged/SetNum保持。Num及GetR
 - Page GUID：`40679c88a6d6b714898f213b643c60c1`。
 - Item GUID：`d65d97e1f9009084db351a1768bf725a`。
 - 制作入口：`Game.RedDotFixture.Editor.RedDotFixtureAuthoring.Create()`，显式一次性调用；已有资源时拒绝覆盖，不注册常驻菜单或域重载自动制作器。
-- 回执：[center-create-0.json](../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation/center-create-0.json)、[center-create-1.json](../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation/center-create-1.json)、两个binding-snapshot JSON。
+- 回执：center-create-0.json（原路径 `../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation/center-create-0.json`）、center-create-1.json（原路径 `../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation/center-create-1.json`）、两个binding-snapshot JSON。
 - 中心实际生成的Page注册保留为 `page-registration-center-generated.cs` 证据；全局GamePages.User.cs按创建前原字节恢复，测试使用隔离EUIPageDef驱动真实Manager，避免生产注册混入fixture。
 
 正式运行使用EUIManager→EUIViewEngine→真实Prefab→EUIBindingBridge，Item通过EUIItemFactory创建。测试宿主只隔离资源Provider/Manager依赖，不替换Page/Item生命周期。覆盖首次无历史事件显示、清零/恢复、同来源两处呈现、HideViewOnly/Restore、Pause/Resume、已打开Reopen、Closed→Reopen保留Logic，以及engine Cleanup后缓存同Page/GO再开重建Logic。Item覆盖实体A→B同槽替换、旧租约释放、隐藏恢复、ResetForPool→BeginUse且OnInit不重放、隐藏目标销毁。
 
-自定义扩展均在fixture实现：ObjectiveRedDotSource实际使用EventBus并只释放自己的登记；独立Inbox/Objective双Host均无需gate/globalservice；Max策略Signal=5/Total=8且父原始仍8；真实EUI自定义presenter呈现“!”。图像已实际打开检查：[初次数字/特殊/Max](../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation/eui-initial-number-special-max.png)、[重置与恢复](../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation/eui-restored.png)。无缺字或布局遮挡。状态与计数轨迹见 [play-trace.txt](../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation/play-trace.txt)。
+自定义扩展均在fixture实现：ObjectiveRedDotSource实际使用EventBus并只释放自己的登记；独立Inbox/Objective双Host均无需gate/globalservice；Max策略Signal=5/Total=8且父原始仍8；真实EUI自定义presenter呈现“!”。图像已实际打开检查：初次数字/特殊/Max（原路径 `../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation/eui-initial-number-special-max.png`）、重置与恢复（原路径 `../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation/eui-restored.png`）。无缺字或布局遮挡。状态与计数轨迹见 play-trace.txt（原路径 `../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation/play-trace.txt`）。
 
 ## 4. Unity 编译与定向验证
 
 目标实例始终 `ember-unity-framework@b23e9b768e85ed30`，Unity6000.5.4f1。每批代码/asmdef修改后通过MCP显式compile=request；核对本轮编译完成、域重载时间及新API/MVID，再查Console后测试。首次wait_for_ready等待60秒超时，未盲目重发；后续域重载暂时未就绪按30秒间隔恢复，均恢复，未耗尽10次。没有使用dotnet、BatchMode、Editor.log轮询或自动刷新替代证据。
 
-最后C#批次：compile started `1795166800253`，finished `1795166805085`，domain reload after `1795166815286`（Unix毫秒）；idle、非编译、非更新，来源见 [compile-batch7-state.json](../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation/compile-batch7-state.json)。已加载Runtime MVID `88e4c9ee-d3a5-4fda-b2b1-9ab9e96189c8`、UI MVID `3b2a003b-95de-42f6-b0ea-19b9a01033c2`、fixture Editor MVID `fd877ef0-6d16-4b00-925d-4fad078567ae`。收尾Console错误/警告均0：[final-console.json](../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation/final-console.json)。原场景FrameworkScene恢复、无脏场景、退出Play；两个服务均未注册、红点/FeatureGate目标租约均0。
+最后C#批次：compile started `1795166800253`，finished `1795166805085`，domain reload after `1795166815286`（Unix毫秒）；idle、非编译、非更新，来源见 compile-batch7-state.json（原路径 `../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation/compile-batch7-state.json`）。已加载Runtime MVID `88e4c9ee-d3a5-4fda-b2b1-9ab9e96189c8`、UI MVID `3b2a003b-95de-42f6-b0ea-19b9a01033c2`、fixture Editor MVID `fd877ef0-6d16-4b00-925d-4fad078567ae`。收尾Console错误/警告均0：final-console.json（原路径 `../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation/final-console.json`）。原场景FrameworkScene恢复、无脏场景、退出Play；两个服务均未注册、红点/FeatureGate目标租约均0。
 
-仅执行新增/直接相关过滤，预期均为秒级；未全量测试或长时测试。总计66个不同Editor用例、4个不同PlayMode用例在最终适用代码上通过，无跳过。去重汇总及每个用例真实job关联见 [validation-summary.json](../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation/validation-summary.json)。
+仅执行新增/直接相关过滤，预期均为秒级；未全量测试或长时测试。总计66个不同Editor用例、4个不同PlayMode用例在最终适用代码上通过，无跳过。去重汇总及每个用例真实job关联见 validation-summary.json（原路径 `../../../.utmp/ember-task-archives/20261120-ui-red-dot/raw/evidence/implementation/validation-summary.json`）。
 
 | 实际批次/过滤 | job ID | 结果与证据 |
 | --- | --- | --- |

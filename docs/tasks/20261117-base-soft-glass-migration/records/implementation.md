@@ -187,7 +187,7 @@ I-R3最终现场见evidence/i-r3/final-state.json：活动base0.11.0，Framework
 
 ## I-R4：D2/V02S接续，正式事务目录移动失败
 
-已读取D2及authorizations.md的V02S，沿用完整模式、V01与T01；不重复请求base视觉或相同测试授权。I2/I3已经完成并有VP1及A-BASE1通过证据；本轮继续的是I4，不把六子同步失败写成base返工。详细事实及恢复入口见[evidence/i-r4/transaction-blocker.md](evidence/i-r4/transaction-blocker.md)。
+已读取D2及authorizations.md的V02S，沿用完整模式、V01与T01；不重复请求base视觉或相同测试授权。I2/I3已经完成并有VP1及A-BASE1通过证据；本轮继续的是I4，不把六子同步失败写成base返工。详细事实及恢复入口见`evidence/i-r4/transaction-blocker.md`。
 
 开始前核对命令完整退出后才提交正式操作：base0.11.0/889镜像零漂移，六子仍原版本，ui-game原C/O1460文件及metadata零漂移，index/两字体保持。按V02S，ui-game唯一GamePages.User冲突选择KeepChild并在正式父同步同事务传patch字段2。实际在原Assets→Assets.ember-backup~处被Windows拒绝访问；不是成功同步，也没有发生patch。检查回滚、ACL和当前全部后代DELETE访问后仅正式重试一次，同点再失败，完整错误见ui-game/sync-retry-error.json。停止其他五子，不直接移动正式树、不改ACL/快照/hash、不改引擎。
 
@@ -203,7 +203,7 @@ I-R3最终现场见evidence/i-r3/final-state.json：活动base0.11.0，Framework
 
 按主对话RST01恢复，实际Unity新PID226108/启动21:09:03，旧PID58632。先等完整前置核验退出；发现重启清空活动DefaultLight动态缓存，保留变化载荷/完整diff，确认仅atlas/glyph/packing动态数据清空，按重启前已验证97d40b...字节恢复并MCP重新导入。再次核前置exit0：七模板metadata、ui-game1460文件、原1420备份/index、889 base镜像及字体全部符合。没有改权限或通用事务，原拒绝访问根因仍未定位。
 
-本轮事实和连续恢复入口见[evidence/i-r5/progress.md](evidence/i-r5/progress.md)，不把部分完成写为七模板完成。
+本轮事实和连续恢复入口见`evidence/i-r5/progress.md`，不把部分完成写为七模板完成。
 
 - ui-game正式父同步受控一次成功0.2.3，父base0.11.0，同步封存hash0c4917852d8cf6d759e629d2b21371f3。正式Load返回937，公开EUI中心补五注册，MCP编译/域重载及Console确认后制作。原位改Home/Play/Result及实际步骤行/进度两个Item，共5Prefab，原Binding/GUID保持；后两项从静态P3补为可达P2，矩阵已记录。没有新页面、业务逻辑或存档变更。
 - 原图发现横屏卡片贴边后修正；首轮49导航检查通过但逐图发现列表第三行裁切，保留原结果/原图，调整现有EUITextRowLayout并加viewport断言，最终52/52通过。三尺寸15张真实入口/玩法/设置暂停/结果PNG；会话同局恢复、3次完成、重开新局、返回清退通过。98Prefab无Missing/Binding错误；全部消费者关闭后Boundary/RT/相机段/材质0，capture4114→4114，Console无warning/error。两动态字体阶段字节未变。
@@ -239,7 +239,7 @@ I-R3最终现场见evidence/i-r3/final-state.json：活动base0.11.0，Framework
 
 等原备份进程完整退出0（2666文件/26663245字节），审新正式6冲突逐项KeepChild后调用一次正式ApplyParentSync(...,2)。外层空结果没有重试；等原操作生成完整sync-error.json，失败为原Assets→Assets.ember-backup~的IOException，HResult-2147024891/0x80070005及上下文/时间齐全。**SYNC-BLOCK-02在第四子同类复现**，不是弹窗或编译问题；root原因仍未确定，不直接归责具体句柄/ACL/驱动/Mono。
 
-回滚核验platformer原C/O2666文件及metadata零漂移，stage/事务备份无残留；仍0.13.2、旧父0.10.2/hash567e277ba4d75871dad05b00b8ec48c8，0.13.3未发生。未Load该子、无适配/Save。Windows自带Restart Manager只读调查在RmStartSession返回29，未注册资源/获取任何使用者，不能把空数组说成无占用；不安装/提权软件、不关句柄/进程、不改ACL或引擎，未再次Apply或换novel探同一路径。详见[evidence/i-r5/platformer-2d/transaction-blocker.md](evidence/i-r5/platformer-2d/transaction-blocker.md)及原始JSON/脚本。
+回滚核验platformer原C/O2666文件及metadata零漂移，stage/事务备份无残留；仍0.13.2、旧父0.10.2/hash567e277ba4d75871dad05b00b8ec48c8，0.13.3未发生。未Load该子、无适配/Save。Windows自带Restart Manager只读调查在RmStartSession返回29，未注册资源/获取任何使用者，不能把空数组说成无占用；不安装/提权软件、不关句柄/进程、不改ACL或引擎，未再次Apply或换novel探同一路径。详见`evidence/i-r5/platformer-2d/transaction-blocker.md`及原始JSON/脚本。
 
 novel备份后台命令亦完整退出0（2339文件/72166438字节），尚未同步；topdown尚未同步。原1420载荷、lane10字体与index07b245...保持。当前活动**lane-defense-2d0.1.3**，再次核983镜像0差异、453GUID保持，FrameworkScene非脏、非Play/编译/更新，MCP可用且Console空。原GameView index5/10项列表与I-R5临时1280项仍待I5统一恢复。原topdown三方恢复、余三子、VP2组合反馈及整体独立验收未完成；不清理/提交/发布。
 
@@ -248,7 +248,7 @@ novel备份后台命令亦完整退出0（2339文件/72166438字节），尚未�
 
 ## I-R7：独立发现定向返工完成并普通保存
 
-本轮按主对话定向派发处理A-CS-UI-01、A-CS-SRC-01/02及RV-CS-SRC-03，沿用RST02“先返工保存、再由用户正常重启”计划；Unity尚未再次重启。完整事实、原始失败/补跑边界和安全重启入口见[evidence/i-r7/progress.md](evidence/i-r7/progress.md)。本节优先于I-R5/I-R6已被后续发现修订的成品结论，不自签独立复验或VP2。
+本轮按主对话定向派发处理A-CS-UI-01、A-CS-SRC-01/02及RV-CS-SRC-03，沿用RST02“先返工保存、再由用户正常重启”计划；Unity尚未再次重启。完整事实、原始失败/补跑边界和安全重启入口见`evidence/i-r7/progress.md`。本节优先于I-R5/I-R6已被后续发现修订的成品结论，不自签独立复验或VP2。
 
 source3d在未改代码前实测复现单泡租约丢失：另一泡连续可见、同Group Lease Ready、同物理Item复用后表面Lease为空。最小业务OnShow调用既有Group.RefreshSurfaces，5/5复验通过；设置用户区在打开时HideViewOnly可见SceneUI、关闭/Dispose配对恢复原状态/alpha，原本隐藏不误恢复；只改source辅助文字Ink，base/Style/order/注册未变。设置三尺寸23/23与6图通过，97Prefab Missing/Binding0，关闭资源0/capture1652稳定。MCP新批编译/域重载与MVID3262b0f1-c93b-4317-bba4-22deeca191bb、新字段、空Console已核。
 
@@ -271,7 +271,7 @@ ui-game共享OptionRow/Progress已按本任务制作前精确字节恢复、meta
 
 **SAVE-BLOCK-01（关联SYNC-BLOCK-02）是真正停止点。** 一次正式SaveTemplate在平台原Assets→Assets.ember-backup~处被Windows拒绝，完整异常save-error.json；本轮wrapper未存HResult/Data，未冒用旧0x80070005。存储仍同步c36da4ad...、父快照仍base封存，metadata没有Save提交、无残留，不重Save/Apply或自动重启，不向小说Load试探。候选五文件都仍在活动Assets，并有独立完整2143文件逐SHA备份backups/i-r8-save-blocked/platformer-2d，候选树hash906a1951104885742d34d2248b172b34（非正式metadata）。post-save-audit中的5条mirrorDrift是未存状态，不能说镜像通过。
 
-最终逐图还列出**I8-PF-VIS-01 / P3待办**：继承设置页Eyebrow/Footer在平台暗底对比仍弱；matrix/preview-index明确未通过该可读性，不把几何/打开关闭通过当AC06全部完成。因Save同点已失败按派发核保护回交，没有继续改产品或重试；恢复后先做本模板局部Ink及三图，再普通Save。详细真实过程、原证据/测试限制/恢复入口见[evidence/i-r8/platformer-2d/save-blocker.md](evidence/i-r8/platformer-2d/save-blocker.md)。
+最终逐图还列出**I8-PF-VIS-01 / P3待办**：继承设置页Eyebrow/Footer在平台暗底对比仍弱；matrix/preview-index明确未通过该可读性，不把几何/打开关闭通过当AC06全部完成。因Save同点已失败按派发核保护回交，没有继续改产品或重试；恢复后先做本模板局部Ink及三图，再普通Save。详细真实过程、原证据/测试限制/恢复入口见`evidence/i-r8/platformer-2d/save-blocker.md`。
 
 原1420payload、1899已存成品、index/10字体保持，前三子/base metadata未变；新完整计时122.251秒，累计可量下界309.810秒，历史缺口仍不计零且非精确T01总时长。当前活动platformer0.13.3/同步身份c36da4ad...，五候选差异未正式Save；PID150208空闲、非Play/编译/更新、FrameworkScene非脏。GameView index9/11项含I-R8临时1280，I5原index5/10项未恢复。小说/topdown只同步封存，未Load/适配/运行/最终Save；I5/VP2/独立复验/整体均未完成。主对话先收取保护与阻断再决定受控保存恢复；不重复三补丁、不追加最终Bump、不关句柄/改ACL/watcher/通用事务、不提交发布清理。
 
@@ -282,7 +282,7 @@ ui-game共享OptionRow/Progress已按本任务制作前精确字节恢复、meta
 
 严格D6：调用前活动五目录/meta/根meta、共享字体/index/身份、七metadata与平台C/O共5198文件指纹；主线程thread1于23:46:33仅调用一次ReleaseCachedFileHandles，正常返回，没有夹SaveAssets/Refresh/Reimport/GC或框架注入。立即只读核5198文件/身份完全不变，命令退出0后最少操作正式SaveTemplate一次沿原名称/描述、不Bump。Save于23:46:57再次原Assets→Assets.ember-backup~拒绝，原始IOException/HResult-2147024891(0x80070005)/ToString/Data/phase/时间齐全。没有重复释放/Save/Apply、自动重启或Load下一子。
 
-失败后MCP引擎重算存储仍c36da4ad3bca03ecd80cb2e62d7a10ac、父快照仍base1c5918eb6d798246aa4d080ac7b9eeee，正式metadata/身份及全部5198文件零漂移；原1420payload、1899此前成品、新2143候选、10字体/index完整，无事务残留。当前PID150208平台活动六差异未Save、编辑器空闲/非Play编译更新、FrameworkScene非脏、Console空。新三图/hash/差异/保护、准确边界与恢复入口见[evidence/i-r9/progress.md](evidence/i-r9/progress.md)及原JSON。API返回不能证明已释放数量或排除其他句柄/持有者，根因仍未定位。
+失败后MCP引擎重算存储仍c36da4ad3bca03ecd80cb2e62d7a10ac、父快照仍base1c5918eb6d798246aa4d080ac7b9eeee，正式metadata/身份及全部5198文件零漂移；原1420payload、1899此前成品、新2143候选、10字体/index完整，无事务残留。当前PID150208平台活动六差异未Save、编辑器空闲/非Play编译更新、FrameworkScene非脏、Console空。新三图/hash/差异/保护、准确边界与恢复入口见`evidence/i-r9/progress.md`及原JSON。API返回不能证明已释放数量或排除其他句柄/持有者，根因仍未定位。
 
 本轮只9.074秒定向运行，累计可量下界318.884秒而非T01完整总量，历史缺口不计零。三目标首次同步早已成功，不重patch；novel/topdown Load/制作/运行/最终Save、I5/VP2/独立/整体待。GameView仍index9/11含I-R8临时项，I5目标index5/10项未恢复。按D6失败停止条件正常回主对话收取，不继续释放/保存/Load，不改引擎/ACL/watcher/快照/hash、强关句柄进程或安装工具，不提交发布/追加Bump/清理。
 
@@ -291,7 +291,7 @@ ui-game共享OptionRow/Progress已按本任务制作前精确字节恢复、meta
 
 按主对话窄环境判别，MCP只读核PID150208的Environment.CurrentDirectory与Directory.GetCurrentDirectory均为真实工程根C:/Users/wuyu/My/ember-unity-framework，不在platformer存储Assets/后代。因此没有改cwd或Save。当前PrefabStage为null、EUI制作中心0实例；唯一Inspector未锁定、既有tracker无activeEditor、hasUnsavedChanges=false；Selection和项目中心已有差异/截图预览字段均无匹配存储路径或旧DevCenterSmoke对象。没有加载存储资源/脚本，也没有创建tracker或关闭/重绑任何窗口。结果只覆盖当前可观察对象，不排除原生/历史缓存，不称D7句柄已释放。
 
-按无具体目标就结束的分支，未Save/Release/Refresh/Load/编译/Play/SetCurrentDirectory、未系统枚举或改产品。5198保护文件0漂移，2143当前候选仍逐SHA等于i-r9-final-candidate，hash27eeb3e3f26785b4c0ef92b469598adc；原1420/index/字体/身份保持，无事务残留。正式身份仍platformer0.13.3/c36da4ad...，六候选差异未入模板。证据与限度见[evidence/i-r10/progress.md](evidence/i-r10/progress.md)。三目标patch不重做；小说/topdown制作和I5/VP2/独立/整体仍待，原T01计时不变。正常回主对话，不扩大取证/关窗口，不提交发布Bump清理。
+按无具体目标就结束的分支，未Save/Release/Refresh/Load/编译/Play/SetCurrentDirectory、未系统枚举或改产品。5198保护文件0漂移，2143当前候选仍逐SHA等于i-r9-final-candidate，hash27eeb3e3f26785b4c0ef92b469598adc；原1420/index/字体/身份保持，无事务残留。正式身份仍platformer0.13.3/c36da4ad...，六候选差异未入模板。证据与限度见`evidence/i-r10/progress.md`。三目标patch不重做；小说/topdown制作和I5/VP2/独立/整体仍待，原T01计时不变。正常回主对话，不扩大取证/关窗口，不提交发布Bump清理。
 
 
 ## I-R11：重启后平台普通Save成功，继续小说（进行中）

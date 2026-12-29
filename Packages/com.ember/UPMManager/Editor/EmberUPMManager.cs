@@ -41,11 +41,10 @@ namespace Ember.UPMManager.Editor
         private const string UniRxUrl =
             "https://github.com/wsydet/ember-thirdparty-upm.git?path=/com.neuecc.unirx#unirx-v7.1.1";
 
-        /// <summary>未来扩展包（预留区，Phase 2/3 规划）</summary>
+        /// <summary>规划中的独立扩展包，仅展示，不提供安装。</summary>
         private static readonly (string name, string desc)[] PlannedPackages =
         {
-            ("com.ember.blueprint", "蓝图/节点编辑器（Phase 3 规划）"),
-            ("com.ember.network", "网络层（Phase 2 规划）"),
+            ("com.ember.network", "网络层"),
         };
 
         private static readonly string[] UpgradeSpinnerFrames = { "◐", "◓", "◑", "◒" };
@@ -185,10 +184,10 @@ namespace Ember.UPMManager.Editor
                 "https://github.com/wsydet/ember-thirdparty-upm.git?path=/com.moremountains.feel#feel-v5.4.1");
 
             GUILayout.Space(8);
-            EditorGUILayout.LabelField("可选扩展包（未来）", EditorStyles.boldLabel);
+            EditorGUILayout.LabelField("规划中的扩展包", EditorStyles.boldLabel);
             foreach (var (name, desc) in PlannedPackages)
             {
-                EditorGUILayout.LabelField($"  ⬜ {name}", desc);
+                EditorGUILayout.LabelField(name, desc);
             }
 
             GUILayout.Space(8);

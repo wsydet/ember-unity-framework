@@ -7,7 +7,7 @@
 
 将 GM 从状态大卡片、组件演示与快捷按钮混排，收敛为一个可移动的小面板。顶部固定少量开发操作，下面只放消费项目注册的扩展。面板之外不加全屏暗幕，保留游戏可见参照。
 
-实际入口为 [本地网页](http://127.0.0.1:8765/prototype/)，文件 [prototype/index.html](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/prototype/index.html)，运行与操作见 [prototype/README.md](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/prototype/README.md)。统一四列：标题跨两列，拖动/关闭圆钮各一列，FSM跨左2×2格，第三列电源/恢复图标圆钮，最右时间条跨两行；帧率整宽与扩展外缘对齐。GM只快切模式与显示独立FPS/屏幕Hz/生效目标，目标类型和值只在完整设置编辑；无二级浮层或设置跳转入口。
+实际入口为 [本地网页](http://127.0.0.1:8765/prototype/)，文件 prototype/index.html（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/prototype/index.html`），运行与操作见 prototype/README.md（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/prototype/README.md`）。统一四列：标题跨两列，拖动/关闭圆钮各一列，FSM跨左2×2格，第三列电源/恢复图标圆钮，最右时间条跨两行；帧率整宽与扩展外缘对齐。GM只快切模式与显示独立FPS/屏幕Hz/生效目标，目标类型和值只在完整设置编辑；无二级浮层或设置跳转入口。
 
 背景是可见的彩色游戏场景示意：河流、树木、屋顶、桥与角色。它由网页绘制，明确标注不是 Unity 运行画面；玻璃确实通过浏览器 backdrop-filter 模糊下层场景，文字/按钮为独立清晰前景。背景可动画或手动平移，方便对照玻璃内外轮廓。没有把不透明贴片或模糊过的背景图片冒充实时模糊。
 
@@ -39,7 +39,7 @@
 
 ### D10当前：入口开始拖动即关闭HUD
 
-用户在主聊天明确选择“拖动开始就收起，之后长按再展开”，来源[steering-r13.md](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/steering-r13.md)。pointerdown不关闭；首次移动越过原8×预览缩放阈值、进入dragged时调用同一setHUD(false)，清理HUD手势/待放大timer。继续移动、释放及吸边都保持收起，不自动重开、不短按打开主面板；下一次长按才按新位置重新求解D9布局。阈值以内微动保留原短按/长按语义。
+用户在主聊天明确选择“拖动开始就收起，之后长按再展开”，来源steering-r13.md（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/steering-r13.md`）。pointerdown不关闭；首次移动越过原8×预览缩放阈值、进入dragged时调用同一setHUD(false)，清理HUD手势/待放大timer。继续移动、释放及吸边都保持收起，不自动重开、不短按打开主面板；下一次长按才按新位置重新求解D9布局。阈值以内微动保留原短按/长按语义。
 
 这条C20覆盖D9/P18“拖动途中临时无解暂隐并保留展开意图”的旧交互。D9尺寸档位/滞后/登记避让在重开后仍有效，入口大小/保存位置/FPS来源和收藏不改变。正式Unity仍需在FloatingEntry首次进入拖动的可复用接点接入，不复制整份入口逻辑；本轮只网页，未改C#或Prefab。
 
@@ -53,7 +53,7 @@ Legacy、普通图片/功能前景、显式示例背景和有意保留的World/�
 
 本节布局与大小规则保持；其中拖动中保留HUD意图的旧段落由上方D10明确覆盖，现为拖动首次生效即收起、后续长按重开。
 
-来源为[steering-r12.md](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/steering-r12.md)及 `references/corner-fit-r12.png`，已查看并复现近似左下三项。用户允许放不下时缩小外侧圆钮，入口大小保持；常规83%保持。下面的尺寸档位、命中下限与排序是P17/P18设计提案，不是用户指定数值。
+来源为steering-r12.md（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/steering-r12.md`）及 `references/corner-fit-r12.png`，已查看并复现近似左下三项。用户允许放不下时缩小外侧圆钮，入口大小保持；常规83%保持。下面的尺寸档位、命中下限与排序是P17/P18设计提案，不是用户指定数值。
 
 1. 优先83%：尝试原轻弧侧列，整体上下纠正不超过当前命中直径45%；超过就不再把整列推远，改尝试围绕入口向内/向上或向下的局部弧线，先调方向/弧度/间距。
 2. 局部弧线以入口中心为锚，优先90°，其后100°、75°、60°候选；两项使用55°/70°，单项不强造曲线。根据入口上下位置优先向可用半边，左右均朝内；不是绕入口完整一圈。相邻中心距由命中圆直径和间距推导，不允许互相覆盖。间距优先12/8，局部紧凑候选8/6虚拟单位，圆间最终至少留5。
@@ -77,7 +77,7 @@ Legacy、普通图片/功能前景、显式示例背景和有意保留的World/�
 
 ### D8历史：最多五项、轻弧、较小圆钮与自动避让（候选与固定大小由D9覆盖）
 
-有效来源为[steering-r11.md](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/steering-r11.md)，合并用户R10/R11。最多五个、轻微弧度、圆钮比GM入口小、保留入口拖动/FPS及自动避让是已明确要求；83%大小、弧度参数、沿边避让策略和无空间回退属于P15/P16可审阅选择。
+有效来源为steering-r11.md（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/steering-r11.md`），合并用户R10/R11。最多五个、轻微弧度、圆钮比GM入口小、保留入口拖动/FPS及自动避让是已明确要求；83%大小、弧度参数、沿边避让策略和无空间回退属于P15/P16可审阅选择。
 
 - 收藏沿用D7同一稳定Key列表和执行分发。最多5个，潜在未注册Key也占名额；第6次收藏只提示上限，不替换、不执行动作。取消后可补一个。载入旧数据先格式校验/去重，再按原顺序保留前5个，专用键回写归一化列表并显示说明；写入受限则保留本页前5个并说明。默认仍不预收藏。
 - 视觉直径取入口83%：横屏入口76→HUD63.08，竖屏100→83，均为网页虚拟画面单位。五钮按收藏顺序自上而下；纵向间隔12，中间比首末向屏幕内侧多偏移直径38%，形成轻弧而非整圈。少于三项时无需强造弧线。正式Unity的DU、命中区域、真机可读尺寸另行验证；如扩大命中区域，布局需以其占用矩形一并避让，不能只验可见圆圈。
@@ -106,7 +106,7 @@ HUD位置规划优先留base UIFoundation；接入Canvas安全区与画面本地
 
 ### D7历史原型：收藏、入口长按与共享动作HUD（数量/形态由D8覆盖）
 
-来源为[steering-r9.md](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/steering-r9.md)及 `references/favorite-hud-r9.jpg`。用户明确要求标题居中、长按或右键收藏自定义按钮、收起时长按GM入口显示圆形快捷HUD；以下时长、阈值、关闭方式与存储细节属于P13/P14可审阅提案。
+来源为steering-r9.md（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/steering-r9.md`）及 `references/favorite-hud-r9.jpg`。用户明确要求标题居中、长按或右键收藏自定义按钮、收起时长按GM入口显示圆形快捷HUD；以下时长、阈值、关闭方式与存储细节属于P13/P14可审阅提案。
 
 - 扩展右键或长按切换收藏，星角标表达状态，不改两列按钮主体。初始没有预收藏；普通短按仍执行原动作。550ms判定前移动超过8 CSS像素、滚动、移出或取消即撤销；长按后消费释放点击。触摸contextmenu与长按去重，不两次切换；网页保留原生滚动，不在按下时抢占触摸。
 - 主面板关闭时，入口短按开主面板，长按只展开/收起HUD，释放不额外开面板。HUD按收藏先后在入口内侧单列展开，圆钮透明玻璃，按可用空间夹限并内部滚动；没有收藏/当前无可用项时显示简洁提示。点外部、ESC、再次长按收起；开主面板先关HUD；执行后保持HUD。title与aria-label提供动作名称。
@@ -129,7 +129,7 @@ HUD位置规划优先留base UIFoundation；接入Canvas安全区与画面本地
 
 ### D6保留布局：四列对齐、按住黄态、完整设置才能调整目标
 
-两次连续用户原话与约束见[steering-r8.md](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/steering-r8.md)，参考 `references/alignment-r7.png`。本轮一次合并R7/R8，未另开聊天或增加业务功能。
+两次连续用户原话与约束见steering-r8.md（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/steering-r8.md`），参考 `references/alignment-r7.png`。本轮一次合并R7/R8，未另开聊天或增加业务功能。
 
 - 标题简化为“控制中心”，跨左两列；右上拖动/关闭各占一列，均为完整单元圆钮。下方FSM方卡跨2列2行，电源/恢复箭头各占第三列一行，时间条占第四列两行。四圆钮同直径、同列中心线，方卡/条上下边缘对齐；整宽帧率和扩展两列继续共用24边距、12间隔。外部面板尺寸候选不变。
 - 时间钮移除外部“未开启/恢复”和内部1×文字，保留电源、恢复箭头、aria-label及开关高亮；1.00×仅在条内。功能沿用：未启用拖条无响应、恢复1×始终有效，P10关闭保值仍未独立确认。
@@ -140,7 +140,7 @@ HUD位置规划优先留base UIFoundation；接入Canvas安全区与画面本地
 
 ### D5历史形态：方卡＋简洁时间条，GM目标编辑已被R8收敛
 
-R6原话及两张用户标注截图见[steering-r6.md](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/steering-r6.md)，附件为 `references/time-strip-r6.png`、`references/state-frame-r6.png`，结合参考图音乐方卡与右侧长条布局完成本轮原型。
+R6原话及两张用户标注截图见steering-r6.md（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/steering-r6.md`），附件为 `references/time-strip-r6.png`、`references/state-frame-r6.png`，结合参考图音乐方卡与右侧长条布局完成本轮原型。
 
 - FSM卡采用1:1方框，标签只保留“顶层游戏状态”和当前Name，长名完整换行；当前Name仍来自已核查的GameLauncher.Fsm.Current.Name契约，网页没有连接Unity。画面外统一说明只读模拟，并可选择长名压力样例；不新增状态切换能力。
 - 原两圆钮移到时间条左侧，最右仅一根输入轨道/填充。删去条内外标题、模拟字样、套壳和条外倍率；倍率作为清晰前景放条内下方，pointer-events:none，避免遮挡拖动。保留输入aria-label。用户已明确未启用时拖动无响应；P10关闭保留倍率尚未独立确认，1×随时可用且不改变开关的提案保持。
@@ -153,7 +153,7 @@ R6原话及两张用户标注截图见[steering-r6.md](../../../.utmp/ember-task
 
 ### D4历史：R4参考图与R5即时补充的顶部整合（形态由R6覆盖）
 
-R4用户认可下方扩展并要求帧率/策略/顶层FSM集中顶部，新图为 `references/top-control-center-r4.png`。R5原话：“时间控制感觉可以做到音量条和亮度条的位置，包括一个竖着的时间条和两个圆形按钮，一个是开启时间控制，一个是恢复到1x”；即时来源 [steering-r5.md](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/steering-r5.md) 已合并到requirements，不另开轮次。
+R4用户认可下方扩展并要求帧率/策略/顶层FSM集中顶部，新图为 `references/top-control-center-r4.png`。R5原话：“时间控制感觉可以做到音量条和亮度条的位置，包括一个竖着的时间条和两个圆形按钮，一个是开启时间控制，一个是恢复到1x”；即时来源 steering-r5.md（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/steering-r5.md`） 已合并到requirements，不另开轮次。
 
 采用左侧两张信息卡上下排列、右侧控制区的紧凑组合，借鉴参考图宽圆角卡与音量/亮度条的位置语言，不复制其音乐、通信或亮度功能。横屏两卡各120参照单位高，右侧竖条与卡组同高252；竖屏两卡各156高，竖条与卡组同高324。面板外部尺寸、位置候选和已认可扩展样式保持；竖屏针对动作反馈占用做了16单位收紧，确保3个扩展仍完整可见。
 
@@ -314,33 +314,33 @@ D2保持D1画面比例、玻璃、固定功能和扩展交互。底部原提示�
 
 ## D10/R13本轮网页与静态审查
 
-仅运行 `tooling/check-prototype-d10.cjs`，**12项通过、0JS错误**：[网页结果](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d10/web-checks.json)。只覆盖pointerdown/微动保留、首次越阈值收起、继续拖动不延迟长按、松开吸边保持关、收藏/保存位置保留、后续长按新位置D9重开与短按/FPS占位。未重复D9全套。截图[拖动后保持收起](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d10/after-drag-collapsed.png)、[新位置长按重开](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d10/long-press-reopened.png)已查看。
+仅运行 `tooling/check-prototype-d10.cjs`，**12项通过、0JS错误**：网页结果（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d10/web-checks.json`）。只覆盖pointerdown/微动保留、首次越阈值收起、继续拖动不延迟长按、松开吸边保持关、收藏/保存位置保留、后续长按新位置D9重开与短按/FPS占位。未重复D9全套。截图拖动后保持收起（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d10/after-drag-collapsed.png`）、新位置长按重开（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d10/long-press-reopened.png`）已查看。
 
 静态审查的Prefab/资产、38个源码配置文件证据及模板五文件抽样分别保存在evidence/d10/glass-assets.json、glass-source-evidence.json、template-samples.json；结论在glass-ui-audit.md。不把旧历史图、本网页CSS或静态数量当Unity真实lease就绪/模糊验证通过。
 
 ## D9/R12历史网页定向自检
 
-仅运行 `tooling/check-prototype-d9.cjs`，**41项通过、0JS错误**，结果[evidence/d9/web-checks.json](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d9/web-checks.json)。范围包括用户左下三项D8/D9对比、四角3/5项、左右正常83%、登记文字避让、手机/320宽、实际76/69/62档及命中圆、安全/尺寸滞后/恢复、画面外受限模拟控件和受影响的HUD点击/入口短长按。真实Chrome鼠标及布局测量，不是物理触摸或Unity验收；未重跑原收藏上限、帧率/时间全套。
+仅运行 `tooling/check-prototype-d9.cjs`，**41项通过、0JS错误**，结果evidence/d9/web-checks.json（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d9/web-checks.json`）。范围包括用户左下三项D8/D9对比、四角3/5项、左右正常83%、登记文字避让、手机/320宽、实际76/69/62档及命中圆、安全/尺寸滞后/恢复、画面外受限模拟控件和受影响的HUD点击/入口短长按。真实Chrome鼠标及布局测量，不是物理触摸或Unity验收；未重跑原收藏上限、帧率/时间全套。
 
-保留[D8近似复现](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d9/before-d8-left-bottom-three.png)和[旧几何](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d9/before-d8-geometry.json)，当前对比为[左下三项](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d9/after-left-bottom-three.png)、[常规83%](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d9/normal-right-three.png)、[左上五项](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d9/left-top-five.png)、[右下五项](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d9/right-bottom-five.png)、[手机右上五项](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d9/phone-top-right-five.png)、[手机左下三项](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d9/phone-left-bottom-three.png)、[实际最小档](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d9/restricted-minimum-three.png)、[审阅控件最小档](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d9/review-control-minimum.png)、[恢复常规](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d9/restored-normal-three.png)，D8对比与D9九张最终图已全部查看。首轮发现拖动中临时无解提前关闭HUD，已改保留展开意图、吸边终点复判并定向复测；未更改入口落点来让HUD通过。
+保留D8近似复现（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d9/before-d8-left-bottom-three.png`）和旧几何（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d9/before-d8-geometry.json`），当前对比为左下三项（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d9/after-left-bottom-three.png`）、常规83%（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d9/normal-right-three.png`）、左上五项（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d9/left-top-five.png`）、右下五项（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d9/right-bottom-five.png`）、手机右上五项（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d9/phone-top-right-five.png`）、手机左下三项（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d9/phone-left-bottom-three.png`）、实际最小档（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d9/restricted-minimum-three.png`）、审阅控件最小档（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d9/review-control-minimum.png`）、恢复常规（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d9/restored-normal-three.png`），D8对比与D9九张最终图已全部查看。首轮发现拖动中临时无解提前关闭HUD，已改保留展开意图、吸边终点复判并定向复测；未更改入口落点来让HUD通过。
 
 ## D8/R11历史网页定向自检
 
-仅运行 `tooling/check-prototype-d8.cjs`，**38项通过、0JS错误**，结果[evidence/d8/web-checks.json](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d8/web-checks.json)。定向覆盖五项上限/第6次右键和长按拒绝/取消后补项/旧数据前5归一化、83%大小与轻弧、左右内向/四角/手机/320宽边界与登记文字避让、入口拖动吸边/位置恢复/阈值取消/长按锁定/取消失焦/FPS占位、主面板黄态及无空间回退。仅网页真实鼠标和合成取消/失焦事件，不是物理触摸或Unity验收；未重跑D7动作共享及旧帧率/时间全套。
+仅运行 `tooling/check-prototype-d8.cjs`，**38项通过、0JS错误**，结果evidence/d8/web-checks.json（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d8/web-checks.json`）。定向覆盖五项上限/第6次右键和长按拒绝/取消后补项/旧数据前5归一化、83%大小与轻弧、左右内向/四角/手机/320宽边界与登记文字避让、入口拖动吸边/位置恢复/阈值取消/长按锁定/取消失焦/FPS占位、主面板黄态及无空间回退。仅网页真实鼠标和合成取消/失焦事件，不是物理触摸或Unity验收；未重跑D7动作共享及旧帧率/时间全套。
 
-最终图为[右侧轻弧](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d8/right-arc.png)、[左侧轻弧](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d8/left-arc.png)、[左上避标题](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d8/top-left-avoid.png)、[左下避说明](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d8/bottom-left-avoid.png)、[右上角](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d8/top-right-avoid.png)、[右下角](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d8/bottom-right-avoid.png)、[手机右下](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d8/phone-bottom-right.png)、[手机左上](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d8/phone-top-left.png)，已全部查看。初轮截图发现入口自身遮标题，已补同侧最近高度避让并增加入口与登记文字分离检查；这是D8提案补正，不声称原Unity已具备。
+最终图为右侧轻弧（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d8/right-arc.png`）、左侧轻弧（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d8/left-arc.png`）、左上避标题（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d8/top-left-avoid.png`）、左下避说明（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d8/bottom-left-avoid.png`）、右上角（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d8/top-right-avoid.png`）、右下角（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d8/bottom-right-avoid.png`）、手机右下（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d8/phone-bottom-right.png`）、手机左上（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d8/phone-top-left.png`），已全部查看。初轮截图发现入口自身遮标题，已补同侧最近高度避让并增加入口与登记文字分离检查；这是D8提案补正，不声称原Unity已具备。
 
 ## D7/R9历史网页定向自检
 
-仅运行 `tooling/check-prototype-d7.cjs`，32项通过、0JS错误，结果[evidence/d7/web-checks.json](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d7/web-checks.json)。覆盖标题居中/拖钮黄态、右键和长按收藏取消不执行、随后短按执行、移动/取消/滚动撤销、触摸式长按与contextmenu去重、入口短长按区分、HUD与主面板共用开关/动作/危险提示、各关闭方式、默认空态/多项滚动/320宽夹限、刷新记忆、注销/恢复、未知Key与坏JSON。实际鼠标操作和合成触摸式事件分别记录，未进行物理触摸设备验收；未重跑旧帧率/时间全套。
+仅运行 `tooling/check-prototype-d7.cjs`，32项通过、0JS错误，结果evidence/d7/web-checks.json（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d7/web-checks.json`）。覆盖标题居中/拖钮黄态、右键和长按收藏取消不执行、随后短按执行、移动/取消/滚动撤销、触摸式长按与contextmenu去重、入口短长按区分、HUD与主面板共用开关/动作/危险提示、各关闭方式、默认空态/多项滚动/320宽夹限、刷新记忆、注销/恢复、未知Key与坏JSON。实际鼠标操作和合成触摸式事件分别记录，未进行物理触摸设备验收；未重跑旧帧率/时间全套。
 
-最终四图[主面板收藏](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d7/main-favorites.png)、[空收藏HUD](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d7/hud-empty.png)、[收起时快捷HUD](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d7/hud-favorites.png)、[竖屏多项滚动](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d7/hud-many-portrait.png)已全部查看。初次截图发现GM入口继承全局hover浅底导致文字对比不足，已改为暗色玻璃悬停态并重新截图/检查。D1—D6不持久化的历史叙述仍指当轮状态；当前仅收藏演示增加专用浏览器记忆，帧率、时间、位置、业务开关没有新增持久化。
+最终四图主面板收藏（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d7/main-favorites.png`）、空收藏HUD（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d7/hud-empty.png`）、收起时快捷HUD（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d7/hud-favorites.png`）、竖屏多项滚动（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d7/hud-many-portrait.png`）已全部查看。初次截图发现GM入口继承全局hover浅底导致文字对比不足，已改为暗色玻璃悬停态并重新截图/检查。D1—D6不持久化的历史叙述仍指当轮状态；当前仅收藏演示增加专用浏览器记忆，帧率、时间、位置、业务开关没有新增持久化。
 
 ## D6/R8历史网页定向自检
 
 只运行 `tooling/check-prototype-d6.cjs`，28项通过、0JS错误。覆盖四列对齐/圆直径/标题跨度/默认Gameplay单行、纯图标时间动作、GM无目标控件、完整设置模拟Hz与180/200实际可改、GM模式双向同步/保留类型和值、专用拖钮黄色/移动/释放/cancel/blur路径、标题不拖/关闭不拖、受影响扩展滚动和横竖窄屏。未重跑旧全套。
 
-最终截图 [默认网格](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d6/desktop-grid.png)、[按住拖动黄态](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d6/desktop-drag-yellow.png)、[竖屏长名](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d6/portrait390-long.png)、[窄屏滚动](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d6/compact-many.png)，已查看；结果[evidence/d6/web-checks.json](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d6/web-checks.json)。首次截图发现默认Gameplay被拆成最后一字母，已调整正常字号并补单行检查；拖动色变改为即时以准确表达按住状态。测试中修正grid跨度读取端与页面滚动定位，不作为产品缺陷。
+最终截图 默认网格（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d6/desktop-grid.png`）、按住拖动黄态（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d6/desktop-drag-yellow.png`）、竖屏长名（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d6/portrait390-long.png`）、窄屏滚动（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d6/compact-many.png`），已查看；结果evidence/d6/web-checks.json（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d6/web-checks.json`）。首次截图发现默认Gameplay被拆成最后一字母，已调整正常字号并补单行检查；拖动色变改为即时以准确表达按住状态。测试中修正grid跨度读取端与页面滚动定位，不作为产品缺陷。
 
 ## D5/R6历史网页定向自检
 
@@ -348,7 +348,7 @@ D5当轮运行 `tooling/check-prototype-d5.cjs`：28项通过、0JS错误。覆�
 
 初次新布局核查发现百分比高度的竖条输入参与grid内在高度计算，把固定区撑高；已将输入绝对定位在轨道区域内，让方卡与圆钮决定顶行高度，定向复测通过。原预览服务退出后已同端口重启，地址保持不变，现终端会话6912；不是持久托管。
 
-证据[evidence/d5/web-checks.json](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d5/web-checks.json)，最终截图[横屏自动](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d5/desktop-auto.png)、[横屏自定义180](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d5/desktop-custom180.png)、[竖屏长名](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d5/portrait390-long.png)、[窄横屏多按钮](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d5/compact-many.png)。已查看四张最终截图。无Unity产品/编译/Play/Unity测试操作。
+证据evidence/d5/web-checks.json（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d5/web-checks.json`），最终截图横屏自动（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d5/desktop-auto.png`）、横屏自定义180（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d5/desktop-custom180.png`）、竖屏长名（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d5/portrait390-long.png`）、窄横屏多按钮（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d5/compact-many.png`）。已查看四张最终截图。无Unity产品/编译/Play/Unity测试操作。
 
 ## D4/R5历史网页定向自检
 
@@ -356,18 +356,18 @@ D4当轮运行 `tooling/check-prototype-d4.cjs`：29项通过、0JS运行错误�
 
 初次竖屏检查发现动作反馈可使第三个扩展超出12参照单位，已将竖屏两卡各收紧8、竖条同步收紧16，并保持字体换行可读；定向复测29项通过。测试脚本中的一处括号和多元素locator调用已修正，不作为产品故障记录。
 
-证据 [evidence/d4/web-checks.json](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d4/web-checks.json)；最终截图 [默认横屏](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d4/desktop-top.png)、[顶部帧率编辑](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d4/desktop-frame-editor.png)、[竖屏长名](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d4/portrait390-long.png)、[窄横屏长名](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d4/compact-long.png)。已查看四张最终截图。来源核查为只读源码，不是运行时采样；无Unity产品/编译/Play/Unity测试操作。
+证据 evidence/d4/web-checks.json（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d4/web-checks.json`）；最终截图 默认横屏（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d4/desktop-top.png`）、顶部帧率编辑（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d4/desktop-frame-editor.png`）、竖屏长名（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d4/portrait390-long.png`）、窄横屏长名（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d4/compact-long.png`）。已查看四张最终截图。来源核查为只读源码，不是运行时采样；无Unity产品/编译/Play/Unity测试操作。
 
 ## D3历史网页定向自检
 
 D3当轮运行 `tooling/check-prototype-d3.cjs`，23项检查通过，0JS运行错误。覆盖GM点击编辑、只读Hz、键盘Tab/选择/输入、双向共享状态、自定义180与无效小数、同步禁用、外部Hz联动、ESC优先级/焦点归还、关闭重开保值、编辑不拖GM/不触底层、受影响扩展滚动及横/竖/320/390宽可见性。未重复D1/D2全套背景、玻璃或余量表测试。
 
-结果 [evidence/d3/web-checks.json](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d3/web-checks.json)，最终截图 [默认收起](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d3/desktop-collapsed.png)、[横屏编辑180](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d3/desktop-editor180.png)、[竖屏390宽编辑](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d3/portrait390-editor180.png)。已查看最终横屏与竖屏编辑截图。键盘检查中修正了自动脚本对原生select的Enter使用方式（Enter会打开列表，Tab先关闭列表）；网页标题拖动时的文本选中已禁用并定向复核。无Unity产品、编译、Play或Unity测试操作。
+结果 evidence/d3/web-checks.json（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d3/web-checks.json`），最终截图 默认收起（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d3/desktop-collapsed.png`）、横屏编辑180（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d3/desktop-editor180.png`）、竖屏390宽编辑（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d3/portrait390-editor180.png`）。已查看最终横屏与竖屏编辑截图。键盘检查中修正了自动脚本对原生select的Enter使用方式（Enter会打开列表，Tab先关闭列表）；网页标题拖动时的文本选中已禁用并定向复核。无Unity产品、编译、Play或Unity测试操作。
 
 ## D2历史网页定向自检
 
 D2当轮运行 `tooling/check-prototype-d2.cjs`：20项检查通过，0 JS运行错误。覆盖默认高响应+自动、144→147、自定义180原值、换刷新率自定义保持/自动重算、同步禁用且保留输入、候选表及声明边界、无效输入、GM独立模拟FPS、移动待定提示及横/竖/320/390宽适配。因GM footer变化补核少量按钮可容纳与24按钮滚动固定区，未重复D1拖动/玻璃等大范围检查。
 
-结果 [evidence/d2/web-checks.json](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d2/web-checks.json)，最终截图 [默认144自动147](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d2/desktop-auto147.png)、[自定义180](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d2/desktop-custom180.png)、[设置局部](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d2/settings-custom180.png)、[竖屏390宽](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d2/portrait390-custom180.png)。已视觉查看默认、设置局部与竖屏截图。D1证据保留为历史，不代表D2更新后全部重新验收。无Unity产品、编译、Play或Unity测试操作。
+结果 evidence/d2/web-checks.json（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d2/web-checks.json`），最终截图 默认144自动147（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d2/desktop-auto147.png`）、自定义180（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d2/desktop-custom180.png`）、设置局部（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d2/settings-custom180.png`）、竖屏390宽（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/d2/portrait390-custom180.png`）。已视觉查看默认、设置局部与竖屏截图。D1证据保留为历史，不代表D2更新后全部重新验收。无Unity产品、编译、Play或Unity测试操作。
 
 任何阶段自检或网页交付都不替代主聊天用户确认。当前应回主聊天审阅/返工方案，不派实施，不执行模板保存/Bump/提交/发布。

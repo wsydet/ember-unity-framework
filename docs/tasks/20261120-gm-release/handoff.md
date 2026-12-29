@@ -8,4 +8,4 @@
 
 PB01由已授权P1承担：准确选择性提交候选及本正式记录；创建不可变annotated v0.27.0；仅atomic、非force推送origin/main及此tag；随后核对远端main、tag peeled均为发行提交。已存在正确commit/tag时复用，不移动旧tag，不批量推送。网络结果只以实际远端核对为据。
 
-最终发布核对文件为[publication-final.json](../../../.utmp/ember-task-archives/20261120-gm-release/publication-final.json)；该文件只有实际发布后才生成。完整原件与核验包由[归档清单](archive.json)及[证据索引](evidence-index.md)定位。主聊天在PB01满足后核对完整归档、链接及任务所有权，再清理本任务临时目录；不清理原GM归档或任何用户修改。
+最终发布核对文件为publication-final.json（原路径 `../../../.utmp/ember-task-archives/20261120-gm-release/publication-final.json`）；该文件只有实际发布后才生成。完整原件与核验包由[归档清单](archive.json)及[证据索引](evidence-index.md)定位。主聊天在PB01满足后核对完整归档、链接及任务所有权，再清理本任务临时目录；不清理原GM归档或任何用户修改。

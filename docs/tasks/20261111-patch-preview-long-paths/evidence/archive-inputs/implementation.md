@@ -5,14 +5,14 @@
 ## 实际基线与保护
 
 - 根目录 `C:/Users/wuyu/My/ember-unity-framework`；分支 `codex/local-snapshot-20261111-162819`；HEAD `16cff3d85d3b40a5ddab11e30801dfa5e36ed0c2`，未提交、未发版、未推送。
-- UPM 经 Unity PackageInfo 实际核对：Embedded、0.25.2，resolvedPath 为本仓库 `Packages/com.ember`。不是发布的新版本；改动身份见 [source-identity.json](evidence/source-identity.json)，16 个交付文件原始 SHA256 聚合为 `84084d51b877aacabf644720ab149b07d7a2b5f4d241112436e64fad91e6ce75`。
+- UPM 经 Unity PackageInfo 实际核对：Embedded、0.25.2，resolvedPath 为本仓库 `Packages/com.ember`。不是发布的新版本；改动身份见 [source-identity.json](../source-identity.json)，16 个交付文件原始 SHA256 聚合为 `84084d51b877aacabf644720ab149b07d7a2b5f4d241112436e64fad91e6ce75`。
 - 正式编辑身份 `Assets/Editor/EmberEditingTemplate.json`：topdown-2d 0.1.2，contentHash `d83863b16bda8c2655f21d6aa3d55693`。未切换/保存/Bump/部署模板；测试中的部署、应用、恢复和基线均位于自建隔离临时项目。
-- 改前实际草稿备份：[implementation-start](evidence/implementation-start/)。包含原四个 Core 草稿、原新增 FileSystem/TemporaryDirectory 和 meta、原 Patch 测试及本轮将改的其他源码；不是 HEAD 替代备份。初始/最终 Git 状态均有 evidence。
+- 改前实际草稿备份：[implementation-start](../implementation-start)。包含原四个 Core 草稿、原新增 FileSystem/TemporaryDirectory 和 meta、原 Patch 测试及本轮将改的其他源码；不是 HEAD 替代备份。初始/最终 Git 状态均有 evidence。
 - 未触碰两份用户字体、既有 skill、AGENTS、公共流程/术语等其他改动；未操作 Windward、任何消费项目 PackageCache、真实部署基线或模板快照。
 
 ## 实际交付与方案偏差
 
-依 design.md r2 落地；准确链路见 [IO 自检](evidence/io-audit.md)，工作区补丁见 [tracked diff](evidence/delivery-tracked.diff)（不包含未跟踪新文件正文；新文件按 manifest 指纹核对工作区）。
+依 design.md r2 落地；准确链路见 [IO 自检](../io-audit.md)，工作区补丁见 [tracked diff](../delivery-tracked.diff)（不包含未跟踪新文件正文；新文件按 manifest 指纹核对工作区）。
 
 | 范围 | 实际变化 |
 |---|---|
@@ -34,21 +34,21 @@
 
 本轮所有自动编译只走 Unity MCP，重新枚举并固定框架实例后核对 projectRoot；未操作另一个 Windward 实例。每批修改主动 compile=request/force/all，共 4 次；连接在域重载时暂不响应均按 30 秒恢复查询，首个恢复查询即成功，无重复未决请求，无 BatchMode/dotnet/日志轮询。
 
-最终请求及完成证据：[request](evidence/compile4request.json)、[state](evidence/compile4state.json)、[loaded assemblies](evidence/compile4loaded.json)、[编译后 Console](evidence/compile4console.json)。最终编译启动 21:38:10.372、完成 21:38:14.376、域重载完成 21:38:19.825（Asia/Shanghai；以 evidence epoch 为准）；isCompiling/isUpdating=false。新程序集实际加载：
+最终请求及完成证据：[request](../compile4request.json)、[state](../compile4state.json)、[loaded assemblies](../compile4loaded.json)、[编译后 Console](../compile4console.json)。最终编译启动 21:38:10.372、完成 21:38:14.376、域重载完成 21:38:19.825（Asia/Shanghai；以 evidence epoch 为准）；isCompiling/isUpdating=false。新程序集实际加载：
 
 - Core `f7a9767c-d956-4fb9-8a5d-f7263cf3c16f`；UPM `18af4670-80b2-431c-9dd7-e7a77b9af1f2`。
 - Tests 最终 `e2ddb411-d417-4bb6-8a96-e7a5fe7a3af7`（较上一轮变化）；新门面与 hooks 曾通过反射确认。
-- 最终编译后及最后定向测试后 Console error/warning 均 0 条：[最终 Console](evidence/consolefinal.json)。故障测试期间的预期 warning 在对应用例 output 中保留，不用末次空 Console 抹去历史故障。
+- 最终编译后及最后定向测试后 Console error/warning 均 0 条：[最终 Console](../consolefinal.json)。故障测试期间的预期 warning 在对应用例 output 中保留，不用末次空 Console 抹去历史故障。
 
 ## 定向测试真实结果
 
-发起前已说明具体过滤及估时；[完整具名过滤](evidence/test-filters.json)。仅 4 个类中的具名新用例或直接相关方法，非整个程序集；没有扫描全模板来源、没有全量/长时测试。
+发起前已说明具体过滤及估时；[完整具名过滤](../test-filters.json)。仅 4 个类中的具名新用例或直接相关方法，非整个程序集；没有扫描全模板来源、没有全量/长时测试。
 
 | 请求 | 过滤与估时 | 实际结果 | 证据 |
 |---|---|---|---|
-| 643457abbd6349a182b1f58fce65610b | Patch、FS/owned、Transaction、UPM 具名方法，30–90 秒 | 72 total / 41 passed / 29 failed / 2 skipped，46.6209 秒；揭示 lease 共享冲突、ACL API/链接环境问题和一处路径分隔断言问题，均未记通过 | [首轮结果](evidence/test1final.json) |
-| 20ca5bffa0bb4eea864828e70533985a | 同相关范围，加无变化预览与已提交应用清理失败，50–90 秒 | 74 total / 73 passed / 0 failed / 1 skipped，57.0378 秒；唯一跳过是实际文件 symlink，Win32 1314 | [复跑结果](evidence/test2final.json) |
-| 42192328b8214559a28eb358aa0383ce | 最后改动的 FullPreviewPreservesInputs（2 case）与 ShortEquivalentPlanAndHashesMatch，约 5 秒 | 3 total / 3 passed / 0 failed / 0 skipped，3.5140 秒；覆盖最终测试源码 | [最终定向结果](evidence/test3final.json) |
+| 643457abbd6349a182b1f58fce65610b | Patch、FS/owned、Transaction、UPM 具名方法，30–90 秒 | 72 total / 41 passed / 29 failed / 2 skipped，46.6209 秒；揭示 lease 共享冲突、ACL API/链接环境问题和一处路径分隔断言问题，均未记通过 | [首轮结果](../test1final.json) |
+| 20ca5bffa0bb4eea864828e70533985a | 同相关范围，加无变化预览与已提交应用清理失败，50–90 秒 | 74 total / 73 passed / 0 failed / 1 skipped，57.0378 秒；唯一跳过是实际文件 symlink，Win32 1314 | [复跑结果](../test2final.json) |
+| 42192328b8214559a28eb358aa0383ce | 最后改动的 FullPreviewPreservesInputs（2 case）与 ShortEquivalentPlanAndHashesMatch，约 5 秒 | 3 total / 3 passed / 0 failed / 0 skipped，3.5140 秒；覆盖最终测试源码 | [最终定向结果](../test3final.json) |
 
 最后 3 例替代上轮同名方法结果，不把两轮相加宣称 77 个独立用例。最终覆盖 74 个独立 case，73 通过、1 待验证。
 
@@ -58,7 +58,7 @@
 
 | 需求 / AC | 当前结果 | 实际证据与边界 |
 |---|---|---|
-| R01 / AC01 | 通过（源码自检） | [IO audit](evidence/io-audit.md) 覆盖创建、复制/meta/hash/三方、应用与共享事务，以及 UPM/defaults 原遗漏；运行链路见新集成测试 |
+| R01 / AC01 | 通过（源码自检） | [IO audit](../io-audit.md) 覆盖创建、复制/meta/hash/三方、应用与共享事务，以及 UPM/defaults 原遗漏；运行链路见新集成测试 |
 | R02 / AC02 | 通过（本机） | 完整 BuildTemplatePatchPlan 长路径成功；普通源/live 前提及所有真实长度、平台、策略关闭见 test3 output；保留 Temp/完整GUID 原结构 |
 | R03 / AC03 | 通过（Windows 本地及 UNC 格式） | 枚举还原与边界拒绝、DOS/UNC/设备/点段、raw MD5、长短 hash/计划等价、版本头/CRLF/GUID 与 JSON 无前缀；UNC 实网、其他 OS 未运行 |
 | R04 / AC04 | 通过（隔离夹具） | 原始 byte+目录 fingerprint 覆盖 source/live/记录/旧基线及 meta/GUID；无变化、父变更、冲突/选择、stale-plan、成功清理；未写真实工程业务资源 |

@@ -11,7 +11,7 @@
 - 同步修正 OptionRowVariant 的 label 槽位：旧配置误指向 Selected TMP，现在明确指向 Label。首次生成目录发现缺少 label 后修复，最终8条目 Validate=[]、Binding均无错误、目录摘要一致。
 - 皮肤资源修订为 EmberDefaultLight1.0.1；base仍0.8.4，未Bump/提交/发布。普通保存477文件，hash 597adad19e785452af360455243b8983。保存前13项差异均为本轮资产/配置/说明。
 
-实际Play截图：[100%](visual-fix-full.png)、[50%](visual-fix-half.png)。Toggle点击后isOn=false、进度0；检查了真实Track250×12、半值Fill125×12。Console error/warning=0；退出Play。未重测4:3/实体触摸，本次不扩大验收结论。
+实际Play截图：100%（原路径 `visual-fix-full.png`）、50%（原路径 `visual-fix-half.png`）。Toggle点击后isOn=false、进度0；检查了真实Track250×12、半值Fill125×12。Console error/warning=0；退出Play。未重测4:3/实体触摸，本次不扩大验收结论。
 
 新图位于 `Assets/GameResource/Resources/UI/Common/Atlas/DefaultLight/`。Checkmark最终来源 `C:/Users/wuyu/.codex/generated_images/01a177d4-e403-7dd3-a4f1-82c43c94341b/exec-045628e6-625d-4b61-b762-1da0ea47b559.png`，已复制入工程。首次生成边缘有杂点，第二次清理后导入并按实际小尺寸检查，不以大图返回等同可用。
 

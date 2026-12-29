@@ -13,7 +13,7 @@
 1. 打开原库和旧关卡，不先批量重烘。固定默认逻辑 32/20，自适应逻辑 18/8、实际 24/12。核对旧样例与原点击行为。仅改尺寸规则无需重烘图片。旧签名失效时先处理源资源认证。
 2. 从关卡 Inspector 定位寻物制作中心，任务页 X 为可见短边、Y 为有效内核。先以现有默认值复算，再由项目选择并记录各档门槛。保持原图、拟合框、视觉比例不变。10 U 仅用于本项目对照。
 3. 单选物品，展开“点击辅助”。环形物选封闭孔，保留孔设保护。细杆沿物体主轴指定方向与单侧宽度，不规则部位用局部胶囊。检查绿色辅助、红色裁切、黄框原核和白框有效核。先应用再切换物品，保存并重开。换图或导入签名变化时清除旧辅助，核对新坐标后重建。
-4. 自有 Editor 工具引用 Game.HiddenObject.Editor 和 Game.HiddenObject.Runtime。按[制作文档](../../../Assets/Game/Documentation/hidden-object/authoring.md)调用 HiddenObjectClickAuthoring。单件 TryBuildDraft 或批量 BuildBatch，按输入顺序逐项检查 Success、Changed、Field 和 Diagnostic。对成功草稿调用 GetPreview、Analyze，确认来源无冲突，登记 Undo 后仅提交变化项 CommitDraft，再由调用方持久化。ClearDraft 同样须显式提交。重复执行应无写入。勿反射、复制烘焙逻辑或在每帧重建。
+4. 自有 Editor 工具引用 Game.HiddenObject.Editor 和 Game.HiddenObject.Runtime。按[制作文档](../../../Packages/com.ember/Templates~/hidden-object/Assets/Game/Documentation/hidden-object/authoring.md)调用 HiddenObjectClickAuthoring。单件 TryBuildDraft 或批量 BuildBatch，按输入顺序逐项检查 Success、Changed、Field 和 Diagnostic。对成功草稿调用 GetPreview、Analyze，确认来源无冲突，登记 Undo 后仅提交变化项 CommitDraft，再由调用方持久化。ClearDraft 同样须显式提交。重复执行应无写入。勿反射、复制烘焙逻辑或在每帧重建。
 5. 重新生成并复核窗口。存在可用辅助核不保证首屏供给或实际可点，遮挡安全检查会保守拒绝部分布局。保留失败项 ID、实际/要求值、窗口、双方遮挡实例和 seed，不绕开认证或任务门禁。
 
 ## 消费验收和回交

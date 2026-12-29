@@ -11,7 +11,7 @@
 - 两个窗口共用安全源表草稿与分栏列表。修复双行 Key 列表文字越出按钮的问题，按字体与行数预留高度，长文本裁切并可通过提示查看。
 - 保存检测外部文件冲突，烘焙失败回退源文件；构建前更新注册文案表产物，校验失败阻止构建。
 
-使用说明：[多语言中心](../../Packages/com.ember/Documentation~/manual/localization-center.md)、[小说内容工具](../../Assets/Game/Documentation/visual-novel/ContentTools.md)。
+使用说明：[多语言中心](../../Packages/com.ember/Documentation~/manual/localization-center.md)、[小说内容工具](../../Packages/com.ember/Templates~/visual-novel/Assets/Game/Documentation/visual-novel/ContentTools.md)。
 
 ## 模板版本与继承
 

@@ -99,7 +99,7 @@ P0～P8 的实现及阶段验证已完成；P9 主体回归、正式入口与文
 | 仓库 | `C:/Users/wuyu/My/ember-unity-framework` |
 | Git | `main`，HEAD `e3aad088de167dd9ef4835869d32a2eeaec55023` |
 | 原有改动 | 909 个已跟踪删除、48 个已跟踪修改、851 个未跟踪文件；无暂存差异。未跟踪目录展开计数，不能与默认短状态的目录条目数混用 |
-| 基线证据 | [完整状态](platformer-combat-evidence/2026-10-14-p0/git-status.txt)、[未暂存补丁](platformer-combat-evidence/2026-10-14-p0/unstaged.patch)、[暂存补丁](platformer-combat-evidence/2026-10-14-p0/staged.patch)、[1808 条原有改动路径及 SHA256](platformer-combat-evidence/2026-10-14-p0/changed-file-fingerprints.json)。删除路径指纹为 null；未跟踪文件只记录指纹，原文件留在原位。补丁只作保护记录，不授权回放覆盖 |
+| 基线证据 | 完整状态（原路径 `platformer-combat-evidence/2026-10-14-p0/git-status.txt`）、未暂存补丁（原路径 `platformer-combat-evidence/2026-10-14-p0/unstaged.patch`）、暂存补丁（原路径 `platformer-combat-evidence/2026-10-14-p0/staged.patch`）、1808 条原有改动路径及 SHA256（原路径 `platformer-combat-evidence/2026-10-14-p0/changed-file-fingerprints.json`）。删除路径指纹为 null；未跟踪文件只记录指纹，原文件留在原位。补丁只作保护记录，不授权回放覆盖 |
 | Unity 连接 | `mcpforunity://instances` 成功，单实例 `ember-unity-framework@b23e9b768e85ed30`，Unity `6000.5.4f1` |
 | 实际项目 | `mcpforunity://project/info` 成功，projectRoot 与 assetsPath 分别对应本仓库及其 Assets |
 | 编辑器状态 | `editor/state` 成功：非 Play、非 Pause、未编译、未刷新；活动场景 `Assets/Game/Scenes/FrameworkScene.unity` |
@@ -191,7 +191,7 @@ Motor.BeginStep 从刚体速度建立命令；SetHorizontal/VerticalVelocity 写
 
 用户明确要求重新检查后，资源与 execute_code 查询恢复成功。Application.dataPath 为本仓库 Assets；IsTemplateActive("platformer-2d") 返回 true；选定方案为 PlayerDefaultScheme；UseWhitebox 为 false。FrameworkScene 是唯一加载场景且 isDirty=false。Physics2D.simulationMode 为 FixedUpdate，fixedDeltaTime 返回 0.0199999921，autoSyncTransforms=false。
 
-脏对象查询发现 19 个玩家/FSM 内存配置克隆，未将其当作无草稿或擅自销毁。已在 PlayMode 测试前保存类型、名称、hideFlags、资产路径和 EditorJsonUtility 序列化内容至 [内存记录](platformer-combat-evidence/2026-10-14-p0/memory-before-resume.json)。这是诊断序列化记录，不承诺可单凭 JSON 自动恢复跨域的全部临时对象引用。开发环境 Status 返回“播放已停止；开发配置和存储服务已释放”。没有覆盖源方案、图或 Controller，没有调用 SaveAssets 保存全部脏对象。
+脏对象查询发现 19 个玩家/FSM 内存配置克隆，未将其当作无草稿或擅自销毁。已在 PlayMode 测试前保存类型、名称、hideFlags、资产路径和 EditorJsonUtility 序列化内容至 内存记录（原路径 `platformer-combat-evidence/2026-10-14-p0/memory-before-resume.json`）。这是诊断序列化记录，不承诺可单凭 JSON 自动恢复跨域的全部临时对象引用。开发环境 Status 返回“播放已停止；开发配置和存储服务已释放”。没有覆盖源方案、图或 Controller，没有调用 SaveAssets 保存全部脏对象。
 
 一次备份查询因使用 GetInstanceID 被当前执行编译器拒绝（Unity 6.5 已标过时）。这是已成功连接后的查询代码编译错误，有明确错误返回，并非连接失败；移除该调用后备份成功。没有因此修改项目 API。
 

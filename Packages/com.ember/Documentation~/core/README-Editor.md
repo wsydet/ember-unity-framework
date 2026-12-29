@@ -7,11 +7,13 @@
 | [Basic/Editor](../../Basic/Editor) | 日志配置、资源批处理、编码检查等通用工具 |
 | [UIExtension/Editor](../../UIExtension/Editor) | UI 开发中心、绑定生成、预制体维护与模块目录模板 |
 | [SceneUI/Editor](../../SceneUI/Editor) | 运行时 SceneUI 诊断 |
-| [UPMManager/Editor](../../UPMManager/Editor) | UPM 依赖检测与框架升级 |
+| [UPMManager/Editor](../../UPMManager/Editor) | 前置依赖检测、可选第三方包安装、框架升级与公共 AI Skill 更新 |
+| [RuntimeBlueprint/Editor](../../RuntimeBlueprint/Editor) | 内置运行蓝图，无需单独安装 |
+| [LevelAuthoring/Editor](../../LevelAuthoring/Editor) | 关卡制作与工作区布局管理 |
 
 ### 编辑器入口
 
-Ember 顶栏按以下顺序排列。入口按原有模块和扩展开关显示。
+Ember 顶栏的常用入口如下，具体可见性取决于活动模板、模块和扩展开关。
 
 1. 跳转到 FrameworkScene（Ctrl/Cmd + Shift + F）、快速打开场景
 2. UPM Manager
@@ -19,7 +21,9 @@ Ember 顶栏按以下顺序排列。入口按原有模块和扩展开关显示�
 4. 场景工具、UI 工具、资源工具、数据工具
 5. 构建与发布、调试与诊断、工程维护
 
-旧工程只需升级包并等待编译和域重载。框架在编辑器内适配已知的旧模板注册，不重写项目脚本，不需要重新部署。项目脚本若通过 `EditorApplication.ExecuteMenuItem` 硬编码旧路径，请按下表更新，或直接调用相应工具的公开方法。
+有正式活动模板且核心扩展已启用时，可从 `Ember/运行蓝图` 打开运行蓝图。状态机专用视图另见 [FSM 蓝图入口条件](../manual/fsm-blueprint-access.md)。支持关卡制作的项目可通过 `Ember/场景工具/关卡制作/切换关卡工作区` 切换布局。
+
+旧工程更新菜单路径只需升级包并等待编译和域重载。框架在编辑器内适配已知的旧模板注册，不重写项目脚本，不需要重新部署。项目脚本若通过 `EditorApplication.ExecuteMenuItem` 硬编码旧路径，请按下表更新，或直接调用相应工具的公开方法。
 
 | 原 Ember 下的路径 | 新路径 |
 | --- | --- |

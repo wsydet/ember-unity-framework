@@ -167,8 +167,8 @@
 | [EmberMenuPlacementValidator.cs](../../../Packages/com.ember/Basic/Editor/EmberMenuPlacementValidator.cs) | 新增归属校验器：编译后自动扫描 + 手动入口 `Ember/Diagnostics/校验菜单归属` + 开关 `Ember/Diagnostics/菜单归属自动校验开关`；后续增强为同文件 `const string` 代入判定、跨文件/拼接路径汇总提示、跳过测试目录 |
 | 4 处常量入口 | `EmberFsmBlueprintAccess.MenuPath`、`EmberRoomGraphService.MenuPath`、`GuideEditorMenu.MENU_PATH`、`PlayerEditorAccess.MENU_PATH` 现由常量解析覆盖，注入 `Tools/...` 会被报出 |
 | `Basic/Editor` 与 `UIExtension/Editor` 下的 20 个工具文件 | T05：`Ember/Tool/*` 拆为 `Ember/资源`、`Ember/UI`、`Ember/场景`、`Ember/Diagnostics`、`Ember/维护` 五类，23 个入口与校验器路径同批更新；只改路径字符串 |
-| [NovelFlowExample.cs](../../../Assets/Game/Module/Narrative/Editor/NovelFlowExample.cs) | T03：`Ember/Novel/创建日程与子流程示例` → `Ember/视觉小说/创建日程与子流程示例`（工作副本，未保存模板） |
-| [font-skins.md](../../../Packages/com.ember/Documentation~/manual/font-skins.md)、[ember-api-reference.md](../../dev/ember-api-reference.md)、[ReadingUILayoutProposal.md](../../../Assets/Game/Documentation/visual-novel/ReadingUILayoutProposal.md)、[EmberEditorWindow.cs](../../../Packages/com.ember/Basic/Editor/EmberEditorWindow.cs) | 同步 `字体皮肤` 与菜单路径示例 |
+| [NovelFlowExample.cs](../../../Packages/com.ember/Templates~/visual-novel/Assets/Game/Module/Narrative/Editor/NovelFlowExample.cs) | T03：`Ember/Novel/创建日程与子流程示例` → `Ember/视觉小说/创建日程与子流程示例`（工作副本，未保存模板） |
+| [font-skins.md](../../../Packages/com.ember/Documentation~/manual/font-skins.md)、[ember-api-reference.md](../../dev/ember-api-reference.md)、[ReadingUILayoutProposal.md](../../../Packages/com.ember/Templates~/visual-novel/Assets/Game/Documentation/visual-novel/ReadingUILayoutProposal.md)、[EmberEditorWindow.cs](../../../Packages/com.ember/Basic/Editor/EmberEditorWindow.cs) | 同步 `字体皮肤` 与菜单路径示例 |
 | [tool-placement.md](../../../Packages/com.ember/Documentation~/maintenance/tool-placement.md) | `CONTEXT` 示例改为带归属层；退役条目改为“已处理”正例；校验器章节改为实际实现与开关说明 |
 | [editor-tools-test-checklist.md](../../dev/editor-tools-test-checklist.md) | 顶部加 2026-12-13 变更说明；M3 改为五类菜单、Q3 改为维护三件套；Q4-Q7 标不适用；新增 Q11/Q12；导航串同步新分类 |
 

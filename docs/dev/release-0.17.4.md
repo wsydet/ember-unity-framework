@@ -23,4 +23,4 @@ base 0.7.0、source3d-2p5d 0.4.0、兼容声明 0.17.0、第三方依赖及公�
 - 正式模板保存、Bump 与实际内容/父快照/编辑记录校验通过。共享二进制、字体、11 项/32 文件技能 bundle 及候选提交空白检查通过。
 - 尚未执行消费端迁移、屏幕外聚焦人工视觉验收、完整 PlayMode、Player 构建或设备测试。
 
-[发布声明](../../Packages/com.ember/Dependencies~/release-0.17.4.json) · [完整依赖](../../Packages/com.ember/Dependencies~/manifest-0.17.4.json) · [流程导航说明](../../Assets/Game/Documentation/NovelFlow.md#选择关联标记)
+[发布声明](../../Packages/com.ember/Dependencies~/release-0.17.4.json) · [完整依赖](../../Packages/com.ember/Dependencies~/manifest-0.17.4.json) · [流程导航说明](../../Packages/com.ember/Templates~/visual-novel/Assets/Game/Documentation/NovelFlow.md#选择关联标记)

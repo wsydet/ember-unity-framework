@@ -37,4 +37,4 @@
 
 实施自检认为V1-001—004已修复，AC06/08/19相关定向用例通过，最终关闭仍由主聊天派V2独立验收决定。V1原issues.json/acceptance.md不代改为通过。真实硬件切Hz、Player/VSync性能、移动/XR、物理触摸、多指、设备安全区、其它模板和消费项目继续未签收；I1/V1已通过的视觉和其它业务本轮未扩测。未覆盖“改Editor Enter Play选项开启域重载再Play”的另一种配置；冷状态恢复证据来自真实MCP程序集编译/域重载后新启动，原项目配置始终保持。
 
-本页提及的证据文件均位于 [evidence/i2/](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/i2)。主聊天下一步收取本回交，安排原验收聊天执行V2至少复核四稳定问题、AC06/08/19及本次直接影响的启动/输入/取消生命周期。
+本页提及的证据文件均位于 evidence/i2/（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/evidence/i2`）。主聊天下一步收取本回交，安排原验收聊天执行V2至少复核四稳定问题、AC06/08/19及本次直接影响的启动/输入/取消生命周期。

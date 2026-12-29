@@ -65,10 +65,10 @@ PASS 最终卸载无相机注册残留
 
 ## 渲染证据
 
-- [A加载](../../../Library/PlayerLevelAcceptance/A加载.png)，SHA256 `b30ebea2bea94cf3aa1f9fd8d12ca485d038a2da86ddeb1545c7aa699bf64d65`。
-- [B加载](../../../Library/PlayerLevelAcceptance/B加载.png)，SHA256 `25c0c8af084fab89479fda22d076dfcd35a694106c07e697d5205760a7d53b74`。
-- [B续玩](../../../Library/PlayerLevelAcceptance/B续玩.png)，SHA256 `71af1415285c6bf113ffd305f62c4a2b54183f36ce85f5d46a9afed8d5c70ebf`。
-- [B死亡恢复](../../../Library/PlayerLevelAcceptance/B死亡恢复.png)，SHA256 `3338ada79cdc5aee604a5d74494972234bbb306d8b1359eacb33ef2b3b0f14c9`。
+- A加载（原路径 `../../../Library/PlayerLevelAcceptance/A加载.png`），SHA256 `b30ebea2bea94cf3aa1f9fd8d12ca485d038a2da86ddeb1545c7aa699bf64d65`。
+- B加载（原路径 `../../../Library/PlayerLevelAcceptance/B加载.png`），SHA256 `25c0c8af084fab89479fda22d076dfcd35a694106c07e697d5205760a7d53b74`。
+- B续玩（原路径 `../../../Library/PlayerLevelAcceptance/B续玩.png`），SHA256 `71af1415285c6bf113ffd305f62c4a2b54183f36ce85f5d46a9afed8d5c70ebf`。
+- B死亡恢复（原路径 `../../../Library/PlayerLevelAcceptance/B死亡恢复.png`），SHA256 `3338ada79cdc5aee604a5d74494972234bbb306d8b1359eacb33ef2b3b0f14c9`。
 
 已检查B加载和B死亡恢复截图，玩家、地面与正式玩法UI均显示；自动断言检查加载/续玩/死亡恢复时的相机绑定、虚拟相机位置及Brain实际输出，并检查卸载后的注册释放。截图与库在Library，仅本机保留，不纳入模板快照。
 

@@ -6,7 +6,7 @@
 
 | 原生PS参考 | 本轮保存资源渲染 |
 | --- | --- |
-| ![PS主界面](../../../../../art/ui/S4/previews/main-final.png) | ![Unity主界面](main-1280.png) |
+| PS主界面（原路径 `../../../../../art/ui/S4/previews/main-final.png`） | Unity主界面（原路径 `main-1280.png`） |
 
 背景纹理、两个按钮矩形位置及右侧九宫样本对应；无丢层或裁切。标题保留“Ember Framework”和既有钉钉进步体，按钮保留中文、公共控件圆角和居中，副标题保留工程DefaultLightSans；这些是明确映射的保留项，不是Arial映射。顶部/底部运行角标保留。主界面1280布局固定，1600宽屏两侧有留边；内容可见，不宣称背景已做全比例铺满设计。
 
@@ -14,35 +14,35 @@
 
 | 原生PS样式参考 | 本轮保存资源渲染 |
 | --- | --- |
-| ![PS设置](settings-ps.png) | ![Unity设置](settings-main-1280.png) |
+| PS设置（原路径 `settings-ps.png`） | Unity设置（原路径 `settings-main-1280.png`） |
 
 PS提供可编辑标题/来源/关闭文案、青色按钮和白色九宫样本。请求geometry=false：保留工程500×450弹窗、140×50关闭按钮、居中布局和中文来源；不把256×256九宫样本当最终弹窗尺寸。字号36/24、青色切图生效；圆角正常，无文字溢出，关闭按钮有完整命中区域。第一次参考分辨率仍为旧值时文字偏小，已通过新的正式layout请求改为1280×720后复验。
 
 ## 动态页：固定3项数据，普通/禁用/选中同屏
 
-![实际3项数据](dynamic-three-1280.png)
+实际3项数据（原路径 `dynamic-three-1280.png`）
 
 固定数据：option-0为194字符长文案、正常、progress0；option-1为Option 2、禁用、progress0.25；option-2为Option 3、选中、progress0.5。三个状态在同一画面检查；第一行完整显示四行，禁用背景和选中勾可分辨，进度来自数据。
 
-PS的 [normal](../../../../../art/ui/S4/previews/list-normal-final.png)、[selected](../../../../../art/ui/S4/previews/list-selected-final.png)、[disabled](../../../../../art/ui/S4/previews/list-disabled-final.png) 是单个行样本及状态参考；Unity明确保留工具栏、实际容纳框和动态复制，不能把PS单行样本当作3份烘焙条目。运行长文案/图标/进度不同于PS静态示例是数据替换的预期结果。浅蓝图标可辨，未发现漏层或严重错位。
+PS的 normal（原路径 `../../../../../art/ui/S4/previews/list-normal-final.png`）、selected（原路径 `../../../../../art/ui/S4/previews/list-selected-final.png`）、disabled（原路径 `../../../../../art/ui/S4/previews/list-disabled-final.png`） 是单个行样本及状态参考；Unity明确保留工具栏、实际容纳框和动态复制，不能把PS单行样本当作3份烘焙条目。运行长文案/图标/进度不同于PS静态示例是数据替换的预期结果。浅蓝图标可辨，未发现漏层或严重错位。
 
 ## 宽屏与安全区
 
-![主界面宽屏](main-1600.png)
+主界面宽屏（原路径 `main-1600.png`）
 
-![动态页宽屏](dynamic-three-1600.png)
+动态页宽屏（原路径 `dynamic-three-1600.png`）
 
-![设置宽屏](settings-1600-2.png)
+设置宽屏（原路径 `settings-1600-2.png`）
 
 1600×720实际Screen.safeArea为完整矩形。主界面保持设计区域并留边；动态容纳框加宽后长文案换行减少，行没有互相覆盖；设置仍居中、文字与关闭完整。
 
-![安全区布局模拟](settings-safe-sim-1600.png)
+安全区布局模拟（原路径 `settings-safe-sim-1600.png`）
 
 额外模拟仅在运行实例上暂停自动刷新，调用同组件padding布局方法施加左右60／上下24逻辑单位，然后恢复；不是篡改Screen.safeArea，也不证明设备报告/横竖屏切换正确。模拟后内容均在安全区内。退出Play后无持久修改。
 
 ## 独立项目皮肤
 
-![深青色项目皮肤](project-skin-1280.png)
+深青色项目皮肤（原路径 `project-skin-1280.png`）
 
 与main-1280.png同尺寸、同主菜单普通状态，背景引用本轮新青色切图并深色调制，按钮薄荷色、标题/副标题白色。原名、继承逻辑、绑定字段和默认源保持；实际设置与开始事件已执行。不是只展示内存改色，图片来自已保存候选Prefab。
 

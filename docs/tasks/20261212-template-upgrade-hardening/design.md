@@ -512,7 +512,7 @@ public static string ExportTemplatePatchReport(TemplatePatchPlan plan, IDictiona
 - **检查**：下一次 `Save → Bump` 时对比"上一份封存清单"与当前树：
   - 版本只在 patch 位递增，且出现**路径集合变化**或**GUID 变化** → 阻断（EMB-2113），提示"改 minor 或声明迁移"。
   - 已声明迁移且迁移 id 可解析 → 放行，并把声明写进 `template.json`。
-- **实现位置**：Bump 路径（[EmberTemplateInheritanceEngine.cs](Packages/com.ember/Core/Editor/EmberTemplateInheritanceEngine.cs#L185)）与模板开发页的封存按钮；清单读写复用 `EmberTemplateBaseline` 的模型。
+- **实现位置**：Bump 路径（[EmberTemplateInheritanceEngine.cs](../../../Packages/com.ember/Core/Editor/EmberTemplateInheritanceEngine.cs#L146)）与模板开发页的封存按钮；清单读写复用 `EmberTemplateBaseline` 的模型。
 - **兼容**：没有 `seal-manifest.json` 的旧模板首次封存时只生成清单、不做对比（避免用不完整历史误阻断）。
 - **边界**：只覆盖"受管五根"的路径与身份；内容变化不在拦截范围（patch 本来就该改内容）。
 

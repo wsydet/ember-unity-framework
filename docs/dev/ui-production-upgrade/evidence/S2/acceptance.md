@@ -6,9 +6,9 @@
 
 公共库配置/服务/面板位于 Packages/com.ember/UIExtension/Editor/Pages/EUILibrary*.cs；创建服务增加真实 Variant、结构源、内容插槽与可选 Binding 继承。绑定验证新增继承链、字段缺失/类型/角色检查，生成器拒绝失效继承。S1 契约增加 libraryEntries 和 library-contract 差异。公开入口和调用规则见包内 ui/prefab-library.md。
 
-8 个库条目及 10 个新 Prefab 的实际 GUID、Variant 源和 Binding 配置见 [assets.json](assets.json)。两个结构 Page、四个基础组件放 Common/Prefabs；OptionRow、OptionRowVariant 和两个预览 Page 放 Module/UIFoundation/Prefabs。结构源不注册业务页面、不查找不存在的逻辑类。真实 Item Variant 继承生成类，字段没有重复声明。
+8 个库条目及 10 个新 Prefab 的实际 GUID、Variant 源和 Binding 配置见 `assets.json`。两个结构 Page、四个基础组件放 Common/Prefabs；OptionRow、OptionRowVariant 和两个预览 Page 放 Module/UIFoundation/Prefabs。结构源不注册业务页面、不查找不存在的逻辑类。真实 Item Variant 继承生成类，字段没有重复声明。
 
-创建和再生成使用 EUI 开发中心公开服务。主菜单两个按钮改为嵌套 ActionButton，根 GUID、Framework 模式、IsFramework、Button 声明类型、绑定职责与原用户代码保持。用户文件 SHA256 见 [main-user-code.json](main-user-code.json)。六个 S1 页面 GUID 均保持。原有大批模板切换删除未批量恢复。
+创建和再生成使用 EUI 开发中心公开服务。主菜单两个按钮改为嵌套 ActionButton，根 GUID、Framework 模式、IsFramework、Button 声明类型、绑定职责与原用户代码保持。用户文件 SHA256 见 `main-user-code.json`。六个 S1 页面 GUID 均保持。原有大批模板切换删除未批量恢复。
 
 ## 已验证
 

@@ -97,7 +97,7 @@
 
 ## R5：D4进行中的时间控制补充
 
-- 来源：[steering-r5.md](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/steering-r5.md)，主聊天在D4运行中单独写入以避免共享记录并发修改；本阶段已收取并合并，有效需求R5，轮次仍为D4。
+- 来源：steering-r5.md（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/steering-r5.md`），主聊天在D4运行中单独写入以避免共享记录并发修改；本阶段已收取并合并，有效需求R5，轮次仍为D4。
 - 用户原话：“时间控制感觉可以做到音量条和亮度条的位置，包括一个竖着的时间条和两个圆形按钮，一个是开启时间控制，一个是恢复到1x”。
 - 明确一根时间倍率竖条、两个圆按钮（启用/关闭控制、恢复1×），放参考图右侧音量/亮度区域；不再保留暂停/恢复快捷卡，不增加第三个时间按钮或横向重复条。R4中“下一行时间主卡”的提案由本节取代。
 - D4原型可将左侧帧率/FSM两卡上下排列，右侧竖条加纵排圆按钮，紧凑组合以保护已认可扩展空间。具体顶部布局仍待审阅。
@@ -106,7 +106,7 @@
 
 ## R6：D5方卡、简洁时间条与帧率直接编辑
 
-- 用户原话及两张附件路径完整保存在[steering-r6.md](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/steering-r6.md)，D5已读取并查看 `references/time-strip-r6.png`、`references/state-frame-r6.png`；“常竖条”“就不细妖”按上下文解读为长竖条、不需要，未引入其他业务含义。
+- 用户原话及两张附件路径完整保存在steering-r6.md（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/steering-r6.md`），D5已读取并查看 `references/time-strip-r6.png`、`references/state-frame-r6.png`；“常竖条”“就不细妖”按上下文解读为长竖条、不需要，未引入其他业务含义。
 - 顶层FSM采用音乐卡片式方框；两个原功能圆按钮在其右，最右仅一根时间轨道/填充；删条上“时间倍率/模拟”等标题、条外重复倍率和外壳，倍率显示在条内靠下图标位置，保留无障碍名称。
 - 帧率改为这一组下方的横向长条，模式分段按钮、自动/自定义切换与按需正整数输入直接操作，取消GM二级浮层。允许紧凑合理换行，避免大型表单或溢出；R2自动/自定义/同步与两入口同步规则不变。
 - 长条自然分隔扩展按钮，移除旧分割线、项目扩展标题和演示数量标签；认可的按钮样式/两列网格/3、24、空列表及独立滚动保留。
@@ -115,7 +115,7 @@
 
 ## R7/R8：D6统一网格与GM设置收敛
 
-- 两条用户连续原话和最小检查范围见[steering-r8.md](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/steering-r8.md)，已读取并查看 `references/alignment-r7.png`，本轮合并为D6/R8。
+- 两条用户连续原话和最小检查范围见steering-r8.md（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/steering-r8.md`），已读取并查看 `references/alignment-r7.png`，本轮合并为D6/R8。
 - 四列统一单位：标题跨左两列，右上拖动/关闭各占一列同尺寸圆钮；FSM占左两列两行，电源/恢复箭头圆钮在第三列两行，时间长条在最右跨两行；方卡、圆钮、长条的边缘/中心线及整宽帧率/两列扩展边距一致。
 - 时间两圆钮只有图标，删除外部“未开启/恢复”文字，1×显示只留在时间条内，恢复按钮用箭头并保留aria-label；未开启拖条无响应、恢复1×始终可用，P10关闭保值语义仍为提案。
 - 仅右上拖动圆钮可启动拖面板，按住明确黄色；释放、pointercancel、失焦后恢复；标题文本和关闭钮不能启动拖动，位置仍夹限并适应画面切换。
@@ -125,7 +125,7 @@
 
 ## R9：D7收藏与入口旁快捷HUD
 
-- 用户原话、参考图及可审阅细节见[steering-r9.md](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/steering-r9.md)，本轮已读取并查看 `references/favorite-hud-r9.jpg`，仅借用侧边一列玻璃圆钮布局。
+- 用户原话、参考图及可审阅细节见steering-r9.md（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/steering-r9.md`），本轮已读取并查看 `references/favorite-hud-r9.jpg`，仅借用侧边一列玻璃圆钮布局。
 - 已明确：标题在既有左两格中居中；自定义扩展可长按或右键收藏/取消；主面板关闭时长按GM入口展开收藏圆形HUD，短按仍开主面板；HUD对应原动作，不能复制另一套业务逻辑。
 - D7演示提案：550ms长按、8浏览器像素移动阈值，滚动/取消撤销，消费长按后的点击；触摸contextmenu去重。收藏星角标不改原按钮主体，初始不预选收藏。
 - HUD按收藏顺序放入口内侧单列，按可用高度滚动/夹限；空态提示、点击外部/ESC/再次长按收起，开主面板先关HUD。执行后保持HUD，开关状态与主面板一致。
@@ -134,7 +134,7 @@
 
 ## R10/R11：D8轻弧五收藏、入口拖动FPS与登记避让
 
-- 来源：[steering-r11.md](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/steering-r11.md)合并两条原话；R16—R18/AC16—AC18承接。用户明确最多5个、HUD轻弧且比入口小、原GM入口拖动和FPS保留、需要自动避让。
+- 来源：steering-r11.md（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/steering-r11.md`）合并两条原话；R16—R18/AC16—AC18承接。用户明确最多5个、HUD轻弧且比入口小、原GM入口拖动和FPS保留、需要自动避让。
 - 网页第6次收藏拒绝提示、不替换不执行，取消后可补。旧存储先校验去重再按原顺序保留前5并说明，潜在未注册Key占名额；超5读取回写仅限任务专用浏览器键。
 - D8大小83%、中部向内偏移直径38%、12间隔为P15可审阅值；HUD随入口/吸边/尺寸改变朝内重排、上下避边，入口与圆钮均保护登记文字。P16沿同侧最近可用高度避让及找不到完整安全解时收起/提示主面板为方案细节，不冒充现有Unity行为。
 - 网页还原源码8×scale阈值、左右吸边、归一化高度/Right-Y记忆和.18s缓出；入口显示“— FPS”未采样，不从目标生成数字。短按/长按/拖动互斥，主面板专用拖钮黄态保持。
@@ -143,7 +143,7 @@
 
 ## 需求修订R12：D9边角紧凑与HUD自适应大小
 
-- 用户原话与图见[steering-r12.md](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/steering-r12.md)，已查看corner-fit-r12.png并复现近似左下3项。用户允许放不下时缩小外侧圆钮，入口不缩、不为HUD额外腾位。
+- 用户原话与图见steering-r12.md（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/steering-r12.md`），已查看corner-fit-r12.png并复现近似左下3项。用户允许放不下时缩小外侧圆钮，入口不缩、不为HUD额外腾位。
 - 网页正常83%保持，优先小幅修正侧弧、改变局部方向/弧度/间距，拒绝大幅推远整列，再统一76/69/62%。命中圆直径至少max(可见直径、入口64%、48虚拟单位)；下限、候选顺序/距离预算与4单位/180ms放大滞后均为P17/P18可审阅数值。
 - 常规区域不直接收起，受限时实际缩小，回宽裕区恢复；拖动途中临时无解保留展开意图，吸边终点复判，最低档仍无解才明确提示主面板且不丢收藏。已有D8入口避登记UI行为不扩大。
 - 画面外默认关闭的额外UI占用模拟可实际审阅缩小/恢复；避让仅安全区/入口/登记矩形，不自动识别任意游戏物体。最多5、原入口拖动FPS、D6主面板和D7共享执行保持。
@@ -151,7 +151,7 @@
 
 ## 需求修订R13：D10起拖收起与其他玻璃UI只读审查
 
-- 用户原话及明确选择见[steering-r13.md](../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/steering-r13.md)。首次越过入口原阈值进入dragged即收起HUD，pointerdown/微动不关，松手吸边不重开，后续长按新位置按D9排布；覆盖D9拖动时保留展开意图。最多5、原入口尺寸/FPS/位置与主面板保持。
+- 用户原话及明确选择见steering-r13.md（原路径 `../../../.utmp/ember-task-archives/20261119-gm-control-center/materials/steering-r13.md`）。首次越过入口原阈值进入dragged即收起HUD，pointerdown/微动不关，松手吸边不重开，后续长按新位置按D9排布；覆盖D9拖动时保留展开意图。最多5、原入口尺寸/FPS/位置与主面板保持。
 - 仅12项相关网页检查通过，0JS错误，两张最终图已看，未重跑D9全套。
 - 已交[glass-ui-audit.md](glass-ui-audit.md)：当前正式base入口/appearance/注册、玻璃表面与Group、普通Image/变体、Popup遮罩、样式/默认settings、PC/Mobile后端安装和必要源码逐类核对；对六模板仅只读五文件抽样，未加载运行。
 - 主菜单/设置/公共SoftGlass弹窗/控件静态已接入，建议保持整体链；优先补核Loading玻璃进度轨的宿主Group/lease，其余有限候选见审查G01—G06。Legacy/图片/功能前景/World UI与视觉小说原皮肤不自动改造。均未获产品同步授权，也未声称真实采样通过。

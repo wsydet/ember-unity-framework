@@ -35,7 +35,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-ai-skill-bundl
 python scripts/test-ai-skill-bundle.py --work-dir .utmp/ember-workflow/20261120-skill-bundle-newlines/evidence/i1/fixtures-final --shell pwsh --shell powershell
 ```
 
-上述fixture目录已存在并留证；重跑须用新的目录名或省略--work-dir自动生成唯一目录。详情及真实退出码见[evidence/i1/](../../../.utmp/ember-task-archives/20261120-skill-bundle-newlines/materials/evidence/i1/)，重点为fixtures-final/summary.json、results.json、44个独立日志、fixtures-final-command.json、real-check-final.json、protection-final.json与implementation-fingerprints.json。
+上述fixture目录已存在并留证；重跑须用新的目录名或省略--work-dir自动生成唯一目录。详情及真实退出码见evidence/i1/（原路径 `../../../.utmp/ember-task-archives/20261120-skill-bundle-newlines/materials/evidence/i1/`），重点为fixtures-final/summary.json、results.json、44个独立日志、fixtures-final-command.json、real-check-final.json、protection-final.json与implementation-fingerprints.json。
 
 ## 环境问题及验证边界
 

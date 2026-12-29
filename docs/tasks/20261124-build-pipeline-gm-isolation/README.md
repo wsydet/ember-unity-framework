@@ -59,7 +59,7 @@ Windows64 / Mono，Unity `6000.5.4f1`，四个有效 base 场景；Android 本�
 - [I1 实施](implementation.md)、[I2 Profile 修复](implementation-i2.md)、[I3 Windows 验证](implementation-i3.md)。
 - [V1 原始验收](acceptance.md)、[V2 定向复验](acceptance-v2.md)、[V3 最终独立验收](acceptance-v3.md)。
 - [当前候选文件指纹](candidate-files.json)、[归档登记](archive.json)。
-- [完整归档清单](../../../.utmp/ember-task-archives/20261124-build-pipeline-gm-isolation/archive-manifest.json)：3,940 文件，逻辑大小 2,430,098,708 字节，含全部任务原件和六份启动镜像。
-- 归档清单 SHA-256：`4fc2dccaab75836ba26489ddfb0a2bd3b848a6902f36f57ae98d9cf4d4160ee1`；逐文件大小/SHA-256 已核对。[归档验证回执](../../../.utmp/ember-task-archives/20261124-build-pipeline-gm-isolation/archive-verification.json)。
+- 完整归档清单（原路径 `../../../.utmp/ember-task-archives/20261124-build-pipeline-gm-isolation/archive-manifest.json`）：3,940 文件，逻辑大小 2,430,098,708 字节，含全部任务原件和六份启动镜像。
+- 归档清单 SHA-256：`4fc2dccaab75836ba26489ddfb0a2bd3b848a6902f36f57ae98d9cf4d4160ee1`；逐文件大小/SHA-256 已核对。归档验证回执（原路径 `../../../.utmp/ember-task-archives/20261124-build-pipeline-gm-isolation/archive-verification.json`）。
 
 归档受项目 `.gitignore` 的 `.utmp/` 规则保护，没有加入 Git。原始日志、截图、构建产物、备份与历史检查点完整保留；当前正式记录是唯一有效交接，归档内 handoff 为收束前历史快照。仅本任务 `.utmp/ember-workflow/20261124-build-pipeline-gm-isolation/` 已清理，见[清理回执](cleanup.json)；归档、原启动镜像、隔离验证 AppData 和其他任务资料保留。

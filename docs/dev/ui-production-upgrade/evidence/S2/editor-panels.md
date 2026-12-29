@@ -18,7 +18,7 @@
 - 相关用例共23项：蓝图能力4、条件菜单2、观察/布局2、正式模板身份及父链15。初次8项为6通过2失败，两个失败均在新测试调用未显示窗口的 Close 清理处；改为 DestroyImmediate 并编译后新类4/4通过。没有删除失败记录或全量重测。
 - 初次 job=`ec2b69ad15fe462d956b38d4d376b37b`；能力复测=`c9bc2826669f4df894dd457968ac9556`；身份15项=`f0c5b80f274b492c89375ad1b1774165`。
 - base 实际菜单检查：新旧菜单均不存在、IsAvailable=false、公开 Open 拒绝。临时测试能力登记后新菜单存在，关闭模块条件后菜单移除，释放登记后保持隐藏；未修改正式模板身份。
-- 公共库真实读取37项，树中37个资源条目，Validate无问题，目录摘要当前。实际发送 Unity 窗口鼠标事件选择 AmountButton 后详情稳定 ID 变为 `ember.amountbutton`。最终界面见 [Odin 浏览器](editor-library-odin.png)，槽位展开见 [槽位详情](editor-library-slots.png)。搜索改为ID/Family/Prefab名/别名的忽略大小写子串匹配，slider准确返回Slider和SettingSliderRow两项，见 [搜索结果](editor-library-search.png)。
+- 公共库真实读取37项，树中37个资源条目，Validate无问题，目录摘要当前。实际发送 Unity 窗口鼠标事件选择 AmountButton 后详情稳定 ID 变为 `ember.amountbutton`。最终界面见 Odin 浏览器（原路径 `editor-library-odin.png`），槽位展开见 槽位详情（原路径 `editor-library-slots.png`）。搜索改为ID/Family/Prefab名/别名的忽略大小写子串匹配，slider准确返回Slider和SettingSliderRow两项，见 搜索结果（原路径 `editor-library-search.png`）。
 - 截图使用目标窗口自身的 GUIView 渲染。最初屏幕像素截图捕获了其他前台窗口，已替换，不作为证据；Unity CaptureEditorWindow 在150%缩放下裁切，最终按物理像素尺寸调用同一 GUIView.GrabPixels 与 Unity 的捕获材质得到完整窗口。未操作其他 Unity 工程。
 - 浏览/编译前后 DefaultLibrary.asset、catalog.json 及各自 meta 的 SHA256一致；没有资源、GUID、Binding、用户逻辑或皮肤改动。本轮不生成图片，皮肤仍1.1.0。
 - 文档 strict 全仓检查仍有65项其他历史/未加载模板链接问题；本轮修改的文档没有 missing_local_target。未把全仓检查称为通过。

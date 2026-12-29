@@ -1,4 +1,4 @@
-> 正式归档副本。记录中的 `evidence/`、`prompts/`、`player-witness/` 等相对历史路径统一映射到[完整原件目录](../../../.utmp/ember-task-archives/20261124-build-pipeline-gm-isolation/originals/)。当前状态以 [handoff.md](handoff.md) 为准。
+> 正式归档副本。记录中的 `evidence/`、`prompts/`、`player-witness/` 等相对历史路径统一映射到完整原件目录（原路径 `../../../.utmp/ember-task-archives/20261124-build-pipeline-gm-isolation/originals/`）。当前状态以 [handoff.md](handoff.md) 为准。
 
 # I1：构建管线与 GM 隔离实施回执
 
@@ -13,7 +13,7 @@
 - GM 修改仅在当前 `Assets`：GameInit 保留 InitializeUI；Show/Switch、Registry、Favorites、旧/新 GM 页和相关 Item、手势/命中/HUD/拖动/布局编译隔离。Release 保留原类型、Binding、脚本 GUID、序列化字段及无副作用接口。新增 `GMPage.Release.cs`、`GMReleaseView.cs`，子 Logic 不借普通父 Page 关闭页面。
 - 新增 `SoftGlassDemoBackground.cs` 承接普通视觉；Showcase、ExtensionExample、Contrast 改用它。`SoftGlassDemoActions` GM 写接口在 Release 无操作，读/动画保留兼容。普通帧率 Policy 未改，Controls 只限制 GM 宿主。
 - 新增公共手册 `Packages/com.ember/Documentation~/manual/build-pipeline.md` 并在包 README 入链；更新 `Assets/Game/Documentation/base/soft-glass-ui.md`。未改 `Templates~`、`ParentSnapshot~` 或缓存，也未保存/Bump/提交/发布/升级消费端。
-- 非激活见证准备稿见 [player-witness/README.md](../../../.utmp/ember-task-archives/20261124-build-pipeline-gm-isolation/originals/player-witness/README.md)，不是已编译/运行的 Player 证据。
+- 非激活见证准备稿见 player-witness/README.md（原路径 `../../../.utmp/ember-task-archives/20261124-build-pipeline-gm-isolation/originals/player-witness/README.md`），不是已编译/运行的 Player 证据。
 
 完整文件及哈希索引由 `evidence/file-index.json` 承接。原字节备份见 `evidence/backup-manifest.json` / `evidence/originals/<sha256>`；再生成专项备份见 `evidence/regen-before.json`。
 

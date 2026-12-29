@@ -19,22 +19,22 @@ Ember **0.37.4** 修复 Windows 深路径下丢弃草稿时备份暂存失败的
 本地未提交的新功能不在旧 tag 中；安装 tag 时以该 tag 随附的文档、模板和依赖为准。
 
 Odin Inspector 和 DOTween 是当前代码的前置依赖，需要合法取得并安装。
-`Ember/UPM Manager` 提供团队依赖检测入口；私有仓库需要访问权限。UniTask 随包内置，避免重复导入。
+`Ember/UPM Manager` 提供前置依赖检测、可选第三方包安装、框架升级和公共 AI Skill 更新入口；私有仓库需要访问权限。UniTask 随包内置，避免重复导入。
 UniRx 从 OpenUPM 解析，消费项目需配置 `com.neuecc` scope。Unity Registry 依赖由 package.json 声明。
 
 Rainbow 两包、Console Pro、InputDeviceDetector、Feel 也已确定纳入团队第三方交付，统一存放于私有 `ember-thirdparty-upm`，不内嵌到本包。可选包可通过 UPM Manager 按需安装；升级本包不会自动同步所有第三方依赖，详见开发仓库的包清单与交付维护文档。
 
 完整工程的依赖见随包 [消费端依赖声明](Dependencies~/README.md) 与 [0.37.4 manifest](Dependencies~/manifest-0.37.4.json)。本版第三方依赖保持不变；已有项目通过 UPM Manager 升级。
 
-0.21.5 正式发布后，已有 platformer-2d 0.11.1 项目需先通过 UPM Manager 更新框架，再对0.11.2进行模板三方补丁预览，保护定制。包升级不会自动修复已部署的 Player/Entity 源码，详见[本版准备说明](../../docs/dev/release-0.21.5.md)。
+框架升级不会自动改写已部署的模板源码。需要同步模板改动时，请在项目中心预览三方补丁并核对本地定制。旧版迁移示例见 [Ember 0.21.5 的 platformer-2d 0.11.1 → 0.11.2 说明](../../docs/dev/release-0.21.5.md)。
 
 ## Unity MCP 的安装与更新
 
-0.21.4 的可选包目录指向官方 Unity MCP **10.3.0**：
+随包可选第三方目录推荐官方 Unity MCP **10.3.0**：
 `https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#v10.3.0`。
 它来自 CoplayDev 官方仓库，不属于团队 `ember-thirdparty-upm`，也不在 `com.ember/package.json` 的必装 dependencies 中。
 
-- 新项目在 UPM Manager 的可选包入口按需安装；已有项目升级至 Ember 0.21.4 后获得此入口。旧版 0.21.3 的安装目录保持原样。
+- 在 `Ember/UPM Manager` 的「可选第三方包」中按需安装。使用旧版目录的项目请先升级框架并等待编译完成。
 - 已安装 MCP 的项目升级 Ember **不会自动替换 MCP**。在 `Ember > UPM Manager > 可选第三方包` 查看实际安装版本与框架推荐版本。官方 Git 来源的旧稳定版会显示“升级到推荐 v10.3.0”，点击后通过 Unity UPM 更新到上述固定标签；相同版本不重装，较新版本不降级。推荐版本由框架随包目录维护，不代表联网查询的最新版本。
 - 一键升级仅接受官方 HTTPS 仓库 `/MCPForUnity` 的默认分支（无 ref / `main`）或 `vX.Y.Z` 标签，且必须是项目直接依赖。本地、内嵌、Registry、Assets 导入、分叉仓库、自定义分支、固定提交及间接依赖保留原来源，需自行在 Unity Package Manager 管理；未知或预发布版本不猜测升级顺序。点击时重新核对实际注册包和磁盘 manifest，来源不一致、重复或无法安全识别的声明会拒绝操作。未解析但已在 manifest 声明的 MCP 也不会被“安装”覆盖。
 - 升级复用现有 UPM 安装流程，解析期间禁用操作，失败显示 UPM 错误；注册事件、窗口重新获得焦点或“刷新安装状态”会重新读取实际版本。UPM 请求完成仅表示解析请求结束，请等待 Unity 导入、编译和域重载完成，再确认插件版本及连接。升级可能暂时中断 MCP 连接，按[公共重连规则](Documentation~/maintenance/unity-validation.md#unity-mcp-断连恢复)恢复；该入口不修改服务器来源、端口或客户端配置。
@@ -69,6 +69,7 @@ Rainbow 两包、Console Pro、InputDeviceDetector、Feel 也已确定纳入团�
 | UI / UIExtension | [UI](Documentation~/ui/README.md) |
 | SceneUI | [接入](Documentation~/scene-ui/README.md)、[API](SceneUI/README.md) |
 | Table | [强类型配置表](Table/Documentation~/table/README.md) |
+| RuntimeBlueprint | [运行蓝图](Documentation~/core/README-Editor.md)随框架内置，无需单独安装。入口按活动模板和核心扩展开关显示 |
 | Core.Editor / FrameworkTools / UPMManager | [编辑器](Documentation~/core/README-Editor.md) |
 | 可组合扩展（0.25.x） | [扩展组合、API 与 Windward 消费迁移](Documentation~/manual/composable-extensions.md) |
 | 关卡制作职责调整与实施记录 | [框架后续事项与产品边界](Documentation~/manual/level-authoring-boundary-plan.md)：关卡连接、能力进度与新增关卡流程归消费项目 |

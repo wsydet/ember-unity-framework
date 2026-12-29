@@ -9,11 +9,11 @@
 | S0 现状和 base | 已完成（原模板追查按用户澄清排除） | [工程与验收](evidence/S0/01-workspace.md)、[运行基线](evidence/S0/04-behavior.md) | 保留当前 base；直接进入 S1，不重复加载 |
 | S1 组件与绑定 | 已完成 | [组件](evidence/S1/01-components.md)、[迁移](evidence/S1/02-migration.md)、[验收](evidence/S1/03-validation.md)、[机器证据](evidence/S1/validation.json) | 进入 S2，保留新 Page 资产与契约，不重复制作 S1 |
 | S2 公共库 | 已完成（编辑器范围验收；实机/消费部署边界见记录） | [L01–L09](evidence/S2/acceptance.md)、[素材](evidence/S2/materials.md)、[机器证据](evidence/S2/validation.json) | 从现有 ContentHost/OptionRow 进入 S3，勿重建公共库 |
-| S3 动态 Item | 已完成（编辑器运行范围） | [实现与D01–D05](evidence/S3/README.md)、[测试13/13](evidence/S3/tests-final.json)、[普通保存](evidence/S3/template-save.json) | S4使用最终三份List/PrefabRef契约；未做消费部署 |
-| S4 PSD 与导出 | 已完成（BUI3/current-psd试点；效果边界见记录） | [P01–P07及交接](evidence/S4/README.md)、[产物摘要](evidence/S4/artifacts.json)、[校验](evidence/S4/validation.json) | S5消费真实BUI及必需EUI映射，不重新制作PSD或降级List |
-| S5 BUI 制作 | 已完成（有限制作与编辑器运行范围） | [M01–M07/恢复/交接](evidence/S5/README.md)、[18项测试](evidence/S5/editmode-tests.json)、[普通保存](evidence/S5/template-save.json) | S6 从当前真实资产及 final 契约继续；不重放历史请求 |
-| S6 试点与技能 | 已完成（明确映射与编辑器有限范围） | [F01–F07/限制/交接](evidence/S6/README.md)、[视觉](evidence/S6/visual-review.md)、[技能调用](evidence/S6/skill-invocation.md)、[普通保存](evidence/S6/template-save.json) | 使用当前 final 契约继续；真机/构建/消费部署及技能bundle发布未执行 |
-| S7 模板与交付 | 本地实现完成，T01–T05通过；T06未验证 | [实现与交接](evidence/S7/README.md)、[验证](evidence/S7/validation.json)、[普通保存](evidence/S7/template-save.json)、[视觉](evidence/S7/visual-review.md) | ui-game最终Bump、技能bundle、提交/发布、真实消费部署分别待授权与验证 |
+| S3 动态 Item | 已完成（编辑器运行范围） | [实现与D01–D05](evidence/S3/README.md)、[测试13/13](evidence/S3/tests-final.json)、普通保存（原路径 `evidence/S3/template-save.json`） | S4使用最终三份List/PrefabRef契约；未做消费部署 |
+| S4 PSD 与导出 | 已完成（BUI3/current-psd试点；效果边界见记录） | [P01–P07及交接](evidence/S4/README.md)、产物摘要（原路径 `evidence/S4/artifacts.json`）、[校验](evidence/S4/validation.json) | S5消费真实BUI及必需EUI映射，不重新制作PSD或降级List |
+| S5 BUI 制作 | 已完成（有限制作与编辑器运行范围） | [M01–M07/恢复/交接](evidence/S5/README.md)、[18项测试](evidence/S5/editmode-tests.json)、普通保存（原路径 `evidence/S5/template-save.json`） | S6 从当前真实资产及 final 契约继续；不重放历史请求 |
+| S6 试点与技能 | 已完成（明确映射与编辑器有限范围） | [F01–F07/限制/交接](evidence/S6/README.md)、[视觉](evidence/S6/visual-review.md)、[技能调用](evidence/S6/skill-invocation.md)、普通保存（原路径 `evidence/S6/template-save.json`） | 使用当前 final 契约继续；真机/构建/消费部署及技能bundle发布未执行 |
+| S7 模板与交付 | 本地实现完成，T01–T05通过；T06未验证 | [实现与交接](evidence/S7/README.md)、[验证](evidence/S7/validation.json)、普通保存（原路径 `evidence/S7/template-save.json`）、[视觉](evidence/S7/visual-review.md) | ui-game最终Bump、技能bundle、提交/发布、真实消费部署分别待授权与验证 |
 
 “已实现待验证”可用于工具代码完成但环境验证未完成的状态。只写文档不能将对应实施阶段改为完成。
 
@@ -85,14 +85,14 @@ Bump：未执行 / 已完成，附实际版本
 
 ### 2026-10-26 S2 实际交接
 
-- 已实现公共库、默认皮肤和 EUI 开发中心实际接入；详细 [L01–L09 验收](evidence/S2/acceptance.md) 区分实现、验证及边界。8 个库条目、10 个新 Prefab，配置源 `Assets/Ember/Editor/UILibrary/DefaultLibrary.asset`；目录 `catalog.json` 已生成且当前有效。实际路径/GUID/Variant/Binding 见 [资产清单](evidence/S2/assets.json)。
+- 已实现公共库、默认皮肤和 EUI 开发中心实际接入；详细 [L01–L09 验收](evidence/S2/acceptance.md) 区分实现、验证及边界。8 个库条目、10 个新 Prefab，配置源 `Assets/Ember/Editor/UILibrary/DefaultLibrary.asset`；目录 `catalog.json` 已生成且当前有效。实际路径/GUID/Variant/Binding 见 资产清单（原路径 `evidence/S2/assets.json`）。
 - 菜单 `Ember/UI/UI 开发中心 → 公共库` 提供验证、目录生成、引用方查询及预览；创建页支持明确源骨架与插槽。正式 API：EUICreationService.TryBuildPlan/Create、EUIBindingEditorUtility、TryRegenerateCode；库 API 用法见 [公共库文档](../../../Packages/com.ember/Documentation~/ui/prefab-library.md)。不手改生成区。
 - 两个结构源 EUIStandardPage / EUIStandardPopupPage 不生成类、不注册页面；EUILibraryPreviewPage / EUILibraryPopupPage 是实际 Variant。预览入口 `EUIManager.Instance.ShowMainPage(GamePages.EUILibraryPreviewPage)`，不接默认导航。EUIOptionRowVariantItem 单独验证资源继承与 Binding 继承；结构源不能作为类基类，失效继承会阻止生成。
 - 默认皮肤 EmberDefaultLight 1.0.0，独立背景/透明空态由 imagegen 生成，提示词、导入与字体来源见 [素材记录](evidence/S2/materials.md)。字体复用 Liberation Sans，动态 TMP、项目字体皮肤4，原默认字体不改。正式资源已在 GameResource，无个人缓存依赖。
 - base 主界面仅两个按钮改用嵌套库源；六页原 GUID、Framework/IsFramework、PageType 保持，主界面用户代码 SHA256 未变。Main/Gameplay 两条设置导航、开始/返回通过。S1 所有权示例保持，不冒充公共库。
 - 相关测试56/56，job `360078f706604c7eb952624ebf196901`；最后代码编译 started1793013404725 / finished1793013407962 / domainReloadAfter1793013411822。最终 Console error/warning=0、Play=false、FrameworkScene 未标脏。四份契约连续导出diff=0，含实际 libraryEntries；已知序列化/未登记语义仍显式列在 unresolved。
-- 真实验证包括实例文字/颜色独立覆盖、源字节保持、Item Variant 创建和释放、弹窗关闭/遮罩与 Raycast、0/100%进度、选中/禁用/按下、滚动列表、长文本、2560×1440及1024×768。交互是 EventSystem 事件派发和滚动位置设置，不称人工触屏/拖拽。最终 [组件预览](evidence/S2/preview-final.png)、[弹窗](evidence/S2/popup-final.png)。临时 GameView 尺寸已撤销。
-- 保存前通过项目中心同一比较服务预览77项差异、0错误/警告；普通保存473文件，保存后差异0。base仍0.8.4 / framework0.22.0，contentHash=`a326eb5801392b8ebf71661c4a5ddd8d`，versionedContentHash仍`936dcb1d411afefcacd961cbad1d1d0d`。见 [保存结果](evidence/S2/template-save.json)。没有 Bump、Git 提交、推送或发布。
+- 真实验证包括实例文字/颜色独立覆盖、源字节保持、Item Variant 创建和释放、弹窗关闭/遮罩与 Raycast、0/100%进度、选中/禁用/按下、滚动列表、长文本、2560×1440及1024×768。交互是 EventSystem 事件派发和滚动位置设置，不称人工触屏/拖拽。最终 组件预览（原路径 `evidence/S2/preview-final.png`）、弹窗（原路径 `evidence/S2/popup-final.png`）。临时 GameView 尺寸已撤销。
+- 保存前通过项目中心同一比较服务预览77项差异、0错误/警告；普通保存473文件，保存后差异0。base仍0.8.4 / framework0.22.0，contentHash=`a326eb5801392b8ebf71661c4a5ddd8d`，versionedContentHash仍`936dcb1d411afefcacd961cbad1d1d0d`。见 保存结果（原路径 `evidence/S2/template-save.json`）。没有 Bump、Git 提交、推送或发布。
 - 传播准备：platformer-2d、source3d-2p5d、visual-novel 仍指向 base 0.8.4 的旧封存 hash，未同步。将来封存后重点审查它们的主菜单 Prefab/Binding、GamePages.User 注册、字体目录/枚举、UIContracts 与 UILibrary；各模板自有字体皮肤ID与主菜单 override 可能冲突，不能批量覆盖。普通保存不是继承传播。
 - 未验证：干净消费部署/构建、实体触屏与键盘辅助导航、竖屏/刘海实机、完整多语言/CJK视觉、派生合并。初始构建/排序/关闭修复历史和部分备份限制保留在验收文件，不以最终结果掩盖历史失败。
 - S3 具体入口：先读 [S3 动态 Item 与容器](03-items-and-containers.md)，复用 EUIContentHostItem 的 `Viewport/Content`、EUIOptionRowItem.SetContent 与 EUIItemFactory；确定创建/刷新/移除/Dispose 的唯一宿主，补批量刷新和取消策略后做相关用例。不要提前实现 PSD/UXP/BUI/完整换肤，也不要重建这批资产或调用初始 Builder 覆盖 GUID。
@@ -114,7 +114,7 @@ Bump：未执行 / 已完成，附实际版本
 ### 2026-10-26 S1 实际交接
 
 - 本轮只完成 S1；未进入 S2 美术/公共库、S3 容器或 S4–S7。HEAD 未改变，未提交/推送/Bump/发布。原有模板切换造成的大量工作区删除及四份字体资产修改不回退、不混入新功能。
-- 工作保护：`.utmp/ui-production-S1-20261026/files`，变更列表见 [backup-diff.txt](evidence/S1/backup-diff.txt)。六页 .cs（以及 LoadingSettings）除生成头 prefab name 外与备份内容一致，见 [用户代码保护](evidence/S1/user-code-preservation.json)。
+- 工作保护：`.utmp/ui-production-S1-20261026/files`，变更列表见 backup-diff.txt（原路径 `evidence/S1/backup-diff.txt`）。六页 .cs（以及 LoadingSettings）除生成头 prefab name 外与备份内容一致，见 用户代码保护（原路径 `evidence/S1/user-code-preservation.json`）。
 - 六个 Common/Prefabs 页面已改为 EUIBackgroundPage、EUIMainPage、EUIGamePlayPage、EUISettingPage、EUILoadingPage、GMPage，全部 GUID 保持。FrameworkScene 根名、Binding、注册、生成头、Loading 测试和当前参考文档同步；内部 Panel_GM 保留。迁移表与历史例外见 [迁移证据](evidence/S1/02-migration.md)。不要重新 LoadTemplate 或再次做 Panel 全仓替换。
 - 框架修补：EUIBindingSnapshot 补模式/遮罩/过渡/IsFramework/空引用保留；EUIInstanceOwnership 阻止同一对象双逻辑；EUILogic 命名子逻辑表与生成器 GetChildLogic 修复了实际无法编译的 UILogic 字段生成。父级释放逐子逻辑处理，单子异常不跳过其余释放。
 - 正式契约 API：`EUIContractService.Export/Compare/Write/GetSupplementPath/WriteSupplement`；菜单 `Ember/UI/UI 开发中心 → UI 总览`。schemaVersion=1、toolVersion=1.0，正式字段与边界见 [包内 API](../../../Packages/com.ember/Documentation~/ui/eui-contract.md)。只读导出、差异分析与语义登记已实现，自动应用替换仍属 S5。
@@ -136,11 +136,11 @@ Bump：未执行 / 已完成，附实际版本
 
 ### 2026-10-26 S2 公共组件补齐
 
-- 用户授权补齐此前 Burner 分析清单，但不进入 S3。新增26个 Item、2个 Popup Page 和1个预览 Page；公共库现37条（36项可复用资产+1项演示页），皮肤1.1.0。按钮变体、标签/分段、开关/设置行、Slider/Stepper、输入/搜索、下拉、徽标/卡片/空态、Toast/Tooltip、标题、横向/网格宿主已落盘。详情见 [扩充交接](evidence/S2/expanded-library.md)，[资产与GUID](evidence/S2/expanded-assets.json)。
+- 用户授权补齐此前 Burner 分析清单，但不进入 S3。新增26个 Item、2个 Popup Page 和1个预览 Page；公共库现37条（36项可复用资产+1项演示页），皮肤1.1.0。按钮变体、标签/分段、开关/设置行、Slider/Stepper、输入/搜索、下拉、徽标/卡片/空态、Toast/Tooltip、标题、横向/网格宿主已落盘。详情见 [扩充交接](evidence/S2/expanded-library.md)，资产与GUID（原路径 `evidence/S2/expanded-assets.json`）。
 - 正式创建/绑定/生成均走公开服务；新增通用展示行为在框架包，默认资源及演示逻辑在base。没有动态数据容器、对象池、TabLoader或虚拟列表。原主菜单不新增导航入口，原六页资产/用户逻辑未被本次扩充修改。
-- 新增8张imagegen透明图标，复用已有背景、空态、对勾和高分辨率圆角素材；提示词、用途、导入与SHA256见 [素材记录](evidence/S2/expanded-materials.json)。实际发现并修复滑杆手柄拉长、Tab选中底板不伸展及默认选中末项问题。
+- 新增8张imagegen透明图标，复用已有背景、空态、对勾和高分辨率圆角素材；提示词、用途、导入与SHA256见 素材记录（原路径 `evidence/S2/expanded-materials.json`）。实际发现并修复滑杆手柄拉长、Tab选中底板不伸展及默认选中末项问题。
 - 已验证：37条目录校验无错误且摘要当前；完整预览契约连续导出差异0；公共库测试8/8、新控件测试修正夹具后4/4；Play重复启用、单次事件、只读清除、禁用选项、弹窗回调、Toast到期、长正文和1024×768。最终编译started1793018221489 / finished1793018224987 / domainReloadAfter1793018232086。失败历史和准确边界见 [验证证据](evidence/S2/expanded-validation.json)。
-- 普通保存base成功567文件，保存后差异0；base0.8.4 / framework0.22.0，contentHash=20a0b4a5bfb39b175a5ca567ed4229b9，versionedContentHash仍936dcb1d411afefcacd961cbad1d1d0d。[保存结果](evidence/S2/expanded-template-save.json)。没有Bump、提交、推送、发布或消费部署。
+- 普通保存base成功567文件，保存后差异0；base0.8.4 / framework0.22.0，contentHash=20a0b4a5bfb39b175a5ca567ed4229b9，versionedContentHash仍936dcb1d411afefcacd961cbad1d1d0d。保存结果（原路径 `evidence/S2/expanded-template-save.json`）。没有Bump、提交、推送、发布或消费部署。
 - 未验证：干净消费部署/构建、实机触控/IME/无障碍、完整键盘/多语言/CJK、竖屏刘海及派生模板传播。固定下拉选项和固定短提示面板不是任意动态内容系统。最终退出Play、FrameworkScene未标脏、临时GameView尺寸移除。
 - S3尚未启动。后续如获授权，按03文档从三个Host的Viewport/Content、IconCard展示接口和EUIItemFactory继续；不要再次创建覆盖本批GUID或重新加载base。
 

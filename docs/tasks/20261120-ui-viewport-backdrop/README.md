@@ -2,7 +2,7 @@
 
 2026-11-22，Asia/Shanghai。任务 `20261120-ui-viewport-backdrop`，有效需求R8；D1及DR3/DR4/DR5设计、原实施/增量验收和最终七候选A2均已完成。成果纳入 **Ember v0.28.0** 统一发布内容，与FeatureGate、RedDot、技能bundle换行修复一起交付；第三方依赖保持原声明，BOOM音频排除。
 
-发布身份、七模板版本/hash、真实验证范围和限制见 [0.28.0 发布说明](../../dev/release-0.28.0.md)。远端身份以origin/main与annotated v0.28.0的peeled commit一致为准，本文不代替实际推送回执。主对话在发布收束时生成[发布证据索引](../../../.utmp/ember-task-archives/20261120-ui-viewport-backdrop/release-review/index.md)和[完整工作流ZIP](../../../.utmp/ember-task-archives/20261120-ui-viewport-backdrop/full-workflow.zip)，其中保留原失败、各次准确测试计数、用户效果确认、模板事务、原字节备份及推送核验。旧工作流不作为永久Markdown链接目的地。
+发布身份、七模板版本/hash、真实验证范围和限制见 [0.28.0 发布说明](../../dev/release-0.28.0.md)。远端身份以origin/main与annotated v0.28.0的peeled commit一致为准，本文不代替实际推送回执。主对话在发布收束时生成发布证据索引（原路径 `../../../.utmp/ember-task-archives/20261120-ui-viewport-backdrop/release-review/index.md`）和完整工作流ZIP（原路径 `../../../.utmp/ember-task-archives/20261120-ui-viewport-backdrop/full-workflow.zip`），其中保留原失败、各次准确测试计数、用户效果确认、模板事务、原字节备份及推送核验。旧工作流不作为永久Markdown链接目的地。
 
 ## 正式成果
 
@@ -42,9 +42,9 @@ UIV-A01/02已闭环。**FONT02**原生DynamicTMP ImportResult一致性warning未
 
 ## 永久证据入口
 
-- [发布收尾与完整证据索引](../../../.utmp/ember-task-archives/20261120-ui-viewport-backdrop/release-review/index.md)：由主对话收束生成，包含新增字体/GM有效实拍与准确发布回执。
-- [完整工作流ZIP](../../../.utmp/ember-task-archives/20261120-ui-viewport-backdrop/full-workflow.zip)：主对话收束生成并校验，包含原失败历史及全部保护原字节。
-- [R2冻结效果包](../../../.utmp/ember-task-archives/20261120-ui-viewport-backdrop/visual-review-r2/index.md)、[原图清单](../../../.utmp/ember-task-archives/20261120-ui-viewport-backdrop/visual-review-r2/preview/multisize/manifest.json)、[对比来源](../../../.utmp/ember-task-archives/20261120-ui-viewport-backdrop/visual-review-r2/review/comparisons/manifest.json)：保持原件，不覆盖V1/R2历史。
+- 发布收尾与完整证据索引（原路径 `../../../.utmp/ember-task-archives/20261120-ui-viewport-backdrop/release-review/index.md`）：由主对话收束生成，包含新增字体/GM有效实拍与准确发布回执。
+- 完整工作流ZIP（原路径 `../../../.utmp/ember-task-archives/20261120-ui-viewport-backdrop/full-workflow.zip`）：主对话收束生成并校验，包含原失败历史及全部保护原字节。
+- R2冻结效果包（原路径 `../../../.utmp/ember-task-archives/20261120-ui-viewport-backdrop/visual-review-r2/index.md`）、原图清单（原路径 `../../../.utmp/ember-task-archives/20261120-ui-viewport-backdrop/visual-review-r2/preview/multisize/manifest.json`）、对比来源（原路径 `../../../.utmp/ember-task-archives/20261120-ui-viewport-backdrop/visual-review-r2/review/comparisons/manifest.json`）：保持原件，不覆盖V1/R2历史。
 - [功能开放](../20261120-ui-feature-gate/README.md)、[通用红点](../20261120-ui-red-dot/README.md)、[bundle换行](../20261120-skill-bundle-newlines/README.md)：原开发与独立验收及本次统一发布补记。
 
 已有消费项目须先经UPM Manager升级并编译，再独立预览/合并模板和显式更新技能。本次没有外部消费升级、全历史资源清理或完整Player构建。

@@ -8,8 +8,8 @@
 
 | 文件 | SHA-256 / 用途 |
 | --- | --- |
-| [archive-index.json](../../../.utmp/ember-task-archives/20261126-hidden-object-distribution/v1-editor-closeout/archive-index.json) | `779c9288201c3b345276897e8bfdcc68ac06cb955add501ea2cdc488a2b8127a`；完成状态、基线、范围、manifest指纹与清理结果。 |
-| [archive-file-manifest.json](../../../.utmp/ember-task-archives/20261126-hidden-object-distribution/v1-editor-closeout/archive-file-manifest.json) | `c701cc01b6994d44133791864401e6fb5ba4b2540716984bcbdc7b6b1cc007a9`；逐文件相对路径、长度与SHA。 |
+| archive-index.json（原路径 `../../../.utmp/ember-task-archives/20261126-hidden-object-distribution/v1-editor-closeout/archive-index.json`） | `779c9288201c3b345276897e8bfdcc68ac06cb955add501ea2cdc488a2b8127a`；完成状态、基线、范围、manifest指纹与清理结果。 |
+| archive-file-manifest.json（原路径 `../../../.utmp/ember-task-archives/20261126-hidden-object-distribution/v1-editor-closeout/archive-file-manifest.json`） | `c701cc01b6994d44133791864401e6fb5ba4b2540716984bcbdc7b6b1cc007a9`；逐文件相对路径、长度与SHA。 |
 
 manifest记录 **33,079份文件、4,971,544,348字节**，不含manifest与index自身；二者指纹由本正式记录承接。移动前逐文件取指纹，精确目录移动后复核全部原件一致，再仅更新根交接/协调记录并重新取这两项指纹。完整包保留历史报告、失败、截图、Profiler原件、任务隔离代码和恢复备份。
 
@@ -17,14 +17,14 @@ manifest记录 **33,079份文件、4,971,544,348字节**，不含manifest与inde
 
 ## 核心原件入口
 
-- [最终交接 H74](../../../.utmp/ember-task-archives/20261126-hidden-object-distribution/v1-editor-closeout/handoff.md)：身份、有效范围、授权、阶段与历史变更。
-- [实施冻结](../../../.utmp/ember-task-archives/20261126-hidden-object-distribution/v1-editor-closeout/freeze-v1.json)：原件保留实施时的 `SAVED_PENDING_INDEPENDENT_ACCEPTANCE`；之后独立验收通过由本索引和A1报告承接，没有改写历史冻结状态。
-- [最终 I7 实施报告](../../../.utmp/ember-task-archives/20261126-hidden-object-distribution/v1-editor-closeout/implementation-v1-normal-recovery.md)及[证据索引](../../../.utmp/ember-task-archives/20261126-hidden-object-distribution/v1-editor-closeout/evidence/v1-normal-recovery/README.md)：正常第三关、真实三条进度重进、编译/环境恢复、普通Save回执和378源/236资源指纹。
-- [I5证据](../../../.utmp/ember-task-archives/20261126-hidden-object-distribution/v1-editor-closeout/evidence/v1-closeout/README.md)：前两关真实通关、误点、正常失败/同Plan重试、新seed与真实存储。
-- [I6证据](../../../.utmp/ember-task-archives/20261126-hidden-object-distribution/v1-editor-closeout/evidence/v1-budget-resume/README.md)：用户批准64M后的单参数实施、相关合同检查与旧seed质量失败。
-- [独立 A1 原报告](../../../.utmp/ember-task-archives/20261126-hidden-object-distribution/v1-editor-closeout/acceptance-v1-A1.md)及[证据](../../../.utmp/ember-task-archives/20261126-hidden-object-distribution/v1-editor-closeout/evidence/v1-a1/README.md)：实时保存/冻结核对、三关输入与真实进度原件审计、一次首页→选关烟测及669项磁盘保护。
-- [受控真实空区原件](../../../.utmp/ember-task-archives/20261126-hidden-object-distribution/v1-editor-closeout/evidence/r6-i4-controlled-empty/README.md)：固定受控输入、180→189补空和原始导出失败；正式可读说明见[受控验证](controlled-fill-verification.md)。
-- [根文档修改前备份](../../../.utmp/ember-task-archives/20261126-hidden-object-distribution/v1-editor-closeout/evidence/root-closeout-before-docs/status-and-known-issues.md)：历史状态原稿；同目录另保留I7点击次数更正前正文及Git状态。
+- 最终交接 H74（原路径 `../../../.utmp/ember-task-archives/20261126-hidden-object-distribution/v1-editor-closeout/handoff.md`）：身份、有效范围、授权、阶段与历史变更。
+- 实施冻结（原路径 `../../../.utmp/ember-task-archives/20261126-hidden-object-distribution/v1-editor-closeout/freeze-v1.json`）：原件保留实施时的 `SAVED_PENDING_INDEPENDENT_ACCEPTANCE`；之后独立验收通过由本索引和A1报告承接，没有改写历史冻结状态。
+- 最终 I7 实施报告（原路径 `../../../.utmp/ember-task-archives/20261126-hidden-object-distribution/v1-editor-closeout/implementation-v1-normal-recovery.md`）及证据索引（原路径 `../../../.utmp/ember-task-archives/20261126-hidden-object-distribution/v1-editor-closeout/evidence/v1-normal-recovery/README.md`）：正常第三关、真实三条进度重进、编译/环境恢复、普通Save回执和378源/236资源指纹。
+- I5证据（原路径 `../../../.utmp/ember-task-archives/20261126-hidden-object-distribution/v1-editor-closeout/evidence/v1-closeout/README.md`）：前两关真实通关、误点、正常失败/同Plan重试、新seed与真实存储。
+- I6证据（原路径 `../../../.utmp/ember-task-archives/20261126-hidden-object-distribution/v1-editor-closeout/evidence/v1-budget-resume/README.md`）：用户批准64M后的单参数实施、相关合同检查与旧seed质量失败。
+- 独立 A1 原报告（原路径 `../../../.utmp/ember-task-archives/20261126-hidden-object-distribution/v1-editor-closeout/acceptance-v1-A1.md`）及证据（原路径 `../../../.utmp/ember-task-archives/20261126-hidden-object-distribution/v1-editor-closeout/evidence/v1-a1/README.md`）：实时保存/冻结核对、三关输入与真实进度原件审计、一次首页→选关烟测及669项磁盘保护。
+- 受控真实空区原件（原路径 `../../../.utmp/ember-task-archives/20261126-hidden-object-distribution/v1-editor-closeout/evidence/r6-i4-controlled-empty/README.md`）：固定受控输入、180→189补空和原始导出失败；正式可读说明见[受控验证](controlled-fill-verification.md)。
+- 根文档修改前备份（原路径 `../../../.utmp/ember-task-archives/20261126-hidden-object-distribution/v1-editor-closeout/evidence/root-closeout-before-docs/status-and-known-issues.md`）：历史状态原稿；同目录另保留I7点击次数更正前正文及Git状态。
 
 原始日志/脚本中保留取证当时的工作路径和请求ID，仅作历史原件。归档内的可执行脚本不应直接重放旧Play、Save或具名gate；新验证应按当前工程与有效范围重新安排。
 

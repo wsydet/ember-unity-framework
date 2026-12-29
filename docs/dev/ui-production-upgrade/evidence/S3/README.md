@@ -6,7 +6,7 @@
 
 通用源码：UIExtension/Runtime 下 EUIDynamicListHost、EUIItemList、EUIItemLease，以及 UIExt/EUITextRowLayout。契约扩展位于 Editor/Pages/EUIContractService。新增相关测试 EUIDynamicListEditTests。正式使用、所有权表及最小调用示例见 [包内动态列表](../../../../../Packages/com.ember/Documentation~/ui/dynamic-lists.md)。
 
-三项资产均为真正 Variant，完整路径/GUID见 [assets.json](assets.json)：
+三项资产均为真正 Variant，完整路径/GUID见 `assets.json`：
 
 | 资产 | GUID | 来源 |
 | --- | --- | --- |
@@ -16,7 +16,7 @@
 
 资产在 Assets/GameResource/Resources/UI/Module/UIFoundation/Prefabs；用户代码和 Binding 由中心生成在 Assets/Game/UI/Runtime/Module/UIFoundation。实际原 OptionRow 位于 Module/UIFoundation，并非启动提示中的 Common；未移动或复制它。制作脚本 DynamicUIBuilder 在同模块 Editor，走 TryBuildPlan/Create、EUIBindingEditorUtility、TryRegenerateCode；没有手改 Binding.cs/EmberManaged。新增页面注册由生成器更新 GamePages.User.cs。
 
-入口：Play 后 `EUIManager.Instance.ShowMainPage(GamePages.EUIDynamicListPage)`。独立页面提供0/1/3/20行、反转、删除末项、清空及 Back；不加入默认导航。原六页、OptionRow源和用户代码、ContentHost源、DefaultLibrary/catalog均保持，校验见 [preserved-sources.json](preserved-sources.json)。字体 DefaultLightSans 的动态字形/图集缓存因新增文本更新，保留真实 TMP 数据；图片全部复用已有 Help/Search/圆角/对勾，皮肤仍1.1.0。公共库仍37条，新 Variant 通过显式源 Prefab 复用，不宣称已登记新库条目。
+入口：Play 后 `EUIManager.Instance.ShowMainPage(GamePages.EUIDynamicListPage)`。独立页面提供0/1/3/20行、反转、删除末项、清空及 Back；不加入默认导航。原六页、OptionRow源和用户代码、ContentHost源、DefaultLibrary/catalog均保持，校验见 `preserved-sources.json`。字体 DefaultLightSans 的动态字形/图集缓存因新增文本更新，保留真实 TMP 数据；图片全部复用已有 Help/Search/圆角/对勾，皮肤仍1.1.0。公共库仍37条，新 Variant 通过显式源 Prefab 复用，不宣称已登记新库条目。
 
 策略：单一模板、整表重新绑定、有界闲置缓存，20行达到高水位后反复刷新不再创建逻辑。key 非空、Ordinal 唯一，重复拒绝并保留旧列表；index 每次重排重新给定。事件读取本次借用，取消与代次检查共同阻止迟到写入。回收先清理借用再 ResetForPool；退出先 Item.Dispose 再销毁实例。数据和业务归页面；Prefab 资源归外部提供者；实例/逻辑归列表；订阅/取消源归借用。Hide 保留借用。没有增量差分、多模板、页签、虚拟列表或预加载重构。
 
