@@ -1,4 +1,4 @@
 interface:
   display_name: "Ember AI 开发工作流"
-  short_description: "按规模自动分级，小型单对话，中型调度子智能体，大型拆分多个任务对话。"
+  short_description: "自动分级。小型单对话，中型调度子智能体，大型协调可见、可介入的独立执行对话。"
   default_prompt: "使用 $ember-dev-workflow 自动判断任务规模，直接说明分级理由和下一步。跨项目沿用同一工作流基线。"

@@ -136,6 +136,19 @@ foreach ($skill in $catalog.skills) {
 $sortedPaths = $paths.ToArray()
 [Array]::Sort($sortedPaths, [StringComparer]::Ordinal)
 $contents = Get-CommittedFiles $sourceCommit $sortedPaths
+if ($ids.Contains('ember-dev-workflow')) {
+    $dialog = 'ember-dev-workflow/scripts/codex_dialog.py'
+    $tool = Join-Path $repoRoot 'Packages/com.ember/Tools~/codex_dialog.py'
+    Assert-SafePath $tool
+    if (!$contents.ContainsKey($dialog) -or !(Test-Path -LiteralPath $tool -PathType Leaf)) {
+        throw 'Missing workflow dialog helper in skill source or package Tools~.'
+    }
+    $toolBytes = [IO.File]::ReadAllBytes($tool)
+    if ((Get-BytesHash $contents[$dialog]) -ne (Get-BytesHash $toolBytes) -and
+        !(Test-LegacyTextCheckout $dialog $contents[$dialog] $toolBytes)) {
+        throw 'Sync Packages/com.ember/Tools~/codex_dialog.py from the ember-dev-workflow skill before release.'
+    }
+}
 $fingerprints = @($sortedPaths | ForEach-Object {
     [ordered]@{ path = $_; sha256 = Get-BytesHash $contents[$_] }
 })
