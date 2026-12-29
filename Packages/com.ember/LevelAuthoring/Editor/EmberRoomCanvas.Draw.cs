@@ -90,24 +90,24 @@ namespace Ember.LevelAuthoring.Editor.Editing
 
         private void FallbackArt()
         {
-            White=false;
             _hold=false;
-            Display.SetWhite(false);
+            if (White) RestoreDisplay(false);
         }
 
         private bool Visible(Ink ink)
         {
-            if (ink.style.role==EmberCanvasRole.Action && !Guide(EmberGuides.Actions) && !Overlay && !_hold)
+            if (White && ink.style.role==EmberCanvasRole.Decoration) return false;
+            if (!White && ink.style.role==EmberCanvasRole.Action && !Guide(EmberGuides.Actions) && !Overlay && !_hold)
                 return false;
             return !White || !ink.shape.visual || EmberObjectContext.IsPlaceholder(ink.shape) ||
                 ink.style.role==EmberCanvasRole.Essential;
         }
 
-        private Ink[] ReadInks(Document doc,List<Shape> dynamicShapes)
+        private Ink[] ReadInks(Document doc,List<Shape> dynamicShapes,bool onlyStatic=false,bool onlyDynamic=false)
         {
             var list=new List<Ink>();
             var dynamic=Display.Entries.ToDictionary(x=>x.Key,x=>x.Value);
-            var byId=doc.parts.ToDictionary(x=>x.id);
+            var byId=doc.parts.Where(p=>!onlyDynamic || dynamic.ContainsKey(p.id)).ToDictionary(x=>x.id);
             var layers=doc.layers.ToDictionary(x=>x.id);
             var seen=new HashSet<(string,string)>();
             var view=View;
@@ -121,10 +121,14 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 var ink=new Ink {shape=h,style=style,dynamic=dynamic.ContainsKey(h.ownerId),dim=string.IsNullOrEmpty(s.solo) && s.dimmed.Contains(layer)};
                 if (Visible(ink)) list.Add(ink);
             }
-            var context=Objects;
-            foreach (var h in context.Components(doc.Copy(),view))
-                if (!dynamic.ContainsKey(h.ownerId)) Add(h,context.Style(byId[h.ownerId],h) ??
-                    new EmberCanvasStyle {role=h.visual?EmberCanvasRole.Decoration:EmberCanvasRole.Solid});
+            if (!onlyDynamic)
+            {
+                var context=Objects;
+                foreach (var h in context.Components(doc.Copy(),view))
+                    if (!dynamic.ContainsKey(h.ownerId)) Add(h,context.Style(byId[h.ownerId],h) ??
+                        new EmberCanvasStyle {role=h.visual?EmberCanvasRole.Decoration:EmberCanvasRole.Solid});
+            }
+            if (!onlyStatic)
             foreach (var item in dynamic)
             foreach (var h in item.Value.read())
                 if (h.ownerId==item.Key)
@@ -167,8 +171,10 @@ namespace Ember.LevelAuthoring.Editor.Editing
                             Mathf.Round(rect.xMax),Mathf.Round(rect.yMax)),color);
                         continue;
                     }
-                    Handles.DrawAAConvexPolygon(ToScreen(new Vector2(a.X(lo),lo)),ToScreen(new Vector2(b.X(lo),lo)),
-                        ToScreen(new Vector2(b.X(hi),hi)),ToScreen(new Vector2(a.X(hi),hi)));
+                    var points=new Vector3[]{ToScreen(new Vector2(a.X(lo),lo)),ToScreen(new Vector2(b.X(lo),lo)),
+                        ToScreen(new Vector2(b.X(hi),hi)),ToScreen(new Vector2(a.X(hi),hi))};
+                    if (White) Handles.DrawSolidRectangleWithOutline(points,color,Color.clear);
+                    else Handles.DrawAAConvexPolygon(points);
                 }
             }
         }
@@ -260,19 +266,62 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 foreach (var rect in frame.protection) EditorGUI.DrawRect(Box(rect),new Color(.9f,.6f,.3f,.13f));
         }
 
-        private void DrawGuides(Document doc,EmberCanvasFrame frame)
+        // 在物理像素上确定四边和虚线相位。先求可见区间，再跳到与原边起点同相的第一段。
+        internal static void LiveBorder(Rect box,Rect clip,float dpi,bool dotted,Color color,Action<Rect,Color> draw)
         {
+            if (!(dpi>0) || float.IsInfinity(dpi) || clip.width<=0 || clip.height<=0) return;
+            double Pixel(float point) => Math.Round((double)point*dpi);
+            double left=Pixel(box.xMin),top=Pixel(box.yMin);
+            double right=Pixel(box.xMax),bottom=Pixel(box.yMax);
+            double x0=Math.Ceiling((double)clip.xMin*dpi),y0=Math.Ceiling((double)clip.yMin*dpi);
+            double x1=Math.Floor((double)clip.xMax*dpi),y1=Math.Floor((double)clip.yMax*dpi);
+            if (!(left<right && top<bottom && left<x1 && top<y1 && right>x0 && bottom>y0)) return;
+            double dash=Math.Max(1,Pixel(4)),period=2*dash;
+            void Edge(bool horizontal,double fixedPixel)
+            {
+                if (fixedPixel<(horizontal?y0:x0) || fixedPixel>=(horizontal?y1:x1)) return;
+                double origin=horizontal?left:top;
+                double start=horizontal?Math.Max(left,x0):Math.Max(top+1,y0);
+                double end=horizontal?Math.Min(right,x1):Math.Min(bottom-1,y1);
+                if (end<=start) return;
+                void Strip(double a,double b)
+                {
+                    if (b<=a) return;
+                    float along=(float)(a/dpi),across=(float)(fixedPixel/dpi),length=(float)((b-a)/dpi);
+                    draw(horizontal?new Rect(along,across,length,1/dpi):new Rect(across,along,1/dpi,length),color);
+                }
+                if (!dotted) { Strip(start,end); return; }
+                double first=start-(start-origin)%period;
+                for (double p=first;p<end;p+=period)
+                {
+                    Strip(Math.Max(p,start),Math.Min(p+dash,end));
+                    if (p+period<=p) break;
+                }
+            }
+            Edge(true,top);
+            if (bottom-top>1) Edge(true,bottom-1);
+            Edge(false,left);
+            if (right-left>1) Edge(false,right-1);
+        }
+
+        private void DrawGuides(Document doc,EmberCanvasFrame frame,bool running)
+        {
+            void Outline(Rect rect,Color tint,bool dotted=false)
+            {
+                if (running) LiveBorder(rect,Viewport,EditorGUIUtility.pixelsPerPoint,dotted,tint,EditorGUI.DrawRect);
+                else Border(rect,tint,dotted);
+            }
             if (Guide(EmberGuides.Grid))
-                foreach (var screen in frame.screens) Border(Box(screen),new Color(.55f,.8f,.65f,.36f));
+                foreach (var screen in frame.screens) Outline(Box(screen),new Color(.55f,.8f,.65f,.36f));
             if (Guide(EmberGuides.Room))
             {
                 var room=Box(new Rect(Vector2.zero,doc.size));
-                Border(room,Mint);
-                if (doc.core.width>0) Border(Box(doc.core),new Color(.57f,.77f,.64f),true);
+                Outline(room,Mint);
+                if (doc.core.width>0) Outline(Box(doc.core),new Color(.57f,.77f,.64f),true);
                 string screens=frame.screens.Length==0?"":$"  ·  {frame.screens.Length} 屏";
                 Tag(room.min+Vector2.one*4,$"{doc.size.x} × {doc.size.y} 格"+screens,Mint);
             }
-            if (Guide(EmberGuides.Camera) && frame.camera.width>0) Border(Box(frame.camera),Gold,true);
+            if (Guide(EmberGuides.Camera) && frame.camera.width>0) Outline(Box(frame.camera),Gold,true);
             if (Guide(EmberGuides.Ports))
             foreach (var port in frame.ports)
             {
@@ -283,7 +332,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 if (focus) c=Gold;
                 Line(a,b,c,false,focus?9:5);
                 Arrow((a+b)/2,ToScreen(port.start+port.direction)-a,c);
-                if (port.protection.width>0) Border(Box(port.protection),c,true);
+                if (port.protection.width>0) Outline(Box(port.protection),c,true);
                 Tag(new Vector2(Mathf.Clamp(a.x-60,Viewport.x,Mathf.Max(Viewport.x,Viewport.xMax-140)),
                     Mathf.Clamp(Mathf.Min(a.y,b.y)-20,Viewport.y,Mathf.Max(Viewport.y,Viewport.yMax-20))),
                     port.label+" "+port.target+" "+port.error,c);
@@ -349,6 +398,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 Fill(h,new Color(.15f,1,.8f,.42f));
             if (DrawArt && !essential && !action && !h.inactive && style.role!=EmberCanvasRole.Boundary &&
                 (White && !h.visual || !White && style.image==null && style.terrainQuad==null)) Fill(h,color);
+            if (DrawArt && White && action && !h.visual && !h.inactive) Fill(h,new Color(color.r,color.g,color.b,.52f*tint.a));
             if (show && !h.visual && !h.inactive && !essential) Fill(h,new Color(.18f,.87f,.98f,.32f*tint.a));
             foreach (var path in h.paths)
             {
@@ -400,16 +450,18 @@ namespace Ember.LevelAuthoring.Editor.Editing
         #region 外部方法
         public EmberCanvasFrame Frame(Document doc) => Source?.Frame(Key,doc) ?? new EmberCanvasFrame();
 
-        internal void DrawRunning(Rect area,Document document)
+        private void DrawMarkers(Document doc,EmberCanvasFrame frame,bool running=false)
         {
-            Viewport=area;
-            Draw(document);
+            DrawGuides(doc,frame,running);
+            if (!StartPoint.HasValue) return;
+            var point=ToScreen(StartPoint.Value);
+            Arrow(point,Vector2.down,Gold);
+            Tag(point+new Vector2(6,-19),"试跳点",Gold);
         }
 
         public void Draw() => Draw(null);
 
-        // 试玩中只显示已确认的值副本，不借用暂停写租约，也不运行工具回调。
-        internal void Draw(Document running)
+        internal void Draw(EmberLevelWorkbench panel)
         {
             Require();
             if (Event.current.type!=EventType.Repaint) return;
@@ -419,12 +471,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
             GUI.BeginClip(Viewport,-Viewport.position,Vector2.zero,false);
             try
             {
-                var doc=running ?? Preview?.After ?? Edit.Snapshot();
-                if (running!=null && _fit)
-                {
-                    _drawing.pan=doc.size*.5f;
-                    _drawing.zoom=Mathf.Clamp(Mathf.Min((Viewport.width-32)/doc.size.x,(Viewport.height-32)/doc.size.y),.01f,512);
-                }
+                var doc=Preview?.After ?? Edit.Snapshot();
                 var old=Page==EmberRoomPanels.PAGE && Review==null && Preview!=null?Edit.Snapshot():null;
                 Vector2 delta=Vector2.zero;
                 if (old!=null)
@@ -436,20 +483,37 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 }
                 var inks=Inks(doc);
                 var currentFrame=Frame(doc);
-                Background(doc,currentFrame);
+                var view=panel && EmberWorkspace.Active?Workspace.Context(panel,Viewport,Viewport,Projection(Viewport,_drawing),true):null;
+                var live=panel?panel.Live:null;
+                if (view!=null) live.Sample(this,view,false);
+                void Layer(EmberWorkspaceBlock block,Action draw)
+                {
+                    if (view==null) draw();
+                    else live.Layer(this,view,block,draw);
+                }
+                Layer(EmberWorkspaceBlock.Background,()=>Background(doc,currentFrame));
                 var drawn=new HashSet<string>();
                 var labels=new HashSet<string>();
-                foreach (var ink in inks) Render(ink,drawn,labels);
-                if (!White && Source is IEmberCanvasWash effect)
-                    EditorGUI.DrawRect(Viewport,effect.Wash(Key,doc.Copy()));
-                DrawGuides(doc,currentFrame);
-                if (StartPoint.HasValue)
+                void RenderGroup(bool dynamic)
                 {
-                    var point=ToScreen(StartPoint.Value);
-                    Arrow(point,Vector2.down,Gold);
-                    Tag(point+new Vector2(6,-19),"试跳点",Gold);
+                    foreach (var ink in inks)
+                        if ((ink.dynamic || ink.style.role==EmberCanvasRole.Essential)==dynamic) Render(ink,drawn,labels);
                 }
-                if (running!=null) return;
+                if (view==null)
+                {
+                    foreach (var ink in inks) Render(ink,drawn,labels);
+                }
+                else
+                {
+                    Layer(EmberWorkspaceBlock.Terrain,()=>RenderGroup(false));
+                    Layer(EmberWorkspaceBlock.Dynamic,()=>RenderGroup(true));
+                }
+                Layer(EmberWorkspaceBlock.Foreground,()=>
+                {
+                    if (!White && Source is IEmberCanvasWash effect)
+                        EditorGUI.DrawRect(Viewport,effect.Wash(Key,doc.Copy()));
+                });
+                Layer(EmberWorkspaceBlock.Guides,()=>DrawMarkers(doc,currentFrame));
                 if (Guide(EmberGuides.Measure)) Ruler(inks); else Measurement="";
                 if (old!=null)
                 {

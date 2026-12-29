@@ -1,0 +1,159 @@
+{
+  "instance": {
+    "success": true,
+    "message": "Active instance set to ember-unity-framework@dfae45d36eab59e6",
+    "data": {
+      "instance": "ember-unity-framework@dfae45d36eab59e6",
+      "session_id": "redacted"
+    }
+  },
+  "pre": {
+    "success": true,
+    "message": "Code executed successfully.",
+    "data": {
+      "result": {
+        "path": "Assets",
+        "mvid": "497d7525-5380-415e-8ada-aa2e09868e3d",
+        "playing": false,
+        "compiling": false,
+        "updating": false
+      },
+      "compiler": "codedom"
+    }
+  },
+  "compile": {
+    "success": true,
+    "message": "Code executed successfully.",
+    "data": {
+      "result": true,
+      "compiler": "codedom"
+    }
+  },
+  "state": {
+    "success": true,
+    "message": "Retrieved editor state.",
+    "error": null,
+    "data": {
+      "schema_version": "unity-mcp/editor_state@2",
+      "observed_at_unix_ms": 1798533421061,
+      "sequence": 3,
+      "unity": {
+        "instance_id": "ember-unity-framework@dfae45d36eab59e6",
+        "unity_version": "6000.5.4f1",
+        "project_id": null,
+        "platform": "WindowsEditor",
+        "is_batch_mode": false
+      },
+      "editor": {
+        "is_focused": false,
+        "play_mode": {
+          "is_playing": false,
+          "is_paused": false,
+          "is_changing": false
+        },
+        "active_scene": {
+          "path": "Assets/Game/Scenes/FrameworkScene.unity",
+          "guid": "30fc7ce87c922d343a7920d067a6930e",
+          "name": "FrameworkScene"
+        }
+      },
+      "activity": {
+        "phase": "idle",
+        "since_unix_ms": 1798533418811,
+        "reasons": [
+          "tick"
+        ]
+      },
+      "compilation": {
+        "is_compiling": false,
+        "is_domain_reload_pending": false,
+        "last_compile_started_unix_ms": 1798533385988,
+        "last_compile_finished_unix_ms": 1798533392796,
+        "last_domain_reload_before_unix_ms": null,
+        "last_domain_reload_after_unix_ms": 1798533401255
+      },
+      "assets": {
+        "is_updating": false,
+        "external_changes_dirty": false,
+        "external_changes_last_seen_unix_ms": null,
+        "external_changes_dirty_since_unix_ms": null,
+        "external_changes_last_cleared_unix_ms": null,
+        "refresh": {
+          "is_refresh_in_progress": false,
+          "last_refresh_requested_unix_ms": null,
+          "last_refresh_finished_unix_ms": null
+        }
+      },
+      "tests": {
+        "is_running": false,
+        "mode": null,
+        "current_job_id": null,
+        "started_unix_ms": null,
+        "started_by": "unknown",
+        "last_run": null
+      },
+      "transport": {
+        "unity_bridge_connected": null,
+        "last_message_unix_ms": null
+      },
+      "settings": {
+        "batch_execute_max_commands": 25
+      },
+      "advice": {
+        "ready_for_tools": true,
+        "blocking_reasons": [],
+        "recommended_retry_after_ms": 0,
+        "recommended_next_action": "none"
+      },
+      "staleness": {
+        "age_ms": 498,
+        "is_stale": false
+      }
+    },
+    "hint": null
+  },
+  "post": {
+    "success": true,
+    "message": "Code executed successfully.",
+    "data": {
+      "result": {
+        "path": "Assets",
+        "mvid": "fc02741b-b2d0-49f3-9b23-9a43f8ab940f",
+        "playing": false,
+        "compiling": false,
+        "updating": false
+      },
+      "compiler": "codedom"
+    }
+  },
+  "console": {
+    "success": true,
+    "message": "Retrieved 1 log entries.",
+    "data": [
+      "Packages\\com.ember\\LevelAuthoring\\Tests\\EmberLevelAuthoringTests.cs(5,7): warning CS0105: The using directive for 'Ember.Core.Editor' appeared previously in this namespace\n"
+    ]
+  },
+  "test": "var type=System.Type.GetType(\"Ember.LevelAuthoring.Tests.EmberLiveBorderTests, Ember.LevelAuthoring.Tests\", true);\nvar fixture=System.Activator.CreateInstance(type,true);\nvar results=new System.Collections.Generic.List<string>();\nforeach(float dpi in new float[]{1f,1.25f,1.5f,2f}){\n type.GetMethod(\"ProjectedEdgesRepeatAtPixelBoundaries\").Invoke(fixture,new object[]{dpi});\n results.Add(\"ProjectedEdgesRepeatAtPixelBoundaries \"+dpi);\n}\nforeach(string name in new string[]{\"ClippingPreservesOriginalDashPhaseAndDoesNotInventEdges\",\"OffscreenWorkIsBoundedByViewport\"}){\n type.GetMethod(name).Invoke(fixture,null);results.Add(name);\n}\nreturn results;",
+  "tested": {
+    "success": true,
+    "message": "Code executed successfully.",
+    "data": {
+      "result": [
+        "ProjectedEdgesRepeatAtPixelBoundaries 1",
+        "ProjectedEdgesRepeatAtPixelBoundaries 1.25",
+        "ProjectedEdgesRepeatAtPixelBoundaries 1.5",
+        "ProjectedEdgesRepeatAtPixelBoundaries 2",
+        "ClippingPreservesOriginalDashPhaseAndDoesNotInventEdges",
+        "OffscreenWorkIsBoundedByViewport"
+      ],
+      "compiler": "codedom"
+    }
+  },
+  "after": {
+    "success": true,
+    "message": "Retrieved 1 log entries.",
+    "data": [
+      "Packages\\com.ember\\LevelAuthoring\\Tests\\EmberLevelAuthoringTests.cs(5,7): warning CS0105: The using directive for 'Ember.Core.Editor' appeared previously in this namespace\n"
+    ]
+  }
+}

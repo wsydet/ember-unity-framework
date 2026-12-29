@@ -39,6 +39,21 @@ namespace Ember.LevelAuthoring.Editor
         {
             if (!VerifyAccess() || !Workspace.Attached(this)) return;
             Workspace.Tick();
+            bool bound=_room?.Making?.View?.Bound==true;
+            _renderer?.live.Prune(bound);
+            if (!bound && _summaryTarget?.Request!=null)
+            {
+                _summaryDocument=null;
+                _summaryTarget=null;
+                _frame=null;
+                _directory=null;
+            }
+            if (_room?.Making is {Independent:true} live && Role==EmberLevelPanelRole.Room)
+            {
+                using var batch=EmberExtensionProject.BeginCheckBatch();
+                try { live.SampleRoom(this); }
+                catch (Exception error) { _room?.Notice(error.Message,MessageType.Warning); }
+            }
             if (_room==null || _room?.Making!=null) return;
             if (EditorApplication.isPlayingOrWillChangePlaymode) _room?.ReleaseTemporary();
             else if (_room!=null)
@@ -48,8 +63,11 @@ namespace Ember.LevelAuthoring.Editor
             }
         }
 
+        [NonSerialized] private readonly EmberDisplayKey _displayKey=new();
         private void OnLostFocus()
         {
+            _displayKey.Reset();
+            _viewDrag=false;
             if (_room?.Making is {Independent:true} making) making.ReleasePanel(this);
             else if ((OwnsCanvas || Role==EmberLevelPanelRole.Tools) && _room?.HasHost==true && _room.Making==null) _room.Blur();
         }
@@ -62,20 +80,27 @@ namespace Ember.LevelAuthoring.Editor
                 if (making.DrawPanel(this,()=>
                 {
                     _renderer??=new Renderer();
-                    if (Role==EmberLevelPanelRole.Tools) _renderer.DrawTools(c,position.size);
+                    if (Role==EmberLevelPanelRole.Tools) _renderer.DrawTools(c,this);
                     else _renderer.DrawWorkbench(c,this);
                 })) return;
+                if (Role is EmberLevelPanelRole.World or EmberLevelPanelRole.Tools)
+                {
+                    ViewPanel(c);
+                    return;
+                }
                 EmberWorkbenchGUI.Banner(new Rect(4,2,position.width-8,24),making.Title+" · "+c.Status,c.StatusType);
-                if (position.height>90) making.DrawRunningRoom(this,new Rect(0,56,position.width,position.height-56));
-                if (c.Source is EmberWorkbenchSample && position.width>445)
-                    GUI.Label(new Rect(230,28,position.width-234,23),"聚焦 Game · ← → 移动 · 空格跳跃");
-                if (focusedWindow!=this && Event.current.type is not (EventType.Layout or EventType.Repaint)) return;
-                if (making.Phase==EmberMakingPhase.Running && !making.World.Busy)
+                float top=ExtraToolbar(c,56);
+                if (position.height>top+32) making.DrawRunningRoom(this,new Rect(0,top,position.width,position.height-top));
+                if (c.Source is EmberWorkbenchSample && position.width>545)
+                    GUI.Label(new Rect(320,28,position.width-324,23),"聚焦 Game · ← → 移动 · 空格跳跃");
+                using var disabled=new EditorGUI.DisabledScope(!EditorApplication.isFocused || focusedWindow!=this);
+                if (GUI.Button(new Rect(88,28,82,23),c.DisplayTitle)) c.ToggleDisplay();
+                if (making.Phase==EmberMakingPhase.Running && making.CommandDenied(this,EmberWorkspaceAction.Pause)==null)
                 {
                     if (GUI.Button(new Rect(4,28,80,23),"暂停编辑")) { making.ToggleEdit(); GUIUtility.ExitGUI(); }
-                    if (GUI.Button(new Rect(88,28,64,23),"重试")) { making.Retry(); GUIUtility.ExitGUI(); }
+                    if (GUI.Button(new Rect(174,28,64,23),"重试")) { making.Retry(); GUIUtility.ExitGUI(); }
                 }
-                if (GUI.Button(new Rect(156,28,64,23),"结束")) { EmberLevelTrialSession.Stop(); GUIUtility.ExitGUI(); }
+                if (GUI.Button(new Rect(242,28,64,23),"结束")) { EmberLevelTrialSession.Stop(); GUIUtility.ExitGUI(); }
             }
             catch (ExitGUIException) { throw; }
             catch (Exception error)
@@ -310,6 +335,14 @@ namespace Ember.LevelAuthoring.Editor
         private void RoomGUI()
         {
             using var batch=EmberExtensionProject.BeginCheckBatch();
+            var input=Event.current;
+            if (_blocked==null && _room!=null &&
+                (Current!=null || _room.Making!=null && _room.Making==EmberLevelTrialSession.Making) &&
+                _room.DisplayInput(_displayKey,input.keyCode,input.type,input.modifiers,focusedWindow==this))
+            {
+                input.Use();
+                return;
+            }
             if (_blocked==null && _room?.Making is {Independent:true,View:{Bound:true}} independent &&
                 independent==EmberLevelTrialSession.Making)
             {
@@ -325,6 +358,8 @@ namespace Ember.LevelAuthoring.Editor
                 if (EmberLevelTrialSession.Active && GUI.Button(new Rect(4,77,width,20),"停止并恢复")) EmberLevelTrialSession.Stop();
                 if (EmberLevelTrialSession.Making is {View:null} making && making.Canvas==_room)
                 {
+                    if (Role==EmberLevelPanelRole.Room && making.Canvas.Making==making &&
+                        GUI.Button(new Rect(4,32,92,21),_room.DisplayTitle)) _room.ToggleDisplay();
                     GUI.Label(new Rect(4,103,width,22),"请打开并选择要使用的原生 Game");
                     float y=128;
                     foreach (var game in EmberMakingView.Games())
@@ -346,7 +381,7 @@ namespace Ember.LevelAuthoring.Editor
             {
                 _renderer??=new Renderer();
                 if (Role==EmberLevelPanelRole.World) DrawWorld(Current);
-                else if (Role==EmberLevelPanelRole.Tools) _renderer.DrawTools(Current,position.size);
+                else if (Role==EmberLevelPanelRole.Tools) _renderer.DrawTools(Current,this);
                 else if (OwnsCanvas) _renderer.DrawWorkbench(Current,this);
                 else if (GUILayout.Button("定位房间编辑画布")) Workspace.Window.Focus();
             }
@@ -456,10 +491,15 @@ namespace Ember.LevelAuthoring.Editor
                 if (c.Making!=null)
                 {
                     Button("继续",c.Making.ToggleEdit);
+                    Button(c.DisplayTitle,c.ToggleDisplay,82,c.White);
                     Button("重试",c.Making.Retry);
                     Button("结束",EmberLevelTrialSession.Stop);
                 }
-                else Button(split?"退出房间":"Scene",panel.Leave);
+                else
+                {
+                    Button(split?"退出房间":"Scene",panel.Leave);
+                    Button(c.DisplayTitle,c.ToggleDisplay,82,c.White);
+                }
                 Button("房间",()=>Page(""),48,c.Page=="");
                 foreach (var ext in ex.Where(IsPage)) Button(ext.title,()=>Page(ext.id),72,c.Page==ext.id);
                 var key=edit.Key;
@@ -483,7 +523,6 @@ namespace Ember.LevelAuthoring.Editor
                     if (i!=next && next>=0 && next<rooms.Length)
                         Perform(c,()=>panel.ShowRoom(rooms[next].key,rooms[next].slot,""));
                 }
-                Button(c.White?"白盒 B":"美术 B",()=>c.SetWhite(!c.White),68,c.White);
                 Button("判定 H",()=>c.Overlay=!c.Overlay,64,c.Overlay);
                 if (ex.Any(a=>a.panel==EmberPanel.Graph && a.id==c.Page))
                     GUI.Label(Next(257),"图操作请用 Unity 的撤销和重做",EditorStyles.boldLabel);
@@ -547,6 +586,7 @@ namespace Ember.LevelAuthoring.Editor
                 float left=!split && c.Left?Mathf.Min(214,w*.42f):0,right=!split && c.Right?Mathf.Min(248,w*.46f):0;
 
                 y+=27;
+                if (split) y=panel.ExtraToolbar(c,y);
                 float height=Mathf.Max(1,h-y-51);
                 var canvas=new Rect(left,y,Mathf.Max(1,w-left-right),height);
                 c.SetViewport(canvas);
@@ -557,8 +597,9 @@ namespace Ember.LevelAuthoring.Editor
                 { c.Cancel(); GUI.FocusControl(null); ev.Use(); }
                 if (c.Page=="")
                 {
+                    if (split && panel.PointerInput(c,canvas,ev)) return;
                     if (c.Input(ev,game?.Focused??(focusedWindow==panel))) GUIUtility.ExitGUI();
-                    c.Draw();
+                    c.Draw(split?panel:null);
                 }
                 else ex.Single(a=>IsPage(a) && a.id==c.Page).draw(c,canvas);
                 if (game!=null)
@@ -583,7 +624,7 @@ namespace Ember.LevelAuthoring.Editor
 
             private static string[] Toggle(string[] list,string id) => list.Contains(id)?list.Where(x=>x!=id).ToArray():list.Append(id).ToArray();
 
-            private static void LeftPanel(EmberRoomCanvas c,Document doc,EmberWorkbenchExtension[] extensions,Rect area)
+            private static void LeftPanel(EmberRoomCanvas c,Document doc,EmberWorkbenchExtension[] extensions,Rect area,EmberLevelWorkbench panelHost=null)
             {
                 GUILayout.BeginArea(area);
                 try
@@ -593,6 +634,8 @@ namespace Ember.LevelAuthoring.Editor
                     if (tabs[index]!=c.Library) Perform(c,()=>{c.Cancel();c.Library=tabs[index];});
                     using var scroll=new EditorGUILayout.ScrollViewScope(c.LeftScroll);
                     c.LeftScroll=scroll.scrollPosition;
+                    if (panelHost && EmberWorkspace.Active &&
+                        panelHost.Body(c,panelHost.ViewContext(area),index==0?EmberWorkspaceBlock.Layers:EmberWorkspaceBlock.Tool)) return;
                     var s=c.Scope;
                     if (index==0)
                     {
@@ -648,7 +691,7 @@ namespace Ember.LevelAuthoring.Editor
                 finally { GUILayout.EndArea(); }
             }
 
-            private void RightPanel(EmberRoomCanvas c,Document doc,EmberCanvasFrame frame,EmberWorkbenchExtension[] extensions,Rect area)
+            private void RightPanel(EmberRoomCanvas c,Document doc,EmberCanvasFrame frame,EmberWorkbenchExtension[] extensions,Rect area,EmberLevelWorkbench panelHost=null)
             {
                 GUILayout.BeginArea(area);
                 try
@@ -688,6 +731,8 @@ namespace Ember.LevelAuthoring.Editor
                         return;
                     }
                     if (c.Preview!=null && c.FieldName==null) DrawChanges(c,doc);
+                    if (panelHost && EmberWorkspace.Active && c.FieldName==null &&
+                        panelHost.Body(c,panelHost.ViewContext(area),EmberWorkspaceBlock.Properties)) return;
                     var inspector=extensions.FirstOrDefault(x=>x.id==c.Page)?.inspector;
                     if (inspector!=null) { inspector(c); return; }
                     var ids=c.Scope.selection;

@@ -11,6 +11,9 @@ namespace Ember.LevelAuthoring.Editor.Editing
     {
         #region 内部参数
         internal bool Independent { get; }
+        internal long GameBinding { get; private set; }
+        internal long ConfirmedVersion { get; private set; }
+        internal Document ConfirmedDocument => _current;
         private EmberLevelWorkbench _panel;
         private EmberWorkbenchSession.Binding _binding;
         private bool _dispatching;
@@ -20,10 +23,31 @@ namespace Ember.LevelAuthoring.Editor.Editing
         #endregion
         // --------------------------------------------------------
         #region 内部方法
-        private bool Paused() => HoldsPause(_world,_pause) && Live() && Owns(_request);
+        private bool Paused() => !EditorApplication.isPaused && HoldsPause(_world,_pause) && Live() && Owns(_request);
         #endregion
         // --------------------------------------------------------
         #region 外部方法
+        internal string CommandDenied(EmberLevelWorkbench panel,EmberWorkspaceAction action)
+        {
+            bool ready=Independent && !_disposed && !_busy && !_pendingFrame && _view?.Bound==true &&
+                Owns(_request) && Live() && !_world.Busy && !EditorApplication.isPaused &&
+                Canvas.Workspace?.Room==Canvas;
+            return Denied(action,Phase,ready,_edit.Version,ConfirmedVersion,ready && Editable(),
+                PanelWrite && _panel==panel);
+        }
+
+        internal static string Denied(EmberWorkspaceAction action,EmberMakingPhase phase,bool ready,
+            long version,long confirmed,bool editable,bool panelWrite)
+        {
+            if (!ready || version!=confirmed) return "制作绑定、世界或确认版本不可用";
+            if (phase==EmberMakingPhase.Running)
+                return action is EmberWorkspaceAction.Pause or EmberWorkspaceAction.Retry?null:"运行中只允许暂停或重试";
+            if (phase!=EmberMakingPhase.Editing || !editable) return "没有独占暂停或正在同步";
+            if (action is EmberWorkspaceAction.Continue or EmberWorkspaceAction.Retry) return null;
+            if (action==EmberWorkspaceAction.Pause) return "已暂停";
+            return panelWrite?null:"缺少本次面板写租约";
+        }
+
         internal static bool HoldsPause(IEmberMakingWorld world,IDisposable lease) =>
             lease!=null && !world.Busy && world.OwnsPause(lease);
 
@@ -57,19 +81,68 @@ namespace Ember.LevelAuthoring.Editor.Editing
             Canvas.DetachInput();
         }
 
+        private bool RoomAvailable(EmberLevelWorkbench panel) =>
+            Independent && !_busy && !_disposed && _view?.Bound==true && panel &&
+            panel.Role==EmberLevelPanelRole.Room && Canvas.Workbench==panel && panel.Binding?.Active==true &&
+            Canvas.Workspace.Room==Canvas && Owns(_request) && Live();
+
+        // 未安装扩展时 ObservePanels 会撤销绑定。只给内部绘制复用窗口本地身份，不签发外部命令。
+        private EmberWorkspaceContext RoomView(EmberLevelWorkbench panel,Rect area,Scope camera)
+        {
+            var projection=EmberRoomCanvas.Projection(area,camera);
+            if (EmberWorkspace.For(Canvas.Source).Length!=0)
+                return Canvas.Workspace.Context(panel,area,area,projection,true);
+            var key=Canvas.Key;
+            return new EmberWorkspaceContext
+            {
+                Document=_current,Selection=Canvas.Scope,LocalToScreen=projection,Area=area,Clip=area,
+                Role=EmberWorkspaceRole.Room,White=Canvas.White,Phase=Phase,
+                Stamp=new EmberWorkspaceStamp
+                {
+                    Request=RequestId,GameBinding=GameBinding,ConfirmedVersion=ConfirmedVersion,
+                    Source=key.adapterId,Room=key.roomId,Placement=key.placementId,Slot=_edit.Slot,Frame=Time.frameCount
+                }
+            };
+        }
+
+        internal void SampleRoom(EmberLevelWorkbench panel)
+        {
+            if (Phase is not (EmberMakingPhase.Running or EmberMakingPhase.Editing) || !RoomAvailable(panel)) return;
+            using var host=Host();
+            bool running=Phase==EmberMakingPhase.Running;
+            var live=panel.Live;
+            var area=running?live.Area:Canvas.Viewport;
+            if (area.width<1 || area.height<1) area=new Rect(Vector2.zero,panel.position.size);
+            if (running) live.SetArea(Canvas,area,_current);
+            var view=RoomView(panel,area,running?live.Camera:Canvas.Scope);
+            if (live.Sample(Canvas,view,running)) panel.Repaint();
+        }
+
         internal void DrawRunningRoom(EmberLevelWorkbench panel,Rect area)
         {
-            if (!Independent || Phase!=EmberMakingPhase.Running || _busy || _disposed ||
-                Event.current.type!=EventType.Repaint || panel.Role!=EmberLevelPanelRole.Room ||
-                Canvas.Workbench!=panel || panel.Binding?.Active!=true || !Owns(_request) || !Live()) return;
+            if (Phase!=EmberMakingPhase.Running || !RoomAvailable(panel)) return;
             using var host=Host();
-            Canvas.DrawRunning(area,_current.Copy());
+            var live=panel.Live;
+            live.SetArea(Canvas,area,_current);
+            panel.ViewInput(area,_current.size);
+            if (Event.current.type!=EventType.Repaint) return;
+            var view=RoomView(panel,area,live.Camera);
+            if (view==null) return;
+            // 首次显示或换目标可在这里引导采样。正常帧由窗口 Update 推进。
+            if (!live.Ready(view)) live.Sample(Canvas,view,true);
+            if (live.SampleError!=null)
+            {
+                EditorGUI.HelpBox(new Rect(area.x+4,area.y+4,Mathf.Max(1,area.width-8),32),
+                    live.SampleError,MessageType.Warning);
+                return;
+            }
+            live.Draw(Canvas,view);
         }
 
         // 只在同步绘制栈内借用主机。非焦点面板可绘制，不能通过副本提交。
         internal bool DrawPanel(EmberLevelWorkbench panel,Action draw)
         {
-            if (!Independent || !_entered || _disposed || _dispatching || _view?.Bound!=true ||
+            if (!Independent || !_entered || _disposed || _dispatching || _view?.Bound!=true || EditorApplication.isPaused ||
                 !panel || panel.Binding?.Active!=true || panel.Role is not (EmberLevelPanelRole.Room or EmberLevelPanelRole.Tools) ||
                 panel.Role==EmberLevelPanelRole.Room && Canvas.Workbench!=panel ||
                 Canvas.Workspace.Room!=Canvas) return false;

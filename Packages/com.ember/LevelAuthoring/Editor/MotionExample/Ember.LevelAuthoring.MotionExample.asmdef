@@ -1,0 +1,6 @@
+{
+  "name": "Ember.LevelAuthoring.MotionExample",
+  "references": ["Ember.LevelAuthoring.Editor", "Ember.LevelAuthoring.Runtime"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": false
+}

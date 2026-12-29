@@ -1,15 +1,15 @@
 {
     "formatVersion": 1,
     "templateId": "hidden-object",
-    "templateVersion": "0.4.1",
-    "frameworkVersion": "0.35.0",
+    "templateVersion": "0.4.2",
+    "frameworkVersion": "0.37.1",
     "hashVersion": 1,
-    "treeHash": "9b6c7128814a0787c0960d6690b27e32",
+    "treeHash": "73c4fc4d4c9d91d19eb3e8f1b76a1b69",
     "source": {
-        "packageVersion": "0.35.2",
-        "packageContentHash": "9b6c7128814a0787c0960d6690b27e32"
+        "packageVersion": "0.37.1",
+        "packageContentHash": "73c4fc4d4c9d91d19eb3e8f1b76a1b69"
     },
-    "createdAt": "2026-12-22T12:04:18.9620404Z",
+    "createdAt": "2026-12-29T06:50:59.3804353Z",
     "directories": [
         "Ember",
         "Ember/Editor",
@@ -1516,9 +1516,9 @@
         },
         {
             "path": "Game/Module/HiddenObject/Editor/HiddenObjectPropertyResourceGuard.cs",
-            "hash": "41a7dbb2b8cd4c9084594ddbb684a652",
+            "hash": "ce4bcfcf988e365dfb7350aecb517b3d",
             "guid": "0f39cee7010192d42ba145962015d38c",
-            "size": 812
+            "size": 3839
         },
         {
             "path": "Game/Module/HiddenObject/Editor/HiddenObjectPropertyResourceGuard.cs.meta",
@@ -2194,9 +2194,9 @@
         },
         {
             "path": "Game/Module/HiddenObject/Runtime/HiddenObjectProperties.cs",
-            "hash": "03a1ed4f23c28b373f839558fbae2e51",
+            "hash": "2ef91bf4c117756d5a0c5b4198561119",
             "guid": "242fd729fec53c9408bc1c245ddbf7dc",
-            "size": 18404
+            "size": 19305
         },
         {
             "path": "Game/Module/HiddenObject/Runtime/HiddenObjectProperties.cs.meta",
@@ -2215,6 +2215,18 @@
             "hash": "e11d8ee71e6b2b193703bd8c562ccf1d",
             "guid": "e6f8d1127881b8f409d24b67f0eb07cd",
             "size": 59
+        },
+        {
+            "path": "Game/Module/HiddenObject/Runtime/HiddenObjectPropertyIndex.cs",
+            "hash": "23c529885003512673dcb26e53691b3d",
+            "guid": "5069399edf1e46589c5037a8610feff0",
+            "size": 3664
+        },
+        {
+            "path": "Game/Module/HiddenObject/Runtime/HiddenObjectPropertyIndex.cs.meta",
+            "hash": "e2461ef71ffe7d0a831dbf7bf31e76e8",
+            "guid": "5069399edf1e46589c5037a8610feff0",
+            "size": 61
         },
         {
             "path": "Game/Module/HiddenObject/Runtime/HiddenObjectPropertyLabels.cs",
@@ -2878,9 +2890,9 @@
         },
         {
             "path": "Game/Module/HiddenObject/Tests/HiddenObjectPropertyTests.cs",
-            "hash": "a91d3fd606487596d8722b46f888a427",
+            "hash": "8a81c625b8d44d5768a4cef10a43411c",
             "guid": "fedfb4d51898fcf4bab5a6edd400305f",
-            "size": 17654
+            "size": 22596
         },
         {
             "path": "Game/Module/HiddenObject/Tests/HiddenObjectPropertyTests.cs.meta",

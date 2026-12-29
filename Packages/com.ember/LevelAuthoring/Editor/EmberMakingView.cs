@@ -23,6 +23,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
         internal bool Bound => !_disposed && Window && Window.rootVisualElement==_root && _keys.parent==_root &&
             (_session.Independent || _overlay.parent==_root);
         private int _textControl;
+        private readonly EmberDisplayKey _displayKey=new();
         private readonly VisualElement _keys=new() {focusable=true,pickingMode=PickingMode.Ignore};
         internal readonly EditorWindow Window;
         internal float Width => Window.rootVisualElement.contentRect.width;
@@ -35,6 +36,12 @@ namespace Ember.LevelAuthoring.Editor.Editing
         #region 内部方法
         private void ForwardKey(EventBase key,KeyCode code,EventType type,EventModifiers modifiers)
         {
+            if (Bound && _session.View==this && _session==EmberLevelTrialSession.Making &&
+                Canvas.DisplayInput(_displayKey,code,type,modifiers,Focused,_textControl!=0))
+            {
+                key.StopImmediatePropagation();
+                return;
+            }
             var input=new Event {type=type,keyCode=code,modifiers=modifiers};
             Forward(key,input);
         }
@@ -82,6 +89,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
         private void AppFocus(bool focused)
         {
             if (focused || _disposed || _session!=EmberLevelTrialSession.Making) return;
+            _displayKey.Reset();
             using var host=_session.Host();
             ClearPlayer();
             if (_session.Independent) _session.BlurPanels();
@@ -286,6 +294,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
         internal void Tick()
         {
             if (!Bound) return;
+            if (!Focused) _displayKey.Reset();
             if (!Bound || !Focused || _session.Phase!=EmberMakingPhase.Editing) _textControl=0;
             if (_pointer.Held && (EditorWindow.mouseOverWindow!=Window || _session.Phase!=EmberMakingPhase.Running))
                 _pointer.Cancel(_session.World);
@@ -326,7 +335,11 @@ namespace Ember.LevelAuthoring.Editor.Editing
             position.z=camera.transform.position.z;
             camera.transform.position=position;
             camera.orthographicSize=target.height/(2*s.zoom);
-            _session.World.Display(s,Canvas.White);
+            if (_session.DisplayTarget>0)
+            {
+                try { _session.World.Display(s,Canvas.White); }
+                catch (Exception error) { Canvas.RestoreDisplay(false); Canvas.Notice(error.Message,MessageType.Error); }
+            }
         }
 
         public void Dispose()

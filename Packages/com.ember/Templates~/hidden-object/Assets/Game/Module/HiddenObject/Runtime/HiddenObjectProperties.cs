@@ -213,7 +213,27 @@ namespace Game.HiddenObject
         internal static string NativeSignature(Sprite sprite)
         {
             if(sprite==null)return "none";
-            var b=new StringBuilder();Append(b,sprite.name);Append(b,sprite.texture.name);Append(b,sprite.texture.imageContentsHash.ToString());
+#if UNITY_EDITOR
+            return Describe(sprite, sprite.texture.imageContentsHash.ToString());
+#else
+            return PixelSignature(sprite);
+#endif
+        }
+
+        // Runtime-created sprites have no imported identity. Never substitute a name for content.
+        internal static string PixelSignature(Sprite sprite)
+        {
+            var texture = sprite.texture;
+            if (!texture || !texture.isReadable)
+                throw new HiddenObjectDiagnostic("PropertyResourceChanged", "?", "properties/" + sprite.name,
+                    "未烘焙的展示资源需要可读纹理，请将图标登记到 Resources 目录或关卡后重新构建");
+            return Describe(sprite, texture.width + "x" + texture.height + "/" + texture.format + "/" +
+                CryptographyUtils.GetMD5(texture.GetRawTextureData()));
+        }
+
+        internal static string Describe(Sprite sprite, string content)
+        {
+            var b=new StringBuilder();Append(b,sprite.name);Append(b,sprite.texture.name);Append(b,content);
             HiddenObjectGeometry.Append(b,sprite.rect.position);HiddenObjectGeometry.Append(b,sprite.rect.size);HiddenObjectGeometry.Append(b,sprite.pivot);HiddenObjectGeometry.Append(b,sprite.pixelsPerUnit);return b.ToString();
         }
         internal static void Append(StringBuilder b,string value)

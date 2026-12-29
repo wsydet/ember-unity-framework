@@ -162,6 +162,99 @@ namespace Game.HiddenObject.Tests
             Assert.Throws<InvalidOperationException>(()=>_catalog.ConfigureTagCategories(new[]{new HiddenObjectTagDefinition("red",HiddenObjectTagCategory.Other)}));Assert.AreEqual(before,EditorJsonUtility.ToJson(_catalog));
             var old=_catalog.Properties.Single(p=>p.Id=="red");_catalog.UpdatePropertyMetadata(new("red","红色改名",old.GroupId,"新的说明"));Assert.AreEqual(HiddenObjectTagCategory.Color,_catalog.Properties.Single(p=>p.Id=="red").Category);
         }
+        [Test] public void PlayerIndexRoundTripPreservesLegacyCatalogGeometryAndRejectsCorruption()
+        {
+            var root = new GameObject("index-test");
+            root.SetActive(false);
+            var previous = HiddenObjectPropertyResources.SignatureProvider;
+            try
+            {
+                var icon = _catalog.Items[0].Sprite;
+                _level.Tasks[0].ConfigurePresentation(icon);
+                var sprites = new HashSet<Sprite>();
+                Editor.HiddenObjectPropertyBuildGuard.Collect(sprites, _catalog, _level);
+                Assert.IsTrue(sprites.Contains(icon));
+                var before = Capture(out _);
+                var index = root.AddComponent<HiddenObjectPropertyIndex>();
+                index.Bake(sprites.ToArray());
+                var copy = root.AddComponent<HiddenObjectPropertyIndex>();
+                EditorJsonUtility.FromJsonOverwrite(EditorJsonUtility.ToJson(index), copy);
+                HiddenObjectPropertyResources.SignatureProvider = copy.CreateProvider();
+                Assert.AreEqual(previous(icon), HiddenObjectPropertyResources.Signature(icon));
+                before.ValidateResources();
+                Assert.AreEqual(before.ContentHash, Capture(out _).ContentHash);
+                foreach (var item in _catalog.Items)
+                {
+                    Assert.IsTrue(item.VerifyGeometry() && item.VerifyAssist(), item.Id);
+                    Assert.AreEqual(Editor.HiddenObjectOutlineBaker.Signature(item.Sprite), item.ResourceSignature);
+                }
+                using var data = new SerializedObject(copy);
+                data.FindProperty("_signatures").GetArrayElementAtIndex(0).FindPropertyRelative("signature").stringValue += "changed";
+                data.ApplyModifiedPropertiesWithoutUndo();
+                Assert.Throws<HiddenObjectDiagnostic>(() => copy.CreateProvider());
+            }
+            finally
+            {
+                HiddenObjectPropertyResources.SignatureProvider = previous;
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test] public void PlayerRejectsSwappedSpriteReferencesBeforeInitialization()
+        {
+            var root = new GameObject("swap-test");
+            root.SetActive(false);
+            try
+            {
+                var sprites = _catalog.Items.Select(item => item.Sprite).Distinct().Take(2).ToArray();
+                Assert.AreEqual(2, sprites.Length);
+                var index = root.AddComponent<HiddenObjectPropertyIndex>();
+                index.Bake(sprites);
+                var copy = root.AddComponent<HiddenObjectPropertyIndex>();
+                EditorJsonUtility.FromJsonOverwrite(EditorJsonUtility.ToJson(index), copy);
+                using var data = new SerializedObject(copy);
+                data.FindProperty("_sprites").MoveArrayElement(0, 1);
+                data.ApplyModifiedPropertiesWithoutUndo();
+                var error = Assert.Throws<HiddenObjectDiagnostic>(() => copy.CreateProvider());
+                Assert.AreEqual("PropertyResourceChanged", error.Code);
+                Assert.AreEqual("properties/index/0", error.Field);
+            }
+            finally { UnityEngine.Object.DestroyImmediate(root); }
+        }
+
+        [Test] public void PlayerDetectsPixelChangesWithIdenticalSpriteMetadata()
+        {
+            var texture = new Texture2D(4, 4, TextureFormat.RGBA32, false);
+            texture.SetPixel(0, 0, Color.red);
+            texture.Apply();
+            var sprite = Sprite.Create(texture, new Rect(0, 0, 4, 4), Vector2.zero);
+            var root = new GameObject("pixel-test");
+            root.SetActive(false);
+            var previous = HiddenObjectPropertyResources.SignatureProvider;
+            try
+            {
+                var index = root.AddComponent<HiddenObjectPropertyIndex>();
+                index.Bake(new[] { sprite });
+                HiddenObjectPropertyResources.SignatureProvider = index.CreateProvider();
+                Migrate();
+                _catalog.UpdatePropertyMetadata(new("red", "红色", icon: sprite));
+                var plan = Capture(out _);
+                plan.ValidateResources();
+                string original = HiddenObjectPropertyResources.PixelSignature(sprite);
+                texture.SetPixel(0, 0, Color.blue);
+                texture.Apply();
+                Assert.AreNotEqual(original, HiddenObjectPropertyResources.PixelSignature(sprite));
+                Assert.AreEqual("PropertyResourceChanged", Assert.Throws<HiddenObjectDiagnostic>(() => plan.ValidateResources()).Code);
+            }
+            finally
+            {
+                HiddenObjectPropertyResources.SignatureProvider = previous;
+                UnityEngine.Object.DestroyImmediate(root);
+                UnityEngine.Object.DestroyImmediate(sprite);
+                UnityEngine.Object.DestroyImmediate(texture);
+            }
+        }
+
         [Test] public void IconDependencyChangeInvalidatesFrozenPresentationWithoutChangingAnswerTruth()
         {
             Migrate();var icon=_catalog.Items[0].Sprite;var previous=HiddenObjectPropertyResources.SignatureProvider;int revision=0;

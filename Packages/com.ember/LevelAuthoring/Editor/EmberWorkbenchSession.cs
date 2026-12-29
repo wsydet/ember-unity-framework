@@ -33,6 +33,7 @@ namespace Ember.LevelAuthoring.Editor
         #region 内部方法
         private EmberWorkbenchSession()
         {
+            SetWorkspaceWhite=(canvas,white)=>canvas.SetWhite(white);
             AssemblyReloadEvents.beforeAssemblyReload+=Close;
             EditorApplication.quitting+=Close;
         }
@@ -49,7 +50,8 @@ namespace Ember.LevelAuthoring.Editor
 
         internal void Tick()
         {
-            if (_scope==null || EmberLevelTrialSession.Active) return; // 制作期间由 Trial.Tick 复核，禁止在这里释放隔离。
+            if (_scope==null) return;
+            if (EmberLevelTrialSession.Active) return; // 制作期间由 Trial.Tick 复核，禁止在这里释放隔离。
             using var batch=EmberExtensionProject.BeginCheckBatch();
             if (!HasAccess || _rooms.Values.Any(c=>!c.Alive))
             {
@@ -62,6 +64,7 @@ namespace Ember.LevelAuthoring.Editor
                 _detachedInPlay=false;
                 Rotate();
             }
+            else if (HasPanel && !EmberLevelEditSession.Playing && (EmberWorkspace.Active || Room?.NeedsDisplay==true)) Room?.RefreshDisplay();
         }
 
         private void Capture()
@@ -70,6 +73,7 @@ namespace Ember.LevelAuthoring.Editor
             _template=EmberFsmBlueprintAccess.CurrentTemplateId??"";
             _scope=EmberExtensionProject.CaptureScope(EmberExtensionProject.LevelAuthoring);
             EditorApplication.update+=Tick;
+            EditorApplication.update+=ObservePanels;
             Undo.undoRedoPerformed+=Repaint;
         }
         #endregion
@@ -111,7 +115,7 @@ namespace Ember.LevelAuthoring.Editor
             var binding=new Binding(window,access);
             _windows[window]=binding;
             if (Room!=null && !EmberLevelEditSession.Playing && _room.Alive)
-                _room.Display.SetWhite(_room.White);
+                _room.RefreshDisplay();
             return binding;
         }
 
@@ -128,6 +132,7 @@ namespace Ember.LevelAuthoring.Editor
         internal void Detach(EditorWindow window)
         {
             if (!_windows.Remove(window) || _rooms.Count==0) return;
+            Unbind(window,EmberWorkspaceEvent.Destroyed);
             if (window is EmberLevelWorkbench panel) _room?.Making?.ReleasePanel(panel);
             if (EmberLevelEditSession.Playing) { _detachedInPlay=true; return; }
             Rotate();
@@ -138,6 +143,7 @@ namespace Ember.LevelAuthoring.Editor
             // Changed 在提交锁内同步执行。此时立即撤销访问，解锁后再迁移已提交的草稿。
             if (_closing) return;
             _rotationPending=true;
+            UnbindAll();
             if (EmberLevelEditSession.DeferWhileBusy(Rotate)) return;
             // 不把旧窗口手中的画布、命令或未确认票据交给新窗口。
             try
@@ -150,7 +156,7 @@ namespace Ember.LevelAuthoring.Editor
                     if (prior==_room) _room=next;
                 }
                 _rotationPending=false;
-                if (_room!=null && HasPanel) _room.Display.SetWhite(_room.White);
+                if (_room!=null && HasPanel) _room.RefreshDisplay();
                 Repaint();
             }
             catch (Exception error)
@@ -165,7 +171,9 @@ namespace Ember.LevelAuthoring.Editor
         {
             _closing=true;
             if (EmberLevelEditSession.DeferWhileBusy(Close)) return;
+            UnbindAll(EmberWorkspaceEvent.Destroyed);
             EditorApplication.update-=Tick;
+            EditorApplication.update-=ObservePanels;
             Undo.undoRedoPerformed-=Repaint;
             foreach (var item in _rooms.Values)
             {
@@ -210,14 +218,17 @@ namespace Ember.LevelAuthoring.Editor
             bool routeGraph=requested?.panel==EmberPanel.Graph && !_restoring &&
                 Window?.Role==EmberLevelPanelRole.Room;
             foreach (var window in _windows.Keys.OfType<EmberLevelWorkbench>()) window.PrepareRoom();
+            bool white=_room?.White??target.White;
             if (_room!=target) _room?.PanelState.environment?.Pause();
             _room?.Suspend();
             _room?.Session.InvalidatePlans();
+            UnbindAll();
             _room=target;
             _room.Page=routeGraph?"":page??"";
             if (!routeGraph && requested?.inspector!=null) { _room.Right=true; _room.RightScroll=Vector2.zero; }
-            _room.Display.SetWhite(_room.White);
+            _room.RestoreDisplay(white);
             _room.Prune();
+            ObservePanels();
             if (routeGraph) EmberLevelWorkbench.OpenGraph(page);
             Repaint();
         }

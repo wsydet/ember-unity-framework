@@ -188,6 +188,15 @@ namespace Ember.LevelAuthoring.Editor.Editing
             }
             var drawOrder=inks.Select((ink,index)=>(ink,index)).ToDictionary(
                 x=>(x.ink.shape.ownerId,x.ink.shape.id),x=>x.index);
+            if (EmberWorkspace.Active && Workbench is { } panel)
+            {
+                var context=Workspace.Context(panel,Viewport,Viewport,Projection(Viewport,Scope),true);
+                if (context!=null)
+                    foreach (var entry in EmberWorkspace.For(Source))
+                        if (entry.Supports<IEmberWorkspacePick>())
+                            hits.RemoveAll(h=>h.Selectable && entry.Invoke<IEmberWorkspacePick>("Pick",
+                                x=>!x.Include(context,h.shape.ownerId,h.shape.id)));
+            }
             return hits.OrderByDescending(h=>drawOrder[(h.shape.ownerId,h.shape.id)]).ToArray();
         }
 
@@ -365,7 +374,6 @@ namespace Ember.LevelAuthoring.Editor.Editing
             else if (!down) return false;
             else if (e.keyCode==KeyCode.Escape) Cancel();
             else if (_gesture!=null) return false;
-            else if (e.keyCode==KeyCode.B) SetWhite(!White);
             else if (e.control || e.command)
             {
                 if (e.keyCode==KeyCode.Z) History(e.shift);
@@ -392,6 +400,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
             Suspend();
             _edit.Changed-=Changed;
             var next=(EmberRoomCanvas)MemberwiseClone();
+            next._displayLeases=new();
             next.Display=Display.Transfer();
             next._edit=_edit.Rebind();
             next._current=()=>next.Workspace.CurrentEdit(next._edit);
@@ -411,7 +420,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
         internal void Suspend()
         {
             try { Blur(); Cancel(); }
-            finally { Display.SetWhite(false); Project=Unproject=null; }
+            finally { EndDisplay(White); Project=Unproject=null; }
         }
 
         public void Repaint() { Require(); _paint(); }
@@ -427,9 +436,8 @@ namespace Ember.LevelAuthoring.Editor.Editing
         public void SetWhite(bool value)
         {
             Require();
-            Cancel();
-            try { Display.SetWhite(value && Making?.Independent!=true); White=value; }
-            catch { FallbackArt(); throw; }
+            if (Making==null && EmberLevelEditSession.Playing) { White=value; return; }
+            ChangeDisplay(value,false);
             _paint();
         }
 

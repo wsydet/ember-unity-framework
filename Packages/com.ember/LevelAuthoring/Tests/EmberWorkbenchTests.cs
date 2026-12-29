@@ -1185,12 +1185,15 @@ namespace Ember.LevelAuthoring.Tests
                 MovePoint(22,10,22,10);
                 Capture("art");
                 Key(KeyCode.B);
+                Key(KeyCode.B,false,EventType.KeyUp);
                 Assert.IsTrue(a.White);
                 Capture("white");
                 Key(KeyCode.H);
                 Capture("overlay");
                 Key(KeyCode.H,false,EventType.KeyUp);
                 Key(KeyCode.B);
+                Key(KeyCode.B,false,EventType.KeyUp);
+                Assert.IsFalse(a.White);
                 Capture("restored");
                 Assert.AreEqual(0,a.Edit.Cursor);
                 Click(951,207);

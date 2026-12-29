@@ -40,6 +40,8 @@ namespace Ember.LevelAuthoring.Editor.Editing
         private PauseLease _pause;
         private IDisposable _actorRegistration;
         private Sprite _block,_white;
+        private Scope _displayScope;
+        private bool _displayWhite;
         private bool _left,_right,_grounded;
         private float _vertical;
         private int _frame;
@@ -72,7 +74,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
             if (box.width<=0 || box.height<=0) return;
             var go=Create(p.id);
             var piece=new Piece {owner=p.id,layer=p.layerId,decoration=decoration,
-                color=!decoration && style.role==EmberCanvasRole.Action?new Color(.65f,.55f,.97f,.52f):style.tint,
+                color=style.tint,
                 offset=decoration?Vector2.zero:p.visualOffset};
             _pieces.Add(piece);
             go.transform.position=_origin+box.center;
@@ -109,21 +111,13 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 {
                     var style=context.Style(p,shape);
                     if (style.role==EmberCanvasRole.Essential || shape.visual && context.Find(p)==null && rows.Any(x=>!x.visual)) continue;
-                    // 示例由轴对齐矩形、孔洞及水平面组成，按条带分解，渲染与实际物理使用同一分解。
-                    var rects=shape.paths.Where(path=>!path.open).Select(EmberWorkbenchSample.Bounds).ToArray();
                     foreach (var path in shape.paths.Where(path=>path.open))
                     {
                         var b=EmberWorkbenchSample.Bounds(path);
                         PieceAt(p,new Rect(b.x,b.y-.1f,b.width,.1f),style,true,false);
                     }
-                    var ys=rects.SelectMany(b=>new[]{b.yMin,b.yMax}).Distinct().OrderBy(y=>y).ToArray();
-                    for (int i=1;i<ys.Length;i++)
-                    {
-                        var xs=rects.Where(b=>b.yMin<=ys[i-1] && b.yMax>=ys[i])
-                            .SelectMany(b=>new[]{b.xMin,b.xMax}).OrderBy(x=>x).ToArray();
-                        for (int j=1;j<xs.Length;j+=2)
-                            PieceAt(p,Rect.MinMaxRect(xs[j-1],ys[i-1],xs[j],ys[i]),style,style.gameplay && !shape.visual,shape.visual);
-                    }
+                    foreach (var strip in EmberWorkbenchSample.Strips(shape))
+                        PieceAt(p,strip,style,style.gameplay && !shape.visual,shape.visual);
                 }
             }
             Physics2D.SyncTransforms();
@@ -148,7 +142,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
             }).ToArray();
             if (changed.Length!=0) Rebuild(doc,changed);
             _doc=doc;
-            Display(new Scope(),false);
+            Display(_displayScope,_displayWhite);
         }
 
         private void Step()
@@ -208,13 +202,15 @@ namespace Ember.LevelAuthoring.Editor.Editing
             Display(new Scope(),false);
             Reset(doc,start);
             var actor=doc.parts.FirstOrDefault(p=>p.kind=="参照");
+            // 示例提前指定 Room 的静帧，切换模式、暂停和重新取景都不采入 Game 动画帧。
+            var still=Actor.sprite.texture;
             if (actor!=null)
                 _actorRegistration=display.Register(actor.id,()=>{
                     var center=(Vector2)Actor.transform.position-_origin;
                     return new[]{new Shape {ownerId=actor.id,id="actor",visual=true,paths=new[]{
                         new Contour {points=new[]{center+new Vector2(-.4f,-.75f),center+new Vector2(.4f,-.75f),
                             center+new Vector2(.4f,.75f),center+new Vector2(-.4f,.75f)}}}}};
-                },s=>new EmberCanvasStyle {role=EmberCanvasRole.Essential,image=Actor.sprite.texture,
+                },s=>new EmberCanvasStyle {role=EmberCanvasRole.Essential,image=still,
                     bounds=new Rect((Vector2)Actor.transform.position-_origin-new Vector2(.7f,.75f),new Vector2(1.4f,1.5f)),
                     uv=Actor.flipX?new Rect(1,0,-1,1):new Rect(0,0,1,1)});
             EditorApplication.update+=Step;
@@ -246,7 +242,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
             if (_before==null) return;
             Rebuild(_before,_impact.members);
             _doc=_before;
-            Display(new Scope(),false);
+            Display(_displayScope,_displayWhite);
         }
 
         public virtual void Verify(Document doc)
@@ -278,10 +274,13 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 art.transform.position=art.transform.parent.position+(white?Vector3.zero:(Vector3)piece.offset);
                 art.sprite=white?_white:_block;
                 var tint=white?new Color(.83f,.94f,.89f):piece.color;
-                if (piece.collider && piece.collider.isTrigger) tint=new Color(.65f,.55f,.97f,.52f);
+                if (piece.collider && piece.collider.isTrigger) tint=EmberWorkbenchSample.TriggerTint;
                 if (scope.dimmed.Contains(piece.layer)) tint.a*=.25f;
                 art.color=tint;
             }
+            // 发布门禁期间外部目标不可用，重建和回滚都沿用上次成功应用的显示。
+            if (scope!=_displayScope) _displayScope=Codec.Copy(scope);
+            _displayWhite=white;
         }
 
         public virtual void Run(Event e)

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.IO;
 using Ember.Core.Editor;
 using UnityEditor;
 using UnityEditor.Build;
@@ -22,13 +23,22 @@ namespace Ember.BuildPipeline.Editor
             inject = EmberSceneModeService.BuildInjector(options.scenes);
         }
 
+        internal static void ValidateDestination(BuildTarget expectedTarget, string expectedPath,
+            BuildTarget actualTarget, string actualPath)
+        {
+            // Windows 的 BuildReport 使用正斜杠。只统一宿主系统的分隔符，保留完整路径和大小写。
+            if (expectedTarget != actualTarget || string.IsNullOrEmpty(expectedPath) || string.IsNullOrEmpty(actualPath)
+                || !string.Equals(expectedPath.Replace(Path.DirectorySeparatorChar, '/'),
+                    actualPath.Replace(Path.DirectorySeparatorChar, '/'), StringComparison.Ordinal))
+                throw new BuildFailedException("构建目标或位置变化");
+        }
+
         public void OnProcessScene(Scene scene, BuildReport report)
         {
             if (inject == null || report == null || !UnityEditor.BuildPipeline.isBuildingPlayer) return;
             try
             {
-                if (platform != report.summary.platform || output != report.summary.outputPath)
-                    throw new BuildFailedException("构建目标或位置变化");
+                ValidateDestination(platform, output, report.summary.platform, report.summary.outputPath);
                 if (scene.path != EmberBuildSceneRegistry.ResolveBootstrap()) return;
                 if (done) throw new BuildFailedException("启动场景重复处理");
                 inject(scene);

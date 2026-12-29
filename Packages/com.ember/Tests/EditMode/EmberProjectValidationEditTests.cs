@@ -10,7 +10,7 @@ using NUnit.Framework;
 
 namespace Ember.UI.Tests
 {
-    /// <summary>只读检查、保存归一化及效果图来源边界；全部使用独立临时目录。</summary>
+    /// <summary>只读检查、保存归一化及效果图来源边界。显式构建验证使用当前工程。</summary>
     public sealed class EmberProjectValidationEditTests
     {
         #region 内部参数
@@ -150,6 +150,86 @@ namespace Ember.UI.Tests
             var consumer = new EmberProjectValidationReport();
             EmberProjectValidationService.CompareFiles(_project, _template, consumer, false);
             Assert.AreEqual(1, consumer.DifferenceCount);
+        }
+
+        [Test]
+        [Explicit("需当前项目可通过校验且已启用启动证明，将消费一次原生构建证明。")]
+        public void Scan_IgnoredHistoryAllowsOneNativeBuildValidation()
+        {
+            Assert.IsTrue(EmberBuildSceneRegistry.Guarded);
+            string root = Path.Combine(UnityEngine.Application.dataPath, "GameResource");
+            Assert.IsTrue(Directory.Exists(root));
+            string history = Path.Combine(root, "Validation-" + Guid.NewGuid().ToString("N") + "~");
+            string journal = Path.Combine(history, "Journal~");
+            string entry = Path.Combine(journal, "pending.json.last");
+            Directory.CreateDirectory(journal);
+            try
+            {
+                File.WriteAllText(entry, "{}");
+                var report = EmberProjectValidationService.Scan();
+                Assert.AreEqual(0, report.ErrorCount, string.Join("\n", report.Issues
+                    .Where(issue => issue.Severity == EmberValidationSeverity.Error)
+                    .Select(issue => issue.AssetPath + " " + issue.Message)));
+                Assert.IsFalse(report.Issues.Any(issue => issue.AssetPath?.Contains(Path.GetFileName(history)) == true));
+                var scenes = EmberBuildSceneRegistry.GetEffectiveScenes().Where(scene => scene.enabled)
+                    .Select(scene => scene.path).ToArray();
+                var target = UnityEditor.EditorUserBuildSettings.activeBuildTarget;
+                EmberBuildSceneRegistry.ValidateBuild(scenes, target, true, null);
+                Assert.Throws<InvalidOperationException>(() => EmberBuildSceneRegistry.ValidateBuild(scenes, target, true, null));
+                Assert.AreEqual("{}", File.ReadAllText(entry));
+            }
+            finally
+            {
+                EmberBuildSceneRegistry.Disarm();
+                File.Delete(entry);
+                Directory.Delete(journal);
+                Directory.Delete(history);
+            }
+        }
+
+        [Test]
+        public void Validation_IgnoresHistoryAndJournalSubtreesButSaveStillTracksThem()
+        {
+            Write(_project, "GameResource/Inputs.meta", "guid: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n");
+            Write(_project, "GameResource/Inputs/History~/entry.json", "{}");
+            Write(_project, "GameResource/Inputs/Journal~/pending.json.last", "{}");
+            Write(_project, "GameResource/Inputs/History~/nested/Journal~/Broken.cs", "// [EmberManaged:end]\n");
+            Write(_project, "GameResource/Inputs/History~/nested/duplicate.meta", "guid: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n");
+            Write(_template, "GameResource/Inputs.meta", "guid: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n");
+            Write(_template, "GameResource/Inputs/Other~/old.txt", "old");
+            var before = Snapshot();
+            var report = new EmberProjectValidationReport();
+
+            EmberProjectValidationService.CompareFiles(_project, _template, report, true, importedOnly: true);
+            EmberProjectValidationService.ValidateProjectMetadata(_project, report);
+            EmberProjectValidationService.ValidateManagedRegions(_project, report);
+
+            Assert.AreEqual(0, report.ErrorCount);
+            Assert.AreEqual(0, report.WarningCount);
+            Assert.AreEqual(0, report.DifferenceCount);
+            Assert.AreEqual(5, Compare().DifferenceCount);
+            CollectionAssert.AreEqual(before, Snapshot());
+        }
+
+        [Test]
+        public void Metadata_IgnoredEntriesDoNotHideVisibleSiblingsOrOrphanWarnings()
+        {
+            foreach (var path in new[] { ".cache/a", ".hidden", "cvs/a", "draft~", "draft.tmp", "Any~/a/b" })
+                Write(_project, "Game/" + path, "ignored");
+            Write(_project, "Game/History~copy/visible.json", "{}");
+            Write(_project, "Game/Journal/pending.json.last", "{}");
+            Write(_project, "Game/removed.asset.meta", "guid: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n");
+            var before = Snapshot();
+            var report = new EmberProjectValidationReport();
+
+            EmberProjectValidationService.ValidateProjectMetadata(_project, report);
+
+            CollectionAssert.AreEquivalent(new[] { "Assets/Game/History~copy", "Assets/Game/History~copy/visible.json",
+                "Assets/Game/Journal", "Assets/Game/Journal/pending.json.last" },
+                report.Issues.Where(issue => issue.Severity == EmberValidationSeverity.Error).Select(issue => issue.AssetPath));
+            Assert.AreEqual("Assets/Game/removed.asset.meta",
+                report.Issues.Single(issue => issue.Severity == EmberValidationSeverity.Warning).AssetPath);
+            CollectionAssert.AreEqual(before, Snapshot());
         }
 
         [Test]

@@ -68,7 +68,7 @@ namespace Ember.Core.Editor
                         suggestion: "业务修改可保留；版本记录和生成头标记不能证明内容已经升级。");
                 RunCheck(report, "内容差异", () => CompareFiles(Application.dataPath,
                     EmberProjectSetup.GetTemplateAssetsPath(template.id), report, editing != null,
-                    editing == null ? template : null));
+                    editing == null ? template : null, importedOnly: true));
             }
 
             RunCheck(report, "资源元数据", () => ValidateProjectMetadata(Application.dataPath, report));
@@ -123,12 +123,13 @@ namespace Ember.Core.Editor
 
         internal static void CompareFiles(string projectAssets, string templateAssets,
             EmberProjectValidationReport report, bool normalizeForSave,
-            TemplateInfo deployedTemplate = null)
+            TemplateInfo deployedTemplate = null, bool importedOnly = false)
         {
             if (!Directory.Exists(templateAssets))
                 throw new DirectoryNotFoundException("模板 Assets 目录缺失。");
-            var actual = EnumerateBusinessFiles(projectAssets);
-            var expected = Directory.GetFiles(templateAssets, "*", SearchOption.AllDirectories)
+            // 保存和覆盖预览仍须比较全部磁盘内容，包括制作历史。
+            var actual = EnumerateBusinessFiles(projectAssets, importedOnly);
+            var expected = EnumerateFiles(templateAssets, importedOnly)
                 .ToDictionary(path => Relative(templateAssets, path), path => path, StringComparer.Ordinal);
             var fingerprint = new StringBuilder();
             foreach (var path in actual.Keys.Union(expected.Keys).OrderBy(path => path, StringComparer.Ordinal))
@@ -175,7 +176,8 @@ namespace Ember.Core.Editor
 
         internal static void ValidateProjectMetadata(string projectAssets, EmberProjectValidationReport report)
         {
-            var files = EnumerateBusinessFiles(projectAssets);
+            var directories = new List<string>();
+            var files = EnumerateBusinessFiles(projectAssets, true, directories);
             var guids = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             var paths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             int errorsBefore = report.ErrorCount;
@@ -200,14 +202,9 @@ namespace Ember.Core.Editor
                     report.Add(EmberValidationSeverity.Error, "资源元数据", "GUID 重复，另一处为 " + previous, "Assets/" + pair.Key);
                 else guids.Add(match.Groups[1].Value, pair.Key);
             }
-            foreach (var root in EmberProjectSetup.BusinessDirectories)
-            {
-                string directory = Path.Combine(projectAssets, root);
-                if (!Directory.Exists(directory)) continue;
-                foreach (var child in Directory.GetDirectories(directory, "*", SearchOption.AllDirectories))
-                    if (!File.Exists(child + ".meta"))
-                        report.Add(EmberValidationSeverity.Error, "资源元数据", "目录缺少 .meta。", "Assets/" + Relative(projectAssets, child));
-            }
+            foreach (var child in directories)
+                if (!File.Exists(child + ".meta"))
+                    report.Add(EmberValidationSeverity.Error, "资源元数据", "目录缺少 .meta。", "Assets/" + Relative(projectAssets, child));
             if (errorsBefore == report.ErrorCount && files.Count > 0)
                 report.Add(EmberValidationSeverity.Passed, "资源元数据", "业务目录资源/.meta 配对与 GUID 检查完成。");
         }
@@ -231,7 +228,7 @@ namespace Ember.Core.Editor
         internal static void ValidateManagedRegions(string assetsRoot, EmberProjectValidationReport report)
         {
             var markers = new Regex(@"(?m)^\s*//\s*\[EmberManaged:(begin\s+([^\]\r\n]+)|end)\]");
-            foreach (var pair in EnumerateBusinessFiles(assetsRoot).Where(pair => pair.Key.EndsWith(".cs", StringComparison.Ordinal)))
+            foreach (var pair in EnumerateBusinessFiles(assetsRoot, true).Where(pair => pair.Key.EndsWith(".cs", StringComparison.Ordinal)))
             {
                 bool open = false;
                 bool invalid = false;
@@ -267,17 +264,51 @@ namespace Ember.Core.Editor
             catch (Exception ex) { report.Add(EmberValidationSeverity.Error, category, "此项检查未完成：" + ex.Message); }
         }
 
-        private static Dictionary<string, string> EnumerateBusinessFiles(string assetsRoot)
+        private static Dictionary<string, string> EnumerateBusinessFiles(string assetsRoot, bool importedOnly,
+            List<string> directories = null)
         {
             var files = new Dictionary<string, string>(StringComparer.Ordinal);
             foreach (var root in EmberProjectSetup.BusinessDirectories)
             {
                 string directory = Path.Combine(assetsRoot, root);
                 if (!Directory.Exists(directory)) continue;
-                foreach (var file in Directory.GetFiles(directory, "*", SearchOption.AllDirectories))
+                if (importedOnly && IsHiddenDirectory(directory)) continue;
+                foreach (var file in EnumerateFiles(directory, importedOnly, directories))
                     files.Add(Relative(assetsRoot, file), file);
             }
             return files;
+        }
+
+        private static IEnumerable<string> EnumerateFiles(string directory, bool importedOnly,
+            List<string> directories = null)
+        {
+            if (!importedOnly) return Directory.EnumerateFiles(directory, "*", SearchOption.AllDirectories);
+            return EnumerateImportedFiles(directory, directories);
+        }
+
+        // Unity 6000.5 SpecialFolders / Hidden assets。五个业务根均不在 Assets/StreamingAssets 下。
+        private static IEnumerable<string> EnumerateImportedFiles(string directory, List<string> directories)
+        {
+            foreach (var file in Directory.EnumerateFiles(directory))
+                if (!IsIgnoredName(file) && !file.EndsWith(".tmp", StringComparison.OrdinalIgnoreCase))
+                    yield return file;
+            foreach (var child in Directory.EnumerateDirectories(directory))
+            {
+                if (IsIgnoredName(child) || IsHiddenDirectory(child)) continue;
+                directories?.Add(child);
+                foreach (var file in EnumerateImportedFiles(child, directories))
+                    yield return file;
+            }
+        }
+
+        private static bool IsHiddenDirectory(string directory) =>
+            (File.GetAttributes(directory) & FileAttributes.Hidden) != 0;
+
+        private static bool IsIgnoredName(string path)
+        {
+            string name = Path.GetFileName(path);
+            return name.StartsWith(".", StringComparison.Ordinal) || name.EndsWith("~", StringComparison.Ordinal)
+                || name.Equals("cvs", StringComparison.OrdinalIgnoreCase);
         }
 
         private static string Relative(string root, string path) => path.Substring(root.Length + 1).Replace('\\', '/');

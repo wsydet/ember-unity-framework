@@ -10,6 +10,22 @@ namespace Ember.BuildPipeline.Editor.Tests
     public sealed class EmberBuildPreflightTests
     {
         [Test]
+        public void SceneReportAcceptsNativeSeparatorsOnlyForTheSameDestination()
+        {
+            const BuildTarget target = BuildTarget.StandaloneWindows64;
+            const string reported = "G:/Build/dev/player/Player.exe";
+            string native = reported.Replace('/', Path.DirectorySeparatorChar);
+            EmberSceneBuildProcessor.ValidateDestination(target, native, target, reported);
+            EmberSceneBuildProcessor.ValidateDestination(target, reported, target, native);
+            Assert.Throws<UnityEditor.Build.BuildFailedException>(() =>
+                EmberSceneBuildProcessor.ValidateDestination(target, native, BuildTarget.Android, reported));
+            foreach (var changed in new[] { "G:/Build/other/player/Player.exe", "G:/Build/dev/player/Other.exe",
+                "G:/Build/dev/player/player.exe", "Player.exe", "", null })
+                Assert.Throws<UnityEditor.Build.BuildFailedException>(() =>
+                    EmberSceneBuildProcessor.ValidateDestination(target, native, target, changed));
+        }
+
+        [Test]
         public void FrozenProfileAndSceneListRejectDrift()
         {
             var profile = UnityEditor.Build.Profile.BuildProfile.GetActiveBuildProfile();
