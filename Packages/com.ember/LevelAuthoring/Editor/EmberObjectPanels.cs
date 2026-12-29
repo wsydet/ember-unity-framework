@@ -27,7 +27,9 @@ namespace Ember.LevelAuthoring.Editor.Editing
         private bool Transfer(Event e,int id,bool inside)
         {
             if (_libraryControl==0) return false;
-            if (e.type is EventType.Ignore or EventType.MouseLeaveWindow || GUIUtility.hotControl!=_libraryControl ||
+            if (e.type is EventType.Ignore or EventType.MouseLeaveWindow or EventType.MouseDown ||
+                e.type is EventType.MouseDrag or EventType.MouseUp && e.button!=0 ||
+                e.rawType==EventType.MouseUp && e.type!=EventType.MouseUp || GUIUtility.hotControl!=_libraryControl ||
                 e.type==EventType.KeyDown && e.keyCode==KeyCode.Escape) { Cancel(); return false; }
             if (e.type==EventType.MouseUp) { ReleaseLibrary(); return true; }
             if (e.type!=EventType.MouseDrag || !inside) return false;
@@ -35,6 +37,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 throw new InvalidOperationException("拖动期间来源变更");
             ReleaseLibrary();
             Down(e);
+            _button=0;
             GUIUtility.hotControl=_control=id;
             return true;
         }
@@ -82,12 +85,19 @@ namespace Ember.LevelAuthoring.Editor.Editing
         #endregion
         // --------------------------------------------------------
         #region 内部方法
-        private static string LayerFor(EmberRoomCanvas c,EmberObjectType t)
+        private static Layer LayerFor(Document doc,Scope s,EmberObjectType t)
         {
-            var s=c.Scope;
-            var list=c.Edit.Snapshot().layers.Where(x=>x.role==t.layerRole && s.Includes(x.id)).ToArray();
-            if (list.Any(x=>x.id==s.active)) return s.active;
-            return list.Length==1?list[0].id:null;
+            var list=doc.layers.Where(x=>x.role==t.layerRole && s.Includes(x.id)).ToArray();
+            return list.Length==1?list[0]:list.FirstOrDefault(x=>x.id==s.active);
+        }
+
+        internal static string LayerBlock(Layer layer,Scope scope,Protection protection)
+        {
+            if (!string.IsNullOrEmpty(layer.readOnlyReason)) return layer.readOnlyReason;
+            if (!string.IsNullOrEmpty(scope.reason)) return scope.reason;
+            if (!string.IsNullOrEmpty(protection.reason)) return protection.reason;
+            return scope.layers.Contains(layer.id) || protection.layers.Contains(layer.id)
+                ? layer.id+" 层已锁定" : null;
         }
 
         private void Place(EmberRoomCanvas c,EventType type,Vector2 point)
@@ -96,13 +106,16 @@ namespace Ember.LevelAuthoring.Editor.Editing
             var context=c.Objects;
             var t=context.Types.Single(x=>x.id==_picked && x.current);
             if (_basis!=context.Stamp) throw new InvalidOperationException("目录已变化，请重新选型");
-            string layer=LayerFor(c,t) ?? throw new InvalidOperationException("请选择唯一目标层 "+t.layerRole);
+            var doc=c.Edit.Snapshot();
+            var layer=LayerFor(doc,c.Scope,t) ?? throw new InvalidOperationException("请选择唯一目标层 "+t.layerRole);
+            var block=LayerBlock(layer,c.Scope,context.Protection());
+            if (block!=null) throw new InvalidOperationException(block);
             var cmd=c.Gesture;
             cmd.kind="replace";
-            cmd.candidate=c.Edit.Snapshot();
+            cmd.candidate=doc;
             var part=Codec.Copy(_prototype);
             part.id=cmd.operationId;
-            part.layerId=layer;
+            part.layerId=layer.id;
             part.anchor=c.Snap<=0?point:(Vector2)Vector2Int.RoundToInt(point/c.Snap)*c.Snap;
             cmd.candidate.parts=cmd.candidate.parts.Append(part).ToArray();
             c.Propose(cmd);
@@ -111,52 +124,48 @@ namespace Ember.LevelAuthoring.Editor.Editing
         private void Library(EmberRoomCanvas c)
         {
             var ctx=c.Objects;
-            GUILayout.Label("对象库 · 点击或拖入",EditorStyles.boldLabel);
+            var doc=c.Edit.Snapshot();
+            var scope=c.Scope;
+            var protection=ctx.Protection();
+            EmberWorkbenchGUI.Group("对象库 · 点击或拖入");
             _search=EditorGUILayout.TextField(_search,EditorStyles.toolbarSearchField);
             _available=GUILayout.Toggle(_available,"仅可用");
             foreach (var t in ctx.Types)
             {
                 string label=t.title+" · "+t.category;
                 if ((label+t.id+t.layerRole).IndexOf(_search,StringComparison.OrdinalIgnoreCase)<0) continue;
-                string layer=LayerFor(c,t);
+                var layer=LayerFor(doc,scope,t);
                 string reason=!t.current?"旧版只读":t.create==null?"无工厂":c.Making!=null && !(t.reset && t.rebuild)?
-                    "需返回非 Play 编辑":layer==null?"选择 "+t.layerRole+" 层":t.readOnlyReason;
+                    "需返回非 Play 编辑":layer==null?"选择 "+t.layerRole+" 层":
+                    LayerBlock(layer,scope,protection)??t.readOnlyReason;
                 if (_available && !string.IsNullOrEmpty(reason)) continue;
                 var art=ctx.Map?.ResolveBinding(c.Key,t.visualKey);
                 var rect=EditorGUILayout.GetControlRect(false,46);
-                if (_picked==t.id && c.Scope.tool==TOOL) EditorGUI.DrawRect(rect,new Color(.12f,.38f,.39f));
-                var icon=new Rect(rect.x+2,rect.y+5,34,34);
                 var image=art?.Problem==null && art?.item!=null?art.item.image:t.icon;
-                if (image)
-                {
-                    var prior=GUI.color;
-                    try { GUI.color=art?.item?.tint??Color.white; GUI.DrawTexture(icon,image); }
-                    finally { GUI.color=prior; }
-                }
-                else GUI.Box(icon,"↑");
-                GUI.Label(new Rect(rect.x+40,rect.y,rect.width-40,21),new GUIContent(label,t.id));
-                GUI.Label(new Rect(rect.x+40,rect.y+21,rect.width-40,21),
-                    !string.IsNullOrEmpty(reason)?reason:t.layerRole+" · v"+t.version+" "+(art?.Problem??art?.variant),EditorStyles.miniLabel);
-                if (Event.current.type!=EventType.MouseDown || Event.current.button!=0 || !rect.Contains(Event.current.mousePosition)) continue;
-                if (!string.IsNullOrEmpty(reason)) { c.Status=reason; continue; }
+                EmberWorkbenchGUI.ResourceRow(rect,image,art?.item?.tint??Color.white,label,
+                    t.layerRole+" · v"+t.version+" "+(art?.Problem??art?.variant),
+                    _picked==t.id && c.Scope.tool==TOOL,reason,label+" · "+t.id);
+                if (!GUI.enabled || Event.current.type!=EventType.MouseDown || Event.current.button!=0 || !rect.Contains(Event.current.mousePosition)) continue;
+                if (!string.IsNullOrEmpty(reason)) { c.Notice(reason,MessageType.Warning); continue; }
                 _picked=t.id;
                 _basis=ctx.Stamp;
-                _prototype=t.Create("preview",layer,Vector2.zero);
+                _prototype=t.Create("preview",layer.id,Vector2.zero);
                 c.ArmLibraryTool(TOOL);
+                c.Status="已选择 "+t.title+" · 点击画布或拖入放置";
                 c.Repaint();
             }
             if (_prototype!=null && c.Scope.tool==TOOL && _basis==ctx.Stamp)
                 Ports(ctx.Find(_prototype),_prototype,c.Edit.Snapshot());
-            var doc=c.Edit.Snapshot();
             foreach (var p in doc.parts.Where(p=>ctx.Find(p)!=null))
             {
-                var error=ctx.Error(p,doc) ?? Selection.Reason(doc,p,c.Scope,ctx.Protection());
+                var error=ctx.Error(p,doc) ?? Selection.Reason(doc,p,scope,protection);
                 if (!GUILayout.Button(ctx.Find(p).title+" · "+p.anchor.ToString("F2"))) continue;
                 c.SelectTool(EmberCanvasMode.Move);
                 c.Locate(p.anchor,error==null?p.id:null);
                 c.Right=true;
                 c.RightScroll=Vector2.zero;
-                c.Status=error??("定位 · "+p.id);
+                if (error!=null) c.Notice(error,MessageType.Warning);
+                else c.Status="定位 · "+p.id;
                 GUIUtility.ExitGUI();
             }
         }
@@ -260,7 +269,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
 
         private void Shared(EmberRoomCanvas c,EmberAppearanceMap map)
         {
-            GUILayout.Label("共享表现 · "+c.Edit.Slot,EditorStyles.boldLabel);
+            EmberWorkbenchGUI.Group("共享表现 · "+c.Edit.Slot);
             if (c.Making!=null) { GUILayout.Label("共享换图请返回工作台"); return; }
             var plan=c.AppearancePreview;
             if (plan!=null)

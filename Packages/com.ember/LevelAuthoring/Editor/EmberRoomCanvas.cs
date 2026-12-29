@@ -13,8 +13,8 @@ namespace Ember.LevelAuthoring.Editor.Editing
     {
         #region 内部参数
         private readonly IEmberLevelEditProvider _provider;
-        private readonly EmberLevelEditSession _edit;
-        private readonly Func<bool> _current;
+        private EmberLevelEditSession _edit;
+        private Func<bool> _current;
         private readonly Action _paint;
         private readonly Action<RoomKey,string,string> _jump;
         private Vector2 _start, _last, _pan;
@@ -25,12 +25,13 @@ namespace Ember.LevelAuthoring.Editor.Editing
         private readonly EmberTerrainBrush _terrain=new();
         private bool _space, _hold, _fit = true, _disposed;
         private string _sourceStamp;
-        private int _control;
+        private int _control,_button;
         private string _digest;
         private IDisposable _temporary;
         internal EmberLevelEditSession Session => _edit;
         internal bool HasHost => _edit.HasHost;
-        internal EmberLevelWorkbench Workbench;
+        internal EmberWorkbenchSession Workspace;
+        internal EmberLevelWorkbench Workbench => Workspace?.Window;
         internal Func<EmberLevelDescriptor,string> TrialGraph;
         internal EmberMakingSession Making;
         internal bool PickStart;
@@ -74,13 +75,22 @@ namespace Ember.LevelAuthoring.Editor.Editing
         internal Vector2 Value;
         internal string FieldName;
         private string _status = "拖动移动 · 空白框选 · 空格平移 · H 按住看判定";
+        private string _previewStatus;
+        internal MessageType StatusType => _previewStatus!=null || Making?.Phase==EmberMakingPhase.Publishing
+            ? MessageType.Info : _statusType;
+        private MessageType _statusType;
         internal string Status
         {
-            get => Making?.Phase==EmberMakingPhase.Publishing ? "正在复核制作副本，请稍候" : _status;
-            set => _status=value;
+            get => Making?.Phase==EmberMakingPhase.Publishing ? "正在复核制作副本，请稍候" : _previewStatus ?? _status;
+            set { _previewStatus=null; _status=value; _statusType=MessageType.None; }
+        }
+        internal void Notice(string message, MessageType type)
+        {
+            Status=message;
+            _statusType=type;
         }
         internal IEmberWorkbenchSource Source => _provider as IEmberWorkbenchSource;
-        internal bool Alive => !_disposed && ReferenceEquals(EmberLevelAdapters.Get(_edit.Key.adapterId),_provider);
+        internal bool Alive => !_disposed && !_edit.Closed && ReferenceEquals(EmberLevelAdapters.Get(_edit.Key.adapterId),_provider);
         internal EmberWorkbenchExtension[] Extensions
         {
             get
@@ -98,7 +108,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
                     && (x.available?.Invoke() ?? true)).ToArray();
             }
         }
-        public EmberCanvasDisplay Display { get; } = new();
+        public EmberCanvasDisplay Display { get; private set; } = new();
         public EmberLevelEditSession Edit { get { Require(); return _edit; } }
         public RoomKey Key => _edit.Key;
         public Scope Scope => _drawing ?? Edit.CurrentScope;
@@ -112,7 +122,9 @@ namespace Ember.LevelAuthoring.Editor.Editing
         public Plan Preview { get; private set; }
         public Vector2 Pointer { get; private set; }
         public Func<Vector2,Vector2> Project, Unproject;
-        public ViewContext View => new() {mode=White?"white":"art",phase=Phase,tolerance=4/Scope.zoom};
+        public ViewContext View => new() {mode=White?"white":"art",phase=Phase,tolerance=4/Scope.zoom,
+            query=Mode==EmberCanvasMode.Visual ? ShapeQuery.Visual :
+                Mode==EmberCanvasMode.Gameplay ? ShapeQuery.Gameplay : ShapeQuery.Default};
         public string Phase { get; set; }
         #endregion
         // --------------------------------------------------------
@@ -132,7 +144,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
             if (s.selection.Any(id=>!ids.Contains(id)))
             {
                 s.selection=s.selection.Where(ids.Contains).ToArray();
-                Edit.SetScope(s);
+                ApplyScope(s);
             }
         }
 
@@ -140,6 +152,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
         {
             if (Preview != null) _edit.Cancel(Preview);
             Preview = null;
+            _previewStatus = null;
             Review = _digest = null;
             Before = null;
         }
@@ -156,17 +169,22 @@ namespace Ember.LevelAuthoring.Editor.Editing
         }
 
         // 静态形状沿用会话查询。动态形状替换同 owner 的整组静态轮廓，沿用相同权限和层排序。
-        private Hit[] VisibleHits(Rect area)
+        internal Hit[] VisibleHits(Rect area)
         {
             var view=View;
             var doc=Edit.Snapshot();
-            var inks=Inks(doc);
+            var declarations=new List<Shape>();
+            var inks=Inks(doc,declarations);
             var visible=inks.Where(i=>!i.dynamic).Select(i=>(i.shape.ownerId,i.shape.id)).ToHashSet();
             var hits=Edit.Query(area,view).Where(h=>visible.Contains((h.shape.ownerId,h.shape.id))).ToList();
-            foreach (var ink in inks.Where(i=>i.dynamic && Selection.Hits(i.shape,area,view.tolerance)))
+            var primary=Selection.PrimaryOwners(declarations);
+            foreach (var ink in inks.Where(i=>i.dynamic && Selection.Matches(i.shape,view,primary)
+                && Selection.Hits(i.shape,area,view.tolerance)))
             {
-                if (!doc.parts.Any(p=>p.id==ink.shape.ownerId)) continue;
-                hits.Add(new Hit {shape=ink.shape,reason=DynamicReason(doc,ink.shape)});
+                var owner=doc.parts.FirstOrDefault(p=>p.id==ink.shape.ownerId);
+                if (owner==null) continue;
+                hits.Add(new Hit {shape=ink.shape,reason=DynamicReason(doc,ink.shape),
+                    displayWarning=ink.shape.DisplayWarning(owner,doc)});
             }
             var drawOrder=inks.Select((ink,index)=>(ink,index)).ToDictionary(
                 x=>(x.ink.shape.ownerId,x.ink.shape.id),x=>x.index);
@@ -176,10 +194,12 @@ namespace Ember.LevelAuthoring.Editor.Editing
         private string DynamicReason(Document doc,Shape shape)
         {
             var p=doc.Get(shape.ownerId);
-            var protection=Objects.Protection();
+            var context=Objects;
+            var protection=context.Protection();
             var scope=Scope;
             var live=_provider.Read(Key).document;
-            var reason=Selection.Reason(live,p,scope,protection) ?? Selection.Reason(doc,p,scope,protection);
+            var reason=Selection.Reason(live,p,scope,protection) ?? Selection.Reason(doc,p,scope,protection)
+                ?? context.Error(p,doc);
             if (reason!=null) return reason;
             foreach (var cell in Selection.Footprint(shape))
             {
@@ -193,18 +213,44 @@ namespace Ember.LevelAuthoring.Editor.Editing
         {
             if (!Display.Entries.Any()) return;
             var doc=Edit.Snapshot();
-            var inks=Inks(doc);
+            var declarations=new List<Shape>();
+            var inks=Inks(doc,declarations);
             var targets=Changes.BindingTargets(doc,plan.After);
             foreach (var pair in Display.Entries.Where(x=>plan.Impact.members.Contains(x.Key) || targets.Contains(x.Key)))
             {
-                var shapes=inks.Where(x=>x.dynamic && !x.shape.inactive && x.shape.ownerId==pair.Key).ToArray();
-                if (shapes.Length==0) throw new InvalidOperationException("动态轮廓已失效 "+pair.Key);
-                foreach (var ink in shapes)
+                if (!inks.Any(x=>x.dynamic && !x.shape.inactive && !x.shape.observation && x.shape.ownerId==pair.Key))
+                    throw new InvalidOperationException("动态轮廓已失效 "+pair.Key);
+                foreach (var shape in declarations.Where(h=>h.ownerId==pair.Key && !h.inactive && !h.observation && !h.marker))
                 {
-                    var reason=DynamicReason(doc,ink.shape);
+                    var reason=DynamicReason(doc,shape);
                     if (reason!=null) throw new InvalidOperationException(reason);
                 }
             }
+        }
+
+        private void ApplyScope(Scope scope)
+        {
+            Dictionary<string,EmberCanvasDisplay.Item> entries=null;
+            bool Eligible(Document doc,Part owner,Scope next,HashSet<Address> locks)
+            {
+                entries??=Display.Entries.ToDictionary(pair=>pair.Key,pair=>pair.Value);
+                if (!entries.TryGetValue(owner.id,out var item)) return true;
+                var shapes=item.read().Where(h=>h.ownerId==owner.id).ToArray();
+                var primary=Selection.PrimaryOwners(shapes);
+                var view=View;
+                bool visible=false;
+                foreach (var shape in shapes)
+                {
+                    if (shape.inactive || shape.marker || shape.observation) continue;
+                    // 隐藏的有效段仍受整组锁格保护，图框不能取代被隐藏的主段。
+                    if (locks.Count!=0 && Selection.Footprint(shape).Any(cell=>locks.Contains(new Address(owner.layerId,cell))))
+                        return false;
+                    if (!visible && Selection.Matches(shape,view,primary) && Selection.Visible(shape.DisplayLayer(owner,doc),next))
+                        visible=Visible(new Ink {shape=shape,style=item.style(shape)});
+                }
+                return visible;
+            }
+            Edit.SetCanvasScope(scope,Eligible);
         }
 
         private void UpdateSelection(Rect area,bool point,bool add,bool subtract)
@@ -213,11 +259,11 @@ namespace Ember.LevelAuthoring.Editor.Editing
             var ids = hits.Where(h=>h.Selectable).Select(h=>h.shape.ownerId).Distinct().ToArray();
             var scope = Scope;
             if (point && ids.Length > 0) ids = new[] {ids[0]};
-            if (ids.Length == 0 && hits.Length != 0) Status = hits[0].reason;
+            if (ids.Length == 0 && hits.Length != 0) Notice(hits[0].reason,MessageType.Warning);
             scope.selection = subtract ? scope.selection.Except(ids).ToArray()
                 : add ? scope.selection.Union(ids).ToArray()
                 : point && ids.Length == 1 && scope.selection.Contains(ids[0]) ? scope.selection : ids;
-            Edit.SetScope(scope);
+            ApplyScope(scope);
         }
 
         private Command StartCommand()
@@ -243,13 +289,13 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 _tool.pointer(this,EventType.MouseDown,Pointer);
                 return;
             }
-            var visible=Inks(_original).Where(i=>!i.shape.inactive).Select(i=>i.shape.ownerId).ToHashSet();
+            var visible=Inks(_original).Where(i=>!i.shape.inactive && !i.shape.observation).Select(i=>i.shape.ownerId).ToHashSet();
             var selected=Scope.selection.Where(visible.Contains).ToArray();
             if (selected.Length!=Scope.selection.Length)
             {
                 var s=Scope;
                 s.selection=selected;
-                Edit.SetScope(s);
+                ApplyScope(s);
             }
             if (selected.Length==1 && CanResize(_original,selected[0]) &&
                 Vector2.Distance(ToScreen(_original.Get(selected[0]).anchor+_original.Get(selected[0]).size),e.mousePosition)<8)
@@ -268,9 +314,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
             if (_gesture=="pan")
             {
                 if (Project!=null) return;
-                var s = Scope;
-                s.pan = _pan + Vector2.Scale(_start-e.mousePosition,new Vector2(1,-1))/s.zoom;
-                Edit.SetScope(s);
+                Edit.Pan(_pan + Vector2.Scale(_start-e.mousePosition,new Vector2(1,-1))/Scope.zoom);
                 return;
             }
             _last = Pointer;
@@ -315,6 +359,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
         {
             bool down=e.type==EventType.KeyDown;
             if (!down && e.type!=EventType.KeyUp) return false;
+            if (down && (e.alt || (e.control || e.command) && e.keyCode is KeyCode.Space or KeyCode.H or KeyCode.B)) return false;
             if (e.keyCode==KeyCode.Space) _space=down;
             else if (e.keyCode==KeyCode.H) _hold=down;
             else if (!down) return false;
@@ -339,6 +384,20 @@ namespace Ember.LevelAuthoring.Editor.Editing
         {
             _edit=edit; _provider=provider; _current=current; _paint=paint; _jump=jump;
             edit.Changed+=Changed;
+        }
+
+        // 只转移已结束手势的状态。保留工具、面板、显示租约和视口，不重新打开磁盘草稿。
+        internal EmberRoomCanvas Rebind()
+        {
+            Suspend();
+            _edit.Changed-=Changed;
+            var next=(EmberRoomCanvas)MemberwiseClone();
+            next.Display=Display.Transfer();
+            next._edit=_edit.Rebind();
+            next._current=()=>next.Workspace.CurrentEdit(next._edit);
+            next._edit.Changed+=next.Changed;
+            _disposed=true;
+            return next;
         }
 
         internal void Close()
@@ -369,7 +428,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
         {
             Require();
             Cancel();
-            try { Display.SetWhite(value); White=value; }
+            try { Display.SetWhite(value && Making?.Independent!=true); White=value; }
             catch { FallbackArt(); throw; }
             _paint();
         }
@@ -379,7 +438,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
             Require();
             Cancel();
             if (s.mode==SelectionMode.Single || Mode==EmberCanvasMode.Gameplay) s.linked=false;
-            Edit.SetScope(s);
+            ApplyScope(s);
             _paint();
         }
 
@@ -412,7 +471,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 CheckDynamic(Preview);
             }
             catch { ClearPreview(); throw; }
-            Status=Summary(Preview);
+            _previewStatus=Summary(Preview);
             _paint();
         }
 
@@ -425,7 +484,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
             Preview=plan;
             _digest=plan.Digest;
             Right=true;
-            Status=Summary(plan);
+            _previewStatus=Summary(plan);
         }
 
         public void Confirm()
@@ -436,6 +495,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
             {
                 CheckDynamic(Preview);
                 var result=Review==null ? Edit.Commit(Preview) : Edit.Confirm(Preview,_digest);
+                if (_disposed) return; // Changed 内解绑，提交已完成。
                 if (Making==null) Prune();
                 Status=Preview.LocalSyncOnly ? "仅同步本地基准" : Preview.NoChange ? "无变化" :
                     $"已完成 · 版本 {result.Version} · 游标 {result.Cursor}";
@@ -457,6 +517,14 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 try { ReleaseTemporary(); }
                 finally { ClearPreview(); Release(); _paint(); }
             }
+        }
+
+        internal void DetachInput()
+        {
+            _edit.RequireHost();
+            _space=_hold=false;
+            try { Cancel(); }
+            finally { _edit.InvalidatePlans(); }
         }
 
         public void Blur()
@@ -510,12 +578,19 @@ namespace Ember.LevelAuthoring.Editor.Editing
         {
             Require();
             int id=GUIUtility.GetControlID("EmberRoomCanvas".GetHashCode(),FocusType.Keyboard,Viewport);
+            if (!focused)
+            {
+                if (_control!=0 || _space || _hold || _libraryControl!=0) Blur();
+                return false;
+            }
             bool inside=Viewport.Contains(e.mousePosition);
             if ((inside || _control!=0) && (e.isMouse || e.type==EventType.ScrollWheel)) Pointer=ToLocal(e.mousePosition);
             try
             {
                 if (Transfer(e,id,inside)) { e.Use(); _paint(); return true; }
-                if (_control!=0 && (e.type==EventType.Ignore || e.type==EventType.MouseLeaveWindow ||
+                if (_control!=0 && (e.type is EventType.Ignore or EventType.MouseLeaveWindow or EventType.MouseDown ||
+                    e.type is EventType.MouseUp or EventType.MouseDrag && e.button!=_button ||
+                    e.rawType==EventType.MouseUp && e.type!=EventType.MouseUp ||
                     GUIUtility.hotControl!=_control || e.isMouse && !inside))
                 { Blur(); return false; }
                 if (e.type==EventType.KeyUp)
@@ -545,7 +620,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
                         Status="候选脚点 "+Pointer.ToString("F2")+" · 点击制作试玩校验";
                     }
                     else Down(e);
-                    if (_gesture!=null) GUIUtility.hotControl=_control=id;
+                    if (_gesture!=null) { _button=e.button; GUIUtility.hotControl=_control=id; }
                 }
                 else if (_control!=0 && e.type==EventType.MouseDrag) Drag(e);
                 else if (_control!=0 && e.type==EventType.MouseUp) Up(e);

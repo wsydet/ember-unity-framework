@@ -5,10 +5,21 @@ using UnityEngine;
 
 namespace Ember.LevelAuthoring.Editor
 {
-    public sealed partial class EmberLevelWorkbench
+    public partial class EmberLevelWorkbench
     {
-        [SerializeField] internal EmberMakingTransfer Transfer;
-        internal string SampleHost => _sample?.HostId;
+        internal EmberMakingTransfer Transfer => EmberMakingTransfer.Find(EmberLevelTrialSession.Request);
+    }
+
+    internal sealed partial class EmberWorkbenchSession
+    {
+        internal void Freeze(EmberMakingTransfer t)
+        {
+            if (!HasAccess) throw new InvalidOperationException("编辑授权已失效");
+            t.host=_sample?.HostId;
+            t.template=_template;
+            t.workspaceScope=_scope;
+            t.rooms=FreezeRooms();
+        }
         internal EmberMakingTransfer.Room[] FreezeRooms() => _rooms.Values.OrderBy(c=>c==_room).Select(c=>
         {
             using var host=new EmberLevelEditSession.HostScope(c.Session);
@@ -22,21 +33,21 @@ namespace Ember.LevelAuthoring.Editor
 
         internal void RestoreSample(EmberMakingTransfer t)
         {
-            if (!t.Bound || !HasAccess) throw new InvalidOperationException("工作台身份已变化");
+            Capture();
+            if (!t.Bound || !HasAccess || _template!=t.template || _scope!=t.workspaceScope) throw new InvalidOperationException("工作台身份已变化");
             if (string.IsNullOrEmpty(t.host) || _sample!=null) return;
             var sample=new EmberWorkbenchSample();
             if (EmberLevelAdapters.GetForCleanup(sample.Id)!=null) throw new InvalidOperationException("示例已换绑");
             sample.SelectHost(t.host);
             _sample=sample;
-            EmberLevelAdapters.Register(sample,"",()=>this && _sample==sample);
+            EmberLevelAdapters.Register(sample,"",()=>_sample==sample);
         }
 
         internal EmberRoomCanvas ResumeCanvas(EmberLevelEditSession edit,IEmberMakingSource source)
         {
             if (!HasAccess || _room!=null) throw new InvalidOperationException("工作台已被占用");
-            var c=new EmberRoomCanvas(edit,source,()=>this && _room?.Session==edit && HasAccess &&
-                edit.HasHost,Repaint,ShowRoom);
-            c.Workbench=this;
+            var c=new EmberRoomCanvas(edit,source,()=>CurrentEdit(edit),Repaint,ShowRoom);
+            c.Workspace=this;
             _rooms.Add(EmberLevelDraftStore.DraftPath(edit.Key,edit.Slot),c);
             return _room=c;
         }
@@ -44,11 +55,16 @@ namespace Ember.LevelAuthoring.Editor
         internal void RestoreRooms(EmberMakingTransfer t)
         {
             RestoreSample(t);
-            foreach (var state in t.rooms)
+            _restoring=true;
+            try
             {
-                ShowRoom(state.key,state.slot,state.page);
-                state.Apply(_room);
+                foreach (var state in t.rooms)
+                {
+                    ShowRoom(state.key,state.slot,state.page);
+                    state.Apply(_room);
+                }
             }
+            finally { _restoring=false; }
             if (_room.Session.MakingStamp()!=t.stamp) throw new InvalidOperationException("返回时草稿已变化，请重新审阅");
             _room.Status="已返回 · 版本 "+_room.Session.Version;
         }

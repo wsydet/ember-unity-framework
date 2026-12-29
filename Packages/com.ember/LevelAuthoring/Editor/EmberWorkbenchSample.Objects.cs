@@ -22,10 +22,10 @@ namespace Ember.LevelAuthoring.Editor.Editing
             string phase=p.fields.Single(f=>f.id=="phase").value;
             bool active=enabled && (string.IsNullOrEmpty(view.phase) || phase=="any" || phase==view.phase);
             string direction=p.fields.Single(f=>f.id=="direction").value;
-            return p.path.Select((point,index)=>new Shape {id="segment"+index,
+            return p.path.Select((point,index)=>new Shape {id="segment"+index,primary=true,
                 paths=new[]{Quad(new Rect(p.anchor+point,new Vector2(.75f,p.size.y)))},
                 normal=direction=="up"?Vector2.up:Vector2.right,inactive=!active,
-                purpose="action",condition=(active?"启用":"关闭")+" · "+phase,
+                purpose="trigger",condition=(active?"启用":"关闭")+" · "+phase,
                 referencePoint=p.fields.Single(f=>f.id=="point").value}).ToArray();
         }
 
@@ -46,6 +46,8 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 p.size!=new Vector2(2,1) || p.cells.Length!=0 ? "区域或路径超出范围" :
                 p.path.Any(v=>p.path.Count(other=>Mathf.Abs(v.x-other.x)<.75f)>1) ? "作用区重叠" : null,
             shapes=Region,
+            observations=(p,view)=>new[]{new Shape {id="route",purpose="路径",displayLayerId="参照",
+                paths=new[]{new Contour {open=true,points=new[]{p.anchor,p.anchor+Vector2.right*p.size.x}}}}},
             style=(p,s)=>new EmberCanvasStyle {role=EmberCanvasRole.Action,gameplay=true,label=title}
         };
         #endregion
@@ -53,7 +55,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
         #region 外部方法
         public virtual EmberObjectCatalog Objects(RoomKey room,string slot) => new()
         {
-            revision="1",
+            revision="2",
             legacy=p=>p.kind is "区域" or "图形" or "结构" or "参照",
             types=new[]{Type("paired","双段感应","signal",true),Type("fixed","静态感应","indicator",false),
                 Type("bare","白盒感应","bare",true)}

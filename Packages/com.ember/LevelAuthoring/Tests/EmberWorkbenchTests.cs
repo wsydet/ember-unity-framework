@@ -19,14 +19,16 @@ namespace Ember.LevelAuthoring.Tests
         private EmberLevelWorkbench _window;
         private string _failure;
         private int _roomCount;
+        private EmberWorkbenchExtension[] _extensions=Array.Empty<EmberWorkbenchExtension>();
         public EmberRoomEntry[] Rooms => _failure=="rooms"?throw new IOException("目录异常"):
             Enumerable.Range(1,_roomCount).Select(i=>new EmberRoomEntry {key=key,label=i==1 || i==60?"同名房":"可选房 "+i,slot=i==60?"original":"slot-"+i}).ToArray();
+        private EmberCanvasFrame _frame;
         public EmberCanvasFrame Frame(RoomKey room,Document doc) =>
-            _failure=="frame"?throw new IOException("参考框异常"):new EmberCanvasFrame();
+            _failure=="frame"?throw new IOException("参考框异常"):_frame??new EmberCanvasFrame();
         public EmberCanvasStyle Style(RoomKey room,Part part,Shape h) =>
             new() {role=h.visual?EmberCanvasRole.Decoration:EmberCanvasRole.Solid};
         public EmberWorkbenchExtension[] Extensions(RoomKey room) =>
-            _failure=="extensions"?throw new IOException("扩展异常"):Array.Empty<EmberWorkbenchExtension>();
+            _failure=="extensions"?throw new IOException("扩展异常"):_extensions;
         private EmberRoomCanvas Canvas => _window.Current;
         private const BindingFlags FLAGS=BindingFlags.Instance|BindingFlags.NonPublic|BindingFlags.Public;
         #endregion
@@ -66,7 +68,7 @@ namespace Ember.LevelAuthoring.Tests
             return view;
         }
 
-        private void Capture(string name)
+        private void Capture(string name,Action<Texture2D> inspect=null)
         {
             var view=Paint();
             int w=(int)(_window.position.width*EditorGUIUtility.pixelsPerPoint);
@@ -88,6 +90,7 @@ namespace Ember.LevelAuthoring.Tests
                     tex.SetPixels32(pixels);
                 }
                 tex.Apply();
+                if (inspect!=null) { inspect(tex); return; }
                 string dir=Path.Combine(Application.temporaryCachePath,"EmberWorkbenchTests");
                 Directory.CreateDirectory(dir);
                 File.WriteAllBytes(Path.Combine(dir,name+".png"),tex.EncodeToPNG());
@@ -133,7 +136,786 @@ namespace Ember.LevelAuthoring.Tests
         [TearDown]
         public void CloseWindow()
         {
-            if (_window) _window.Close();
+            if (_window) { _window.Leave(); _window.Close(); }
+        }
+
+        private void WithRoom(Action<EmberLevelWorkbench> test)
+        {
+            var owner=EmberWorkbenchSession.Shared;
+            Assert.IsNull(owner.Room);
+            Assert.IsEmpty(Resources.FindObjectsOfTypeAll<EmberLevelWorkbench>());
+            Assert.IsFalse(EmberLevelEditSession.Playing);
+            var window=ScriptableObject.CreateInstance<EmberLevelWorkbench>();
+            try
+            {
+                window.ShowRoom(key,"original","");
+                test(window);
+            }
+            finally
+            {
+                if (window) UnityEngine.Object.DestroyImmediate(window);
+                owner.Close();
+            }
+        }
+
+        [Test]
+        public void DetachDuringChangedKeepsCommittedHistory() => WithRoom(window=>
+        {
+            var old=window.Binding;
+            bool detached=false;
+            session.Changed+=_=>
+            {
+                old.Dispose();
+                EmberWorkbenchSession.Shared.Attach(window);
+                detached=!old.Active && window.Current==null;
+            };
+            var result=session.Commit(session.Preview(Move()));
+            Assert.IsTrue(detached);
+            Assert.IsFalse(result.RefreshPending);
+            Assert.Catch(()=>session.SetScope(new Scope()));
+            Assert.Catch(()=>session.Undo(result.Version));
+            var edit=window.Current.Edit;
+            Assert.AreNotSame(session,edit);
+            Assert.AreSame(edit,EmberLevelEditSession.Open(key,"original"));
+            Assert.AreEqual(result.Version,edit.Version);
+            Assert.AreEqual(1,edit.Cursor);
+            edit.Undo(result.Version);
+            Assert.Zero(edit.Cursor);
+        });
+
+        [Test]
+        public void RepeatAttachRevokesPreviousEdit() => WithRoom(window=>
+        {
+            var old=window.Binding;
+            var plan=session.Preview(Move());
+            EmberWorkbenchSession.Shared.Attach(window);
+            old.Dispose();
+            Assert.IsFalse(old.Active);
+            Assert.IsTrue(window.Binding.Active);
+            Assert.Catch(()=>session.Commit(plan));
+            Assert.AreNotSame(session,window.Current.Edit);
+            Assert.Zero(window.Current.Edit.Cursor);
+        });
+
+        [Test]
+        public void StaleDisplayCannotDisposeReplacement() => WithRoom(window=>
+        {
+            var prior=window.Current.Display;
+            var lease=prior.Register("support",Array.Empty<Shape>,_=>new EmberCanvasStyle());
+            window.Binding.Dispose();
+            EmberWorkbenchSession.Shared.Attach(window);
+            var live=window.Current.Display;
+            var count=0;
+            IDisposable Hide()
+            {
+                count++;
+                return new OnRelease(()=>count--);
+            }
+            using var replacement=live.Register("support",Array.Empty<Shape>,_=>new EmberCanvasStyle(),Hide);
+            live.SetWhite(true);
+            lease.Dispose();
+            prior.SetWhite(false);
+            prior.Dispose();
+            Assert.AreEqual(1,count);
+            Assert.AreEqual(1,live.Entries.Count());
+            Assert.Catch(()=>prior.Register("old",Array.Empty<Shape>,_=>new EmberCanvasStyle()));
+            live.SetWhite(false);
+            Assert.Zero(count);
+        });
+
+        private sealed class OnRelease : IDisposable
+        {
+            private readonly Action _release;
+            internal OnRelease(Action release) => _release=release;
+            public void Dispose() => _release();
+        }
+
+        [Test]
+        public void RevokedWorkbenchRequiresExplicitReentry() => WithRoom(window=>
+        {
+            var old=window.Binding;
+            var plan=session.Preview(Move());
+            using (new EmberExtensionTestScope())
+            {
+                Assert.IsFalse(window.VerifyAccess());
+                Assert.IsFalse(old.Active);
+                Assert.Catch(window.Reenter);
+            }
+            Assert.IsTrue(window.VerifyAccess());
+            Assert.IsFalse(EmberWorkbenchSession.Shared.Attached(window));
+            Assert.IsFalse(old.Active);
+            Assert.IsNull(window.Current);
+            Assert.Catch(()=>session.Commit(plan));
+            window.Reenter();
+            Assert.IsTrue(window.Binding.Active);
+            Assert.IsNull(window.Current);
+            window.ShowRoom(key,"original","");
+            Assert.AreNotSame(session,window.Current.Edit);
+            Assert.Zero(window.Current.Edit.Cursor);
+        });
+
+        [Test]
+        public void GameInputRejectsEditorContext()
+        {
+            bool Allowed(bool focus=true,bool text=false,bool ime=false,int hot=0,EventModifiers modifiers=0,
+                EmberMakingPhase phase=EmberMakingPhase.Running) =>
+                EmberMakingView.AcceptsPlayer(focus,phase,text,ime,hot,modifiers);
+            Assert.IsTrue(Allowed());
+            Assert.IsFalse(Allowed(focus:false));
+            Assert.IsFalse(Allowed(text:true));
+            Assert.IsFalse(Allowed(ime:true));
+            Assert.IsFalse(Allowed(hot:42));
+            foreach (var key in new[]{EventModifiers.Control,EventModifiers.Command,EventModifiers.Alt})
+                Assert.IsFalse(Allowed(modifiers:key));
+            foreach (EmberMakingPhase phase in Enum.GetValues(typeof(EmberMakingPhase)))
+                if (phase!=EmberMakingPhase.Running) Assert.IsFalse(Allowed(phase:phase));
+        }
+
+        [Test]
+        public void CanvasRejectsForeignMouseUpAndModifiedShortcuts()
+        {
+            OpenWindow();
+            Send(EventType.MouseDown,15,5);
+            Send(EventType.MouseDrag,14,5);
+            Assert.NotNull(Canvas.Preview);
+            Send(EventType.MouseUp,14,5,1);
+            Send(EventType.MouseUp,14,5);
+            Assert.IsNull(Canvas.Preview);
+            Assert.Zero(session.Cursor);
+            Assert.IsFalse(File.Exists(EmberLevelDraftStore.DraftPath(key,session.Slot)));
+            bool white=Canvas.White;
+            var handle=typeof(EmberRoomCanvas).GetMethod("KeyEvent",FLAGS);
+            foreach (var code in new[]{KeyCode.B,KeyCode.H,KeyCode.Space})
+                Assert.IsFalse((bool)handle.Invoke(Canvas,new object[]{new Event {type=EventType.KeyDown,keyCode=code,control=true}}));
+            Assert.AreEqual(white,Canvas.White);
+            MovePoint(15,5,14,5);
+            Assert.AreEqual(1,session.Cursor,Canvas.Status);
+            Key(KeyCode.Z,true);
+            Assert.Zero(session.Cursor);
+        }
+
+        private sealed class PauseProbe : EmberSampleWorld
+        {
+            internal bool busy;
+            internal int resets,stages;
+            internal Action reset;
+            public override bool Busy => busy;
+            public override void Stage(Document after,Impact impact) => stages++;
+            public override void Reset(Document current,EmberMakingStart start) { resets++; reset?.Invoke(); }
+        }
+
+        [Test]
+        public void RejectedOrRevokedPauseCannotCommitOrRetry() => WithRoom(window=>
+        {
+            var field=typeof(EmberLevelTrialSession).GetField("_state",BindingFlags.Static|BindingFlags.NonPublic);
+            var world=new PauseProbe();
+            var canvas=window.Current;
+            IDisposable pause=null;
+            bool Valid() => EmberMakingSession.HoldsPause(world,pause);
+            void Retry() => EmberMakingSession.ResetPaused(world,pause,initial,new EmberMakingStart());
+            using var host=new EmberLevelEditSession.HostScope(session);
+            var path=EmberLevelDraftStore.DraftPath(key,session.Slot);
+            try
+            {
+                field.SetValue(null,Activator.CreateInstance(field.FieldType,true));
+                session.AttachTrial(Valid,world);
+                using (canvas.Display.Register("support",()=>throw new InvalidOperationException("无暂停租约时不得读取动态轮廓"),
+                    _=>new EmberCanvasStyle()))
+                {
+                    canvas.SetScope(new Scope {selection=new[]{"support"},linked=true});
+                }
+                Assert.Catch(()=>session.Preview(Move()));
+                Assert.Catch(Retry);
+                pause=world.Pause();
+                var plan=session.Preview(Move());
+                world.busy=true;
+                Assert.Catch(Retry);
+                Assert.Catch(()=>session.Commit(plan));
+                world.busy=false;
+                plan=session.Preview(Move());
+                pause.Dispose();
+                Assert.Catch(()=>session.Commit(plan));
+                Assert.Catch(Retry);
+                Assert.Zero(session.Cursor);
+                Assert.AreEqual(3,session.Version);
+                Assert.IsFalse(File.Exists(path));
+                Assert.Zero(world.stages);
+                Assert.Zero(world.resets);
+                pause=world.Pause();
+                Retry();
+                Assert.AreEqual(1,world.resets);
+                world.reset=pause.Dispose;
+                Assert.Catch(Retry);
+                Assert.IsFalse(Valid());
+            }
+            finally
+            {
+                field.SetValue(null,null);
+                session.AttachTrial(null,null);
+                pause?.Dispose();
+            }
+        });
+
+        [Test]
+        public void RestoreOnlyBoundFocusAndPreserveMouse()
+        {
+            OpenWindow();
+            var other=EmberLevelWorkbench.OpenPanel(EmberLevelPanelRole.Tools);
+            var keys=new UnityEngine.UIElements.VisualElement {focusable=true};
+            try
+            {
+                _window.rootVisualElement.Add(keys);
+                other.Focus();
+                EmberMakingView.FocusPlayer(_window,keys);
+                Assert.AreSame(_window,EditorWindow.focusedWindow);
+                keys.RemoveFromHierarchy();
+                other.Focus();
+                EmberMakingView.FocusPlayer(_window,keys);
+                Assert.AreSame(other,EditorWindow.focusedWindow);
+                var original=new Event {type=EventType.MouseDown,button=1,mousePosition=new Vector2(21,45),shift=true};
+                using var mouse=UnityEngine.UIElements.MouseDownEvent.GetPooled(original);
+                var result=EmberMakingView.PlayerMouse(mouse);
+                Assert.AreEqual(original.mousePosition,result.mousePosition);
+                Assert.AreEqual(EventType.MouseDown,result.type);
+                Assert.AreEqual(1,result.button);
+                Assert.IsTrue(result.shift);
+            }
+            finally
+            {
+                if (keys.parent!=null) keys.RemoveFromHierarchy();
+                other.Close();
+            }
+        }
+
+        [Test]
+        public void LibraryCaptureOnlyTransfersOnOriginalLeftButton()
+        {
+            int starts=0;
+            _extensions=new[]{new EmberWorkbenchExtension
+            {
+                id="test.library",title="库拖放",panel=EmberPanel.Objects,
+                layout=c=>
+                {
+                    var item=EditorGUILayout.GetControlRect(false,120);
+                    if (Event.current.type==EventType.MouseDown && item.Contains(Event.current.mousePosition))
+                        c.ArmLibraryTool("test.library");
+                },
+                pointer=(c,type,p)=>
+                {
+                    if (type!=EventType.MouseDown) return;
+                    starts++;
+                    c.Propose(Move());
+                }
+            }};
+            try
+            {
+                OpenWindow();
+                Canvas.Library="对象";
+                Paint();
+                void Arm()
+                {
+                    _window.SendEvent(new Event {type=EventType.MouseDown,button=0,
+                        mousePosition=Host(new Vector2(60,Canvas.Viewport.y+58))});
+                    Assert.IsTrue(Canvas.IsInteracting,Canvas.Status);
+                }
+                Arm();
+                Send(EventType.MouseDrag,14,5,1);
+                Send(EventType.MouseUp,14,5,1);
+                Send(EventType.MouseUp,14,5);
+                Assert.Zero(starts);
+                Assert.IsFalse(Canvas.IsInteracting);
+                Assert.IsNull(Canvas.Preview);
+                Assert.Zero(session.Cursor);
+                Assert.AreEqual(3,session.Version);
+                Assert.IsFalse(File.Exists(EmberLevelDraftStore.DraftPath(key,session.Slot)));
+                Arm();
+                Send(EventType.MouseDrag,14,5);
+                Assert.NotNull(Canvas.Preview,Canvas.Status);
+                Assert.AreEqual(1,starts);
+                Send(EventType.MouseUp,14,5);
+                Assert.AreEqual(1,session.Cursor,Canvas.Status);
+                Assert.AreEqual(4,session.Version);
+            }
+            finally { _extensions=Array.Empty<EmberWorkbenchExtension>(); }
+        }
+
+        private sealed class PointerWorld : EmberSampleWorld
+        {
+            internal readonly List<EventType> events=new();
+            internal int clears;
+            internal bool down;
+            public override void Run(Event e)
+            {
+                events.Add(e.type);
+                if (e.type==EventType.MouseDown) down=true;
+                if (e.type==EventType.MouseUp) down=false;
+                e.Use();
+            }
+            public override void ClearInput() { down=false; clears++; }
+        }
+
+        [Test]
+        public void GamePointerCancelsLostReleaseAndRejectsForeignDrag()
+        {
+            var pointer=new EmberMakingView.PlayerPointer();
+            var world=new PointerWorld();
+            bool SendMouse(EventType type,int pressed,int button=0) =>
+                pointer.Dispatch(world,new Event {type=type,button=button},pressed);
+            Assert.IsFalse(SendMouse(EventType.MouseDrag,1));
+            Assert.IsFalse(SendMouse(EventType.MouseUp,0));
+            Assert.IsEmpty(world.events);
+
+            Assert.IsTrue(SendMouse(EventType.MouseDown,1));
+            Assert.IsTrue(world.down);
+            pointer.Cancel(world);
+            pointer.Cancel(world);
+            Assert.IsFalse(world.down);
+            Assert.AreEqual(1,world.clears);
+            Assert.IsFalse(SendMouse(EventType.MouseUp,0));
+
+            Assert.IsTrue(SendMouse(EventType.MouseDown,1));
+            Assert.IsTrue(SendMouse(EventType.MouseDrag,1));
+            Assert.IsFalse(SendMouse(EventType.MouseMove,0));
+            Assert.IsFalse(world.down);
+            Assert.AreEqual(2,world.clears);
+            Assert.IsFalse(pointer.Held);
+            Assert.IsTrue(SendMouse(EventType.MouseDown,1));
+            Assert.IsFalse(SendMouse(EventType.MouseUp,1,1));
+            Assert.AreEqual(3,world.clears);
+            Assert.IsFalse(world.down);
+            Assert.IsFalse(world.events.Contains(EventType.MouseUp));
+
+            world.events.Clear();
+            Assert.IsTrue(SendMouse(EventType.MouseDown,1));
+            Assert.IsTrue(SendMouse(EventType.MouseUp,0));
+            pointer.Cancel(world);
+            Assert.AreEqual(3,world.clears);
+            Assert.IsFalse(world.down);
+            CollectionAssert.AreEqual(new[]{EventType.MouseDown,EventType.MouseUp},world.events);
+        }
+
+        [Test]
+        public void LostGameWaitsForTargetAndReleasesHeldKeys() => WithRoom(a=>
+        {
+            // 仅以两个未展示窗口代表实例身份，不操作用户 Game 或个人布局。
+            var b=ScriptableObject.CreateInstance<EmberLevelWorkbench>();
+            try
+            {
+                var both=new EditorWindow[]{a,b};
+                var onlyB=new EditorWindow[]{b};
+                Assert.AreSame(a,EmberMakingView.ResolveGame(both,null,a));
+                Assert.IsNull(EmberMakingView.ResolveGame(onlyB,a,b));
+                Assert.AreSame(a,EmberMakingView.ResolveGame(both,a,b));
+                Assert.AreSame(b,EmberMakingView.ResolveGame(onlyB,b,b));
+                var c=a.Current;
+                var keyEvent=typeof(EmberRoomCanvas).GetMethod("KeyEvent",FLAGS);
+                foreach (var code in new[]{KeyCode.Space,KeyCode.H})
+                    keyEvent.Invoke(c,new object[]{new Event { type=EventType.KeyDown,keyCode=code }});
+                bool Held(string field) => (bool)typeof(EmberRoomCanvas).GetField(field,FLAGS).GetValue(c);
+                Assert.IsTrue(Held("_space") && Held("_hold"));
+                var plan=c.Edit.Preview(Move());
+                c.DetachInput();
+                Assert.IsFalse(Held("_space") || Held("_hold"));
+                Assert.Catch(()=>c.Edit.Commit(plan));
+                UnityEngine.Object.DestroyImmediate(a);
+                Assert.IsNull(EmberMakingView.ResolveGame(onlyB,a,b));
+            }
+            finally { UnityEngine.Object.DestroyImmediate(b); }
+        });
+
+        [Test]
+        public void CanvasCommitSurvivesImmediateReattach() => WithRoom(window=>
+        {
+            var c=window.Current;
+            c.Propose(Move());
+            session.Changed+=_=>EmberWorkbenchSession.Shared.Attach(window);
+            c.Confirm();
+            Assert.AreNotSame(c,window.Current);
+            Assert.AreEqual(1,window.Current.Edit.Cursor);
+            Assert.IsNull(window.Current.Preview);
+            Assert.Catch(()=>c.Edit.Undo(session.Version));
+        });
+
+        [Test]
+        public void DisplayRegistrationCanUnregisterAfterRebuild() => WithRoom(window=>
+        {
+            var prior=window.Current.Display;
+            int calls=0,active=0;
+            IDisposable Hide()
+            {
+                calls++;
+                active++;
+                return new OnRelease(()=>active--);
+            }
+            var handle=prior.Register("support",Array.Empty<Shape>,_=>new EmberCanvasStyle(),Hide);
+            window.Binding.Dispose();
+            EmberWorkbenchSession.Shared.Attach(window);
+            var live=window.Current.Display;
+            Assert.AreEqual(1,live.Entries.Count());
+            handle.Dispose();
+            handle.Dispose();
+            live.SetWhite(true);
+            Assert.Zero(calls);
+            Assert.IsEmpty(live.Entries);
+
+            var second=live.Register("support",Array.Empty<Shape>,_=>new EmberCanvasStyle(),Hide);
+            Assert.AreEqual(1,active);
+            window.Binding.Dispose();
+            Assert.Zero(active);
+            EmberWorkbenchSession.Shared.Attach(window);
+            var current=window.Current.Display;
+            current.SetWhite(true);
+            Assert.AreEqual(1,active);
+            second.Dispose();
+            Assert.Zero(active);
+            Assert.IsEmpty(current.Entries);
+            current.SetWhite(false);
+            current.SetWhite(true);
+            Assert.AreEqual(2,calls);
+        });
+
+        [Test]
+        public void WindowRebuildKeepsRoomAndRejectsOldWrites()
+        {
+            var owner=EmberWorkbenchSession.Shared;
+            Assert.IsNull(owner.Room);
+            Assert.IsEmpty(Resources.FindObjectsOfTypeAll<EmberLevelWorkbench>());
+            var first=ScriptableObject.CreateInstance<EmberLevelWorkbench>();
+            EmberLevelWorkbench second=null;
+            try
+            {
+                first.ShowRoom(key,"original","");
+                var old=first.Current;
+                session.Commit(session.Preview(Move()));
+                var scope=old.Scope;
+                scope.selection=new[]{"support"};
+                scope.dimmed=new[]{"support"};
+                old.SetScope(scope);
+                old.StartPoint=new Vector2(11,7);
+                old.Snap=.25f;
+                old.SelectTool(EmberCanvasMode.Measure);
+                var expected=old.Scope;
+                var command=Move("late");
+                var draft=session.MakingStamp();
+                var plan=session.PreviewDiscard();
+                UnityEngine.Object.DestroyImmediate(first);
+                Assert.IsNull(first.Current);
+                Assert.Catch(()=>session.Confirm(plan,plan.Digest));
+                second=ScriptableObject.CreateInstance<EmberLevelWorkbench>();
+                var current=second.Current;
+                Assert.NotNull(current);
+                Assert.AreEqual(draft,current.Edit.MakingStamp());
+                Assert.IsTrue(Codec.Equal(key,current.Key));
+                Assert.IsTrue(Codec.Equal(expected,current.Scope));
+                Assert.AreEqual(EmberCanvasMode.Measure,current.Mode);
+                Assert.AreEqual(.25f,current.Snap);
+                Assert.AreEqual(new Vector2(11,7),current.StartPoint);
+                Assert.AreEqual(1,current.Edit.HistoryCount);
+                Assert.Catch(()=>old.Jump(key,"original"));
+                Assert.Catch(()=>current.Edit.Preview(command));
+                Assert.Catch(()=>current.Edit.Confirm(plan,plan.Digest));
+                current.Edit.Undo(current.Edit.Version);
+                Assert.Zero(current.Edit.Cursor);
+                current.Edit.Redo(current.Edit.Version);
+                Assert.AreEqual(1,current.Edit.Cursor);
+                second.Leave();
+                Assert.IsNull(owner.Room);
+                Assert.Catch(()=>current.Edit.Snapshot());
+            }
+            finally
+            {
+                if (first) UnityEngine.Object.DestroyImmediate(first);
+                if (second) UnityEngine.Object.DestroyImmediate(second);
+                owner.Close();
+            }
+        }
+
+        [Test]
+        public void TrialHostSurvivesDetachedWorkbenchWithoutGivingWindowWriteAccess()
+        {
+            var owner=EmberWorkbenchSession.Shared;
+            Assert.IsNull(owner.Room);
+            Assert.IsEmpty(Resources.FindObjectsOfTypeAll<EmberLevelWorkbench>());
+            Assert.IsFalse(EmberLevelEditSession.Playing);
+            var field=typeof(EmberLevelTrialSession).GetField("_state",BindingFlags.Static|BindingFlags.NonPublic);
+            var window=ScriptableObject.CreateInstance<EmberLevelWorkbench>();
+            try
+            {
+                window.ShowRoom(key,"original","");
+                var canvas=window.Current;
+                var previous=window.Binding;
+                var generation=session.Generation;
+                // 只模拟 Trial.Active 的同步主机边界，不加载场景、不签发实际制作写租约。
+                var state=Activator.CreateInstance(field.FieldType,true);
+                field.SetValue(null,state);
+                owner.Detach(window);
+                Assert.IsNull(window.Current);
+                Assert.Catch(()=>canvas.Edit.Snapshot());
+                using (new EmberLevelEditSession.HostScope(session))
+                {
+                    Assert.AreSame(session,canvas.Edit);
+                    Assert.Catch(()=>canvas.Edit.Preview(Move()));
+                }
+                owner.Attach(window);
+                previous.Dispose();
+                Assert.IsFalse(previous.Active);
+                Assert.IsTrue(window.Binding.Active);
+                Assert.IsNull(window.Current);
+                Assert.AreSame(canvas,owner.Room);
+                Assert.AreSame(state,field.GetValue(null));
+                Assert.AreSame(generation,session.Generation);
+                Assert.Zero(session.Cursor);
+                field.SetValue(null,null);
+                owner.Tick();
+                Assert.NotNull(window.Current);
+                Assert.Catch(()=>session.Preview(Move()));
+            }
+            finally
+            {
+                field.SetValue(null,null);
+                UnityEngine.Object.DestroyImmediate(window);
+                owner.Close();
+            }
+        }
+
+        [Test]
+        public void ReattachDoesNotRenewRevokedProvider()
+        {
+            var owner=EmberWorkbenchSession.Shared;
+            Assert.IsNull(owner.Room);
+            Assert.IsEmpty(Resources.FindObjectsOfTypeAll<EmberLevelWorkbench>());
+            var window=ScriptableObject.CreateInstance<EmberLevelWorkbench>();
+            try
+            {
+                window.ShowRoom(key,"original","");
+                var command=Move();
+                var plan=session.Preview(command);
+                owner.Detach(window);
+                enabled=false;
+                owner.Attach(window);
+                Assert.IsNull(window.Current);
+                enabled=true;
+                Assert.IsNull(window.Current);
+                Assert.Catch(()=>session.Commit(plan));
+                Assert.Zero(session.Cursor);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(window);
+                owner.Close();
+            }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void SceneStrokeRejectsNavigationAndSubmitsOnce(bool rectangle) => WithRoom(window=>
+        {
+            var field=typeof(EmberLevelWorkbench).GetField("_stroke",FLAGS);
+            int submits=0;
+            var end=new Vector3Int(5,3,0);
+            List<Vector3Int> Begin()
+            {
+                var preview=Activator.CreateInstance(field.FieldType,true);
+                field.FieldType.GetField("rectangle",FLAGS).SetValue(preview,rectangle);
+                var cells=(List<Vector3Int>)field.FieldType.GetField("cells",FLAGS).GetValue(preview);
+                cells.Add(Vector3Int.zero);
+                field.SetValue(window,preview);
+                return cells;
+            }
+            bool Step(EventType type,bool alt=false,int capture=0,int button=0) =>
+                window.ContinueStroke(null,type,alt,button,capture,end,p=>
+                {
+                    Assert.AreEqual(end,p);
+                    submits++;
+                });
+
+            var abandoned=Begin();
+            Assert.IsFalse(Step(EventType.MouseLeaveWindow));
+            Assert.IsNull(field.GetValue(window));
+            Assert.IsFalse(Step(EventType.MouseDown,true));
+            Assert.IsFalse(Step(EventType.MouseDrag,true));
+            Assert.IsFalse(Step(EventType.MouseUp));
+            Assert.AreEqual(1,abandoned.Count);
+
+            Begin();
+            Assert.IsFalse(Step(EventType.MouseDown,true));
+            Assert.IsFalse(Step(EventType.MouseUp));
+            Begin();
+            Assert.IsFalse(Step(EventType.MouseDrag,true));
+            Assert.IsFalse(Step(EventType.MouseUp));
+            Begin();
+            Assert.IsFalse(Step(EventType.MouseDown,button:1));
+            Assert.IsFalse(Step(EventType.MouseUp));
+            Begin();
+            Assert.IsFalse(Step(EventType.MouseDrag,capture:77));
+            Assert.IsFalse(Step(EventType.MouseUp));
+            Begin();
+            Assert.IsFalse(Step(EventType.Ignore));
+            Assert.IsFalse(Step(EventType.MouseUp));
+            Assert.Zero(submits);
+
+            var normal=Begin();
+            Assert.IsTrue(Step(EventType.MouseDrag));
+            Assert.AreEqual(rectangle?1:2,normal.Count);
+            Assert.IsTrue(Step(EventType.MouseUp));
+            Assert.IsFalse(Step(EventType.MouseUp));
+            Assert.IsNull(field.GetValue(window));
+            Assert.AreEqual(1,submits);
+        });
+
+        [Test]
+        public void RoomSwitchDropsScenePreviewWithoutTouchingUndo() => WithRoom(window=>
+        {
+            // 不创建真实全局撤销记录。模拟漏收 MouseUp 后切房，再让迟到的提交抵达。
+            var type=typeof(EmberLevelWorkbench);
+            var field=type.GetField("_stroke",FLAGS);
+            var preview=Activator.CreateInstance(field.FieldType,true);
+            ((List<Vector3Int>)field.FieldType.GetField("cells",FLAGS).GetValue(preview)).Add(Vector3Int.one);
+            field.SetValue(window,preview);
+            int before=Undo.GetCurrentGroup();
+            window.ShowRoom(key,"slot-1","");
+            Assert.IsNull(field.GetValue(window));
+            type.GetMethod("CommitStroke",FLAGS).Invoke(window,new object[]{Vector3Int.one});
+            Assert.AreEqual(before,Undo.GetCurrentGroup());
+            Assert.AreEqual("slot-1",window.Current.Edit.Slot);
+            Assert.Zero(window.Current.Edit.Cursor);
+        });
+
+        [Test]
+        public void ThreeNativePanelsShareGraphSelectionPropertiesAndHistory()
+        {
+            Assert.IsNull(EmberWorkbenchSession.Shared.Room);
+            Assert.IsEmpty(Resources.FindObjectsOfTypeAll<EmberLevelWorkbench>());
+            using var graphScope=new EmberExtensionTestScope(EmberExtensionProject.LevelAuthoring,EmberExtensionProject.RoomGraph);
+            Assert.IsTrue(EmberRoomGraphService.Available);
+            alternate=session.Key;
+            alternate.roomId="room-b";
+            alternate.placementId="slot-2";
+            alternate.definitionGuid="second";
+            alternate.contentGuidOrPath="Assets/"+Id+"/B/Content.unity";
+            var graphDrawn=false;
+            var inspected=false;
+            _extensions=new[]{new EmberWorkbenchExtension
+            {
+                id="test.graph",title="试验图",panel=EmberPanel.Graph,
+                draw=(c,r)=>
+                {
+                    graphDrawn=true;
+                    if (GUI.Button(new Rect(r.x+5,r.y+45,120,30),"切换房间"))
+                    {
+                        c.Jump(Codec.Equal(c.Key,key)?alternate:key,"original");
+                        GUIUtility.ExitGUI();
+                    }
+                    if (GUI.Button(new Rect(r.x+5,r.y+5,120,30),"切换槽"))
+                    {
+                        c.Jump(key,c.Edit.Slot=="original"?"slot-1":"original");
+                        GUIUtility.ExitGUI();
+                    }
+                },
+                inspector=c=>{ inspected=true; GUILayout.Label(c.Edit.Slot); }
+            }};
+            EmberLevelWorkbench room=null,world=null,tools=null;
+            try
+            {
+                _window=room=EmberLevelWorkbench.OpenPanel(EmberLevelPanelRole.Room);
+                _window.position=new Rect(20,80,720,520);
+                _window.ShowRoom(key,"original","");
+                world=EmberLevelWorkbench.OpenPanel(EmberLevelPanelRole.World);
+                world.position=new Rect(750,80,500,300);
+                tools=EmberLevelWorkbench.OpenPanel(EmberLevelPanelRole.Tools);
+                tools.position=new Rect(750,390,500,320);
+                Assert.AreSame(tools,EmberLevelWorkbench.OpenPanel(EmberLevelPanelRole.Tools));
+                Paint();
+                var viewport=Canvas.Viewport;
+                Assert.Greater(viewport.width,500);
+                _window=world;
+                world.Focus();
+                Paint();
+                Assert.IsTrue(graphDrawn && inspected);
+                Click(40,45);
+                Assert.AreEqual("slot-1",tools.Current.Edit.Slot);
+                Click(40,45);
+                Assert.AreSame(session,room.Current.Edit);
+                _window=room;
+                room.Focus();
+                Paint();
+                MovePoint(14.5f,4.5f,14.5f,4.5f);
+                CollectionAssert.Contains(tools.Current.Scope.selection,"body",Canvas.Status);
+                tools.Focus();
+                _window=tools;
+                Paint();
+                Assert.AreEqual(viewport,Canvas.Viewport);
+                Canvas.BeginNumber(false);
+                Canvas.PreviewNumber(new Vector2(9,4));
+                Assert.NotNull(room.Current.Preview);
+                Canvas.Confirm();
+                Assert.AreEqual(9,world.Current.Edit.Snapshot().Get("support").anchor.x);
+                Paint();
+                Click(25,12);
+                Assert.Zero(room.Current.Edit.Cursor);
+                var old=world.Binding;
+                world.Close();
+                Assert.IsNull(old.Current);
+                world=EmberLevelWorkbench.OpenPanel(EmberLevelPanelRole.World);
+                Assert.AreSame(room.Current,world.Current);
+                tools.Focus();
+                Paint();
+                Click(82,12);
+                Assert.AreEqual(1,world.Current.Edit.Cursor);
+                Assert.AreEqual(9,room.Current.Edit.Snapshot().Get("support").anchor.x);
+
+                var a=room.Current;
+                var editA=a.Edit;
+                var stamp=editA.MakingStamp();
+                var pending=editA.PreviewDiscard();
+                _window=world;
+                world.Focus();
+                Paint();
+                Click(40,85);
+                var b=tools.Current;
+                Assert.AreSame(b,room.Current);
+                Assert.AreSame(b,world.Current);
+                Assert.IsTrue(Codec.Equal(alternate,b.Key));
+                Assert.AreEqual(editA.Slot,b.Edit.Slot);
+                Assert.Zero(b.Edit.HistoryCount);
+                Assert.IsEmpty(b.Scope.selection);
+                Assert.AreEqual(10,b.Edit.Snapshot().Get("support").anchor.x);
+                Assert.Catch(()=>a.Jump(key,"original"));
+                Assert.Catch(()=>editA.Confirm(pending,pending.Digest));
+                b.SelectTool(EmberCanvasMode.Measure);
+                Assert.AreEqual(EmberCanvasMode.Measure,room.Current.Mode);
+                Click(40,85);
+                Assert.IsTrue(Codec.Equal(key,tools.Current.Key));
+                Assert.AreEqual(EmberCanvasMode.Move,tools.Current.Mode);
+                Assert.AreEqual(stamp,room.Current.Edit.MakingStamp());
+                Assert.Catch(()=>editA.Confirm(pending,pending.Digest));
+                Assert.Catch(()=>b.Jump(alternate,"original"));
+                tools.Current.History(false);
+                Assert.Zero(room.Current.Edit.Cursor);
+                Click(40,85);
+                Assert.IsTrue(Codec.Equal(alternate,room.Current.Key));
+                Assert.AreEqual(EmberCanvasMode.Measure,tools.Current.Mode);
+                Assert.Zero(world.Current.Edit.HistoryCount);
+                Click(40,85);
+                tools.Current.History(true);
+                Assert.AreEqual(1,room.Current.Edit.Cursor);
+                Assert.AreEqual(9,world.Current.Edit.Snapshot().Get("support").anchor.x);
+                enabled=false;
+                Assert.IsNull(room.Current);
+                Assert.IsNull(world.Current);
+                Assert.IsNull(tools.Current);
+                EmberWorkbenchSession.Shared.Tick();
+                enabled=true;
+                Assert.IsNull(tools.Current);
+            }
+            finally
+            {
+                _extensions=Array.Empty<EmberWorkbenchExtension>();
+                enabled=true;
+                _window=null;
+                EmberWorkbenchSession.Shared.Close();
+                foreach (var panel in new[]{room,world,tools}) if (panel) panel.Close();
+            }
         }
 
         [Test]
@@ -192,6 +974,140 @@ namespace Ember.LevelAuthoring.Tests
             Assert.AreEqual(0,session.Cursor);
             enabled=false;
             Assert.IsNull(_window.Current);
+        }
+
+        [Test]
+        public void PortVisibleOverSolidWall()
+        {
+            var wall=new Shape {id="wall",ownerId="support",paths=new[]{Box(Vector2.zero,2,12)}};
+            var port=new EmberCanvasPort {id="left",label="Left/2",start=new Vector2(1,7),end=new Vector2(1,3),direction=Vector2.left};
+            _frame=new EmberCanvasFrame {ports=new[]{port}};
+            try
+            {
+                OpenWindow();
+                using var lease=Canvas.Display.Register("support",()=>new[]{wall},_=>new EmberCanvasStyle {role=EmberCanvasRole.Solid});
+                Canvas.Guides=EmberGuides.Ports;
+                float Green()
+                {
+                    float peak=0;
+                    Capture("port",texture=>
+                    {
+                        // GrabPixels 从客户区起算，只有 SendEvent 需要补宿主标题栏高度。
+                        var point=Canvas.ToScreen(new Vector2(1,4))*EditorGUIUtility.pixelsPerPoint;
+                        for (int dx=-2;dx<=2;dx++)
+                            peak=Mathf.Max(peak,texture.GetPixel((int)point.x+dx,texture.height-1-(int)point.y).g);
+                    });
+                    return peak;
+                }
+                var visible=Green();
+                Canvas.HideGuides=true;
+                var hidden=Green();
+                TestContext.WriteLine($"port green {visible} hidden {hidden}");
+                Assert.Greater(visible,hidden+.2f);
+            }
+            finally { _frame=null; }
+        }
+
+        [Test]
+        public void MeasureNearHorizontalOnly()
+        {
+            OpenWindow();
+            var path=Box(new Vector2(16,8),4,1);
+            path.points[3].y=8.99997f;
+            var h=new Shape {id="landing",ownerId="spring",paths=new[]{path}};
+            using var lease=Canvas.Display.Register("spring",()=>new[]{h},_=>new EmberCanvasStyle {role=EmberCanvasRole.Solid});
+            Canvas.SelectTool(EmberCanvasMode.Measure);
+            void Measure()
+            {
+                MovePoint(15,5,15,5);
+                MovePoint(16,9,16,9);
+                Paint();
+                TestContext.WriteLine(Canvas.Measurement);
+            }
+            Measure();
+            StringAssert.Contains("净距 1 ",Canvas.Measurement);
+            StringAssert.Contains("+4",Canvas.Measurement);
+            Assert.AreEqual(8.99997f,path.points[3].y);
+            path.points[3].y=8.75f;
+            Measure();
+            StringAssert.DoesNotContain("净距 1 ",Canvas.Measurement);
+        }
+
+        [Test]
+        public void ScopeImmediatelyRemovesIneligibleSelection() => WithRoom(window=>
+        {
+            var canvas=window.Current;
+            var s=canvas.Scope;
+            s.selection=new[]{"body","grass"};
+            canvas.SetScope(s);
+            CollectionAssert.AreEqual(s.selection,canvas.Scope.selection);
+            s.solo="grass";
+            canvas.SetScope(s);
+            CollectionAssert.AreEqual(new[]{"grass"},canvas.Scope.selection);
+            s=canvas.Scope;
+            s.solo="";
+            s.dimmed=new[]{"grass"};
+            canvas.SetScope(s);
+            CollectionAssert.AreEqual(new[]{"grass"},canvas.Scope.selection);
+            Lock(12,5,"grass");
+            canvas.SetScope(s);
+            Assert.IsEmpty(canvas.Scope.selection);
+            protection=new Protection {members=new[]{"body"}};
+            s.selection=new[]{"body","grass"};
+            s.layers=new[]{"grass"};
+            session.SetScope(s);
+            Assert.IsEmpty(session.CurrentScope.selection);
+            protection=new Protection();
+            s.layers=Array.Empty<string>();
+            s.hidden=new[]{"body"};
+            canvas.SetScope(s);
+            CollectionAssert.AreEqual(new[]{"grass"},canvas.Scope.selection);
+            s.hidden=Array.Empty<string>();
+            s.mode=Ember.LevelAuthoring.Editor.Editing.SelectionMode.Custom;
+            s.selectedLayers=new[]{"body"};
+            canvas.SetScope(s);
+            CollectionAssert.AreEqual(new[]{"body"},canvas.Scope.selection);
+            protection.reason="只读";
+            canvas.SetScope(s);
+            Assert.IsEmpty(canvas.Scope.selection);
+            Assert.Zero(session.Cursor);
+        });
+
+        [Test]
+        public void CancelOnlyRemovesPreviewSummary()
+        {
+            session.Dispose();
+            initial.Get("support").size=new Vector2(7,1);
+            ResetSource(initial);
+            session=Open("original");
+            WithRoom(window=>
+            {
+                var canvas=window.Current;
+                canvas.Propose(Move());
+                StringAssert.Contains("4 项 · 写入 19 格",canvas.Status);
+                canvas.Cancel();
+                Assert.IsNull(canvas.Preview);
+                StringAssert.DoesNotContain("写入",canvas.Status);
+                canvas.Propose(Move());
+                var s=canvas.Scope;
+                s.linked=false;
+                canvas.SetScope(s);
+                StringAssert.DoesNotContain("写入",canvas.Status);
+                Assert.Catch(canvas.Confirm);
+                Assert.AreEqual(3,session.Version);
+                Assert.Zero(session.Cursor);
+                Assert.Zero(session.HistoryCount);
+                s.linked=true;
+                canvas.SetScope(s);
+                canvas.Propose(Move());
+                canvas.Status="新错误";
+                canvas.Cancel();
+                Assert.AreEqual("新错误",canvas.Status);
+                canvas.Propose(Move());
+                canvas.Confirm();
+                canvas.Cancel();
+                StringAssert.Contains("已完成",canvas.Status);
+            });
         }
 
         [Test]

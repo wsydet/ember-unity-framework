@@ -93,6 +93,8 @@ CopyAsset 后覆盖源 userData，以 `WriteImportSettingsIfDirty` 持久化并�
 Assets 中的字体若间接依赖包内共享 fallback 或字重，也会生成隔离副本；原 Assets 字体不被重写，循环引用按源身份复用。
 已有项目生成资源不会被覆盖。生成资源保持 Dynamic 和 Multi Atlas 设置，并启用构建清理；
 Editor 动态缓存、构建清空及 Player 内存中的运行状态均由这些项目资产及 TMP 原有生命周期管理。
+
+普通保存经过 OnWillSaveAssets 时，如果 EmberGenerated 下已有动态字体只有当前图集页标脏且源字体有效，编辑器跳过该文件，保留内存缓存。字体主资产、材质或其他子资源一起标脏时照常保存。直接指定资产保存、构建清理和已有磁盘差异不由此回调处理。
 不额外手动销毁共享源材质/Atlas，不引入每帧刷新或第二套字体渲染器。
 
 已有工程定向迁移，先备份项目字体库与待迁移 Prefab：

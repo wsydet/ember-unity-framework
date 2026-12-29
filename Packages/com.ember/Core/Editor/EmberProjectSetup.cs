@@ -1672,17 +1672,20 @@ namespace Ember.Core.Editor
             var preview = PreviewSkills(projectRoot,sourceAssets,template,GetActiveDeployedTemplate()?.templateId);
             Ember.UPMManager.Editor.EmberAISkillInstaller.ValidateTemplatePreview(preview);
             bool live = EmberSceneMigration.Live(projectRoot);
+            if (live) ConsumerPlanService.CheckEditor();
+            var replacementScenes = live ? new EmberReplacementScenes(scenePlan != null) : null;
             if ((live || preview.Differences.Count > 0) && template.contentHash != template.versionedContentHash)
                 throw new InvalidOperationException("全量部署需要已封存目标。");
             if (IsEmbeddedPackage() && preview.Differences.Count > 0)
                 throw new InvalidOperationException("框架开发项目请通过加载模板建立编辑身份。");
             if (live && !ConsumerPlanService.ConfirmReplacement("全量部署 " + template.id,
-                preview.HasChanges ? "\n同步模板 Skill 并备份旧副本：\n" + string.Join("\n",preview.Differences) : "",
+                "\n" + scenePlan?.Message + replacementScenes.Message +
+                (preview.HasChanges ? "\n同步模板 Skill 并备份旧副本：\n" + string.Join("\n",preview.Differences) : ""),
                 EditorUtility.DisplayDialog)) throw new OperationCanceledException("已取消全量部署。");
             scenePlan?.Verify();
             EmberTemplateCommitOptions options = null;
             int count = CommitConsumerTemplateReplacement(projectRoot, sourceAssets, template, preview,
-                configureCommit: value => options = value);
+                configureCommit: value => options = value, replacementScenes: replacementScenes);
             result = options;
             if (options.RetainStage)
                 EmberDebug.LogWarning(TAG, "模板文件已提交，清理待办；保留现场：" + options.StageRoot

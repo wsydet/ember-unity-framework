@@ -53,6 +53,8 @@ namespace Ember.Core.Editor
                 internal Mode Action;
                 internal TemplateInfo Target;
                 internal TemplatePatchPlan Patch;
+                internal EmberReplacementScenes ReplacementScenes;
+                internal string SceneReview;
                 internal Dictionary<string, TemplateConflictChoice> Choices;
                 internal Projection Candidate;
                 internal string[] Impact;
@@ -173,6 +175,7 @@ namespace Ember.Core.Editor
                     if (difference != null) throw new IOException(difference);
                     if (p.Live && EditorInput(p.Target.id) != p.Scene)
                         throw new IOException("正式身份、目录代次、场景或 Build Settings 变化。");
+                    p.ReplacementScenes?.Verify();
                     if (p.Patch != null) ValidatePatchPlan(p.Patch, p.Target);
                 }
                 catch (Exception ex)
@@ -212,7 +215,12 @@ namespace Ember.Core.Editor
                 if (p.Live)
                 {
                     var migration = EmberSceneMigration.Preview(root,source,target,mode == Mode.Patch,p.Replace);
-                    if (migration != null) p.Title += "\n" + migration.Message;
+                    if (p.Replace)
+                    {
+                        p.ReplacementScenes = new EmberReplacementScenes(migration != null);
+                        p.SceneReview = migration?.Message + p.ReplacementScenes.Message;
+                    }
+                    else if (migration != null) p.Title += "\n" + migration.Message;
                 }
                 p.Snapshot = Inputs(p);
                 p.Input = Hash(p.Snapshot);

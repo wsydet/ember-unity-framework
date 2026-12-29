@@ -157,6 +157,8 @@ namespace Ember.Core.Editor
             if (_patchPlan != null) DrawPatchUpdate(template);
             else if (GUILayout.Button("重新预览", GUILayout.Width(110))) StartPreview(template, plan.Replace);
             if (plan.Closed) return;
+            if (!string.IsNullOrWhiteSpace(plan.SceneReview))
+                EditorGUILayout.HelpBox(plan.SceneReview, MessageType.Warning);
             if (plan.Candidate == null)
             {
                 ClearModules();
@@ -187,7 +189,7 @@ namespace Ember.Core.Editor
                 _reviewBusy || !plan.Live || ModuleAssemblyReview.Pending != ""))
             {
                 if (GUILayout.Button(plan.Replace ? "全量部署" : "确认应用已审阅的变更", GUILayout.Height(32)) &&
-                    (plan.Replace ? Plans.ConfirmReplacement(plan.Title, ModuleChanges() +
+                    (plan.Replace ? Plans.ConfirmReplacement(plan.Title, "\n" + plan.SceneReview + ModuleChanges() +
                         (string.IsNullOrEmpty(plan.Skills) ? "" : "\n同步模板 Skill 并备份旧副本：\n" + plan.Skills), EditorUtility.DisplayDialog)
                     : EditorUtility.DisplayDialog(plan.Title,"将提交已审阅的文件及部署记录。" + ModuleChanges(), "确认应用", "取消")))
                 {

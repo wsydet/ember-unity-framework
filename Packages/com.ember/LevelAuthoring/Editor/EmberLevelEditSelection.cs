@@ -62,6 +62,23 @@ namespace Ember.LevelAuthoring.Editor.Editing
         #endregion
         // --------------------------------------------------------
         #region 外部方法
+        // 先按整个 owner 确定主判定，再测试局部命中。主段失活或落在间隙都不回退图框。
+        internal static HashSet<string> PrimaryOwners(IEnumerable<Shape> shapes) =>
+            shapes.Where(s=>s.primary && !s.observation && !s.visual).Select(s=>s.ownerId).ToHashSet();
+
+        internal static bool Matches(Shape shape,ViewContext view,HashSet<string> primary)
+        {
+            if (!string.IsNullOrEmpty(view.purpose) && view.purpose!=shape.purpose) return false;
+            if (view.query==ShapeQuery.Inspect) return true;
+            if (shape.observation) return false;
+            if (view.query==ShapeQuery.Visual) return shape.visual;
+            if (primary.Contains(shape.ownerId)) return shape.primary && !shape.visual;
+            return view.query==ShapeQuery.Default || view.query==ShapeQuery.Gameplay && !shape.visual;
+        }
+
+        internal static bool Visible(string layer,Scope scope) =>
+            string.IsNullOrEmpty(scope.solo) ? !scope.hidden.Contains(layer) : scope.solo==layer;
+
         internal static bool Hits(Shape shape, Rect box, float tolerance)
         {
             if (shape.marker || shape.inactive) return false;

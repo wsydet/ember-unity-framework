@@ -241,14 +241,14 @@ namespace Ember.Core.Editor
         /// <summary>正式消费完整替换；消费身份与编辑 Load 的入口和生命周期互斥。</summary>
         internal static int CommitConsumerTemplateReplacement(string projectRoot, string sourceAssets, TemplateInfo template,
             EmberAISkillInstaller.TemplatePreview skills, Action<int> faultInjector = null,
-            Action<EmberTemplateCommitOptions> configureCommit = null)
+            Action<EmberTemplateCommitOptions> configureCommit = null, EmberReplacementScenes replacementScenes = null)
         {
             try
             {
                 if (skills == null || skills.IsEditing || skills.IsIndependentUpdate)
                     throw new InvalidOperationException("消费完整替换只接受消费部署生命周期计划。");
                 return CommitTemplateDeploymentCore(projectRoot, sourceAssets, template, true, skills, faultInjector,
-                    false, TemplateDeploymentIntent.ConsumerReplacement, configureCommit);
+                    false, TemplateDeploymentIntent.ConsumerReplacement, configureCommit, replacementScenes);
             }
             catch (Exception error)
             {
@@ -301,7 +301,8 @@ namespace Ember.Core.Editor
 
         private static int CommitTemplateDeploymentCore(string projectRoot, string sourceAssets, TemplateInfo template,
             bool replace, EmberAISkillInstaller.TemplatePreview skills, Action<int> faultInjector, bool editing,
-            TemplateDeploymentIntent intent, Action<EmberTemplateCommitOptions> configureCommit)
+            TemplateDeploymentIntent intent, Action<EmberTemplateCommitOptions> configureCommit,
+            EmberReplacementScenes replacementScenes = null)
         {
             EmberAISkillInstaller.ValidateTemplateBinding(skills, projectRoot, sourceAssets,
                 template.id, template.version, template.contentHash);
@@ -323,6 +324,8 @@ namespace Ember.Core.Editor
                 throw new InvalidDataException("部署记录损坏，不能部署模板。");
             var previous = ResolveActiveDeployment(previousData);
             bool full = intent == TemplateDeploymentIntent.ConsumerReplacement;
+            if (full && EmberSceneMigration.Live(projectRoot) && replacementScenes == null)
+                throw new InvalidOperationException("缺少完整替换的场景预览。");
             var sceneInstall = editing ? null : EmberSceneMigration.Preview(projectRoot,sourceAssets,template,false,full);
             if (!editing && !replace && previous != null
                 && (previous.templateId != template.id || previous.version != template.version || previous.contentHash != template.contentHash))
@@ -371,12 +374,13 @@ namespace Ember.Core.Editor
                 }
                 // 全量部署由原文件事务回滚，仅保留本次事务内的场景设置保护，不签发迁移撤回票。
                 var journal = sceneInstall == null ? null : EmberSceneMigrationJournal.Capture(
-                    full ? Array.Empty<TemplateTransactionTarget>() : targets);
+                    full ? Array.Empty<TemplateTransactionTarget>() : targets, fullDeployment: full);
                 void InstallScenes()
                 {
                     if (journal == null) return;
                     try
                     {
+                        replacementScenes?.VerifyParked();
                         EmberSceneMigration.Install(journal,full);
                         if (!full) journal.Seal();
                     }
@@ -402,8 +406,35 @@ namespace Ember.Core.Editor
                     }
                     verifyRenderingLayers();
                     AssetDatabase.DisallowAutoRefresh();
-                    try { EmberTemplateTransaction.CommitPreparedTargets(targets, faultInjector, commitOptions, ()=>sceneInstall?.Verify()); }
+                    try
+                    {
+                        // 项目中心写入门禁仍核对原场景。门禁通过后、首次备份移动前再停放。
+                        EmberTemplateTransaction.CommitPreparedTargets(targets, faultInjector, commitOptions, () =>
+                        {
+                            if (replacementScenes != null)
+                            {
+                                ConsumerPlanService.CheckEditor();
+                                replacementScenes.Park();
+                            }
+                            sceneInstall?.Verify();
+                        });
+                    }
+                    catch (Exception failure)
+                    {
+                        try
+                        {
+                            if (!commitOptions.RollbackAttempted || commitOptions.RollbackCompleted)
+                                replacementScenes?.Restore(commitOptions.FilesCommitted);
+                        }
+                        catch (Exception restore)
+                        {
+                            throw new AggregateException("部署未完成，场景恢复失败，请核对现场。", failure, restore);
+                        }
+                        throw;
+                    }
                     finally { AssetDatabase.AllowAutoRefresh(); }
+                    if (replacementScenes != null)
+                        RunReplacementPostprocess(() => replacementScenes.Restore(true), "恢复已打开的场景", template, commitOptions);
                 }
                 return count;
             }

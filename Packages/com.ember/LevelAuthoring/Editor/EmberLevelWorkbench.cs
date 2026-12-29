@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Linq;
+using System.Collections.Generic;
 using Ember.Core.Editor;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -10,13 +11,13 @@ using UnityEngine.Tilemaps;
 namespace Ember.LevelAuthoring.Editor
 {
     /// <summary>以 Scene 视图为画布。窗口不拥有运行会话，关闭后仍可重新连接。</summary>
-    public sealed partial class EmberLevelWorkbench : EditorWindow
+    public partial class EmberLevelWorkbench : EditorWindow
     {
         #region 内部参数
         private EmberLevelDescriptor[] _levels = Array.Empty<EmberLevelDescriptor>();
         [SerializeField] private string _templateScope;
         [SerializeField] private string _extensionScope;
-        private bool HasAccess => EmberLevelAccess.Available && _templateScope == (EmberFsmBlueprintAccess.CurrentTemplateId ?? "")
+        internal bool HasAccess => EmberLevelAccess.Available && _templateScope == (EmberFsmBlueprintAccess.CurrentTemplateId ?? "")
             && EmberExtensionProject.AllowsScope(EmberExtensionProject.LevelAuthoring, _extensionScope);
         private EmberLevelMaterial[] _materials = Array.Empty<EmberLevelMaterial>();
         private EmberLevelDiagnostic[] _diagnostics = Array.Empty<EmberLevelDiagnostic>();
@@ -37,8 +38,7 @@ namespace Ember.LevelAuthoring.Editor
         private string _objectError = "";
         private bool _messageError;
         private Vector2 _cameraPreview;
-        private Vector3Int _begin, _last;
-        private int _stroke = -1;
+        [NonSerialized] private TerrainStroke _stroke;
         private UnityEditor.Editor _inspector;
         private EmberLevelDescriptor Level => _levels.Length > 0 ? _levels[Mathf.Clamp(_levelIndex, 0, _levels.Length - 1)] : null;
         #endregion
@@ -46,15 +46,26 @@ namespace Ember.LevelAuthoring.Editor
         #region 生命周期
         private void OnEnable() { if (string.IsNullOrEmpty(_templateScope)) _templateScope = EmberFsmBlueprintAccess.CurrentTemplateId ?? "";
             if (string.IsNullOrEmpty(_extensionScope)) _extensionScope = EmberExtensionProject.CaptureScope(EmberExtensionProject.LevelAuthoring);
-            titleContent = new GUIContent("2D 关卡工作台"); SceneView.duringSceneGui += SceneGUI; Reload(); }
-        private void OnDisable() { Leave(); CancelStroke(); SceneView.duringSceneGui -= SceneGUI; if (_inspector != null) DestroyImmediate(_inspector); }
+            titleContent = new GUIContent(PanelTitle(Role)); if (HasAccess) Reenter(); }
+        private void OnDisable() { Binding?.Dispose(); Binding=null; _renderer=null; CancelStroke(); SceneView.duringSceneGui -= SceneGUI; if (_inspector != null) DestroyImmediate(_inspector); }
         private void OnSelectionChange() { if (_inspector != null) DestroyImmediate(_inspector); _inspector = null; _objectError = ""; Repaint(); }
         private void OnGUI()
         {
-            if (!HasAccess)
-            { Leave(); CancelStroke(); EditorGUILayout.HelpBox("关卡制作扩展已关闭，或活动模板已变化。资产与草稿保留。", MessageType.Info); if (EmberLevelTrialSession.Active && GUILayout.Button("停止试玩并恢复现场")) EmberLevelTrialSession.Stop(); return; }
+            if (!VerifyAccess())
+            { EditorGUILayout.HelpBox("关卡制作扩展已关闭，或活动模板已变化。资产与草稿保留。", MessageType.Info); if (EmberLevelTrialSession.Active && GUILayout.Button("停止试玩并恢复现场")) EmberLevelTrialSession.Stop(); return; }
+            if (!Workspace.Attached(this))
+            {
+                EditorGUILayout.HelpBox("原工作台绑定已失效。请重新进入并检查当前草稿。",MessageType.Info);
+                if (GUILayout.Button("重新进入关卡制作")) { Reenter(); GUIUtility.ExitGUI(); }
+                return;
+            }
             if (Editing) { RoomGUI(); return; }
             Entry();
+            if (Role!=EmberLevelPanelRole.Legacy)
+            {
+                if (_messageError) EditorGUILayout.HelpBox(_message,MessageType.Error);
+                return;
+            }
             if (!EmberLevelAdapters.All.Any(a => string.IsNullOrEmpty(a.UnavailableReason)))
             { EditorGUILayout.HelpBox("缺少当前模板和模块允许的关卡适配器。请登记项目接线。", MessageType.Warning); return; }
             using (new EditorGUILayout.HorizontalScope(EditorStyles.toolbar))
@@ -248,7 +259,88 @@ namespace Ember.LevelAuthoring.Editor
             _inspector.OnInspectorGUI();
             EditorGUILayout.HelpBox("机关参数与Collider范围使用原生Inspector/Scene手柄；读取实际组件，支持Prefab覆写与Undo。", MessageType.None);
         }
-        private void CancelStroke() { if (_stroke >= 0) Undo.RevertAllDownToGroup(_stroke); _stroke = -1; }
+        // 拖动时仅收集格子，切房、失权或取消时不触碰其他工具的全局 Undo。
+        private sealed class TerrainStroke
+        {
+            internal Tilemap map;
+            internal EmberTerrainPreset preset;
+            internal bool erase,rectangle;
+            internal SceneView view;
+            internal int control;
+            internal readonly List<Vector3Int> cells=new();
+        }
+
+        private void CancelStroke()
+        {
+            var stroke=_stroke;
+            _stroke=null;
+            if (stroke!=null && stroke.control!=0 && GUIUtility.hotControl==stroke.control)
+                GUIUtility.hotControl=0;
+        }
+
+        private bool CheckStroke(SceneView view,EventType type,bool alt,int button,int capture)
+        {
+            if (_stroke==null) return false;
+            bool same=_stroke.view==view;
+            if (type==EventType.MouseDown || alt ||
+                same && (capture!=_stroke.control ||
+                    type is EventType.MouseLeaveWindow or EventType.Ignore ||
+                    (type==EventType.MouseDrag || type==EventType.MouseUp) && button!=0))
+            {
+                CancelStroke();
+                return false;
+            }
+            return same;
+        }
+
+        internal bool ContinueStroke(SceneView view,EventType type,bool alt,int button,int capture,
+            Vector3Int cell,Action<Vector3Int> submit)
+        {
+            if (!CheckStroke(view,type,alt,button,capture)) return false;
+            if (type==EventType.MouseDrag)
+            {
+                if (!_stroke.rectangle && cell!=_stroke.cells.Last()) _stroke.cells.Add(cell);
+                return true;
+            }
+            if (type!=EventType.MouseUp || button!=0) return false;
+            try { submit(cell); }
+            finally { CancelStroke(); }
+            return true;
+        }
+
+        private void CommitStroke(Vector3Int cell)
+        {
+            var stroke=_stroke;
+            CancelStroke();
+            if (stroke==null) return;
+            if (stroke.rectangle)
+            {
+                var min=Vector3Int.Min(stroke.cells[0],cell);
+                var max=Vector3Int.Max(stroke.cells[0],cell);
+                EmberTerrainEditing.Paint(stroke.map,new BoundsInt(min,max-min+Vector3Int.one),stroke.preset.Terrain,stroke.erase);
+                return;
+            }
+
+            // Stamp 每次同步创建一组。只合并本次 MouseUp 内连续的自有组。
+            int first=-1,previous=Undo.GetCurrentGroup();
+            bool contiguous=true;
+            try
+            {
+                foreach (var point in stroke.cells)
+                {
+                    EmberTerrainEditing.Stamp(stroke.map,point,stroke.preset,stroke.erase);
+                    int current=Undo.GetCurrentGroup();
+                    contiguous &= current==previous+1;
+                    if (first<0) first=current;
+                    previous=current;
+                }
+            }
+            finally
+            {
+                if (contiguous && first>=0 && first<previous && Undo.GetCurrentGroup()==previous)
+                    Undo.CollapseUndoOperations(first);
+            }
+        }
         private void DuplicateSelection() => Selection.activeGameObject = EmberLevelObjectEditing.Duplicate(Selection.activeGameObject);
         private void DeleteSelection() => EmberLevelObjectEditing.Delete(Selection.activeGameObject);
         private void DrawSelectedScene()
@@ -256,9 +348,35 @@ namespace Ember.LevelAuthoring.Editor
             var selected = Selection.activeGameObject;
             if (selected != null) EmberLevelAdapters.ResolveObject(selected)?.DrawScene(selected);
         }
+        internal bool VerifyAccess()
+        {
+            if (HasAccess) return true;
+            if (Binding!=null)
+            {
+                SceneView.duringSceneGui-=SceneGUI;
+                CancelStroke();
+                Workspace.CheckRevocation();
+                Binding.Dispose();
+                Binding=null;
+                _renderer=null;
+            }
+            return false;
+        }
+
+        internal void Reenter()
+        {
+            if (!this || !HasAccess) throw new InvalidOperationException("工作台授权不可用");
+            Workspace.Attach(this);
+            SceneView.duringSceneGui-=SceneGUI;
+            _blocked=null;
+            if (Role!=EmberLevelPanelRole.Legacy) return;
+            SceneView.duringSceneGui+=SceneGUI;
+            Reload();
+        }
+
         private void SceneGUI(SceneView view)
         {
-            if (!HasAccess || Editing) { CancelStroke(); return; }
+            if (!VerifyAccess() || !Workspace.Attached(this) || Editing) { CancelStroke(); return; }
             if (Selection.activeGameObject != null)
             {
                 var selected = Selection.activeGameObject;
@@ -276,13 +394,24 @@ namespace Ember.LevelAuthoring.Editor
                         Handles.DrawWireCube(camera.transform.position + (Vector3)_cameraPreview, new Vector3(camera.orthographicSize * 2 * camera.aspect, camera.orthographicSize * 2, 0));
                 }
             }
-            if (!_placing || _material == null || EditorApplication.isPlayingOrWillChangePlaymode || !EmberLevelAdapters.All.Any(a => string.IsNullOrEmpty(a.UnavailableReason))) return;
+            if (!_placing || _material == null || EditorApplication.isPlayingOrWillChangePlaymode || !EmberLevelAdapters.All.Any(a => string.IsNullOrEmpty(a.UnavailableReason)))
+            { CancelStroke(); return; }
+            if (_stroke!=null && (_stroke.map!=_map || !_map || _stroke.preset!=_material.Terrain ||
+                _stroke.erase!=_erase || _stroke.rectangle!=_rectangle))
+                CancelStroke();
             var ev = Event.current;
+            if (ev.rawType==EventType.MouseDown || ev.rawType==EventType.MouseLeaveWindow ||
+                ev.type==EventType.Used && ev.rawType==EventType.MouseUp) CancelStroke();
+            else CheckStroke(view,ev.type,ev.alt,ev.button,GUIUtility.hotControl);
             if (ev.type == EventType.KeyDown && ev.keyCode == KeyCode.Escape) { CancelStroke(); _placing = false; ev.Use(); Repaint(); return; }
             var ray = HandleUtility.GUIPointToWorldRay(ev.mousePosition);
             var normal = _map != null && _material.Kind == EmberLevelMaterialKind.Terrain ? _map.transform.forward : Vector3.forward;
             var plane = new Plane(normal, _map != null ? _map.transform.position : Vector3.zero);
-            if (!plane.Raycast(ray, out float distance)) return;
+            if (!plane.Raycast(ray, out float distance))
+            {
+                if (ev.type==EventType.MouseUp) CancelStroke();
+                return;
+            }
             Vector3 position = ray.GetPoint(distance);
             if (_material.Kind != EmberLevelMaterialKind.Terrain && _snap && float.IsFinite(_snapStep) && _snapStep > 0)
             { position.x = Mathf.Round(position.x / _snapStep) * _snapStep; position.y = Mathf.Round(position.y / _snapStep) * _snapStep; }
@@ -291,31 +420,40 @@ namespace Ember.LevelAuthoring.Editor
             {
                 Vector2Int count;
                 try { count = EmberTerrainEditing.GetCellCount(_material.Terrain.Size, EmberTerrainEditing.GetWorldCellSize(_map)); }
-                catch (Exception error) { Handles.Label(position, error.Message); return; }
+                catch (Exception error) { CancelStroke(); Handles.Label(position, error.Message); return; }
                 Handles.color = _erase ? Color.red : Color.cyan;
                 var origin = cell - new Vector3Int(_material.Terrain.Anchor.x, _material.Terrain.Anchor.y, 0);
                 var start = _map.CellToWorld(origin);
                 var corners = new[] { start, _map.CellToWorld(origin + new Vector3Int(count.x,0,0)), _map.CellToWorld(origin + new Vector3Int(count.x,count.y,0)), _map.CellToWorld(origin + new Vector3Int(0,count.y,0)), start };
                 Handles.DrawAAPolyLine(corners);
+                if (_stroke!=null && _stroke.view==view && Event.current.type==EventType.Repaint)
+                {
+                    foreach (var point in _stroke.cells)
+                    {
+                        var prior=_map.CellToWorld(point-new Vector3Int(_material.Terrain.Anchor.x,_material.Terrain.Anchor.y,0));
+                        Handles.DrawAAPolyLine(corners.Select(p=>p+prior-start).ToArray());
+                    }
+                }
                 Handles.Label(start, $"{_material.Terrain.Size.x}×{_material.Terrain.Size.y} · {count.x}×{count.y}格");
             }
             else { Handles.color = Color.cyan; Handles.DrawWireDisc(position, normal, .3f); Handles.Label(position, _material.DisplayName); }
-            HandleUtility.AddDefaultControl(GUIUtility.GetControlID(FocusType.Passive));
-            if (ev.button == 0 && !ev.alt && ev.type == EventType.MouseDown)
+            int control=GUIUtility.GetControlID("EmberTerrainStroke".GetHashCode(),FocusType.Passive);
+            HandleUtility.AddDefaultControl(control);
+            if (ev.button == 0 && !ev.alt && ev.type == EventType.MouseDown && GUIUtility.hotControl==0)
             {
+                CancelStroke();
                 Run(() =>
                 {
                     if (_material.Kind != EmberLevelMaterialKind.Terrain) { EmberLevelObjectEditing.Place(_material, SceneManager.GetActiveScene(), position, Quaternion.Euler(0, 0, _rotation), _placementScale); return; }
-                    Undo.IncrementCurrentGroup(); _stroke = Undo.GetCurrentGroup(); _begin = _last = cell;
-                    if (!_rectangle) EmberTerrainEditing.Stamp(_map, cell, _material.Terrain, _erase);
+                    EmberTerrainEditing.Validate(_map,_material.Terrain.Terrain);
+                    _stroke=new TerrainStroke { view=view,map=_map,preset=_material.Terrain,erase=_erase,rectangle=_rectangle,control=control };
+                    GUIUtility.hotControl=control;
+                    _stroke.cells.Add(cell);
                 }); ev.Use();
             }
-            if (ev.type == EventType.MouseDrag && _stroke >= 0 && !_rectangle && cell != _last)
-            { Run(() => EmberTerrainEditing.Stamp(_map, cell, _material.Terrain, _erase)); _last = cell; ev.Use(); }
-            if (ev.type == EventType.MouseUp && _stroke >= 0)
-            {
-                Run(() => { if (_rectangle) { var min = Vector3Int.Min(_begin, cell); var max = Vector3Int.Max(_begin, cell); EmberTerrainEditing.Paint(_map, new BoundsInt(min, max - min + Vector3Int.one), _material.Terrain.Terrain, _erase); } Undo.CollapseUndoOperations(_stroke); _stroke = -1; }); ev.Use();
-            }
+            else if (_stroke!=null && ContinueStroke(view,ev.type,ev.alt,ev.button,GUIUtility.hotControl,
+                cell,p=>Run(()=>CommitStroke(p))))
+                ev.Use();
             view.Repaint();
         }
         #endregion

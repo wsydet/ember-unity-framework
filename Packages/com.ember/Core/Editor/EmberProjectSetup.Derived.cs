@@ -132,6 +132,7 @@ namespace Ember.Core.Editor
                         hash = EmberContentHash.ComputeFile(path, bytes, manifest.hashVersion) });
                 }
             }
+            EmberTemplateBaseline.CompleteDirectories(Application.dataPath, manifest);
             manifest.treeHash = EmberTemplateBaseline.ComputeManifestTree(manifest, manifest.hashVersion);
             return manifest;
         }

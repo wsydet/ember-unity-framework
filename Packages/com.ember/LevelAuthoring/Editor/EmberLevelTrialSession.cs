@@ -132,9 +132,9 @@ namespace Ember.LevelAuthoring.Editor
                     if (!t || !t.Bound || !t.departed || t.claimed || t.returning ||
                         EditorApplication.timeSinceStartup>=t.deadline || EditorApplication.isCompiling)
                         throw new InvalidOperationException(!t?"制作移交已释放":
-                            $"制作移交已失效，窗口 {t.Bound}，离域 {t.departed}，已领取 {t.claimed}，已退出 {t.returning}，剩余 {t.deadline-EditorApplication.timeSinceStartup:F1} 秒");
+                            $"制作移交已失效，凭据 {t.Bound}，离域 {t.departed}，已领取 {t.claimed}，已退出 {t.returning}，剩余 {t.deadline-EditorApplication.timeSinceStartup:F1} 秒");
                     if (!_arrival || EditorApplication.isUpdating) return;
-                    t.window.RestoreSample(t);
+                    EmberWorkbenchSession.Shared.RestoreSample(t);
                     if (!EmberLevelAdapters.IsAvailable(_state.request.adapterId)) return;
                     _arrival=false;
                     Making=new EmberMakingSession(t);
@@ -207,13 +207,17 @@ namespace Ember.LevelAuthoring.Editor
             => Launch(level,mode,position,checkpoint,null);
 
         public static void StartMaking(EmberRoomCanvas canvas, Vector2 feet)
+            => StartMaking(canvas,feet,false);
+
+        /// <summary>独立制作需要声明输入隔离的来源及房间面板。两参数入口仍在 Game 内编辑。</summary>
+        public static void StartMaking(EmberRoomCanvas canvas,Vector2 feet,bool independent)
         {
             if (_starting || Active || EditorApplication.isPlayingOrWillChangePlaymode)
                 throw new InvalidOperationException("已有运行请求");
             _starting=true;
             try
             {
-                var owner=new EmberMakingSession(canvas,feet);
+                var owner=new EmberMakingSession(canvas,feet,independent);
                 Launch(owner.Level,EmberLevelStartMode.Position,owner.Start.feet,"",owner);
             }
             finally { _starting=false; }

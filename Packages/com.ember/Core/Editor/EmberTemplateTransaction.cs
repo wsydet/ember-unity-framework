@@ -941,18 +941,8 @@ namespace Ember.Core.Editor
         {
             foreach (var metaPath in Directory.GetFiles(root, "*.meta", SearchOption.AllDirectories))
             {
-                bool isFolderMetadata = false;
-                foreach (var line in File.ReadLines(metaPath))
-                {
-                    if (!string.Equals(
-                            line.Trim(),
-                            "folderAsset: yes",
-                            StringComparison.Ordinal))
-                        continue;
-                    isFolderMetadata = true;
-                    break;
-                }
-                if (!isFolderMetadata) continue;
+                if (!metaPath.EndsWith(".meta", StringComparison.Ordinal) ||
+                    !File.ReadLines(metaPath).Any(EmberTemplateInheritanceEngine.IsFolderMetadataLine)) continue;
 
                 var directoryPath = metaPath.Substring(0, metaPath.Length - ".meta".Length);
                 if (!File.Exists(directoryPath) && !Directory.Exists(directoryPath))

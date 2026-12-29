@@ -86,12 +86,13 @@ namespace Ember.LevelAuthoring.Editor.Editing
         private IEmberMakingStore _store;
         private IEmberMakingWorld _world;
         private EmberMakingView _view;
+        private EditorWindow _gameTarget;
         private IDisposable _pause;
         private Document _current,_candidate;
         private EmberLevelEditSession.Checkpoint _backup;
         private bool _pendingFrame;
         internal EmberLevelEditSession.HostScope Host() => new(_edit);
-        private bool _leaving,_entered,_begun,_busy,_staged,_disposed;
+        private bool _leaving,_entered,_begun,_busy,_staged,_disposed,_focusOnBind;
         private readonly EnterPlayModeOptions _options=EditorSettings.enterPlayModeOptions;
         private int _frame;
         private double _deadline,_nextCheck;
@@ -108,7 +109,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
         #endregion
         // --------------------------------------------------------
         #region 内部方法
-        internal EmberMakingSession(EmberRoomCanvas canvas,Vector2 feet)
+        internal EmberMakingSession(EmberRoomCanvas canvas,Vector2 feet,bool independent=false)
         {
             EmberExtensionProject.Require(EmberExtensionProject.LevelTrial,true);
             _trialScope=EmberExtensionProject.CaptureScope(EmberExtensionProject.LevelTrial);
@@ -117,14 +118,17 @@ namespace Ember.LevelAuthoring.Editor.Editing
             _edit=canvas.Edit;
             _key=_edit.Key;
             _source=canvas.Source as IEmberMakingSource ?? throw new InvalidOperationException("未登记制作，使用完整重开");
+            Independent=independent;
+            Require(!Independent || _source is IEmberIndependentMakingSource,"适配器未声明输入隔离，请使用 Game 内制作");
             Require(canvas.Workbench && !canvas.PickStart && !canvas.IsInteracting && canvas.Page=="","请先结束预览并返回房间");
+            Require(!Independent || canvas.Workbench.Role==EmberLevelPanelRole.Room,"请先打开房间编辑画布");
             ResolveSlot(_source,_key,_edit.Slot);
             if (!_source.Discover().Any()) throw new InvalidOperationException("请选择当前模式的制作宿主");
             Level=_source.Discover().Single(l=>l.id==_key.levelId && l.adapterId==_key.adapterId);
             _current=_edit.Snapshot();
             _stamp=_edit.MakingStamp();
             _sourceStamp=_edit.MakingSource();
-            _start=Codec.Copy(_source.ResolveStart(_edit.Key,_edit.Slot,_current.Copy(),feet));
+            _start=Codec.Copy(_source.ResolveStart(_edit.Key,_edit.Slot,_current.CloneSnapshot(),feet));
             Require(_start!=null && float.IsFinite(feet.x) && float.IsFinite(feet.y) &&
                 float.IsFinite(_start.feet.x) && float.IsFinite(_start.feet.y) &&
                 !string.IsNullOrWhiteSpace(_start.support) && !string.IsNullOrWhiteSpace(_start.abilities) &&
@@ -147,8 +151,8 @@ namespace Ember.LevelAuthoring.Editor.Editing
         private void ValidatePoint(Document doc)
         {
             Require(doc.parts.Any(x=>x.id==_start.support) && doc.size.x>_start.feet.x && doc.size.y>_start.feet.y &&
-                _start.feet.x>=0 && _start.feet.y>=0 && _source.Frame(_edit.Key,doc.Copy()).issues.Length==0 &&
-                Codec.Equal(_start,_source.ResolveStart(_edit.Key,_edit.Slot,doc.Copy(),_start.feet)),
+                _start.feet.x>=0 && _start.feet.y>=0 && _source.Frame(_edit.Key,doc.CloneSnapshot()).issues.Length==0 &&
+                Codec.Equal(_start,_source.ResolveStart(_edit.Key,_edit.Slot,doc.CloneSnapshot(),_start.feet)),
                 "试跳支撑、净空、能力或房间已变化，请重新选择");
         }
 
@@ -185,8 +189,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
         private bool Live() => _world!=null && _world.Camera && _world.Camera.isActiveAndEnabled &&
             ReferenceEquals(_store,_world.Store) && _store.IsIsolated && _store.Identity==_storage &&
             _world.Current(RequestId,_edit.Key);
-        private bool Editable() => _edit.HasHost && Phase==EmberMakingPhase.Editing && !_busy && _pause!=null &&
-            _world.OwnsPause(_pause) && !_world.Busy && Live() && Owns(_request);
+        private bool Editable() => _edit.HasHost && Phase==EmberMakingPhase.Editing && !_busy && Paused();
 
         internal void Prepare(EmberLevelTrialRequest request)
         {
@@ -248,20 +251,22 @@ namespace Ember.LevelAuthoring.Editor.Editing
             {
                 Require(now<_deadline && EditorApplication.isPlayingOrWillChangePlaymode,"制作启动已取消或超时");
                 if (!_entered || !_source.Ready(RequestId)) return;
-                Require(Canvas.Workbench,"需要实际工作台");
+                Require(Canvas.Workspace?.Room==Canvas,"制作房间已失效");
                 Check();
                 ValidatePoint(_current);
-                _world=_source.Acquire(Codec.Copy(_request),_edit.Key,_current.Copy(),Start,Canvas.Display);
+                _world=_source.Acquire(Codec.Copy(_request),_edit.Key,_current.CloneSnapshot(),Start,Canvas.Display);
                 Require(Live(),"未获得当前房间");
-                _world.Verify(_current.Copy());
+                _world.Verify(_current.CloneSnapshot());
                 Check();
                 Canvas.Making=this;
+                if (Independent) _world.ClearInput();
                 DrawRunning();
                 Canvas.StartPoint=_start.feet;
-                Canvas.Status="点击编辑暂停试玩 · 重试回到试跳点";
+                Canvas.Status=Independent?"暂停后可在房间画布拖动平台 · 重试回到试跳点":"点击编辑暂停试玩 · 重试回到试跳点";
                 Canvas.Left=Canvas.Right=false;
-                _view=new EmberMakingView(this);
+                BindGame(true);
                 Phase=EmberMakingPhase.Running;
+                Canvas.Repaint();
                 return;
             }
             Require(Live(),"制作世界或隔离已丢失");
@@ -269,7 +274,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
             {
                 Check();
                 Require(_world.OwnsPause(_pause) && !_world.Busy,"发布期间丢失暂停或世界忙碌");
-                _world.Verify(_candidate.Copy());
+                _world.Verify(_candidate.CloneSnapshot());
                 Require(Live() && _world.OwnsPause(_pause) && !_world.Busy,"发布复核后世界变化");
                 _current=_candidate;
                 _candidate=null;
@@ -277,6 +282,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 _pendingFrame=_staged=false;
                 Phase=EmberMakingPhase.Editing;
                 Canvas.Prune();
+                Canvas.Repaint();
             }
             if (now>=_nextCheck)
             {
@@ -286,16 +292,48 @@ namespace Ember.LevelAuthoring.Editor.Editing
             if (Phase==EmberMakingPhase.Editing)
             {
                 Require(_world.OwnsPause(_pause),"已失去暂停");
+                if (_panel!=null && (!FocusedPanel || _world.Busy)) ReleasePanel(_panel);
                 if (!_world.Busy) Canvas.ValidateTemporary();
             }
-            _view.Tick();
+            BindGame(false);
+            _view?.Tick();
+        }
+
+        internal void SelectGame(EditorWindow target)
+        {
+            Require(!_disposed && this==EmberLevelTrialSession.Making && _view==null && target &&
+                EmberMakingView.Games().Any(w=>ReferenceEquals(w,target)),"原生 Game 或制作会话已变化");
+            _gameTarget=target; // 下次 Tick 在主机上下文中复核授权后挂接。
+            _focusOnBind=Phase==EmberMakingPhase.Running;
+        }
+
+        // 失去原目标时只允许原实例恢复或用户显式改选。身份、世界和暂停仍由 Tick 持续复核。
+        private void BindGame(bool initial)
+        {
+            if (_view?.Bound==true) return;
+            if (_view!=null)
+            {
+                _view.Dispose();
+                ReleasePanel(_panel);
+                _view=null;
+                Canvas.DetachInput();
+                _world.ClearInput();
+            }
+            var game=EmberMakingView.ResolveGame(EmberMakingView.Games(),_gameTarget,EditorWindow.focusedWindow);
+            if (game)
+            {
+                if (!initial) Check();
+                _gameTarget=game;
+                _view=new EmberMakingView(this,game,initial || _focusOnBind);
+                _focusOnBind=false;
+            }
         }
 
         private void Stage(Document after,Impact impact)
         {
-            Require(Editable(),"请等待世界空闲并暂停");
+            Require(Editable() && PanelWrite,"请聚焦当前面板并等待世界空闲和暂停");
             _busy=true;
-            _candidate=after.Copy();
+            _candidate=after.CloneSnapshot();
             Check();
             EmberRoomGeometry.RequireSameGeometry(_current,after);
             Require(Codec.Equal(_current.properties,after.properties) && Codec.Equal(_current.layers,after.layers) &&
@@ -305,19 +343,20 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 Require(_world.Supports(Codec.Copy(p)),"未登记运行时变更 "+p.id);
             new EmberObjectContext(_source,_key,_edit.Slot).Check(_current,after,impact,true);
             ValidatePoint(after);
-            _world.Validate(after.Copy(),Codec.Copy(impact),Start);
+            _world.Validate(after.CloneSnapshot(),Codec.Copy(impact),Start);
+            Require(Paused() && PanelWrite,"制作资格已失效");
             _backup=_edit.CaptureMaking();
             _staged=true;
             _world.Stage(after,impact);
-            Require(_world.OwnsPause(_pause) && !_world.Busy && Live() && Owns(_request),"制作暂停失效");
+            Require(Paused() && PanelWrite,"制作暂停失效");
         }
 
         private void Publish()
         {
             Check(false);
-            Require(_world.OwnsPause(_pause) && !_world.Busy,"发布前世界忙碌");
+            Require(Paused() && PanelWrite,"发布前世界或焦点变化");
             _world.Publish();
-            _world.Verify(_candidate.Copy());
+            _world.Verify(_candidate.CloneSnapshot());
             Check(false);
             Require(_world.OwnsPause(_pause) && !_world.Busy,"发布后暂停丢失");
             _frame=Time.frameCount;
@@ -340,7 +379,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 if (_staged)
                 {
                     _world.Rollback();
-                    _world.Verify(_current.Copy());
+                    _world.Verify(_current.CloneSnapshot());
                 }
                 Phase=EmberMakingPhase.Editing;
             }
@@ -355,9 +394,10 @@ namespace Ember.LevelAuthoring.Editor.Editing
 
         private void Freeze()
         {
-            _pause=_world.Pause();
-            Require(_pause!=null && _world.OwnsPause(_pause),"未取得独占暂停");
+            _view?.ResetPointer();
             _world.ClearInput();
+            _pause=_world.Pause();
+            Require(Paused(),"未取得独占暂停");
             _position=_world.Camera.transform.position;
             _size=_world.Camera.orthographicSize;
             _edit.AttachTrial(Editable,new Replica {owner=this});
@@ -366,8 +406,8 @@ namespace Ember.LevelAuthoring.Editor.Editing
 
         private void DrawRunning()
         {
-            Canvas.Display.SetWhite(Canvas.White);
-            _world.Display(new Scope(),Canvas.White);
+            Canvas.Display.SetWhite(!Independent && Canvas.White);
+            _world.Display(new Scope(),!Independent && Canvas.White);
         }
 
         private void Thaw(bool reset)
@@ -376,23 +416,27 @@ namespace Ember.LevelAuthoring.Editor.Editing
             Canvas.Cancel();
             _edit.AttachTrial(null,null);
             DrawRunning();
-            if (!reset)
+            if (!reset && !Independent)
             {
                 _world.Camera.transform.position=_position;
                 _world.Camera.orthographicSize=_size;
             }
             _world.ClearInput();
+            Require(Paused(),"恢复前暂停已失效");
             _pause.Dispose();
             _pause=null;
             Canvas.Status=reset?"已回到试跳点":"已继续";
             Phase=EmberMakingPhase.Running;
+            _view?.FocusPlayer();
+            Canvas.Repaint();
         }
 
         private void Transition(bool retry)
         {
-            Require(!_busy && !_disposed && (Phase==EmberMakingPhase.Running || Editable()) &&
-                !_world.Busy && !Canvas.IsInteracting,"请先结束手势并等待世界空闲");
             using var host=Host();
+            Require(!_busy && !_disposed && (Phase==EmberMakingPhase.Running || Editable()) &&
+                !_world.Busy && !Canvas.IsInteracting && (!Independent || _view?.Bound==true),
+                "请先选择 Game，结束手势并等待世界空闲");
             bool transitioning=false;
             _busy=true;
             try
@@ -402,25 +446,29 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 bool running=Phase==EmberMakingPhase.Running;
                 transitioning=true;
                 if (running) Freeze();
+                Require(Paused(),"暂停已失效");
                 if (running && !retry)
                 {
                     var scope=_edit.CurrentScope;
-                    scope.tool="";
+                    if (!Independent || !Canvas.Extensions.Any(x=>x.id==scope.tool && x.pointer!=null)) scope.tool="";
                     _edit.SetScope(scope);
-                    Canvas.Display.SetWhite(Canvas.White);
-                    _view.Fit=true;
+                    Canvas.Display.SetWhite(!Independent && Canvas.White);
+                    if (!Independent && _view!=null) _view.Fit=true;
                     Canvas.Status="可调整对象 · 点击继续恢复试玩";
+                    Canvas.Repaint();
                     return;
                 }
                 if (retry)
                 {
                     Phase=EmberMakingPhase.Retrying;
                     Canvas.Cancel();
-                    _world.Reset(_current.Copy(),Start);
+                    Require(Paused(),"复位前暂停已失效");
+                    ResetPaused(_world,_pause,_current.CloneSnapshot(),Start);
                 }
-                _world.Verify(_current.Copy());
+                _world.Verify(_current.CloneSnapshot());
                 Check();
                 Require(_world.OwnsPause(_pause) && !_world.Busy,"暂停或复位已失效");
+                ReleasePanel(_panel);
                 Thaw(retry);
             }
             catch (Exception error)
@@ -454,7 +502,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 FailedChange=_candidate;
                 Safe(()=>_edit.RestoreMaking(_backup));
                 Safe(()=>_world.Rollback());
-                Safe(()=>_world.Verify(_current.Copy()));
+                Safe(()=>_world.Verify(_current.CloneSnapshot()));
             }
             if (_transfer) Safe(()=>_transfer.Return(Canvas,_edit));
             if (Canvas==null)

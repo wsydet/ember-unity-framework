@@ -72,6 +72,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
                         GUIUtility.ExitGUI();
                     }
                 }
+                Selected=null;
                 foreach (var node in shown.Nodes)
                 {
                     var rect=new Rect(_pan+node.GraphPosition*_scale,node.GraphSize*_scale);
@@ -100,11 +101,11 @@ namespace Ember.LevelAuthoring.Editor.Editing
                     if (entry!=null && ev.type==EventType.MouseDown && ev.button==0 && ev.clickCount==2 && rect.Contains(ev.mousePosition))
                     {
                         ev.Use();
-                        var window=c.Workbench;
+                        var workspace=c.Workspace;
                         string nodeId=node.Id;
                         var expected=Codec.Copy(entry.key);
                         c.Jump(entry.key,current?c.Edit.Slot:entry.slot);
-                        if (window && window.Current is { } target)
+                        if (workspace?.Room is { } target && Codec.Equal(target.Key,expected))
                             target.TrialGraph=level=>EmberRoomGraphService.MakingRevision(_adapter,_graph,nodeId,expected,level);
                         GUIUtility.ExitGUI();
                     }
@@ -117,7 +118,11 @@ namespace Ember.LevelAuthoring.Editor.Editing
         private void Inspector(EmberRoomCanvas c)
         {
             var source=EmberRoomGraphService.ResolveCandidates(_adapter,_graph,c);
-            GUILayout.Label("房间图  /  "+Selected,EditorStyles.boldLabel);
+            if (_ticket?.closed==true || _ticket?.canvas!=c) _ticket=null;
+            // 窄窗属性页不会绘制拼接图，按当前房间身份独立解析选中节点。
+            var shown=_ticket?.After ?? source.Read(_graph);
+            Selected=shown.Nodes.LastOrDefault(node=>Codec.Equal(source.Room(_graph,node.Id)?.key,c.Key))?.Id;
+            GUILayout.Label("房间图  /  "+(Selected??"当前房间未在图中"),EditorStyles.boldLabel);
             var dirty=source.Targets(_graph).Append(_graph).Any(t=>EditorUtility.IsDirty(t));
             EmberRoomPanels.Label((dirty?"有未保存修改":"已保存")+" · 未实跑");
             if (_ticket!=null)
@@ -133,7 +138,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 if (GUILayout.Button("取消候选")) { c.Cancel(); GUIUtility.ExitGUI(); }
                 return;
             }
-            var lines=source.Read(_graph).Connections;
+            var lines=shown.Connections;
             if (_edge!=null && !lines.Any(e=>e.FromRoom==_edge.FromRoom && e.ToRoom==_edge.ToRoom &&
                 e.FromPort==_edge.FromPort && e.ToPort==_edge.ToPort && e.Bidirectional==_edge.Bidirectional)) _edge=null;
             foreach (var line in lines)

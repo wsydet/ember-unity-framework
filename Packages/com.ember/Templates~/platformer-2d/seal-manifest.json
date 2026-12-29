@@ -1,15 +1,15 @@
 {
     "formatVersion": 1,
     "templateId": "platformer-2d",
-    "templateVersion": "0.14.12",
-    "frameworkVersion": "0.35.0",
+    "templateVersion": "0.14.13",
+    "frameworkVersion": "0.36.0",
     "hashVersion": 1,
-    "treeHash": "91fd43f92135ffffa7f146e74414b3f1",
+    "treeHash": "09918b40b503fd5be15e88f0d4d5d206",
     "source": {
-        "packageVersion": "0.35.2",
-        "packageContentHash": "91fd43f92135ffffa7f146e74414b3f1"
+        "packageVersion": "0.37.1",
+        "packageContentHash": "09918b40b503fd5be15e88f0d4d5d206"
     },
-    "createdAt": "2026-12-26T14:38:37.8971703Z",
+    "createdAt": "2026-12-28T20:54:28.2359063Z",
     "directories": [
         "Ember",
         "Ember/Editor",
@@ -380,7 +380,7 @@
         },
         {
             "path": "Game/Config/EmberExtensionDefaults.json",
-            "hash": "d9db5fdd12b5fb816a3a73233c0041ac",
+            "hash": "90055af2446d2f77c54feeeb4fb23abf",
             "guid": "0e4852913e5a1724689cf5d465c77e05",
             "size": 1374
         },
@@ -7726,6 +7726,18 @@
             "path": "Game/State/Editor/PlatformerLevelSamples.cs.meta",
             "hash": "18866e2a0ec94ff36a1f78912243fb2b",
             "guid": "8efddf4e6824c4c4a8937cd643955d41",
+            "size": 59
+        },
+        {
+            "path": "Game/State/Editor/PlatformerWorkspaceToolbar.cs",
+            "hash": "a221c943b3d98f57f5f74e6b3046705e",
+            "guid": "e1fa2de741d67aa42bf34d4551a08506",
+            "size": 4957
+        },
+        {
+            "path": "Game/State/Editor/PlatformerWorkspaceToolbar.cs.meta",
+            "hash": "8fbdf2d59443aeaac84905bed4b1347e",
+            "guid": "e1fa2de741d67aa42bf34d4551a08506",
             "size": 59
         },
         {

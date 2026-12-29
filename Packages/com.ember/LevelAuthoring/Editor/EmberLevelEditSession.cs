@@ -28,14 +28,20 @@ namespace Ember.LevelAuthoring.Editor.Editing
 
         private static readonly Dictionary<string,EmberLevelEditSession> Sessions = new();
         private static bool _busy;
+        private static Action _afterSerial;
         private readonly IEmberLevelEditProvider _provider;
         private readonly RoomKey _key;
         private readonly string _path;
-        private readonly Dictionary<Plan,Pending> _pending = new();
+        private Dictionary<Plan,Pending> _pending = new();
         private object _ticketOwner = new();
         private Draft _draft;
         private Scope _scope = new();
         private string _stamp;
+        private int _savedBytes;
+        private long _expandedBytes;
+        public string CapacityWarning => _savedBytes>=18*1024*1024 || _expandedBytes>=EmberDraftBlock.EXPANDED_LIMIT*3/4
+            ? $"草稿容量预警 · 文件 {_savedBytes/1048576f:F1}/32 MiB · 历史展开 {_expandedBytes/1048576f:F1}/128 MiB。建议先导出含历史副本。"
+            : "";
         private string _publishedFileId;
         private bool _disposed;
 
@@ -53,10 +59,12 @@ namespace Ember.LevelAuthoring.Editor.Editing
 
         internal void RequireHost()
         {
+            if (_disposed) throw new InvalidOperationException("编辑会话已关闭或窗口已重建");
             if (!HasHost) throw new InvalidOperationException("仅当前制作 Game 可访问此草稿");
         }
         private ITrialReplica _replica;
         private Func<bool> _lease;
+        /// <summary>订阅仅随本代编辑引用存活。面板重绑后需从 Current.Edit 重新订阅。</summary>
         public event Action<Impact> Changed;
         public long Version => _draft.version;
         public int Cursor => _draft.cursor;
@@ -72,7 +80,21 @@ namespace Ember.LevelAuthoring.Editor.Editing
             if (_busy) throw new InvalidOperationException("关卡编辑回调不可重入");
             _busy = true;
             try { return work(); }
-            finally { _busy = false; }
+            finally
+            {
+                _busy = false;
+                var pending=_afterSerial;
+                _afterSerial=null;
+                pending?.Invoke();
+            }
+        }
+
+        internal static bool DeferWhileBusy(Action action)
+        {
+            if (!_busy) return false;
+            _afterSerial-=action;
+            _afterSerial+=action;
+            return true;
         }
 
         private static IEmberLevelEditProvider Resolve(RoomKey key)
@@ -114,6 +136,8 @@ namespace Ember.LevelAuthoring.Editor.Editing
             _stamp = Codec.HashBytes(raw);
             _draft = raw == null ? Draft.Start(live,slot) : Codec.Unpack<Draft>(raw);
             _draft.Validate(_key);
+            _savedBytes = raw?.Length ?? 0;
+            _expandedBytes = _draft.ExpandedBytes;
             if (Slot != slot) throw new InvalidDataException("槽身份不同");
             Compatible(_draft,live);
         }
@@ -187,11 +211,11 @@ namespace Ember.LevelAuthoring.Editor.Editing
         {
             if (command.expectedVersion != Version) throw new InvalidOperationException("过期版本 " + Version);
             if (!(command.snap >= 0 && command.snap <= 1000000)) throw new InvalidDataException("吸附步长无效");
-            var candidate = command.kind == "replace" ? command.candidate?.Copy() : _draft.current.Copy();
+            var candidate = command.kind == "replace" ? command.candidate?.Copy() : _draft.current.CloneSnapshot();
             if (candidate == null) throw new InvalidDataException("缺少候选");
             if (command.kind == "move") Selection.Move(candidate,command,_scope);
             var rules = new EmberObjectContext(_provider,_key,Slot).Rules();
-            foreach (var rule in rules) rule.Expand(_draft.current.Copy(),Codec.Copy(command),candidate);
+            foreach (var rule in rules) rule.Expand(_draft.current.CloneSnapshot(),Codec.Copy(command),candidate);
             foreach (var rule in rules) rule.Resolve(candidate);
             if (rules.Any(r=>r is EmberFragmentPlacement))
                 EmberFragmentPlacement.CheckCommand(_draft.current,candidate,command);
@@ -240,7 +264,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
             Compatible(_draft,p.source);
             var live = p.source.document;
             var before = _draft.current;
-            var next = p.next = Codec.Copy(_draft);
+            var next = p.next = _draft.Fork();
             Document after;
             bool record = false;
             switch (p.kind)
@@ -252,8 +276,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 case ActionKind.History:
                     int index = p.direction < 0 ? Cursor - 1 : Cursor;
                     if (index < 0 || index >= HistoryCount) throw new InvalidOperationException("无可用历史");
-                    var step = next.history[index];
-                    after = Codec.Parse<Document>(p.direction < 0 ? step.before : step.after);
+                    after = Codec.Parse<Document>(next.SnapshotAt(Cursor+p.direction));
                     next.cursor += p.direction;
                     next.version = checked(Version + 1);
                     break;
@@ -275,6 +298,13 @@ namespace Ember.LevelAuthoring.Editor.Editing
                     var incoming = Codec.Unpack<Draft>(p.exchange);
                     incoming.Validate(_key);
                     Compatible(incoming,p.source);
+                    incoming = incoming.Fork();
+                    Changes.RequireInside(incoming.current);
+                    Changes.RequireInside(incoming.ancestor);
+                    Changes.RequireInside(incoming.applied);
+                    // 未执行的重做分支也不能经新槽变成可信历史。
+                    for (int i=0; incoming.history.Length>0 && i<=incoming.history.Length; i++)
+                        Changes.RequireInside(Codec.Parse<Document>(incoming.SnapshotAt(i)));
                     if (p.mode == ImportMode.NewSlot)
                     {
                         RequireFree(_key,Slot);
@@ -284,15 +314,29 @@ namespace Ember.LevelAuthoring.Editor.Editing
                         next.slot = Slot;
                         next.applied = before = live;
                         after = next.current;
-                        foreach (var s in next.history)
-                            Changes.Inspect(_provider,_key,_scope,live,Codec.Parse<Document>(s.before),Codec.Parse<Document>(s.after),false,slot:Slot);
+                        Document prior = null;
+                        for (int i=0; next.history.Length>0 && i<=next.history.Length; i++)
+                        {
+                            var target = Codec.Parse<Document>(next.SnapshotAt(i));
+                            Changes.RequireInside(target);
+                            if (prior==null)
+                            {
+                                // 首帧也可能通过撤销成为目标，适配器必须先校验实际占格。
+                                prior = target.Copy();
+                                prior.parts = Array.Empty<Part>();
+                                prior.groups = Array.Empty<Group>();
+                            }
+                            Changes.Inspect(_provider,_key,_scope,live,prior,target,false,slot:Slot,external:true);
+                            prior = target;
+                        }
                     }
                     else
                     {
                         after = Merge.Three(incoming.ancestor,incoming.current,before);
                         record = true;
                     }
-                    next.imports = next.imports.Append(Convert.ToBase64String(p.exchange)).ToArray();
+                    Changes.RequireInside(after);
+                    next.imports = next.imports.Append(EmberDraftBlock.Encode(p.exchange)).ToArray();
                     break;
                 default:
                     before = live;
@@ -307,7 +351,9 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 // 提前定位现场同字段外改或删除，保留双方值。
                 Merge.Three(_draft.applied,after,live);
             }
-            p.impact = Changes.Inspect(_provider,_key,_scope,live,before,after,apply,p.command?.visualOnly == true,Slot);
+            var restored = p.kind==ActionKind.History ? after : p.kind==ActionKind.Copy ? _draft.current : null;
+            p.impact = Changes.Inspect(_provider,_key,_scope,live,before,after,apply,p.command?.visualOnly == true,Slot,restored,
+                external:p.kind==ActionKind.Import);
             if (p.command?.kind==EmberTerrainProjection.COMMAND)
             {
                 var terrain=new EmberObjectContext(_provider,_key,Slot).Terrain;
@@ -320,9 +366,9 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 var empty = after.Copy();
                 empty.parts = Array.Empty<Part>();
                 empty.groups = Array.Empty<Group>();
-                var placed = Changes.Inspect(_provider,_key,_scope,live,empty,after,false,slot:next.slot);
+                var placed = Changes.Inspect(_provider,_key,_scope,live,empty,after,false,slot:next.slot,restored:restored);
                 if (p.kind==ActionKind.Copy)
-                    Changes.Inspect(_provider,_key,_scope,live,empty,_draft.current,false,slot:Slot);
+                    Changes.Inspect(_provider,_key,_scope,live,empty,_draft.current,false,slot:Slot,restored:restored);
                 p.impact.writes = p.impact.writes.Union(placed.writes).ToArray();
             }
             bool noChange = Codec.Equal(before,after);
@@ -333,9 +379,14 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 else if (p.source.files.Any(f => f.dirty)) throw new IOException("不能采用未保存的内存基准");
             }
             if (apply && !noChange) PrepareTargets(p,after);
-            if (record && !noChange) next.Record(p.command.operationId,Codec.Hash(p.command),after,p.impact);
+            if (record && !noChange)
+            {
+                var preview = p.kind == ActionKind.Edit && input.next?.version == Version + 1
+                    ? input.next.history[Cursor] : null;
+                next.RecordCandidate(p.command.operationId,Codec.Hash(p.command),after,p.impact,preview);
+            }
             next.current = after;
-            next.Validate(_key);
+            next.Validate(_key,p.kind==ActionKind.Edit || p.kind==ActionKind.History);
             p.digest = Codec.Hash(p.digest + Codec.Hash(p.source) + Codec.Hash(next) + Codec.Hash(p.impact)
                 + Codec.Hash(_scope) + Version + new EmberObjectContext(_provider,_key,Slot).Stamp
                 + new EmberObjectContext(_provider,_key,next.slot).Stamp);
@@ -345,7 +396,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
         private Plan Issue(Pending request)
         {
             var built = Build(request);
-            var plan = new Plan {Digest=built.digest,Version=Version,After=built.next.current.Copy(),
+            var plan = new Plan {Digest=built.digest,Version=Version,After=built.next.current.CloneSnapshot(),
                 Impact=Codec.Copy(built.impact), NoChange=built.kind == ActionKind.Apply
                     ? built.next.version == Version : Codec.Equal(built.next.current,_draft.current),
                 LocalSyncOnly=built.kind == ActionKind.Apply && built.batch == null && built.next.version != Version};
@@ -379,7 +430,19 @@ namespace Ember.LevelAuthoring.Editor.Editing
             bool copy = p.kind == ActionKind.Copy;
             if (plan.NoChange && (edit || p.kind == ActionKind.Apply || p.kind == ActionKind.Import && p.mode == ImportMode.Merge))
                 return new Receipt {Version=Version,Cursor=Cursor};
-            var bytes = Codec.Pack(p.next);
+            var bytes = Codec.PackDraft(p.next);
+            if (!copy && _draft.schema==1 && _stamp!="absent")
+            {
+                string legacy = Codec.LegacyBackup(_stamp);
+                string existing = ApplyTransaction.Stamp(legacy);
+                if (existing=="absent")
+                {
+                    var originalBytes = ApplyTransaction.Read(_path);
+                    if (Codec.HashBytes(originalBytes)!=_stamp) throw new IOException("旧稿原文已变化");
+                    p.items.Add(ApplyTransaction.Stage(_key,legacy,"absent",originalBytes,true));
+                }
+                else if (existing!=_stamp) throw new IOException("旧稿备份不一致，保留原件 " + legacy);
+            }
             string path = copy ? EmberLevelDraftStore.DraftPath(_key,p.slot) : _path;
             if (p.kind == ActionKind.Discard && _stamp != "absent")
             {
@@ -392,7 +455,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
             if (!Codec.Equal(Read(_key),p.source)) throw new IOException("现场已变化");
             try
             {
-                replica?.Stage(p.next.current.Copy(),Codec.Copy(p.impact));
+                replica?.Stage(p.next.current.CloneSnapshot(),Codec.Copy(p.impact));
                 ApplyTransaction.Write(_key,p.next.slot,p.items,() =>
                 {
                     p.batch?.Verify();
@@ -413,6 +476,8 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 _stamp = Codec.HashBytes(bytes);
                 _publishedFileId=p.items.Last().candidateId;
                 _draft = p.next;
+                _savedBytes = bytes.Length;
+                _expandedBytes = _draft.ExpandedBytes;
             }
             if (replica is IEmberMakingCommit making) making.Committed();
             var result = new Receipt {Version=Version,Cursor=Cursor};
@@ -477,7 +542,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
             return edit;
         }
 
-        internal Document ResumeDocument() { RequireHost(); return _draft.current.Copy(); }
+        internal Document ResumeDocument() { RequireHost(); return _draft.current.CloneSnapshot(); }
 
         internal string MakingSource()
         {
@@ -511,6 +576,8 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 {
                     // 外部原文失配时，旧内存与摘要仍配套，后续写入会被 Gate 拒绝。
                     _draft=saved.draft;
+                    _savedBytes=saved.raw?.Length ?? 0;
+                    _expandedBytes=_draft.ExpandedBytes;
                     _stamp=Codec.HashBytes(saved.raw);
                     _publishedFileId=null;
                     _pending.Clear();
@@ -526,14 +593,35 @@ namespace Ember.LevelAuthoring.Editor.Editing
             return _stamp+"|"+Version+"|"+Cursor;
         }
 
+        internal bool Closed => _disposed;
+        internal void InvalidatePlans()
+        {
+            Generation=new object();
+            _ticketOwner=new object();
+            _pending.Clear();
+        }
+
+        // 在同一域内转移草稿所有权，旧引用不再能取消、提交或释放新一代票据。
+        internal EmberLevelEditSession Rebind()
+        {
+            if (_busy || _disposed || Playing || _replica!=null || Sessions[_path]!=this)
+                throw new InvalidOperationException("编辑会话不可转移");
+            var next=(EmberLevelEditSession)MemberwiseClone();
+            next._pending=new();
+            next.Changed=null;
+            next.InvalidatePlans();
+            _disposed=true;
+            _pending.Clear();
+            Changed=null;
+            return Sessions[_path]=next;
+        }
+
         internal void AttachTrial(Func<bool> validateLease, ITrialReplica replica)
         {
             if (_busy) throw new InvalidOperationException();
-            Generation = new object();
-            _ticketOwner = new object();
+            InvalidatePlans();
             _lease = validateLease;
             _replica = replica;
-            _pending.Clear();
         }
 
         private void RequireReadable()
@@ -543,16 +631,51 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 (_replica == null || _lease?.Invoke() != true)) throw new InvalidOperationException("编辑会话不可用");
         }
 
-        public Document Snapshot() { RequireReadable(); return _draft.current.Copy(); }
+        public Document Snapshot() { RequireReadable(); return _draft.current.CloneSnapshot(); }
         public Document AppliedSnapshot() { RequireReadable(); return _draft.applied.Copy(); }
-        public void SetScope(Scope scope)
+        // 平移只改视口，避免拖动每帧重新读取来源和计算占格。
+        internal void Pan(Vector2 position)
         {
             RequireHost();
-            if (_busy || _disposed) throw new InvalidOperationException();
-            _scope = Codec.Copy(scope);
-            if (_scope.mode == SelectionMode.Single) _scope.linked = false;
+            if (_busy) throw new InvalidOperationException();
+            _scope.pan=position;
             _pending.Clear();
         }
+
+        public void SetScope(Scope scope) => SetCanvasScope(scope,null);
+
+        internal void SetCanvasScope(Scope scope,Func<Document,Part,Scope,HashSet<Address>,bool> visibleAndUnlocked) => Serial(() =>
+        {
+            RequireHost();
+            var next=Codec.Copy(scope);
+            if (next.mode==SelectionMode.Single) next.linked=false;
+            if (next.selection.Length!=0)
+            {
+                // 制作切换和恢复视图时没有编辑租约，不能向适配器传递草稿。
+                bool readable=!Playing || _replica!=null && _lease?.Invoke()==true;
+                var doc=_draft.current.CloneSnapshot();
+                var live=readable?Read(_key).document:doc;
+                var context=readable?new EmberObjectContext(_provider,_key,Slot):null;
+                var protection=context?.Protection() ?? new Protection();
+                var locks=next.cells.Concat(protection.cells).ToHashSet();
+                var shapes=locks.Count==0?null:context?.Shapes(doc.CloneSnapshot(),new ViewContext()).ToLookup(h=>h.ownerId);
+                var owners=doc.parts.ToDictionary(p=>p.id);
+                bool Eligible(string id)
+                {
+                    if (!owners.TryGetValue(id,out var p) || Selection.Reason(doc,p,next,protection)!=null ||
+                        Selection.Reason(live,p,next,protection)!=null || context?.Error(p,doc)!=null) return false;
+                    if (readable && visibleAndUnlocked?.Invoke(doc,p,next,locks)==false) return false;
+                    if (locks.Count==0) return true;
+                    bool Locked(Vector2Int cell) => locks.Contains(new Address(p.layerId,cell));
+                    return !Locked(p.SelectionCell) && !p.cells.Any(c=>Locked(c.position)) &&
+                        shapes?[id].SelectMany(Selection.Footprint).Any(Locked)!=true;
+                }
+                next.selection=next.selection.Where(Eligible).ToArray();
+            }
+            _scope=next;
+            _pending.Clear();
+            return true;
+        });
 
         public Hit[] Query(Rect local, ViewContext view) => Serial(() =>
         {
@@ -561,12 +684,18 @@ namespace Ember.LevelAuthoring.Editor.Editing
             var live = Read(_key).document;
             var context = new EmberObjectContext(_provider,_key,Slot);
             var protection = context.Protection();
-            return context.Shapes(doc.Copy(),view).Where(s => Selection.Hits(s,local,view.tolerance))
+            var shapes=view.query==ShapeQuery.Inspect ? context.Components(doc.Copy(),view) : context.Shapes(doc.Copy(),view);
+            var primary=Selection.PrimaryOwners(shapes);
+            var owners=doc.parts.ToDictionary(p=>p.id);
+            var layers=doc.layers.ToDictionary(l=>l.id);
+            return shapes.Where(s => Selection.Matches(s,view,primary) && Selection.Hits(s,local,view.tolerance)
+                    && Selection.Visible(s.DisplayLayer(owners[s.ownerId],doc),_scope))
                 .Select(s =>
                 {
-                    var owner = doc.Get(s.ownerId);
-                    var reason = Selection.Reason(live,owner,_scope,protection) ?? Selection.Reason(doc,owner,_scope,protection);
-                    if (reason == null)
+                    var owner = owners[s.ownerId];
+                    var reason = Selection.Reason(live,owner,_scope,protection) ?? Selection.Reason(doc,owner,_scope,protection)
+                        ?? context.Error(owner,doc);
+                    if (reason == null && (_scope.cells.Length!=0 || protection.cells.Length!=0))
                         foreach (var cell in Selection.Footprint(s))
                         {
                             var address = new Address(owner.layerId,cell);
@@ -574,10 +703,11 @@ namespace Ember.LevelAuthoring.Editor.Editing
                             reason = "锁格 " + address;
                             break;
                         }
-                    return new Hit {shape=s,reason=reason};
+                    return new Hit {shape=s,displayWarning=s.DisplayWarning(owner,doc),
+                        reason=reason ?? (view.query==ShapeQuery.Inspect ? "仅观察" : null)};
                 })
-                .OrderByDescending(h => doc.layers.Single(l => l.id == doc.Get(h.shape.ownerId).layerId).order)
-                .ThenByDescending(h => doc.Get(h.shape.ownerId).order)
+                .OrderByDescending(h => layers[h.shape.DisplayLayer(owners[h.shape.ownerId],doc)].order)
+                .ThenByDescending(h => owners[h.shape.ownerId].order)
                 .ThenBy(h => h.shape.ownerId,StringComparer.Ordinal).ThenBy(h => h.shape.id,StringComparer.Ordinal).ToArray();
         });
 
@@ -614,7 +744,8 @@ namespace Ember.LevelAuthoring.Editor.Editing
         public Plan PreviewApply() => Serial(() => Issue(new Pending {kind=ActionKind.Apply}));
         public Plan PreviewDiscard() => Serial(() => Issue(new Pending {kind=ActionKind.Discard}));
         public Plan PreviewImport(byte[] bytes, ImportMode mode) => Serial(() =>
-            Issue(new Pending {kind=ActionKind.Import,mode=mode,exchange=bytes.ToArray(),
+            Issue(new Pending {kind=ActionKind.Import,mode=mode,exchange=bytes!=null && bytes.Length<=Codec.LIMIT
+                    ? bytes.ToArray() : throw new InvalidDataException("无效交换大小"),
                 command=new Command(this) {operationId=Guid.NewGuid().ToString("N"),kind="import",payload=Codec.HashBytes(bytes)}}));
         public Receipt Confirm(Plan plan, string digest) => Serial(() => Finish(plan,digest,false));
         public Receipt SaveCopy(string slot) => Serial(() =>

@@ -391,6 +391,68 @@ namespace Ember.Core.Editor
             return Plan(r,EditorBuildSettings.globalScenes);
         }
 
+        internal sealed class DeploymentScenePlan
+        {
+            internal readonly List<string> Problems = new();
+            internal readonly List<string> DecisionPaths = new();
+            internal readonly List<(string Path, string Guid)> External = new();
+            internal string Message => External.Count == 0 ? "" :
+                "\n受管目录外的场景保留文件和清单顺序，已禁用项保持禁用。" +
+                (DecisionPaths.Count == 0 ? "" : "\n确认全量部署将禁用以下未归类项。要保留启用状态，请取消并先完成场景归类。\n" +
+                    string.Join("\n", DecisionPaths));
+
+            internal DeploymentScenePlan RequireValid()
+            {
+                if (Problems.Count > 0) throw new InvalidOperationException(string.Join("\n", Problems));
+                return this;
+            }
+
+            internal EditorBuildSettingsScene[] Retained => RequireValid().External
+                .Select(row => new EditorBuildSettingsScene(new GUID(row.Guid), false)).ToArray();
+        }
+
+        // 全量替换以目标模板重建受管场景。只投影外部清单行，不提前写 globalScenes 或修改原行。
+        internal static DeploymentScenePlan PreviewDeployment(EditorBuildSettingsScene[] rows)
+        {
+            var plan = ReviewDeploymentRows(rows.Select(row => (row.path, row.guid.ToString(), row.enabled)),
+                Store.entries, AssetDatabase.GUIDToAssetPath,
+                path => AssetDatabase.LoadAssetAtPath<SceneAsset>(path) ? AssetDatabase.AssetPathToGUID(path) : "");
+            if (Store.mode == 1 && !EmberSceneMigration.ManagedScene(Store.lastPath))
+                plan.Problems.Add("请先核对受管目录外的启动声明：" + Store.lastPath);
+            return plan;
+        }
+
+        internal static DeploymentScenePlan ReviewDeploymentRows(
+            IEnumerable<(string Path, string Guid, bool Enabled)> rows,
+            IEnumerable<EmberBuildSceneDeclarations.Entry> entries, Func<string,string> pathFor, Func<string,string> guidFor)
+        {
+            var plan = new DeploymentScenePlan();
+            var paths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var guids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var entry in entries)
+            {
+                // RegisterTarget 只移除原受管登记。外部登记或迁出目录的所有者必须先协调，不能当作普通清单行禁用。
+                var live = string.IsNullOrEmpty(entry?.guid) ? "" : pathFor(entry.guid);
+                if (EmberSceneMigration.ManagedScene(entry?.lastPath) &&
+                    (string.IsNullOrEmpty(live) || EmberSceneMigration.ManagedScene(live))) continue;
+                plan.Problems.Add($"请先核对额外场景登记：{entry?.owner} / {entry?.lastPath} → {live}");
+            }
+            foreach (var row in rows)
+            {
+                if (EmberSceneMigration.ManagedScene(row.Path)) continue;
+                if (string.IsNullOrEmpty(row.Path) || string.IsNullOrEmpty(row.Guid) ||
+                    !paths.Add(row.Path) || !guids.Add(row.Guid) ||
+                    pathFor(row.Guid) != row.Path || guidFor(row.Path) != row.Guid)
+                {
+                    plan.Problems.Add($"重复、失效或错绑的额外场景：{row.Path} / {row.Guid}");
+                    continue;
+                }
+                plan.External.Add((row.Path, row.Guid));
+                if (row.Enabled) plan.DecisionPaths.Add(row.Path);
+            }
+            return plan;
+        }
+
         internal static EditorBuildSettingsScene[] Plan(Result r, EditorBuildSettingsScene[] rows) =>
             Plan(r, rows, Store.entries);
 

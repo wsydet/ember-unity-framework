@@ -184,10 +184,12 @@ namespace Ember.Core.Editor
                         count = CommitTemplatePatch(p.Patch, p.Target, p.Choices, p.Live, fault,
                             configureCommitForTest: value => options = value);
                     else if (p.Replace)
-                        count = CommitConsumerTemplateReplacement(p.Root, p.Source, p.Target, skills, fault, value => options = value);
+                        count = CommitConsumerTemplateReplacement(p.Root, p.Source, p.Target, skills, fault,
+                            value => options = value, p.ReplacementScenes);
                     else count = CommitTemplateDeployment(p.Root, p.Source, p.Target, false, skills, fault);
                     receipt.committed = true;
-                    receipt.open = !patch && (p.Replace || count > 0);
+                    // 全量部署已按原场景上下文恢复，不能用 Single 模式再关闭用户的其他场景。
+                    receipt.open = !patch && !p.Replace && count > 0;
                     receipt.state = "文件已提交，后处理待办";
                     if (options?.RetainStage == true)
                         receipt.cleanup = "清理待办：" + options.StageRoot + " " + options.RecoveryReceiptPath + "\n";
@@ -199,6 +201,15 @@ namespace Ember.Core.Editor
                 {
                     if (!started) throw;
                     receipt.error = ex.ToString();
+                    if (!receipt.committed && ex.Data["EmberFilesCommitted"] is true)
+                    {
+                        receipt.committed = true;
+                        receipt.state = "文件已提交，场景恢复待核对";
+                        receipt.identity = Hash(EmberTemplateRawTree.Capture(Path.Combine(p.Root, DeployedRecordsPath)).Nodes);
+                        receipt.baseline = Hash(EmberTemplateRawTree.Capture(Path.Combine(p.Root, DeploymentBaselinePath)).Nodes);
+                        Save(p.Root, receipt);
+                        return receipt;
+                    }
                     if (receipt.committed)
                         throw new IOException("文件已提交，回执未确认，禁止重试：" + Journal(p.Root) + "\n" + ex, ex);
                     else if (ex.Data["EmberRollbackCompleted"] is bool rolled)

@@ -11,6 +11,15 @@ namespace Ember.UI.Tests
 {
     public sealed class EmberProjectFontDirtyEditTests
     {
+        [TestCase("Assets/GameResource/Resources/UI/Common/Fonts/DefaultLight/DefaultLightSans.asset")]
+        [TestCase("Assets/GameResource/Resources/UI/Common/Fonts/EmberGenerated/test.asset.meta")]
+        [TestCase("Assets/GameResource/Resources/UI/Common/Fonts/EmberGeneratedOther/test.asset")]
+        [TestCase("Assets/GameResource/Resources/UI/Common/Fonts/EmberGenerated/missing.asset")]
+        public void NonGeneratedAssetsRemainSaveable(string path)
+        {
+            Assert.IsFalse(EmberProjectDirtyAssets.OnlyGeneratedAtlasDirty(path));
+        }
+
         [Test]
         public void EmptyFontPlaceholderRequiresSingleTransparentTrueTypePixel()
         {

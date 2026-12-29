@@ -68,6 +68,8 @@ namespace Ember.LevelAuthoring.Editor.Editing
         public Func<EmberAppearanceReference[]> references;
         // 瓦片由所属规则给出实际裁切后的足迹。缺少转换时不能更换。
         public Func<Part,EmberAppearanceItem,Shape[]> cells;
+        // 非格片的最终美术轮廓，含方向、裁切与偏移。返回 null 沿用单图框。
+        public Func<Part,EmberAppearanceItem,Shape[]> regions;
 
         /// <summary>由提供者在 Appearance(slot) 中读取本槽独立文件。旧格式、坏稿留原件。</summary>
         public void ReadHistory(string relativePath)
@@ -144,6 +146,14 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 return shapes;
             }
             if (Problem!=null) return Array.Empty<Shape>();
+            if (map.regions!=null && map.regions(p.Clone(),item) is { } regions)
+            {
+                if (regions.Length==0 || regions.Any(s=>s.ownerId!=p.id || !s.visual || s.marker ||
+                    s.observation || s.primary || !string.IsNullOrEmpty(s.cellId)))
+                    throw new InvalidDataException("美术分段无效 "+p.id);
+                Changes.CheckShapes(new[]{p},regions);
+                return regions;
+            }
             var r=Bounds(p);
             if (!(r.width>0 && r.height>0)) throw new InvalidDataException("表现尺寸未知 "+p.id);
             return new[]{new Shape {ownerId=p.id,id="appearance",visual=true,paths=new[]{EmberAppearanceMap.Box(r)}}};
@@ -197,7 +207,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 throw new InvalidOperationException("无可用表现历史");
             next.revision=checked(next.revision+1);
             var preview=plan.Preview=new EmberAppearanceMap {history=next,items=map.items,path=map.path,
-                fallback=map.fallback,chapter=map.chapter,cells=map.cells,revision=map.revision};
+                fallback=map.fallback,chapter=map.chapter,cells=map.cells,regions=map.regions,revision=map.revision};
             var rows=new List<EmberAppearanceChange>();
             var stamps=new List<string> {map.Stamp,Codec.Hash(next),map.path};
             void Block(string message)

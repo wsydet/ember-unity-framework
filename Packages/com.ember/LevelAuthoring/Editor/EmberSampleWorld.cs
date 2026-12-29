@@ -214,7 +214,9 @@ namespace Ember.LevelAuthoring.Editor.Editing
                     return new[]{new Shape {ownerId=actor.id,id="actor",visual=true,paths=new[]{
                         new Contour {points=new[]{center+new Vector2(-.4f,-.75f),center+new Vector2(.4f,-.75f),
                             center+new Vector2(.4f,.75f),center+new Vector2(-.4f,.75f)}}}}};
-                },s=>new EmberCanvasStyle {role=EmberCanvasRole.Essential});
+                },s=>new EmberCanvasStyle {role=EmberCanvasRole.Essential,image=Actor.sprite.texture,
+                    bounds=new Rect((Vector2)Actor.transform.position-_origin-new Vector2(.7f,.75f),new Vector2(1.4f,1.5f)),
+                    uv=Actor.flipX?new Rect(1,0,-1,1):new Rect(0,0,1,1)});
             EditorApplication.update+=Step;
         }
 

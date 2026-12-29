@@ -49,7 +49,7 @@ Load文件committed后保持停车，分列sceneStatus与导入/编译；本轮�
 
 用户明确已在同一Editor会话手动恢复目标时，可以具名请求`scene_restore`的`sceneRestorePolicy=confirm_existing_targets`。此分支要求原Load已提交且观察到本轮编译完成、原停车scene已不存在、当前有序path/loaded/active与目标精确相同，逐scene的GUID及scene/meta原字节、业务身份/冻结业务指纹一致，无Untitled、额外scene、PrefabStage或作者dirty。Preview/Apply/排队执行均复核现场和指纹；失败保留现场。成功仅记录`scene_targets_confirmed_existing`和父子回执，通过原Gate收束，不调用scene打开/关闭/排序/激活/保存API，也不声称由服务重开。默认restore_parked不自动采用此分支，换进程或不明现场不被接管。
 
-服务不调用DisplayDialog、全局SaveAssets或未保存场景确认。受影响dirty场景、PrefabStage、persistent资产列入blockers；具名作者持久化是独立前置步骤，完成后重新Preview。导入字体/Texture2D dirty不自动保存。仅在字体主资产clean、纹理为其非主子资产，且本动作完全不写其后备文件时，结果才逐对象列入readOnlyDirtyObjects；Save与Windows共同目录Load还须目标字体文件及meta原始字节完全一致。bump/parent_sync仅写模板快照或metadata，允许同一受限导入字体子纹理保持只读；字体主资产dirty或其他作者资产仍阻断。未知作者资产不享有该例外。描述绑定GlobalObjectId、dirty计数、纹理imageContentsHash及后备文件/meta原始字节指纹；不保存、不清dirty、不强制重导入。scene_restore只恢复场景并另核冻结业务字节。原GUI对话仍保留，GUI和服务共用操作门禁与正式事务；已accepted的操作阻止GUI或另会话进入写步骤。
+服务不调用DisplayDialog、全局SaveAssets或未保存场景确认。受影响dirty场景、PrefabStage、persistent资产列入blockers；具名作者持久化是独立前置步骤，完成后重新Preview。导入字体/Texture2D dirty不自动保存。仅在字体主资产clean、纹理为其非主子资产，且本动作完全不写其后备文件时，结果才逐对象列入readOnlyDirtyObjects；Windows 共同目录 Load 要求目标字体文件及 meta 原始字节完全一致。Save 默认同样要求一致。仅对 EmberGenerated 下有源字体的动态 TMP 图集页，Save 允许已有目标字体与作者磁盘文件内容不同，meta 必须一致，文件差异仍逐项授权。bump/parent_sync仅写模板快照或metadata，允许同一受限导入字体子纹理保持只读；字体主资产dirty或其他作者资产仍阻断。未知作者资产不享有该例外。描述绑定GlobalObjectId、dirty计数、纹理imageContentsHash及后备文件/meta原始字节指纹；不保存、不清dirty、不强制重导入。scene_restore只恢复场景并另核冻结业务字节。原GUI对话仍保留，GUI和服务共用操作门禁与正式事务；已accepted的操作阻止GUI或另会话进入写步骤。
 
 Apply持久化accepted后排入Editor主线程的一次性update回调并请求PlayerLoop更新，返回operationId。相同ID/相同参数查询原状态；相同ID/不同参数operation_id_conflict。排队/活动任务不会由第二次Apply重建。结果journal在 `.utmp/ember-project-operations/operations`：首记录为`<operationId>.json`，随后在`History~/<operationId>/`追加十位有序的不可变JSON修订；每份先同卷临时写入并flush，再rename到全新路径。不会replace或删除读者持有的旧记录，也不因此重放正式事务。所有读取、门禁与跨domain查询均从首记录校验schema/工程/ID再消费最新修订；未知schema/归属/修订名保留并拒绝。该journal仅记录小型结果，不是业务文件提交器或崩溃恢复引擎。
 
@@ -82,6 +82,13 @@ importStatus、compileStatus、cleanupStatus与filesCommitted分列。编译事�
 批准声明后，将候选字符串作为 parameters.sceneMigrationJson 再次 Preview。仅接受同 major.minor 的前向补丁，支持 bumpField=2 或 versionPolicy=explicit_target 并指定 targetVersion。Apply 需独立授权，使用第二次请求参数、最新 token、新操作 ID，authorization.paths 覆盖该次 differences 的全部路径。新增资产路径用来核对已保存内容，封存事务仅更新模板元数据、封存清单和符合条件的编辑记录。输入漂移需重新预览，结果未知先按 ID 查询。
 
 项目中心可显式选择「预览全量部署」，即使存在前向补丁也可独立选择。核对受管目录和 Skill 差异后，单次确认「确认全量部署」或取消。全量部署会覆盖模板管理范围内的本地内容，包括场景、代码和配置。备份和恢复修改由用户自行负责，不要求提供备份证明。旧项目及已接入项目同模板跨版本全量部署均按目标封存内容重新安装，采用目标默认场景组和登记，不继承本地关卡许可或旧组选择。失败由当前事务回滚，成功后不提供业务恢复。仅补缺只适用于相同模板、版本与内容哈希，不会升级。增量失败不自动转全量部署。
+
+全量部署按 Git 实际交付的文件核对模板和父快照。Unity 顶层 `folderAsset: yes` 的 .meta 可以代表空目录。仅在暂存副本中补建目录，无需修改 PackageCache。
+
+- 确认前检查受管场景、外部登记、全局 Build Settings 和活动 Profile。未保存的编辑须先处理。临时停放受管场景后从部署文件校验启动器，提交后按原路径重新打开仍存在的场景，完整回滚后恢复原路径。外部已打开的场景保留。
+- 受管目录外的有效场景保留文件。未归类且已启用的条目（含 Unity 默认示例场景）在预览中列出，确认全量部署即同意禁用。若要继续启用，先取消并处理归类。已有外部所有者登记、失效路径、重复或错绑 GUID 需先核对。
+- 全局清单仅启用状态尚未落盘时按已审阅的内存状态生成目标列表，并由事务同步磁盘。路径、顺序、GUID、其他设置不一致或预览后发生改动时须重新核对。独立 Build Profile 不会被改写。
+
 
 首次增量升级只接受匹配声明的旧部署基线和声明指定的目标版本。正式三场与 meta 采用本地原件，入口和四状态及其 meta 有定制、工厂或示例等目标已占用时停止。新装保持示例。已接入项目继续受后续角色检查约束。派生模板未独立适配前禁止通过父同步引入该结构或升版，纯指针更新不得夹带升版。
 

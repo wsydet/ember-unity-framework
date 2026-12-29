@@ -206,6 +206,23 @@ namespace Ember.Core.Editor
 
         #region 外部方法
 
+        /// <summary>Git/UPM 仅交付文件。按与继承计划及暂存复制相同的规则补齐逻辑空目录，绝不写回包。</summary>
+        internal static void CompleteDirectories(string root, EmberTemplateBaselineManifest manifest)
+        {
+            var directories = new HashSet<string>(manifest.directories, StringComparer.Ordinal);
+            var files = new HashSet<string>(manifest.files.Select(file => file.path), StringComparer.Ordinal);
+            foreach (var path in files)
+            {
+                if (!path.EndsWith(".meta", StringComparison.Ordinal)) continue;
+                string target = path.Substring(0, path.Length - ".meta".Length);
+                if (directories.Contains(target) || files.Contains(target)) continue;
+                if (File.ReadLines(FullPath(root, path)).Any(EmberTemplateInheritanceEngine.IsFolderMetadataLine))
+                    directories.Add(target);
+            }
+            EmberTemplateInheritanceEngine.ValidateCaseInsensitivePathUniqueness(directories.Concat(files));
+            manifest.directories = directories.OrderBy(path => path, StringComparer.Ordinal).ToList();
+        }
+
         /// <summary>按模板 metadata 盘点一个内容目录（通常是部署暂存的基线 Assets），生成 manifest。</summary>
         internal static EmberTemplateBaselineManifest Capture(string assetsRoot, TemplateInfo template, string sourceVersion = null,
             string sourceContentHash = null)
@@ -235,7 +252,6 @@ namespace Ember.Core.Editor
 
             manifest.directories = Directory.GetDirectories(root, "*", SearchOption.AllDirectories)
                 .Select(path => RelativePath(root, path))
-                .OrderBy(path => path, StringComparer.Ordinal)
                 .ToList();
 
             foreach (string path in Directory.GetFiles(root, "*", SearchOption.AllDirectories))
@@ -251,6 +267,7 @@ namespace Ember.Core.Editor
                 });
             }
             manifest.files.Sort((left, right) => StringComparer.Ordinal.Compare(left.path, right.path));
+            CompleteDirectories(root, manifest);
 
             manifest.treeHash = ComputeManifestTree(manifest, manifest.hashVersion);
             if (!string.IsNullOrEmpty(template.contentHash)

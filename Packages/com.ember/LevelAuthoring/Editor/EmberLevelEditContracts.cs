@@ -34,6 +34,8 @@ namespace Ember.LevelAuthoring.Editor.Editing
     [Serializable]
     public sealed class Layer
     {
+        internal Layer Clone() => (Layer)MemberwiseClone();
+
         public string id, role, purpose, readOnlyReason;
         public int order;
     }
@@ -41,12 +43,16 @@ namespace Ember.LevelAuthoring.Editor.Editing
     [Serializable]
     public sealed class Field
     {
+        internal Field Clone() => (Field)MemberwiseClone();
+
         public string id, value, type;
     }
 
     [Serializable]
     public sealed class Cell
     {
+        internal Cell Clone() => (Cell)MemberwiseClone();
+
         public string id, material, rule, manual, resolved, connections;
         public int seed;
         public Vector2Int position;
@@ -57,6 +63,8 @@ namespace Ember.LevelAuthoring.Editor.Editing
     [Serializable]
     public sealed class Binding
     {
+        internal Binding Clone() => (Binding)MemberwiseClone();
+
         public string id, ownerId, socket, relation;
         public bool required, follow;
         public Matrix4x4 transform = Matrix4x4.identity;
@@ -75,6 +83,16 @@ namespace Ember.LevelAuthoring.Editor.Editing
         public Field[] fields = {};
         public Binding[] bindings = {};
         public Cell[] cells = {};
+        internal Part Clone()
+        {
+            var copy = (Part)MemberwiseClone();
+            copy.path = (Vector2[])path.Clone();
+            copy.fields = Array.ConvertAll(fields, field => field.Clone());
+            copy.bindings = Array.ConvertAll(bindings, binding => binding.Clone());
+            copy.cells = Array.ConvertAll(cells, cell => cell.Clone());
+            return copy;
+        }
+
         public Vector2Int SelectionCell => Vector2Int.FloorToInt(anchor);
     }
 
@@ -84,6 +102,13 @@ namespace Ember.LevelAuthoring.Editor.Editing
         public string id;
         public Vector2 pivot;
         public string[] members = {};
+
+        internal Group Clone()
+        {
+            var copy = (Group)MemberwiseClone();
+            copy.members = (string[])members.Clone();
+            return copy;
+        }
     }
 
     [Serializable]
@@ -100,6 +125,17 @@ namespace Ember.LevelAuthoring.Editor.Editing
         public Part Get(string id) => parts.Single(p => p.id == id);
         public Vector2 Offset(string id, string relativeTo) => Get(id).anchor - Get(relativeTo).anchor;
         public Document Copy() => Codec.Copy(this);
+
+        // 仅供会话已规范化的快照。外来数据和规则输出仍走 JSON 往返。
+        internal Document CloneSnapshot()
+        {
+            var copy = (Document)MemberwiseClone();
+            copy.layers = Array.ConvertAll(layers, layer => layer.Clone());
+            copy.properties = Array.ConvertAll(properties, field => field.Clone());
+            copy.parts = Array.ConvertAll(parts, part => part.Clone());
+            copy.groups = Array.ConvertAll(groups, group => group.Clone());
+            return copy;
+        }
     }
 
     [Serializable]
@@ -151,24 +187,53 @@ namespace Ember.LevelAuthoring.Editor.Editing
         public Vector2 normal;
         public bool marker, visual, inactive;
         public Contour[] paths = {};
+
+        // 视图投影，不参与草稿、事务摘要或运行时判定。显示层只负责显隐和排序。
+        [NonSerialized] public string displayLayerId;
+        /// <summary>主判定按 owner 独占普通和玩法拾取。每段均须声明，失活也须返回。</summary>
+        [NonSerialized] public bool primary;
+        /// <summary>仅用于观察。登记对象请通过 observations 返回，避免进入实际占格。</summary>
+        [NonSerialized] public bool observation;
+
+        /// <summary>跨房复用时显示层可能缺失，统一回退到数据层，不转移写权限。</summary>
+        public string DisplayLayer(Part owner, Document document)
+        {
+            if (!string.IsNullOrEmpty(displayLayerId))
+                foreach (var layer in document.layers)
+                    if (layer.id==displayLayerId) return displayLayerId;
+            return owner.layerId;
+        }
+
+        public string DisplayWarning(Part owner, Document document) =>
+            !string.IsNullOrEmpty(displayLayerId) && DisplayLayer(owner,document)!=displayLayerId
+                ? $"缺少显示层 {displayLayerId}，使用数据层 {owner.layerId}" : null;
     }
+
+    public enum ShapeQuery { Default, Gameplay, Visual, Inspect }
 
     public sealed class ViewContext
     {
         public string mode, phase;
         public float tolerance;
+        public ShapeQuery query;
+        public string purpose;
     }
 
     public sealed class Hit
     {
         public Shape shape;
         public string reason;
-        public bool Selectable => string.IsNullOrEmpty(reason);
+        public string displayWarning;
+        public bool Selectable => shape is { observation:false } && string.IsNullOrEmpty(reason);
     }
 
     [Serializable]
     public sealed class Impact
     {
+        /// <summary>只在规则 Evaluate 期间有效。允许原样保留越界并标记禁止应用，仍须检查占格和权限。</summary>
+        public bool RestoresDraftPart(string memberId) => RestoredParts?.Contains(memberId) == true;
+        [NonSerialized] internal System.Collections.Generic.HashSet<string> RestoredParts;
+
         public string[] members = {};
         public Address[] reads = {}, writes = {}, added = {}, removed = {};
         public string[] warnings = {}, applyBlocks = {};

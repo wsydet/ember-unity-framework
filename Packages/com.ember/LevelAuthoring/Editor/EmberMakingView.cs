@@ -16,13 +16,18 @@ namespace Ember.LevelAuthoring.Editor.Editing
         private readonly IMGUIContainer _overlay;
         private readonly EditorWindow _previous;
         private readonly PropertyInfo _target,_content;
-        private bool _focused;
+        private bool _focused,_disposed;
+        private readonly PlayerPointer _pointer=new();
+        private readonly EmberLevelWorkbench.Renderer _renderer=new();
+        private readonly VisualElement _root;
+        internal bool Bound => !_disposed && Window && Window.rootVisualElement==_root && _keys.parent==_root &&
+            (_session.Independent || _overlay.parent==_root);
         private int _textControl;
         private readonly VisualElement _keys=new() {focusable=true,pickingMode=PickingMode.Ignore};
         internal readonly EditorWindow Window;
         internal float Width => Window.rootVisualElement.contentRect.width;
         internal float Height => Window.rootVisualElement.contentRect.height;
-        internal bool Focused => EditorWindow.focusedWindow==Window;
+        internal bool Focused => EditorWindow.focusedWindow==Window && (!_session.Independent || EditorApplication.isFocused);
         internal bool Fit;
         private EmberRoomCanvas Canvas => _session.Canvas;
         #endregion
@@ -30,12 +35,57 @@ namespace Ember.LevelAuthoring.Editor.Editing
         #region 内部方法
         private void ForwardKey(EventBase key,KeyCode code,EventType type,EventModifiers modifiers)
         {
-            if (!Focused || _session!=EmberLevelTrialSession.Making || _session.Phase!=EmberMakingPhase.Running ||
-                _session.World.Busy || EditorGUIUtility.editingTextField || GUIUtility.hotControl!=0 ||
-                !string.IsNullOrEmpty(UnityEngine.Input.compositionString)) return;
             var input=new Event {type=type,keyCode=code,modifiers=modifiers};
-            _session.World.Run(input);
-            if (input.type==EventType.Used) key.StopImmediatePropagation();
+            Forward(key,input);
+        }
+
+        private void Forward(EventBase source,Event input,IMouseEvent mouse=null)
+        {
+            if (!Bound || _session!=EmberLevelTrialSession.Making) return;
+            if (!AcceptsPlayer(Focused,_session.Phase,EditorGUIUtility.editingTextField,
+                    !string.IsNullOrEmpty(UnityEngine.Input.compositionString),GUIUtility.hotControl,
+                    _session.Independent?input.modifiers:EventModifiers.None) ||
+                !_session.CanPlay(this))
+            {
+                ClearPlayer();
+                return;
+            }
+            _focused=true;
+            if (mouse!=null)
+            {
+                if (!_pointer.Dispatch(_session.World,input,mouse.pressedButtons)) return;
+            }
+            else _session.World.Run(input);
+            if (input.type==EventType.Used) source.StopImmediatePropagation();
+        }
+
+        private void ForwardMouse(EventBase source)
+        {
+            if (source is IMouseEvent mouse) Forward(source,PlayerMouse(mouse),mouse);
+        }
+
+        private void CancelPointer(EventBase source)
+        {
+            if (!Bound || _session!=EmberLevelTrialSession.Making) return;
+            if (source is MouseLeaveEvent or PointerLeaveEvent && source.target!=_root) return;
+            _pointer.Cancel(_session.World);
+        }
+
+        private void ClearPlayer()
+        {
+            if (!_focused && !_pointer.Held) return;
+            _focused=false;
+            _pointer.Reset();
+            _session.World.ClearInput();
+        }
+
+        private void AppFocus(bool focused)
+        {
+            if (focused || _disposed || _session!=EmberLevelTrialSession.Making) return;
+            using var host=_session.Host();
+            ClearPlayer();
+            if (_session.Independent) _session.BlurPanels();
+            else Canvas.DetachInput();
         }
 
         private void ReleaseKey(KeyUpEvent key)
@@ -43,10 +93,10 @@ namespace Ember.LevelAuthoring.Editor.Editing
 
         private void HandleKey(KeyDownEvent key)
         {
-            if (!Focused || EditorGUIUtility.editingTextField || _session!=EmberLevelTrialSession.Making ||
-                !string.IsNullOrEmpty(UnityEngine.Input.compositionString)) return;
             ForwardKey(key,key.keyCode,EventType.KeyDown,key.modifiers);
-            if (key.keyCode==KeyCode.Escape && _session.Phase==EmberMakingPhase.Editing && Canvas.IsInteracting)
+            if (!_session.Independent && Bound && Focused && _session==EmberLevelTrialSession.Making &&
+                !EditorGUIUtility.editingTextField && string.IsNullOrEmpty(UnityEngine.Input.compositionString) &&
+                key.keyCode==KeyCode.Escape && _session.Phase==EmberMakingPhase.Editing && Canvas.IsInteracting)
             {
                 using var host=_session.Host();
                 Canvas.Cancel();
@@ -56,7 +106,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
 
         private void GUIOverlay()
         {
-            if (!Window || _session!=EmberLevelTrialSession.Making) return;
+            if (!Bound || _session!=EmberLevelTrialSession.Making) return;
             using var host=_session.Host();
             using var batch=EmberExtensionProject.BeginCheckBatch();
             try
@@ -72,7 +122,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
                         GUIUtility.keyboardControl=_textControl;
                         EditorGUIUtility.editingTextField=true;
                     }
-                    Canvas.Workbench.DrawWorkbench(Canvas);
+                    _renderer.DrawWorkbench(Canvas);
                     _textControl=EditorGUIUtility.editingTextField?GUIUtility.keyboardControl:0;
                     return;
                 }
@@ -102,39 +152,153 @@ namespace Ember.LevelAuthoring.Editor.Editing
         #endregion
         // --------------------------------------------------------
         #region 外部方法
-        internal EmberMakingView(EmberMakingSession session)
+        // 只转交本视图内开始的按下序列。失去捕获时取消，不合成可能触发玩家动作的 MouseUp。
+        internal sealed class PlayerPointer
+        {
+            private int _held;
+            internal bool Held => _held!=0;
+            internal void Reset() => _held=0;
+
+            internal void Cancel(IEmberMakingWorld world)
+            {
+                if (!Held) return;
+                Reset();
+                world.ClearInput();
+            }
+
+            internal bool Dispatch(IEmberMakingWorld world,Event input,int pressed)
+            {
+                int bit=input.button is >=0 and <31 ? 1<<input.button : 0;
+                switch (input.type)
+                {
+                    case EventType.MouseDown:
+                        if (bit==0 || (_held&bit)!=0 || (_held&pressed)!=_held) Cancel(world);
+                        if (bit==0 || (pressed&~bit)!=_held) return false;
+                        _held|=bit;
+                        break;
+                    case EventType.MouseUp:
+                        if ((_held&bit)==0) { Cancel(world); return false; }
+                        _held&=~bit;
+                        break;
+                    case EventType.MouseMove:
+                    case EventType.MouseDrag:
+                        if (_held!=pressed || input.type==EventType.MouseDrag && !Held)
+                        {
+                            Cancel(world);
+                            return false;
+                        }
+                        break;
+                    case EventType.ScrollWheel: break;
+                    default: return false;
+                }
+                world.Run(input);
+                return true;
+            }
+        }
+
+        internal void ResetPointer() => _pointer.Reset();
+
+        // 部分 UI Toolkit 事件没有底层 IMGUI 事件，仍保留原生窗口坐标与按键状态。
+        internal static Event PlayerMouse(IMouseEvent mouse)
+        {
+            if (mouse is EventBase {imguiEvent:{ } input} && (input.isMouse || input.type==EventType.ScrollWheel))
+                return new Event(input);
+            var type=mouse switch
+            {
+                MouseDownEvent => EventType.MouseDown,
+                MouseUpEvent => EventType.MouseUp,
+                WheelEvent => EventType.ScrollWheel,
+                _ => mouse.pressedButtons==0?EventType.MouseMove:EventType.MouseDrag
+            };
+            return new Event {type=type,button=mouse.button,clickCount=mouse.clickCount,modifiers=mouse.modifiers,
+                mousePosition=mouse.mousePosition,delta=mouse is WheelEvent wheel?(Vector2)wheel.delta:mouse.mouseDelta};
+        }
+
+        internal static bool AcceptsPlayer(bool focused,EmberMakingPhase phase,bool text,bool composing,
+            int hot,EventModifiers modifiers) => focused && phase==EmberMakingPhase.Running && !text && !composing &&
+            hot==0 && (modifiers&(EventModifiers.Command|EventModifiers.Control|EventModifiers.Alt))==0;
+
+        internal void FocusPlayer()
+        {
+            if (!Bound) return;
+            _textControl=0;
+            FocusPlayer(Window,_keys);
+        }
+
+        internal static void FocusPlayer(EditorWindow target,VisualElement keys)
+        {
+            if (!target || keys.parent!=target.rootVisualElement) return;
+            target.Focus();
+            keys.Focus();
+        }
+
+        internal static EditorWindow[] Games()
+        {
+            var type=typeof(EditorWindow).Assembly.GetType("UnityEditor.GameView");
+            if (type==null) throw new InvalidOperationException("当前版本没有可用的 GameView");
+            return Resources.FindObjectsOfTypeAll(type).Cast<EditorWindow>().Where(w=>w).ToArray();
+        }
+
+        internal static EditorWindow ResolveGame(EditorWindow[] games,EditorWindow target,EditorWindow focused)
+        {
+            // Unity 已销毁对象也会与 null 相等。保留原目标，禁止悄悄改绑到剩余的其他 Game。
+            if (!ReferenceEquals(target,null)) return games.FirstOrDefault(w=>w && ReferenceEquals(w,target));
+            return games.Length==1?games[0]:games.FirstOrDefault(w=>w==focused);
+        }
+        internal EmberMakingView(EmberMakingSession session,EditorWindow window,bool focus)
         {
             _session=session;
             _previous=EditorWindow.focusedWindow;
             var type=typeof(EditorWindow).Assembly.GetType("UnityEditor.GameView");
-            Window=Resources.FindObjectsOfTypeAll(type).Cast<EditorWindow>().OrderByDescending(w=>w==_previous).FirstOrDefault();
+            Window=window;
             const BindingFlags flags=BindingFlags.Instance|BindingFlags.NonPublic|BindingFlags.Public;
             _target=type.GetProperty("targetInView",flags);
             _content=type.GetProperty("viewInWindow",flags);
-            if (!Window || _target==null || _content==null || !Canvas.Workbench)
-                throw new InvalidOperationException("请打开可用的 Game 视图和工作台");
-            _overlay=new IMGUIContainer(GUIOverlay) {name="EmberMaking",focusable=true};
-            _overlay.style.position=Position.Absolute;
-            _overlay.style.left=_overlay.style.top=_overlay.style.right=_overlay.style.bottom=0;
+            if (!Window || !session.Independent && (_target==null || _content==null))
+                throw new InvalidOperationException("请打开可用的 Game 视图");
             _keys.style.position=Position.Absolute;
-            Window.rootVisualElement.Add(_keys);
-            Window.rootVisualElement.Add(_overlay);
-            Window.rootVisualElement.RegisterCallback<KeyDownEvent>(HandleKey,TrickleDown.TrickleDown);
-            Window.rootVisualElement.RegisterCallback<KeyUpEvent>(ReleaseKey,TrickleDown.TrickleDown);
-            Window.Focus();
-            _keys.Focus();
+            _root=Window.rootVisualElement;
+            _root.Add(_keys);
+            if (session.Independent)
+            {
+                _root.RegisterCallback<MouseDownEvent>(ForwardMouse,TrickleDown.TrickleDown);
+                _root.RegisterCallback<MouseMoveEvent>(ForwardMouse,TrickleDown.TrickleDown);
+                _root.RegisterCallback<MouseUpEvent>(ForwardMouse,TrickleDown.TrickleDown);
+                _root.RegisterCallback<WheelEvent>(ForwardMouse,TrickleDown.TrickleDown);
+                _root.RegisterCallback<MouseLeaveEvent>(CancelPointer);
+                _root.RegisterCallback<PointerLeaveEvent>(CancelPointer);
+                _root.RegisterCallback<MouseCaptureOutEvent>(CancelPointer,TrickleDown.TrickleDown);
+                _root.RegisterCallback<PointerCaptureOutEvent>(CancelPointer,TrickleDown.TrickleDown);
+            }
+            else
+            {
+                _overlay=new IMGUIContainer(GUIOverlay) {name="EmberMaking",focusable=true};
+                _overlay.style.position=Position.Absolute;
+                _overlay.style.left=_overlay.style.top=_overlay.style.right=_overlay.style.bottom=0;
+                _root.Add(_overlay);
+            }
+            EditorApplication.focusChanged+=AppFocus;
+            _root.RegisterCallback<KeyDownEvent>(HandleKey,TrickleDown.TrickleDown);
+            _root.RegisterCallback<KeyUpEvent>(ReleaseKey,TrickleDown.TrickleDown);
+            if (focus) FocusPlayer();
         }
 
         internal void Tick()
         {
-            if (!Window || _overlay.parent==null) throw new InvalidOperationException("Game 视图已关闭");
-            if (!Focused || _session.Phase!=EmberMakingPhase.Editing) _textControl=0;
-            if (_focused && !Focused) { Canvas.Blur(); _session.World.ClearInput(); }
+            if (!Bound) return;
+            if (!Bound || !Focused || _session.Phase!=EmberMakingPhase.Editing) _textControl=0;
+            if (_pointer.Held && (EditorWindow.mouseOverWindow!=Window || _session.Phase!=EmberMakingPhase.Running))
+                _pointer.Cancel(_session.World);
+            if (_focused && (!Focused || _session.World.Busy))
+            {
+                if (!_session.Independent) Canvas.Blur();
+                ClearPlayer();
+            }
             if (Focused && _session.Phase==EmberMakingPhase.Running &&
                 Window.rootVisualElement.focusController.focusedElement!=_keys) _keys.Focus();
-            if (Focused && _session.Phase==EmberMakingPhase.Editing &&
+            if (!_session.Independent && Focused && _session.Phase==EmberMakingPhase.Editing &&
                 Window.rootVisualElement.focusController.focusedElement!=_overlay) _overlay.Focus();
-            _focused=Focused;
+            _focused=Focused && !_session.World.Busy;
             Window.Repaint();
         }
 
@@ -167,12 +331,26 @@ namespace Ember.LevelAuthoring.Editor.Editing
 
         public void Dispose()
         {
-            if (Window) Window.rootVisualElement.UnregisterCallback<KeyDownEvent>(HandleKey,TrickleDown.TrickleDown);
-            if (Window) Window.rootVisualElement.UnregisterCallback<KeyUpEvent>(ReleaseKey,TrickleDown.TrickleDown);
+            if (_disposed) return;
+            _disposed=true;
+            EditorApplication.focusChanged-=AppFocus;
+            if (_session.Independent)
+            {
+                _root.UnregisterCallback<MouseDownEvent>(ForwardMouse,TrickleDown.TrickleDown);
+                _root.UnregisterCallback<MouseMoveEvent>(ForwardMouse,TrickleDown.TrickleDown);
+                _root.UnregisterCallback<MouseUpEvent>(ForwardMouse,TrickleDown.TrickleDown);
+                _root.UnregisterCallback<WheelEvent>(ForwardMouse,TrickleDown.TrickleDown);
+                _root.UnregisterCallback<MouseLeaveEvent>(CancelPointer);
+                _root.UnregisterCallback<PointerLeaveEvent>(CancelPointer);
+                _root.UnregisterCallback<MouseCaptureOutEvent>(CancelPointer,TrickleDown.TrickleDown);
+                _root.UnregisterCallback<PointerCaptureOutEvent>(CancelPointer,TrickleDown.TrickleDown);
+            }
+            _root.UnregisterCallback<KeyDownEvent>(HandleKey,TrickleDown.TrickleDown);
+            _root.UnregisterCallback<KeyUpEvent>(ReleaseKey,TrickleDown.TrickleDown);
             _keys.RemoveFromHierarchy();
-            _overlay.RemoveFromHierarchy();
-            _overlay.Dispose();
-            if (_previous && Focused) _previous.Focus();
+            _overlay?.RemoveFromHierarchy();
+            _overlay?.Dispose();
+            if (_previous && Window && Focused) _previous.Focus();
         }
         #endregion
     }

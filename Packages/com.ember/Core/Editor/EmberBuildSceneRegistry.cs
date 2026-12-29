@@ -376,8 +376,8 @@ namespace Ember.Core.Editor
                 // 全局提交与独立 Profile 的执行校验分离。
                 var original = EditorBuildSettings.globalScenes;
                 var context = EmberSceneModeService.Context();
-                // 全量替换后旧受管行可能指向已删除的本地关卡。仅将外部行交给原有冲突检查。
-                var retained = replace ? original.Where(row=>!EmberSceneMigration.ManagedScene(row.path)).ToArray() : original;
+                // 已确认的全量替换沿用预览投影，原列表仍用于并发检查和撤回。
+                var retained = replace ? EmberSceneModeService.PreviewDeployment(original).Retained : original;
                 var projected = EmberSceneModeService.Plan(r, retained);
                 EmberSceneModeService.CheckActivation(original,projected,confirmed,Store.origins);
                 if (!string.IsNullOrEmpty(Store.enrollmentBefore) && !EmberSceneModeService.MatchesEnrollment(Store.enrollmentRows,original))
@@ -1196,6 +1196,11 @@ namespace Ember.Core.Editor
             static T WithMirror<T>(EditorBuildSettings live,string data,Func<EditorBuildSettings,string,T> inspect)
             {
                 var bytes=Convert.FromBase64String(data);
+                return WithGlobalMirror(live,bytes,copy=>inspect(copy,new System.Text.UTF8Encoding(false,true).GetString(bytes)));
+            }
+
+            internal static T WithGlobalMirror<T>(EditorBuildSettings live,byte[] bytes,Func<EditorBuildSettings,T> inspect)
+            {
                 var path=Path.Combine("Temp","EmberKeep-"+Guid.NewGuid().ToString("N")+".asset");
                 EmberTemplateTransaction.ValidatePathLinks(path);
                 using (var file=new FileStream(path,FileMode.CreateNew,FileAccess.Write,FileShare.None))
@@ -1208,7 +1213,7 @@ namespace Ember.Core.Editor
                         EditorUtility.IsPersistent(copy) || !string.IsNullOrEmpty(AssetDatabase.GetAssetPath(copy)))
                         throw new IOException("无法确认独立全局镜像");
                     owned=copy;
-                    return inspect(copy,new System.Text.UTF8Encoding(false,true).GetString(bytes));
+                    return inspect(copy);
                 }
                 finally
                 {
@@ -2015,13 +2020,73 @@ namespace Ember.Core.Editor
             Commit(current,prior,()=>JsonUtility.FromJsonOverwrite(before,Store),persistGlobal:true);
         }
 
+        static EditorBuildSettings LiveGlobalSettings() => Resources.FindObjectsOfTypeAll<EditorBuildSettings>()
+            .Single(b=>EditorUtility.IsPersistent(b) && AssetDatabase.GetAssetPath(b)==GlobalFile);
+
+        // 场景开关可能尚未由 Unity 落盘。预览同时冻结原始文件和内存，不在预览阶段保存用户的任何设置。
+        internal static string GlobalSceneFingerprint()
+        {
+            EmberTemplateTransaction.ValidatePathLinks(GlobalFile);
+            var rows=EditorBuildSettings.globalScenes;
+            return Hash128.Compute(EmberSceneModeService.Pack(EmberSceneModeService.Rows(rows),
+                EditorJsonUtility.ToJson(LiveGlobalSettings()),EmberSceneMigrationJournal.Digest(GlobalFile))).ToString();
+        }
+
+        internal static bool MatchesGlobalSource(SerializedProperty list,EditorBuildSettingsScene[] rows,bool allowSwitches)
+        {
+            if (list==null || !list.isArray || list.arraySize!=rows.Length) return false;
+            for (int i=0;i<rows.Length;i++)
+            {
+                var item=list.GetArrayElementAtIndex(i);
+                if (rows[i]==null || item.FindPropertyRelative("path").stringValue!=rows[i].path ||
+                    item.FindPropertyRelative("guid").guidValue!=rows[i].guid ||
+                    (!allowSwitches && item.FindPropertyRelative("enabled").boolValue!=rows[i].enabled)) return false;
+            }
+            return true;
+        }
+
+        internal static string PreviewGlobalScenes() => PreviewGlobalScenes(out _);
+
+        internal static bool ReviewGlobalMirror(EditorBuildSettings live,EditorBuildSettings disk,EditorBuildSettingsScene[] rows)
+        {
+            if (disk==live || EditorUtility.IsPersistent(disk))
+                throw new IOException("需要全局场景设置的独立镜像。");
+            using var from=new SerializedObject(live);
+            using var to=new SerializedObject(disk);
+            var source=from.FindProperty("m_Scenes");
+            var stored=to.FindProperty("m_Scenes");
+            if (!MatchesGlobalSource(source,rows,false))
+                throw new IOException("Unity 全局场景与序列化内存不一致，请核对 Build Settings 后重新预览。");
+            bool pending=!MatchesGlobalSource(stored,rows,false);
+            if (pending && !MatchesGlobalSource(stored,rows,true))
+                throw new IOException("Build Settings 磁盘与内存的场景路径、顺序或 GUID 不一致，请核对后重新预览。");
+            if (pending)
+            {
+                to.CopyFromSerializedProperty(source);
+                to.ApplyModifiedPropertiesWithoutUndo();
+            }
+            if (EditorJsonUtility.ToJson(disk)!=EditorJsonUtility.ToJson(live))
+                throw new IOException("Build Settings 存在场景清单之外未保存的设置，请先核对并保存。");
+            return pending;
+        }
+
+        internal static string PreviewGlobalScenes(out string message)
+        {
+            var signature=GlobalSceneFingerprint();
+            var rows=EditorBuildSettings.globalScenes;
+            var live=LiveGlobalSettings();
+            bool pending=GuidTicket.WithGlobalMirror(live,File.ReadAllBytes(GlobalFile),disk=>ReviewGlobalMirror(live,disk,rows));
+            message=pending ? "全局场景启用状态尚未落盘，部署将按预览中的内存列表投影并同步到磁盘。" : "";
+            EmberSceneMigrationJournal.RequireKnown(GlobalFile,signature,GlobalSceneFingerprint());
+            return signature;
+        }
+
         // ProjectSettings 使用内置 GUID，SaveAssetIfDirty 并不保证把该对象写入磁盘。
         // 只将 m_Scenes 复制到旧文件的非持久副本，禁止连同其他设置的脏稿一起保存。
         static void PersistGlobal(EditorBuildSettingsScene[] current,EditorBuildSettingsScene[] plan,byte[] before,EmberSceneMigrationJournal journal=null,byte[] required=null,Action beforeReplace=null)
         {
             EmberTemplateTransaction.ValidatePathLinks(GlobalFile);
-            var live = Resources.FindObjectsOfTypeAll<EditorBuildSettings>()
-                .Single(b=>EditorUtility.IsPersistent(b) && AssetDatabase.GetAssetPath(b)==GlobalFile);
+            var live = LiveGlobalSettings();
             var expected = EditorJsonUtility.ToJson(live);
             var rows = EmberSceneModeService.Rows(plan);
             void CheckLive()
@@ -2056,19 +2121,9 @@ namespace Ember.Core.Editor
                 using (var to = new SerializedObject(disk))
                 {
                     var sceneList = to.FindProperty("m_Scenes");
-                    bool Same(EditorBuildSettingsScene[] list)
-                    {
-                        if (list.Length!=sceneList.arraySize) return false;
-                        for (int i=0;i<list.Length;i++)
-                        {
-                            var item = sceneList.GetArrayElementAtIndex(i);
-                            if (item.FindPropertyRelative("path").stringValue!=list[i].path ||
-                                item.FindPropertyRelative("enabled").boolValue!=list[i].enabled ||
-                                item.FindPropertyRelative("guid").guidValue.ToString()!=list[i].guid.ToString()) return false;
-                        }
-                        return true;
-                    }
-                    if (!Same(current) && !Same(plan) && (string.IsNullOrEmpty(Store.enrollmentBefore) ||
+                    bool Same(EditorBuildSettingsScene[] list) => MatchesGlobalSource(sceneList,list,false);
+                    // 只接受已核对过的全量部署原件。事务仍逐字节保护磁盘，且校验内存投影。
+                    if (!MatchesGlobalSource(sceneList,current,journal?.ReviewedGlobal==true) && !Same(plan) && (string.IsNullOrEmpty(Store.enrollmentBefore) ||
                         !Same(EmberSceneModeService.RestoreOrigins(Store.origins))))
                         throw new IOException("磁盘场景列表与已核对的来源不符");
                     to.CopyFromSerializedProperty(from.FindProperty("m_Scenes"));

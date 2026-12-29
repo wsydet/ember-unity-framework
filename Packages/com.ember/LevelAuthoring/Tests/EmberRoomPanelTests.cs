@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -232,6 +232,9 @@ namespace Ember.LevelAuthoring.Tests
         {
             try
             {
+                // 关闭窗口会保留会话，只释放本用例创建的样例。
+                if (_sample!=null && ReferenceEquals(EmberWorkbenchSession.Shared.Room?.Source,_sample))
+                    EmberWorkbenchSession.Shared.Close();
                 if (_window) _window.Close();
                 _registration?.Dispose();
                 if (!string.IsNullOrEmpty(_folder) && AssetDatabase.IsValidFolder(_folder)) AssetDatabase.DeleteAsset(_folder);
@@ -328,6 +331,168 @@ namespace Ember.LevelAuthoring.Tests
             Assert.AreEqual("arc/gallery gallery/deck",a.ReadBusiness(a.graph,"gallery"));
             Assert.IsEmpty(Service.Validate(a.Id,a.graph));
             Assert.AreEqual(new Vector2(20,7),a.graph.rooms.Last().authoredWorldOrigin);
+        }
+
+        [Test]
+        public void NarrowGraphInspectorTracksRoomWithoutDrawingGraph()
+        {
+            Assert.IsNull(EmberWorkbenchSession.Shared.Room);
+            CreateGraph();
+            var room=EmberLevelWorkbench.OpenPanel(EmberLevelPanelRole.Room);
+            try
+            {
+                room.ShowRoom(_sample.Rooms[0].key,"main","");
+                room.position=new Rect(40,80,1180,620);
+                _window=EmberLevelWorkbench.OpenPanel(EmberLevelPanelRole.World);
+                _window.position=new Rect(60,100,350,480);
+                _window.Focus();
+                Paint();
+                Click(180,14);
+                Capture("narrow-arc");
+                Assert.AreEqual("arc",_sample.panel.Selected);
+                var world=_window;
+                _window=room;
+                try
+                {
+                    room.Focus();
+                    Paint();
+                    Click(459,14);
+                    Assert.AreEqual("gallery",Canvas.Key.roomId);
+                }
+                finally { _window=world; }
+                world.Focus();
+                Capture("narrow-gallery");
+                Assert.AreEqual("gallery",_sample.panel.Selected);
+                Click(180,14);
+                var point=Host(new Vector2(90,168));
+                world.SendEvent(new Event {type=EventType.MouseDown,mousePosition=point,button=0,clickCount=2});
+                Capture("narrow-rebound");
+                Assert.AreEqual("arc",room.Current.Key.roomId);
+                Assert.AreEqual("arc",_sample.panel.Selected);
+                Assert.NotNull(Canvas.TrialGraph);
+                Assert.Zero(_adapter.writes);
+            }
+            finally { room.Close(); }
+        }
+
+        [Test]
+        public void NarrowLibraryFiltersReadOnlyAndProviderLocks()
+        {
+            Assert.IsNull(EmberWorkbenchSession.Shared.Room);
+            using var sample=new EmberObjectCatalogTests.Sample {readOnly=true};
+            EmberLevelAdapters.Register(sample,"",()=>true);
+            try
+            {
+                _window=EmberLevelWorkbench.OpenPanel(EmberLevelPanelRole.Tools);
+                _window.position=new Rect(60,100,350,480);
+                _window.ShowRoom(sample.Rooms[1].key,"test","");
+                _window.Focus();
+                Paint();
+                Click(82,40);
+                Click(205,65);
+                Assert.AreEqual("对象",Canvas.Library);
+                Click(12,157);
+                Capture("narrow-filtered");
+                Canvas.Status="仅可用";
+                Click(24,185);
+                Assert.AreEqual("仅可用",Canvas.Status);
+                Click(12,157);
+                Click(24,185);
+                Capture("narrow-readonly");
+                Assert.AreEqual("临时只读",Canvas.Status);
+                Assert.AreEqual(MessageType.Warning,Canvas.StatusType);
+                Assert.IsTrue(string.IsNullOrEmpty(Canvas.Scope.tool));
+                sample.locks.layers=new[]{"区域"};
+                _window.ShowRoom(sample.Rooms[0].key,"test","");
+                Canvas.Library="对象";
+                Paint();
+                Click(24,185);
+                Capture("narrow-provider");
+                StringAssert.Contains("已锁定",Canvas.Status);
+                Assert.IsTrue(string.IsNullOrEmpty(Canvas.Scope.tool));
+                sample.locks.layers=Array.Empty<string>();
+                sample.locks.reason="来源只读";
+                Click(24,185);
+                Assert.AreEqual("来源只读",Canvas.Status);
+                sample.locks.reason=null;
+                Click(24,185);
+                Capture("narrow-unlocked");
+                Assert.AreEqual("ember.object.place",Canvas.Scope.tool);
+                Assert.AreEqual(MessageType.None,Canvas.StatusType);
+                StringAssert.Contains("已选择",Canvas.Status);
+                Assert.Zero(Canvas.Edit.Version);
+            }
+            finally
+            {
+                if (ReferenceEquals(EmberWorkbenchSession.Shared.Room?.Source,sample))
+                    EmberWorkbenchSession.Shared.Close();
+            }
+        }
+
+        [Test]
+        public void LegacyGraphEntryRoutesToWorldAndDoubleClickRebinds()
+        {
+            Assert.IsNull(EmberWorkbenchSession.Shared.Room);
+            EmberLevelWorkbench legacy=null,room=null,world=null,tools=null;
+            int Forwarders(EmberLevelEditSession edit)
+            {
+                var changed=(Delegate)typeof(EmberLevelEditSession).GetField("Changed",FLAGS).GetValue(edit);
+                return changed?.GetInvocationList().Count(d=>d.Target is EmberRoomCanvas or EmberWorkbenchSession)??0;
+            }
+            try
+            {
+                CreateGraph();
+                var page=_sample.panel.Extension.id;
+                Open(page);
+                legacy=_window;
+                Assert.AreEqual(EmberLevelPanelRole.Legacy,legacy.Role);
+                Assert.AreEqual("arc",_sample.panel.Selected);
+                Assert.AreEqual(page,Canvas.Page);
+                Assert.AreEqual(1,Forwarders(Canvas.Edit));
+                room=EmberLevelWorkbench.OpenPanel(EmberLevelPanelRole.Room);
+                tools=EmberLevelWorkbench.OpenPanel(EmberLevelPanelRole.Tools);
+                Assert.IsEmpty(Resources.FindObjectsOfTypeAll<EmberLevelWorldWindow>());
+                Assert.AreSame(legacy,EmberLevelWorkbench.OpenRoom(_sample.Rooms[0].key,"main",page));
+                world=Resources.FindObjectsOfTypeAll<EmberLevelWorldWindow>().Single();
+                Paint();
+                _window=room;
+                Paint();
+                Assert.AreEqual("",Canvas.Page);
+                var original=Canvas.Edit;
+                void EnterGallery()
+                {
+                    _window=world;
+                    world.position=new Rect(60,100,930,540);
+                    world.Focus();
+                    Paint();
+                    var point=Host(new Vector2(320,328));
+                    world.SendEvent(new Event {type=EventType.MouseDown,mousePosition=point,button=0,clickCount=2});
+                    Paint();
+                    Assert.AreEqual("gallery",_sample.panel.Selected,Canvas.Status);
+                    Assert.AreEqual("gallery",room.Current.Key.roomId);
+                    Assert.AreSame(Canvas,tools.Current);
+                    Assert.AreSame(Canvas,legacy.Current);
+                    Assert.NotNull(Canvas.TrialGraph);
+                    Assert.AreEqual(1,Forwarders(Canvas.Edit));
+                }
+                EnterGallery();
+                var firstGallery=Canvas.Edit;
+                world.Close();
+                Assert.Zero(Forwarders(original));
+                Assert.Zero(Forwarders(firstGallery));
+                Assert.AreEqual(1,Forwarders(room.Current.Edit));
+                Assert.AreSame(legacy,EmberLevelWorkbench.OpenRoom(_sample.Rooms[0].key,"main",page));
+                world=Resources.FindObjectsOfTypeAll<EmberLevelWorldWindow>().Single();
+                Assert.AreEqual(1,Forwarders(room.Current.Edit));
+                EnterGallery();
+                Assert.Zero(_adapter.writes);
+            }
+            finally
+            {
+                _window=null;
+                EmberWorkbenchSession.Shared.Close();
+                foreach (var window in new[]{legacy,room,world,tools}) if (window) window.Close();
+            }
         }
 
         [Test]

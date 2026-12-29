@@ -77,6 +77,8 @@ namespace Ember.LevelAuthoring.Editor.Editing
         public Func<Part,Document,string> validate;
         public Func<Matrix4x4,bool> transform;
         public Func<Part,ViewContext,Shape[]> shapes;
+        // 只在显示和诊断时调用。返回有轮廓的观察项，不计入占格、历史、运行时或写目标。
+        public Func<Part,ViewContext,Shape[]> observations;
         public Func<Part,Shape,EmberCanvasStyle> style;
         public Action<EmberRoomCanvas,Part> handles;
 
@@ -248,10 +250,37 @@ namespace Ember.LevelAuthoring.Editor.Editing
             return result.ToArray();
         }
 
+        public Shape[] Components(Document d,ViewContext view)
+        {
+            var shapes=Shapes(d,view);
+            if (!Types.Any(t=>t.observations!=null)) return shapes;
+            List<Shape> all=null;
+            foreach (var p in d.parts)
+            {
+                var observe=Find(p)?.observations;
+                if (observe==null || Error(p,d)!=null) continue;
+                foreach (var h in observe(p.Clone(),view))
+                {
+                    if (h.marker || h.primary || string.IsNullOrWhiteSpace(h.purpose))
+                        throw new InvalidDataException("观察项缺少用途或轮廓，或声明了主判定 "+p.id);
+                    h.ownerId=p.id;
+                    h.observation=true;
+                    all??=shapes.ToList();
+                    all.Add(h);
+                }
+            }
+            if (all==null) return shapes;
+            var result=all.ToArray();
+            Changes.CheckShapes(d.parts,result);
+            return result;
+        }
+
         internal static bool IsPlaceholder(Shape h) => h.visual && h.marker && h.id=="missing-art";
 
         public EmberCanvasStyle Style(Part p,Shape shape)
         {
+            if (shape.observation)
+                return new EmberCanvasStyle {role=EmberCanvasRole.Action,label=shape.purpose};
             if (shape.visual && Terrain?.Style(shape) is { } cellStyle) return cellStyle;
             if (IsPlaceholder(shape))
             {
@@ -263,7 +292,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
             var s=Legacy(p) ? (_source is IEmberContextualSource contextual ? contextual.Style(this,p,shape) :
                 (_source as IEmberWorkbenchSource)?.Style(Room,p,shape)) :
                 t==null || shape.id=="diagnostic" ? new EmberCanvasStyle {role=EmberCanvasRole.Action,label=p.id} : shape.visual ? new EmberCanvasStyle {role=EmberCanvasRole.Decoration} : t.style(p,shape);
-            if (Map!=null && !string.IsNullOrEmpty(p.visualKey) && s!=null && p.cells.Length==0)
+            if (!shape.primary && Map!=null && !string.IsNullOrEmpty(p.visualKey) && s!=null && p.cells.Length==0)
                 Map.Resolve(Room,p).Apply(s,p);
             return s;
         }

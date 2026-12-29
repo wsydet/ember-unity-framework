@@ -94,9 +94,18 @@ namespace Ember.LevelAuthoring.Editor.Editing
             public void Dispose() { var action = release; release = null; action?.Invoke(); }
         }
 
-        private readonly Dictionary<string,Item> _items = new();
+        private Dictionary<string,Item> _items = new();
         private bool _disposed, _white;
         internal IEnumerable<KeyValuePair<string,Item>> Entries => _items.ToArray();
+
+        // 登记表随房间转移。注销句柄只撤销原表中的同一项，旧显示对象无权操作新显示。
+        internal EmberCanvasDisplay Transfer()
+        {
+            var next=new EmberCanvasDisplay { _items=_items };
+            _items=new();
+            _disposed=true;
+            return next;
+        }
         #endregion
         // --------------------------------------------------------
         #region 内部方法
@@ -107,10 +116,10 @@ namespace Ember.LevelAuthoring.Editor.Editing
             lease?.Dispose();
         }
 
-        private void Remove(string owner, Item item)
+        private static void Remove(Dictionary<string,Item> items,string owner,Item item)
         {
-            if (!_items.TryGetValue(owner,out var current) || current != item) return;
-            _items.Remove(owner);
+            if (!items.TryGetValue(owner,out var current) || current != item) return;
+            items.Remove(owner);
             Restore(item);
         }
         #endregion
@@ -122,11 +131,12 @@ namespace Ember.LevelAuthoring.Editor.Editing
         {
             if (_disposed || string.IsNullOrWhiteSpace(owner) || read == null || style == null)
                 throw new InvalidOperationException("显示登记无效");
-            if (_items.TryGetValue(owner,out var old)) Remove(owner,old);
+            var items=_items;
+            if (items.TryGetValue(owner,out var old)) Remove(items,owner,old);
             var item = new Item {read=read,style=style,suppress=suppressEnvironment};
             if (_white) item.lease = item.suppress?.Invoke();
-            _items.Add(owner,item);
-            return new Release {release=()=>Remove(owner,item)};
+            items.Add(owner,item);
+            return new Release {release=()=>Remove(items,owner,item)};
         }
 
         public void SetWhite(bool white)

@@ -83,7 +83,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
             {
                 try { CheckVisuals(_original,Preview.After); }
                 catch { ClearPreview(); throw; }
-                Status+=" · 美术位置保留，注意偏差";
+                _previewStatus+=" · 美术位置保留，注意偏差";
             }
         }
 
@@ -190,6 +190,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
             Cancel();
             var s=Edit;
             if (redo) s.Redo(s.Version); else s.Undo(s.Version);
+            if (_disposed) return;
             if (Making==null) Prune();
             Status=redo?"已重做":"已撤销";
         }

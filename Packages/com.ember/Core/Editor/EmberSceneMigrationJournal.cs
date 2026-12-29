@@ -24,6 +24,8 @@ namespace Ember.Core.Editor
         internal static string Ticket => EditorPrefs.GetString(Key,"");
         [NonSerialized] string ticket, beforeRows, expectedRegistry, expectedRows;
         [NonSerialized] string pendingRegistry, pendingGlobal;
+        [NonSerialized] string reviewedGlobal;
+        internal bool ReviewedGlobal => reviewedGlobal!=null;
         [NonSerialized] EditorBuildSettingsScene[] originalRows;
         public LegacySceneProtection protectedScenes;
         public bool upgrade;
@@ -50,11 +52,13 @@ namespace Ember.Core.Editor
         }
 
         internal static EmberSceneMigrationJournal Capture(IReadOnlyList<TemplateTransactionTarget> targets,
-            LegacySceneProtection protection=null)
+            LegacySceneProtection protection=null,bool fullDeployment=false)
         {
+            var reviewed=fullDeployment ? EmberBuildSceneRegistry.PreviewGlobalScenes() : null;
             var rows = EditorBuildSettings.globalScenes;
             var j = new EmberSceneMigrationJournal
             {
+                reviewedGlobal=reviewed,
                 id = Guid.NewGuid().ToString("N"),
                 ticket=Ticket,originalRows=rows,beforeRows=EmberSceneModeService.Rows(rows),
                 profile=LegacySceneProtection.Profile(),protectedScenes=protection,upgrade=protection!=null,
@@ -75,6 +79,7 @@ namespace Ember.Core.Editor
                 Copy(item.path,j.Backup(i));
                 if (Digest(j.Backup(i)) != item.before) throw new IOException("前像变化：" + item.path);
             }
+            if (j.ReviewedGlobal) j.VerifyBefore();
             File.WriteAllText(Path.Combine(directory,"before.json"),JsonUtility.ToJson(j,true));
             return j;
         }
@@ -105,6 +110,7 @@ namespace Ember.Core.Editor
         {
             RequireKnown(Registry,registry,expectedRegistry);
             RequireKnown(Settings,beforeRows,expectedRows);
+            if (ReviewedGlobal) RequireKnown(Settings,reviewedGlobal,EmberBuildSceneRegistry.GlobalSceneFingerprint());
             VerifyProgress();
         }
 

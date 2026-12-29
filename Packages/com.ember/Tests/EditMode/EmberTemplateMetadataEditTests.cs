@@ -141,6 +141,48 @@ namespace Ember.UI.Tests
         }
 
         [Test]
+        public void GitDelivery_SealAndParentSnapshotRecognizeEmptyFoldersWithoutWritingSource()
+        {
+            var authored = CreateAssetsDirectory("Author");
+            var delivered = CreateAssetsDirectory("PackageCache/com.fixture");
+            var snapshot = CreateAssetsDirectory("Child/ParentSnapshot~");
+            const string meta = "fileFormatVersion: 2\r\nguid: 5b467efe98e24ce8bf1998e6b95e1ddb\r\nfolderAsset: yes\r\n";
+            foreach (var root in new[] { authored, delivered, snapshot })
+                WriteFile(root, "Game/Empty.meta", meta);
+            Directory.CreateDirectory(Path.Combine(authored, "Game/Empty"));
+            var hash = EmberTemplateInheritanceEngine.ComputeTemplateContentHash(authored);
+            var info = CreateSchemaV2Template(hash, hash);
+            var seal = EmberTemplateBaseline.Capture(authored, info);
+            CollectionAssert.AreEqual(new[] { "Game", "Game/Empty" }, seal.directories);
+            foreach (var root in new[] { delivered, snapshot })
+            {
+                var actual = EmberTemplateBaseline.Capture(root, info);
+                EmberProjectSetup.RequireDerivedSeal(info, seal, actual, null);
+                Assert.IsFalse(Directory.Exists(Path.Combine(root, "Game/Empty")));
+                Assert.AreEqual(meta, File.ReadAllText(Path.Combine(root, "Game/Empty.meta")));
+            }
+            var stage = Path.Combine(_testRoot, "Staged");
+            EmberTemplateTransaction.CopyDirectory(delivered, stage);
+            Assert.IsTrue(Directory.Exists(Path.Combine(stage, "Game/Empty")));
+            EmberProjectSetup.RequireDerivedSeal(info, seal, EmberTemplateBaseline.Capture(stage, info), null);
+            Directory.CreateDirectory(Path.Combine(delivered, "Game/Unexpected"));
+            var extra = EmberTemplateBaseline.Capture(delivered, info);
+            Assert.Throws<InvalidDataException>(() => EmberProjectSetup.RequireDerivedSeal(info, seal, extra, null));
+            WriteFile(snapshot, "Game/Empty.meta", meta.Replace("5b467efe", "6b467efe"));
+            Assert.Throws<InvalidDataException>(() => EmberTemplateBaseline.Capture(snapshot, info));
+        }
+
+        [Test]
+        public void GitDelivery_OrdinaryMetadataAndNestedFlagsCannotInventDirectories()
+        {
+            var root = CreateAssetsDirectory("OrdinaryMetadata");
+            WriteFile(root, "Missing.asset.meta", "guid: 5b467efe98e24ce8bf1998e6b95e1ddb\nImporter:\n  folderAsset: yes\n");
+            var hash = EmberTemplateInheritanceEngine.ComputeTemplateContentHash(root);
+            Assert.IsEmpty(EmberTemplateBaseline.Capture(root, CreateSchemaV2Template(hash, hash)).directories);
+            Assert.IsFalse(EmberTemplateInheritanceEngine.TryValidateTemplateAssets(root, out _, out _));
+        }
+
+        [Test]
         public void AssetValidation_OrdinaryOrphanMetaShouldBeRejected()
         {
             var assets = CreateAssetsDirectory("OrphanMetadata");

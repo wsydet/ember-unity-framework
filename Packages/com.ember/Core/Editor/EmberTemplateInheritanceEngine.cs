@@ -1146,6 +1146,10 @@ namespace Ember.Core.Editor
                 .Replace('\\', '/');
         }
 
+        // 只认 Unity 顶层声明，不能把 importer 的嵌套字段当成目录。
+        internal static bool IsFolderMetadataLine(string line)
+            => Regex.IsMatch(line, @"^folderAsset:\s*yes\s*$");
+
         private static void ReadMetaProperties(
             string metaPath,
             out string guid,
@@ -1158,7 +1162,7 @@ namespace Ember.Core.Editor
                 var match = Regex.Match(line, @"^guid:\s*(\S+)\s*$");
                 if (match.Success)
                     guid = match.Groups[1].Value;
-                if (Regex.IsMatch(line, @"^folderAsset:\s*yes\s*$"))
+                if (IsFolderMetadataLine(line))
                     isFolderMetadata = true;
             }
         }

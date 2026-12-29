@@ -169,6 +169,14 @@ namespace Ember.LevelAuthoring.Editor.Editing
             }
         }
 
+        // 大稿的 Base64 前像可能单独超过交换上限。只压缩本地草稿，保留旧清单读取。
+        private static string Backup(byte[] bytes,bool draft)
+        {
+            if (bytes==null) return "";
+            if (draft && bytes.Length>=256*1024) return "z:" + EmberDraftBlock.Encode(bytes);
+            return Convert.ToBase64String(bytes);
+        }
+
         private static void RequireJournal(string expected)
         {
             if (Stamp(ACTIVE)!=expected) throw new IOException("未决清单变化，请人工核对 "+ACTIVE+" 预期 "+expected);
@@ -200,7 +208,8 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 if (item.before == "absent") File.Delete(item.path);
                 else
                 {
-                    var bytes = Convert.FromBase64String(item.backup);
+                    var bytes = item.draft && item.backup.StartsWith("z:",StringComparison.Ordinal)
+                        ? EmberDraftBlock.Decode(item.backup.Substring(2)) : Convert.FromBase64String(item.backup);
                     if (Codec.HashBytes(bytes) != item.before) throw new IOException("备份损坏 " + item.path);
                     Put(item.path,bytes,actual,requiredId:item.candidateId);
                 }
@@ -227,7 +236,10 @@ namespace Ember.LevelAuthoring.Editor.Editing
         internal static byte[] Read(string path)
         {
             CheckPath(path);
-            return File.Exists(path) ? File.ReadAllBytes(path) : null;
+            if (!File.Exists(path)) return null;
+            if (Path.GetFileName(path)=="draft.json" && path.StartsWith(Codec.Root,StringComparison.Ordinal))
+                return Codec.ReadExchange(path);
+            return File.ReadAllBytes(path);
         }
 
         internal static string Stamp(string path) => Codec.HashBytes(Read(path));
@@ -253,7 +265,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
             byte[] before = Read(path);
             if (Codec.HashBytes(before) != expected) throw new IOException("原文变化 " + path);
             return new Item {key=key,path=path,before=expected,after=Codec.HashBytes(bytes),draft=draft,
-                backup=before == null ? "" : Convert.ToBase64String(before),bytes=bytes ?? throw new IOException("缺少暂存")};
+                backup=Backup(before,draft),bytes=bytes ?? throw new IOException("缺少暂存")};
         }
 
         internal static void Write(RoomKey key, string slot, List<Item> items, Action verify, Action restore)
@@ -316,7 +328,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
             if (path!=EmberLevelDraftStore.DraftPath(key,slot) || Codec.HashBytes(candidate)!=expected)
                 throw new IOException("制作稿身份或已发布摘要不匹配");
             var item=new Item {key=key,path=path,before=Codec.HashBytes(before),after=expected,draft=true,
-                candidateId=candidateId,backup=before==null?"":Convert.ToBase64String(before)};
+                candidateId=candidateId,backup=Backup(before,true)};
             // 该入口只接收已提交、尚未通过下一帧验证的单槽候选。
             var late=new Journal {id=Guid.NewGuid().ToString("N"),key=key,slot=slot,completed=1,items=new[]{item}};
             try
@@ -386,7 +398,10 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 bool discardBackup = Path.GetDirectoryName(item.path) == Path.GetDirectoryName(draft)
                     && item.before == "absent" && System.Text.RegularExpressions.Regex.IsMatch(
                         Path.GetFileName(item.path),"^discard-[a-f0-9]{32}[.]json$");
-                if (item.draft ? item.path != draft && !discardBackup
+                bool migrationBackup = item.before=="absent" && item.path==Codec.LegacyBackup(item.after)
+                    && System.Text.RegularExpressions.Regex.IsMatch(item.after,"^[0-9A-F]{64}$")
+                    && journal.items.Any(i=>i.draft && i.path==draft && i.before==item.after);
+                if (item.draft ? item.path != draft && !discardBackup && !migrationBackup
                     : recovery == null || !recovery.Owns(Codec.Copy(item.key),item.path))
                     throw new IOException("未登记恢复路径 " + item.path);
             }

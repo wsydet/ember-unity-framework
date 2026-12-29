@@ -36,12 +36,13 @@ namespace Ember.LevelAuthoring.Editor.Editing
         private static IEnumerable<Address> Occupied(Document doc) =>
             doc.parts.SelectMany(p => p.cells.Select(c => new Address(p.layerId, c.position)));
 
-        private static void CheckShapes(Document doc, Shape[] shapes)
+        internal static void CheckShapes(IEnumerable<Part> parts, Shape[] shapes)
         {
+            var owners = parts.ToDictionary(part => part.id);
             var ids = new HashSet<(string,string)>();
             foreach (var s in shapes)
             {
-                var owner = doc.Get(s.ownerId);
+                var owner = owners[s.ownerId];
                 Require(!string.IsNullOrEmpty(s.id) && ids.Add((s.ownerId,s.id)), "形状身份冲突 " + s.id);
                 Require(string.IsNullOrEmpty(s.cellId) || owner.cells.Any(c => c.id == s.cellId), "形状格缺失");
                 Require(s.marker || s.paths.Length > 0 && s.paths.All(p =>
@@ -121,8 +122,37 @@ namespace Ember.LevelAuthoring.Editor.Editing
             return targets;
         }
 
+        private static bool SameWorldFootprint(Document before, Part a, Document after, Part b)
+        {
+            if (a.kind!=b.kind || a.layerId!=b.layerId || !Codec.Equal(a.size,b.size) || a.cells.Length!=b.cells.Length)
+                return false;
+            // 与 EmberRoomGeometry.Resize 使用相同的格坐标逆变换及换型精度。
+            if (before.localToWorld.Equals(after.localToWorld) && !a.anchor.Equals(b.anchor)) return false;
+            bool Same(Vector3 x,Vector3 y) =>
+                (before.localToWorld.MultiplyPoint3x4(x)-after.localToWorld.MultiplyPoint3x4(y)).sqrMagnitude < .000001f;
+            if (!Same(a.anchor,b.anchor)) return false;
+            var cells = a.cells.ToDictionary(c=>c.id);
+            var fromGrid = before.localToGrid.inverse;
+            var toGrid = after.localToGrid.inverse;
+            return b.cells.All(c=>cells.TryGetValue(c.id,out var old) &&
+                Same(fromGrid.MultiplyPoint3x4((Vector2)old.position),toGrid.MultiplyPoint3x4((Vector2)c.position)));
+        }
+
+        private static bool Outside(Document doc, Part part) =>
+            part.anchor.x < 0 || part.anchor.y < 0 ||
+            part.anchor.x + part.size.x > doc.size.x || part.anchor.y + part.size.y > doc.size.y ||
+            part.cells.Any(c => c.position.x < 0 || c.position.y < 0 ||
+                c.position.x + 1 > doc.size.x || c.position.y + 1 > doc.size.y);
+
+        internal static void RequireInside(Document doc)
+        {
+            var outside = doc.parts.FirstOrDefault(p=>Outside(doc,p));
+            if (outside!=null) throw new InvalidDataException("外部草稿越界 " + outside.id);
+        }
+
         internal static Impact Inspect(IEmberLevelEditProvider provider, RoomKey key, Scope scope,
-            Document live, Document before, Document after, bool applying, bool visualOnly = false,string slot="main")
+            Document live, Document before, Document after, bool applying, bool visualOnly = false,string slot="main",
+            Document restored = null, bool external = false)
         {
             Validate(before);
             Validate(after);
@@ -131,16 +161,30 @@ namespace Ember.LevelAuthoring.Editor.Editing
             Require(string.IsNullOrEmpty(protection.reason), protection.reason);
             Require(Codec.Equal(before.layers,after.layers), "不能通过草稿变更层权限或用途");
             var rules = context.Rules();
-            var resolved = after.Copy();
+            Document Isolate(Document document) => applying || external ? document.Copy() : document.CloneSnapshot();
+            var resolved = Isolate(after);
             foreach (var rule in rules) rule.Resolve(resolved);
             Require(Codec.Equal(resolved,after), "规则输出已变化，请重新生成候选");
             var impact = new Impact
             {
-                oldShapes = context.Shapes(before.Copy(), new ViewContext()),
-                newShapes = context.Shapes(after.Copy(), new ViewContext())
+                oldShapes = context.Shapes(Isolate(before), new ViewContext()),
+                newShapes = context.Shapes(Isolate(after), new ViewContext())
             };
-            CheckShapes(before, impact.oldShapes);
-            CheckShapes(after, impact.newShapes);
+            CheckShapes(before.parts, impact.oldShapes);
+            CheckShapes(after.parts, impact.newShapes);
+            if (applying || external)
+            {
+                // 房间边界可以越过静止的机关。按目标帧检查全部实际落位，
+                // 单独收集校验结果，不把观察成员和它们的格子计入本次写入。
+                var placement = Codec.Copy(new Impact
+                {
+                    members = after.parts.Select(part=>part.id).ToArray(),
+                    oldShapes = impact.newShapes,
+                    newShapes = impact.newShapes
+                });
+                foreach (var rule in rules) rule.Evaluate(after.Copy(),after.Copy(),placement);
+                Require(placement.applyBlocks.Length==0,string.Join(", ",placement.applyBlocks));
+            }
             var targets=BindingTargets(before,after);
             if (context.Fragments!=null)
             {
@@ -190,12 +234,14 @@ namespace Ember.LevelAuthoring.Editor.Editing
             }
             var old = before.parts.ToDictionary(p => p.id);
             var next = after.parts.ToDictionary(p => p.id);
+            var oldShapes = impact.oldShapes.ToLookup(shape => shape.ownerId);
+            var newShapes = impact.newShapes.ToLookup(shape => shape.ownerId);
             foreach (var id in old.Keys.Union(next.Keys))
             {
                 old.TryGetValue(id, out var a);
                 next.TryGetValue(id, out var b);
-                var shapesA = impact.oldShapes.Where(s => s.ownerId == id).ToArray();
-                var shapesB = impact.newShapes.Where(s => s.ownerId == id).ToArray();
+                var shapesA = oldShapes[id].ToArray();
+                var shapesB = newShapes[id].ToArray();
                 if (Codec.Equal(a,b) && !groups.Contains(id) && Codec.Equal(shapesA,shapesB)) continue;
                 members.Add(id);
                 if (visualOnly)
@@ -261,7 +307,16 @@ namespace Ember.LevelAuthoring.Editor.Editing
             impact.added = Occupied(after).Except(Occupied(before)).ToArray();
             impact.removed = Occupied(before).Except(Occupied(after)).ToArray();
             impact.warnings = warnings.ToArray();
-            foreach (var rule in rules) rule.Evaluate(before.Copy(), after.Copy(), impact);
+            var trusted = new HashSet<string>();
+            if (!applying && restored!=null && Codec.Equal(restored.size,after.size))
+            {
+                var saved = restored.parts.ToDictionary(p=>p.id);
+                foreach (var part in after.parts)
+                    if (saved.TryGetValue(part.id,out var original) && Codec.Equal(original,part)) trusted.Add(part.id);
+            }
+            impact.RestoredParts = trusted;
+            try { foreach (var rule in rules) rule.Evaluate(Isolate(before), Isolate(after), impact); }
+            finally { impact.RestoredParts = null; }
             if (context.Terrain!=null)
             {
                 // 规则可能补入轮廓未变的间接成员。保留前置检查集，旧新两侧同样受保护。
@@ -287,13 +342,10 @@ namespace Ember.LevelAuthoring.Editor.Editing
                     "层不可写 " + address.layer);
                 Require(!scope.cells.Contains(address) && !protection.cells.Contains(address), "锁格 " + address);
             }
-            var outside = after.parts.Where(p => p.anchor.x < 0 || p.anchor.y < 0 ||
-                p.anchor.x + p.size.x > after.size.x || p.anchor.y + p.size.y > after.size.y ||
-                p.cells.Any(c => c.position.x < 0 || c.position.y < 0 || c.position.x + 1 > after.size.x || c.position.y + 1 > after.size.y));
-            foreach (var p in outside)
+            foreach (var p in after.parts.Where(p=>Outside(after,p)))
             {
-                Require(resized || !members.Contains(p.id) || old.TryGetValue(p.id,out var prior) &&
-                    prior.anchor == p.anchor && prior.size == p.size && Codec.Equal(prior.cells,p.cells), "越界 " + p.id);
+                Require(trusted.Contains(p.id) || old.TryGetValue(p.id,out var prior) &&
+                    (Codec.Equal(prior,p) || resized && SameWorldFootprint(before,prior,after,p)), "越界 " + p.id);
                 impact.applyBlocks = impact.applyBlocks.Append("越界 " + p.id).ToArray();
             }
             Require(!applying || impact.applyBlocks.Length == 0, string.Join(", ",impact.applyBlocks));

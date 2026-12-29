@@ -9,7 +9,7 @@ using UnityEngine;
 namespace Ember.LevelAuthoring.Editor.Editing
 {
     /// <summary>示例只借用已登记物理身份，在独立物理世界呈现值副本，不打开业务关卡。</summary>
-    internal partial class EmberWorkbenchSample : IEmberMakingSource,IEmberMakingResume,IEmberMakingLocalSlots
+    internal partial class EmberWorkbenchSample : IEmberIndependentMakingSource,IEmberMakingResume,IEmberMakingLocalSlots
     {
         #region 内部参数
         internal sealed class Host
