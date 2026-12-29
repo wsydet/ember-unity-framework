@@ -437,7 +437,20 @@ namespace Ember.LevelAuthoring.Editor.Editing
         {
             Require();
             if (Making==null && EmberLevelEditSession.Playing) { White=value; return; }
-            ChangeDisplay(value,false);
+            bool reset=!value && HasPalette && EmberWorkspace.For(Source).Any(entry=>
+                !entry.PaletteFailed && entry.Invoke<IEmberWorkspacePalette>("ResetArtVisibility",x=>x.ResetArtVisibility));
+            var old=reset?Scope:null;
+            reset=reset && (!string.IsNullOrEmpty(old.solo) || old.hidden.Length!=0 || old.dimmed.Length!=0);
+            if (reset && IsInteracting) throw new InvalidOperationException("请先结束当前手势再恢复全层显示");
+            if (reset)
+            {
+                var next=Scope;
+                next.solo="";
+                next.hidden=next.dimmed=Array.Empty<string>();
+                ApplyScope(next);
+            }
+            try { ChangeDisplay(value,reset); }
+            catch { if (reset) ApplyScope(old); throw; }
             _paint();
         }
 
@@ -446,7 +459,11 @@ namespace Ember.LevelAuthoring.Editor.Editing
             Require();
             Cancel();
             if (s.mode==SelectionMode.Single || Mode==EmberCanvasMode.Gameplay) s.linked=false;
+            var old=Scope;
             ApplyScope(s);
+            if (HasPalette && Making?.Independent==true && (old.solo!=s.solo ||
+                !old.hidden.SequenceEqual(s.hidden) || !old.dimmed.SequenceEqual(s.dimmed)))
+                RefreshDisplay(true);
             _paint();
         }
 

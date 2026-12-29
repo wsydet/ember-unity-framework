@@ -55,7 +55,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
             Phase is EmberMakingPhase.Publishing or EmberMakingPhase.Retrying ? 0 :
             (_world as IEmberMakingDisplayTarget)?.DisplayGeneration??1;
         internal void DisplayWorld(bool white) =>
-            _world.Display(!Independent && Phase==EmberMakingPhase.Editing?Canvas.Scope:new Scope(),white);
+            _world.Display(Canvas.WorldScope(Independent,Phase),white);
     }
 
     public sealed partial class EmberRoomCanvas
@@ -65,8 +65,12 @@ namespace Ember.LevelAuthoring.Editor.Editing
         private EmberWorkspace.Registration[] _displayEntries=Array.Empty<EmberWorkspace.Registration>();
         private long _displayGeneration,_displayGame,_displayBinding;
         private bool _displayBusy,_pendingDisplay;
-        private bool _appliedWhite;
-        internal bool NeedsDisplay => _pendingDisplay || _displayGeneration==0;
+        private bool _appliedWhite,_appliedPalette;
+        internal bool HasPalette => EmberWorkspace.Active && EmberWorkspace.For(Source).Any(x=>!x.PaletteFailed && x.Supports<IEmberWorkspacePalette>());
+        internal bool NeedsDisplay => _pendingDisplay || _displayGeneration==0 || _appliedPalette!=HasPalette;
+
+        internal Scope WorldScope(bool independent,EmberMakingPhase phase) =>
+            (independent?HasPalette:phase==EmberMakingPhase.Editing)?Scope:new Scope();
         internal string DisplayTitle
         {
             get
@@ -112,7 +116,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
             long generation=making?.DisplayTarget??1;
             long game=making?.GameBinding??0;
             if (!force && generation>0 && !_pendingDisplay && _displayGeneration==generation &&
-                _displayGame==game && !EmberWorkspace.Active && _displayEntries.Length==0 && value==_appliedWhite) return;
+                _displayGame==game && !EmberWorkspace.Active && !_appliedPalette && _displayEntries.Length==0 && value==_appliedWhite) return;
             ChangeTarget(value,force,generation,game,making==null?null:making.DisplayWorld,
                 ()=>Making==making && (making==null || making.DisplayCurrent &&
                     making.GameBinding==game && making.DisplayTarget==generation));
@@ -139,7 +143,9 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 var window=making?.View?.Bound==true?making.View.Window:Workbench;
                 var context=entries.Length!=0 && window?Workspace?.Context(window):null;
                 long binding=context?.Stamp.Binding??0;
-                bool changed=force || _pendingDisplay || _displayGeneration!=generation || _displayGame!=game ||
+                // 仅 Palette 的注册不在显示租约列表内，切换策略时也必须重放 World.Display。
+                bool palette=HasPalette;
+                bool changed=force || palette!=_appliedPalette || _pendingDisplay || _displayGeneration!=generation || _displayGame!=game ||
                     binding!=_displayBinding || !_displayEntries.SequenceEqual(entries);
                 if (!changed && value==_appliedWhite) return;
                 bool previous=!changed && _appliedWhite;
@@ -172,6 +178,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
                             if (entries.Any(x=>!x.Active)) throw new InvalidOperationException("显示扩展已注销");
                         }
                     _appliedWhite=White=white;
+                    _appliedPalette=palette;
                     _displayEntries=entries;
                     _displayGeneration=generation;
                     _displayGame=game;
@@ -247,7 +254,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
             {
                 _pendingDisplay=false;
                 _displayGeneration=0;
-                _appliedWhite=false;
+                _appliedWhite=_appliedPalette=false;
                 White=original;
                 Display.SetWhite(false);
             }

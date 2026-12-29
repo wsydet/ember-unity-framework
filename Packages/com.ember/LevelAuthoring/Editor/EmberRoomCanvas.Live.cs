@@ -28,7 +28,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
             private Ink[] _static,_dynamic;
             private EmberCanvasFrame _frame;
             private Color _wash;
-            private Scope _camera;
+            private Scope _camera,_visibility;
             private Rect _area;
             private bool _autoFit;
             private string _request;
@@ -104,11 +104,15 @@ namespace Ember.LevelAuthoring.Editor.Editing
                     _game=making?.GameBinding??0;
                     Reset();
                 }
-                if (_document!=document || _white!=canvas.White)
+                var scope=canvas.Scope;
+                if (_document!=document || _white!=canvas.White || _visibility==null ||
+                    _visibility.solo!=scope.solo || !_visibility.hidden.SequenceEqual(scope.hidden) ||
+                    !_visibility.dimmed.SequenceEqual(scope.dimmed))
                 {
                     Reset();
                     _document=document;
                     _white=canvas.White;
+                    _visibility=scope;
                 }
                 bool fit=_camera==null || area!=_area && _autoFit;
                 _area=area;

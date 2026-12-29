@@ -8,12 +8,12 @@ namespace Ember.LevelAuthoring.Editor.Editing
     public enum EmberWorkspaceBlock
     {
         Toolbar, Navigation, Layers, Properties, Tool, Pointer,
-        Background, Terrain, Dynamic, Foreground, Guides
+        Background, Terrain, Dynamic, Foreground, Guides, ToolsBody
     }
 
     public enum EmberWorkspaceAction
     {
-        View, Repaint, White, Pause, Continue, Retry, Select, Tool, Preview, Cancel, Commit, Undo, Redo, Jump
+        View, Repaint, White, Pause, Continue, Retry, Select, Tool, Preview, Cancel, Commit, Undo, Redo, Jump, Layer, Drag
     }
 
     public enum EmberWorkspaceEvent
@@ -128,6 +128,15 @@ namespace Ember.LevelAuthoring.Editor.Editing
         EmberWorkspaceItem Describe(EmberWorkspaceContext context,EmberWorkspaceBlock block);
         bool Draw(EmberWorkspaceContext context,EmberWorkspaceBlock block,EmberWorkspaceCommands commands);
     }
+
+    /// <summary>按来源接管 ToolsBody。使用固定矩形 GUI，自行管理滚动。返回 false 回退内置正文。</summary>
+    public interface IEmberWorkspacePalette : IEmberWorkspacePanel
+    {
+        /// <summary>切回美术时重置显隐、独看与淡显，保留锁和编辑范围。</summary>
+        bool ResetArtVisibility { get; }
+    }
+
+    public enum EmberLayerAction { Activate, Visible, Dim, Solo, Lock, All, Single, Custom }
 
     /// <summary>筛选已通过宿主校验的命中，只能排除。</summary>
     public interface IEmberWorkspacePick

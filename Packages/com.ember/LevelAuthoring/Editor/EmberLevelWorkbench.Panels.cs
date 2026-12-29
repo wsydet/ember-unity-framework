@@ -152,6 +152,11 @@ namespace Ember.LevelAuthoring.Editor
                 var top=panel.ExtraToolbar(c,28);
                 h=Mathf.Max(1,h-(top-28));
                 float split=Mathf.Clamp(w*.4f,230,310);
+                if (panel.Palette(c,new Rect(3,top,Mathf.Max(1,w-6),h)))
+                {
+                    EmberWorkbenchGUI.Banner(new Rect(4,size.y-25,w-8,23),c.Status,c.StatusType);
+                    return;
+                }
                 if (w<555)
                 {
                     int tab=EmberWorkbenchGUI.Tabs(new Rect(4,top,w-8,22),_tab,new[]{"工具","属性"});

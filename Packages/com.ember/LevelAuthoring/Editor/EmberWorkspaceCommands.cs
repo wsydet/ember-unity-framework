@@ -7,14 +7,20 @@ namespace Ember.LevelAuthoring.Editor.Editing
     /// <summary>仅在 Draw 返回前有效。Preview 接收已修改的副本，Commit 使用同一扩展在同一窗口签发的预览。</summary>
     public sealed class EmberWorkspaceCommands
     {
-        internal Func<EmberWorkspaceAction,bool,Document,string[],RoomKey,string,bool,EmberWorkspaceResult> dispatch;
+        internal Func<EmberWorkspaceAction,bool,Document,string[],RoomKey,string,bool,EmberLayerAction?,EmberWorkspaceResult> dispatch;
         internal EmberWorkspaceCommands() { }
+
+        public EmberWorkspaceResult Layer(EmberLayerAction action,string layer=null,bool enabled=true,
+            string[] custom=null) => dispatch?.Invoke(EmberWorkspaceAction.Layer,true,null,custom,null,layer,enabled,action)??Expired();
+
+        /// <summary>仅 Tools 内用户发起的 MouseDrag 有效。成功后宿主消费事件。</summary>
+        public EmberWorkspaceResult Drag(string key) => Execute(EmberWorkspaceAction.Drag,slotOrTool:key);
         public EmberWorkspaceResult Query(EmberWorkspaceAction action) =>
-            dispatch?.Invoke(action,false,null,null,null,null,false)??Expired();
+            dispatch?.Invoke(action,false,null,null,null,null,false,null)??Expired();
 
         public EmberWorkspaceResult Execute(EmberWorkspaceAction action,Document candidate=null,
             string[] selection=null,RoomKey target=null,string slotOrTool=null,bool white=false) =>
-            dispatch?.Invoke(action,true,candidate,selection,target,slotOrTool,white)??Expired();
+            dispatch?.Invoke(action,true,candidate,selection,target,slotOrTool,white,null)??Expired();
 
         private static EmberWorkspaceResult Expired() => new("Binding","命令已离开本次面板回调");
     }
@@ -38,7 +44,7 @@ namespace Ember.LevelAuthoring.Editor
         {
             var c=Room;
             var making=c?.Making;
-            if (_commandBusy || !window || !Attached(window) || c==null || c!=_observed ||
+            if (_commandBusy || entry.PaletteFailed || !window || !Attached(window) || c==null || c!=_observed ||
                 !ReferenceEquals(c.Source,entry.Source) || !entry.Active || !HasAccess || !c.Alive ||
                 !_contexts.TryGetValue(window,out var now) || !now.Stamp.Matches(context.Stamp) ||
                 context.Stamp.Request!=making?.RequestId || context.Stamp.GameBinding!=(making?.GameBinding??0) ||
@@ -82,17 +88,22 @@ namespace Ember.LevelAuthoring.Editor
             {
                 Op.Undo when c.Session.Cursor==0=>"没有可撤销的历史",
                 Op.Redo when c.Session.Cursor>=c.Session.HistoryCount=>"没有可重做的历史",
-                Op.Undo or Op.Redo or Op.Tool or Op.Select or Op.Preview=>null,
+                Op.Layer or Op.Drag when window.Role!=EmberLevelPanelRole.Tools=>"仅支持工具面板",
+                Op.Layer or Op.Drag or Op.Undo or Op.Redo or Op.Tool or Op.Select or Op.Preview=>null,
                 _=>"不支持此命令"
             };
         }
 
         private void Execute(EmberRoomCanvas c,EmberWorkspaceContext context,EmberWorkspace.Registration entry,
-            Op action,Document candidate,string[] selection,RoomKey target,string slotOrTool,bool white)
+            Op action,Document candidate,string[] selection,RoomKey target,string slotOrTool,bool white,EmberLayerAction? layer)
         {
             switch (action)
             {
                 case Op.View: break;
+                case Op.Layer:
+                    ChangeLayer(c,layer??throw new InvalidOperationException("请使用 Layer 命令"),slotOrTool,white,selection);
+                    break;
+                case Op.Drag: BeginDrag(c,context,entry,slotOrTool); break;
                 case Op.Repaint: Repaint(); break;
                 case Op.White: SetWorkspaceWhite(c,white); break;
                 case Op.Pause:
@@ -150,7 +161,7 @@ namespace Ember.LevelAuthoring.Editor
             var c=Room;
             var commands=new EmberWorkspaceCommands();
             EmberWorkspaceResult Dispatch(Op action,bool execute,Document doc,string[] selection,
-                RoomKey target,string argument,bool white)
+                RoomKey target,string argument,bool white,EmberLayerAction? layer)
             {
                 EmberWorkspaceResult result;
                 try
@@ -162,7 +173,7 @@ namespace Ember.LevelAuthoring.Editor
                     else
                     {
                         _commandBusy=true;
-                        try { Execute(c,context,entry,action,doc,selection,target,argument,white); }
+                        try { Execute(c,context,entry,action,doc,selection,target,argument,white,layer); }
                         finally { _commandBusy=false; }
                         result=new EmberWorkspaceResult(action.ToString());
                     }
@@ -181,7 +192,11 @@ namespace Ember.LevelAuthoring.Editor
             {
                 int before=entry.InvocationFailures;
                 bool drawn=entry.Invoke<IEmberWorkspacePanel>("Draw."+block,x=>x.Draw(context,block,commands));
-                if (before!=entry.InvocationFailures) ReleaseCommands(entry);
+                if (before!=entry.InvocationFailures)
+                {
+                    if (block==EmberWorkspaceBlock.ToolsBody) entry.PaletteFailed=true;
+                    ReleaseCommands(entry);
+                }
                 return drawn;
             }
             finally { commands.dispatch=null; }

@@ -27,6 +27,12 @@ namespace Ember.LevelAuthoring.Editor.Editing
         #endregion
         // --------------------------------------------------------
         #region 外部方法
+        internal string DropDenied(EmberLevelWorkbench panel,bool perform)
+        {
+            if (perform) return CommandDenied(panel,EmberWorkspaceAction.Preview);
+            return RoomAvailable(panel) && Editable()?null:"缺少独占暂停或世界未就绪";
+        }
+
         internal string CommandDenied(EmberLevelWorkbench panel,EmberWorkspaceAction action)
         {
             bool ready=Independent && !_disposed && !_busy && !_pendingFrame && _view?.Bound==true &&
@@ -156,7 +162,8 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 _binding=panel.Binding;
             }
             var input=Event.current;
-            if (!focused && input.type is not (EventType.Layout or EventType.Repaint)) return true;
+            if (!focused && input.type is not (EventType.Layout or EventType.Repaint) &&
+                !(input.type==EventType.DragUpdated && Canvas.Workspace.Hovering(panel))) return true;
             _dispatching=focused && input.type is not (EventType.Layout or EventType.Repaint or EventType.Ignore);
             try { draw(); }
             finally { _dispatching=false; }

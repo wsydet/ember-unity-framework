@@ -84,8 +84,11 @@ namespace Ember.LevelAuthoring.Editor.Editing
             internal object Extension { get; private set; }
             public EmberWorkspaceResult LastFailure { get; private set; }
             internal int InvocationFailures { get; private set; }
+            internal bool PaletteFailed;
             public bool Active => Source!=null && ReferenceEquals(EmberLevelAdapters.Get(_adapter),Source);
-            public bool Supports<T>() where T:class => Active && Extension is T;
+            public bool Supports<T>() where T:class => Active && Extension is T &&
+                !(PaletteFailed && (typeof(T)==typeof(IEmberWorkspacePanel) ||
+                    typeof(T)==typeof(IEmberWorkspacePalette) || typeof(T)==typeof(IEmberWorkspaceDrop)));
             private readonly string _adapter;
             private readonly Dictionary<long,EmberWorkspaceContext> _bound=new();
             private readonly Dictionary<IDisposable,long> _displays=new();
@@ -99,7 +102,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
 
             internal bool Invoke<T>(string stage,Func<T,bool> work) where T:class
             {
-                if (!Active || Extension is not T target) return false;
+                if (!Supports<T>() || Extension is not T target) return false;
                 using var isolated=new EmberLevelEditSession.HostScope(null);
                 try { return work(target) && Active; }
                 catch (ExitGUIException) { throw; }

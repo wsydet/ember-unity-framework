@@ -118,7 +118,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
                     HiddenComponents.Contains((h.ownerId,h.id)) && !dynamic.ContainsKey(h.ownerId)) return;
                 var layer=byId.TryGetValue(h.ownerId,out var p)?h.DisplayLayer(p,doc):null;
                 if (layer!=null && !Selection.Visible(layer,s)) return;
-                var ink=new Ink {shape=h,style=style,dynamic=dynamic.ContainsKey(h.ownerId),dim=string.IsNullOrEmpty(s.solo) && s.dimmed.Contains(layer)};
+                var ink=new Ink {shape=h,style=style,dynamic=dynamic.ContainsKey(h.ownerId),dim=s.Dimmed(layer)};
                 if (Visible(ink)) list.Add(ink);
             }
             if (!onlyDynamic)
@@ -429,7 +429,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 if (_drawing.selection.Length==1 && CanResize(doc,part.id))
                     EditorGUI.DrawRect(new Rect(ToScreen(part.anchor+part.size)-Vector2.one*5,Vector2.one*10),EmberWorkbenchGUI.Accent);
                 if (Preview==null || !Guide(EmberGuides.Align)) continue;
-                foreach (var other in doc.parts.Where(x=>!Preview.Impact.members.Contains(x.id) && !_drawing.hidden.Contains(x.layerId)))
+                foreach (var other in doc.parts.Where(x=>!Preview.Impact.members.Contains(x.id) && _drawing.Visible(x.layerId)))
                 foreach (var a in new[]{part.anchor,part.anchor+part.size})
                 foreach (var b in new[]{other.anchor,other.anchor+other.size})
                     if (Mathf.Approximately(a.x,b.x) || Mathf.Approximately(a.y,b.y)) Line(ToScreen(a),ToScreen(b),Gold,true);

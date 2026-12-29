@@ -2,6 +2,8 @@
 
 发布候选和证据复用按[发布耗时与影响矩阵](../../Packages/com.ember/Documentation~/maintenance/release-efficiency.md)执行。模板维护优先[项目中心无模态协议](../../Packages/com.ember/Documentation~/maintenance/project-operations.md)与公共`ember-template-version`，不固定七模板重封；先查已成功操作，分清文件提交、导入、编译和清理。此维护约定不改变下方各历史版本事实。
 
+Ember **0.37.4** 修复 Windows 深路径下丢弃草稿时备份暂存失败的问题。关卡工作区支持跨窗素材拖放、替换 Tools 导航与正文，以及受控图层命令。模板、技能与第三方依赖不变。 详见 [0.37.4 发布说明](release-0.37.4.md)。
+
 Ember **0.37.2** 新增关卡工作区扩展 v1、实时整房绘制与白盒切换，修复项目中心忽略目录误报和 Windows 构建路径校验。寻物项目升级框架后，在项目中心增量升级 hidden-object 0.4.2，再重新构建 Player。 详见 [0.37.2 发布说明](release-0.37.2.md)。
 
 > 2026-10-15：框架 **0.19.2** 文档补丁：模板保存与 Bump 必须通过项目中心，禁止直接修改快照及 metadata 代替正式操作。模板、运行时代码、公共技能及依赖不变。见[0.19.2 发布说明](release-0.19.2.md)。

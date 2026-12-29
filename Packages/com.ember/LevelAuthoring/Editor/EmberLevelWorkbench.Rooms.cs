@@ -336,6 +336,7 @@ namespace Ember.LevelAuthoring.Editor
         {
             using var batch=EmberExtensionProject.BeginCheckBatch();
             var input=Event.current;
+            Workspace.DragLifecycle(this,input);
             if (_blocked==null && _room!=null &&
                 (Current!=null || _room.Making!=null && _room.Making==EmberLevelTrialSession.Making) &&
                 _room.DisplayInput(_displayKey,input.keyCode,input.type,input.modifiers,focusedWindow==this))
@@ -597,9 +598,11 @@ namespace Ember.LevelAuthoring.Editor
                 { c.Cancel(); GUI.FocusControl(null); ev.Use(); }
                 if (c.Page=="")
                 {
+                    if (split && ev.type!=EventType.Repaint && Workspace.DragInput(panel,canvas,ev)) return;
                     if (split && panel.PointerInput(c,canvas,ev)) return;
                     if (c.Input(ev,game?.Focused??(focusedWindow==panel))) GUIUtility.ExitGUI();
                     c.Draw(split?panel:null);
+                    if (split && ev.type==EventType.Repaint) Workspace.DragInput(panel,canvas,ev);
                 }
                 else ex.Single(a=>IsPage(a) && a.id==c.Page).draw(c,canvas);
                 if (game!=null)

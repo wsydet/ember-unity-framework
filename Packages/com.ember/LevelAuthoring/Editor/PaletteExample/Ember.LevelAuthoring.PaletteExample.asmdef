@@ -1,0 +1,6 @@
+{
+  "name": "Ember.LevelAuthoring.PaletteExample",
+  "references": ["Ember.LevelAuthoring.Editor", "Ember.LevelAuthoring.Runtime"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": false
+}

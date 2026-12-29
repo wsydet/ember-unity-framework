@@ -186,6 +186,43 @@ namespace Ember.LevelAuthoring.Editor
                 TextLine($"{port.label}  {port.start:F2} → {port.target}  {port.error}");
         }
 
+        internal bool Palette(EmberRoomCanvas c,Rect area)
+        {
+            if (!EmberWorkspace.Active || Role!=EmberLevelPanelRole.Tools ||
+                c.Preview!=null || c.FieldName!=null || c.Review!=null) return false;
+            var context=ViewContext(area);
+            if (context==null) return false;
+            foreach (var entry in EmberWorkspace.For(c.Source))
+            {
+                if (entry.PaletteFailed) continue;
+                int before=entry.InvocationFailures;
+                EmberWorkspaceItem item=default;
+                if (!entry.Invoke<IEmberWorkspacePalette>("Describe.ToolsBody",x=>
+                    (item=x.Describe(context,Block.ToolsBody)).Visible && item.Replace &&
+                    string.IsNullOrEmpty(item.DisabledReason)))
+                {
+                    if (entry.InvocationFailures!=before)
+                    {
+                        entry.PaletteFailed=true;
+                        Workspace.ReleaseCommands(entry);
+                        Repaint();
+                        if (Event.current!=null && Event.current.type!=EventType.Layout) return true;
+                    }
+                    continue;
+                }
+                GUI.BeginClip(area,-area.position,Vector2.zero,false);
+                try { if (DrawItem(context,entry,Block.ToolsBody,item)) return true; }
+                finally { GUI.EndClip(); }
+                if (entry.InvocationFailures!=before)
+                {
+                    Repaint();
+                    // 旧控件树只包含固定矩形正文，等下一次 Layout 再进入内置 GUILayout。
+                    if (Event.current.type!=EventType.Layout) return true;
+                }
+            }
+            return false;
+        }
+
         private void Inspect(EmberRoomCanvas c,EmberWorkspaceContext view)
         {
             var doc=view.Document;
@@ -229,6 +266,7 @@ namespace Ember.LevelAuthoring.Editor
             string sync=view.DraftVersion==s.ConfirmedVersion && view.Phase!=EmberMakingPhase.Publishing?"已同步":"待复核";
             EmberWorkbenchGUI.Banner(new Rect(4,2,position.width-8,24),
                 $"{c.DisplayTitle} · {s.Room} · v{view.DraftVersion} / 确认 {s.ConfirmedVersion} · {sync}",tip:view.Status);
+            if (Palette(c,area)) return;
             GUILayout.BeginArea(area);
             try
             {

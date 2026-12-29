@@ -118,7 +118,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
         {
             CheckPath(path);
             Directory.CreateDirectory(Path.GetDirectoryName(path));
-            string temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            string temp = TemporaryPath(path);
             string hash=Codec.HashBytes(bytes);
             string owned=null;
             try
@@ -219,6 +219,10 @@ namespace Ember.LevelAuthoring.Editor.Editing
         #endregion
         // --------------------------------------------------------
         #region 外部方法
+        // 同目录保证原子落位。临时名与目标名无关，避免叠加弃稿备份的长文件名。
+        internal static string TemporaryPath(string path) =>
+            Path.Combine(Path.GetDirectoryName(path),Guid.NewGuid().ToString("N") + ".tmp");
+
         internal static void CheckPath(string path)
         {
             if (string.IsNullOrWhiteSpace(path) || Path.IsPathRooted(path) ||

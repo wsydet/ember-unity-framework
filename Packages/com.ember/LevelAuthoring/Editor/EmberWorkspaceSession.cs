@@ -31,6 +31,7 @@ namespace Ember.LevelAuthoring.Editor
         private void Unbind(EditorWindow window,EmberWorkspaceEvent change=EmberWorkspaceEvent.Unbound)
         {
             if (!_contexts.Remove(window,out var previous)) return;
+            if (_drag!=null && (_drag.Tools==window || _drag.Panel==window)) EndDrag(EmberDropPhase.Cancel,"窗口已解绑");
             if (_previewBinding==previous.Stamp.Binding) ReleaseCommands(_owner);
             Send(_observed,previous,change,revoked:_scope!=null && !HasAccess);
         }
@@ -64,6 +65,7 @@ namespace Ember.LevelAuthoring.Editor
                 foreach (var panel in _windows.Keys.OfType<EmberLevelWorkbench>().ToArray())
                     if (Attached(panel)) Context(panel);
                 if (game?.Bound==true) Context(game.Window);
+                if (_drag!=null) ObserveDrag(EditorApplication.isFocused,EditorWindow.focusedWindow);
                 if (_owner!=null && (!_owner.Active || _preview!=c.Preview ||
                     !_contexts.Values.Any(x=>x.Focused && x.Stamp.Binding==_previewBinding)))
                     ReleaseCommands(_owner);
@@ -78,7 +80,12 @@ namespace Ember.LevelAuthoring.Editor
                 Send(c,now,EmberWorkspaceEvent.Selection);
             if (prior.Stamp.ConfirmedVersion!=now.Stamp.ConfirmedVersion)
                 Send(c,now,EmberWorkspaceEvent.Version);
-            if (prior.White!=now.White) Send(c,now,EmberWorkspaceEvent.Display);
+            if (prior.White!=now.White || prior.Selection.solo!=now.Selection.solo ||
+                prior.Selection.active!=now.Selection.active || prior.Selection.mode!=now.Selection.mode ||
+                !prior.Selection.hidden.SequenceEqual(now.Selection.hidden) ||
+                !prior.Selection.dimmed.SequenceEqual(now.Selection.dimmed) ||
+                !prior.Selection.layers.SequenceEqual(now.Selection.layers) ||
+                !prior.Selection.selectedLayers.SequenceEqual(now.Selection.selectedLayers)) Send(c,now,EmberWorkspaceEvent.Display);
         }
         #endregion
         // --------------------------------------------------------
@@ -152,6 +159,7 @@ namespace Ember.LevelAuthoring.Editor
 
         internal void ReleaseCommands(EmberWorkspace.Registration entry)
         {
+            if (_drag!=null && _drag.Entry==entry) EndDrag(EmberDropPhase.Cancel,"素材扩展已解绑");
             if (entry==null || _owner!=entry) return;
             var plan=_preview;
             var c=_observed;

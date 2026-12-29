@@ -168,7 +168,9 @@ namespace Ember.LevelAuthoring.Editor.Editing
         public float zoom = 1;
 
         // 独看是覆盖层，清空 solo 即恢复之前的显隐与淡显。
-        public bool Includes(string id) => !hidden.Contains(id) && (string.IsNullOrEmpty(solo) || solo == id)
+        public bool Visible(string id) => string.IsNullOrEmpty(solo) ? !hidden.Contains(id) : solo==id;
+        public bool Dimmed(string id) => string.IsNullOrEmpty(solo) && dimmed.Contains(id);
+        public bool Includes(string id) => Visible(id)
             && (mode == SelectionMode.All || (mode == SelectionMode.Single ? active == id : selectedLayers.Contains(id)));
     }
 

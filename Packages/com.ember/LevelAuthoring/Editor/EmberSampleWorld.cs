@@ -269,13 +269,12 @@ namespace Ember.LevelAuthoring.Editor.Editing
             foreach (var piece in _pieces)
             {
                 var art=piece.art;
-                art.enabled=(!white || !piece.decoration) && (string.IsNullOrEmpty(scope.solo)?
-                    !scope.hidden.Contains(piece.layer):scope.solo==piece.layer);
+                art.enabled=(!white || !piece.decoration) && scope.Visible(piece.layer);
                 art.transform.position=art.transform.parent.position+(white?Vector3.zero:(Vector3)piece.offset);
                 art.sprite=white?_white:_block;
                 var tint=white?new Color(.83f,.94f,.89f):piece.color;
                 if (piece.collider && piece.collider.isTrigger) tint=EmberWorkbenchSample.TriggerTint;
-                if (scope.dimmed.Contains(piece.layer)) tint.a*=.25f;
+                if (scope.Dimmed(piece.layer)) tint.a*=.25f;
                 art.color=tint;
             }
             // 发布门禁期间外部目标不可用，重建和回滚都沿用上次成功应用的显示。

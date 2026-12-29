@@ -77,7 +77,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
         }
 
         internal static bool Visible(string layer,Scope scope) =>
-            string.IsNullOrEmpty(scope.solo) ? !scope.hidden.Contains(layer) : scope.solo==layer;
+            scope.Visible(layer);
 
         internal static bool Hits(Shape shape, Rect box, float tolerance)
         {

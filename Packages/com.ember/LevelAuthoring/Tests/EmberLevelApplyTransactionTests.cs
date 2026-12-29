@@ -13,6 +13,102 @@ namespace Ember.LevelAuthoring.Tests
     {
         private const string PENDING=Codec.Root+"/pending.json";
 
+        [Test]
+        public void ConcurrentStagingNamesStayShortAndDistinct()
+        {
+            var path=EmberLevelDraftStore.DraftPath(key,session.Slot);
+            var directory=Path.GetDirectoryName(path);
+            var backup=Path.Combine(directory,"discard-"+Guid.NewGuid().ToString("N")+".json");
+            var names=new string[64];
+            System.Threading.Tasks.Parallel.For(0,names.Length,i =>
+                names[i]=ApplyTransaction.TemporaryPath(i%2==0 ? path : backup));
+            Assert.AreEqual(names.Length,names.Distinct(StringComparer.OrdinalIgnoreCase).Count());
+            foreach (var name in names)
+            {
+                Assert.AreEqual(directory,Path.GetDirectoryName(name));
+                Assert.LessOrEqual(name.Length,backup.Length);
+            }
+        }
+
+        [Test]
+        public void DiscardAfterRedoBacksUpOnceAndReimportsHistory()
+        {
+            session.Commit(session.Preview(Move()));
+            session.Undo(session.Version);
+            var edit=Open("import");
+            Confirm(edit,edit.PreviewImport(session.Export(),ImportMode.NewSlot));
+            edit.Redo(edit.Version);
+            edit.Dispose();
+            edit=Open("import");
+            string path=EmberLevelDraftStore.DraftPath(key,edit.Slot);
+            var before=File.ReadAllBytes(path);
+            var stale=edit.PreviewDiscard();
+            var plan=edit.PreviewDiscard();
+            RejectUnchanged(edit,()=>edit.Confirm(plan,"wrong"));
+            Assert.IsEmpty(Directory.GetFiles(Path.GetDirectoryName(path),"discard-*.json"));
+            Confirm(edit,plan);
+            Assert.True(Confirm(edit,plan).Duplicate);
+            RejectUnchanged(edit,()=>Confirm(edit,stale));
+            var backup=Directory.GetFiles(Path.GetDirectoryName(path),"discard-*.json").Single();
+            var bytes=File.ReadAllBytes(backup);
+            CollectionAssert.AreEqual(before,bytes);
+            try
+            {
+                edit.Dispose();
+                edit=Open("import");
+                Assert.Zero(edit.Cursor);
+                Assert.Zero(edit.HistoryCount);
+                Assert.AreEqual(Codec.Hash(initial),Codec.Hash(edit.Snapshot()));
+                var copy=Open("restored");
+                Confirm(copy,copy.PreviewImport(bytes,ImportMode.NewSlot));
+                copy.Dispose();
+                copy=Open("restored");
+                Assert.AreEqual(1,copy.Cursor);
+                Assert.AreEqual(9,copy.Snapshot().Get("support").anchor.x);
+                copy.Undo(copy.Version);
+                Assert.AreEqual(10,copy.Snapshot().Get("support").anchor.x);
+                Assert.False(File.Exists(PENDING));
+            }
+            finally { if (!File.Exists(PENDING) && File.ReadAllBytes(backup).SequenceEqual(before)) File.Delete(backup); }
+        }
+
+        [TestCase(0,false)]
+        [TestCase(0,true)]
+        [TestCase(1,true)]
+        public void FailedDiscardRestoresOriginalHistory(int stop,bool crash)
+        {
+            session.Commit(session.Preview(Move()));
+            string path=EmberLevelDraftStore.DraftPath(key,session.Slot);
+            var before=File.ReadAllBytes(path);
+            var plan=session.PreviewDiscard();
+            ApplyTransaction.AfterReplace=index =>
+            {
+                if (index!=stop) return;
+                if (crash) throw new ApplyTransaction.Interrupted();
+                throw new IOException("discard");
+            };
+            try
+            {
+                if (crash) Assert.Throws<ApplyTransaction.Interrupted>(()=>Confirm(session,plan));
+                else Assert.AreEqual("discard",Assert.Throws<IOException>(()=>Confirm(session,plan)).Message);
+                Assert.AreEqual(crash,File.Exists(PENDING));
+            }
+            finally
+            {
+                ApplyTransaction.AfterReplace=null;
+                EmberLevelEditSession.Recover(key);
+            }
+            Assert.False(File.Exists(PENDING));
+            Assert.IsEmpty(Directory.GetFiles(Path.GetDirectoryName(path),"discard-*.json"));
+            CollectionAssert.AreEqual(before,File.ReadAllBytes(path));
+            session.Dispose();
+            session=Open("original");
+            Assert.AreEqual(1,session.Cursor);
+            session.Undo(session.Version);
+            session.Redo(session.Version);
+            Assert.AreEqual(9,session.Snapshot().Get("support").anchor.x);
+        }
+
         [TestCase(false,false)]
         [TestCase(false,true)]
         [TestCase(true,false)]
