@@ -279,6 +279,55 @@ namespace Game.HiddenObject.Tests
             Assert.IsFalse(HiddenObjectPropertyDiagnostics.PartiallySatisfies(catalog,doubleNot,edible));
             Assert.IsFalse(HiddenObjectPropertyDiagnostics.PartiallySatisfies(catalog,doubleNot,red),"完整满足不属于部分符合");
         }
+        [Test] public void PropertyReferencesProtectLocalDiskCatalogAndBlockAmbiguousDeletion()
+        {
+            string path=AssetDatabase.GetAssetPath(_catalog);
+            var level=ScriptableObject.CreateInstance<HiddenObjectLevel>();
+            level.Configure("local","Local",_catalog,_level.Pool.ToArray(),
+                new[]{new HiddenObjectTask("local","Local",1,HiddenObjectPropertyConditions.Has("fixture/local"))},
+                HiddenObjectQueueMode.Refill,1,60,_level.Region,1);
+            AssetDatabase.AddObjectToAsset(level,path);
+            EditorUtility.SetDirty(_catalog);
+            AssetDatabase.SaveAssetIfDirty(_catalog);
+            AssetDatabase.ImportAsset(path);
+            HiddenObjectPropertyReferences Index()=>HiddenObjectPropertyReferences.Build(_catalog,null,_level,Array.Empty<HiddenObjectLevel>());
+            Assert.IsTrue(Index().For("fixture/local").Any(u=>u.Location.Contains("关卡磁盘")));
+            AssetDatabase.AddObjectToAsset(ScriptableObject.CreateInstance<HiddenObjectCatalog>(),path);
+            EditorUtility.SetDirty(_catalog);
+            AssetDatabase.SaveAssetIfDirty(_catalog);
+            AssetDatabase.ImportAsset(path);
+            StringAssert.Contains("无法唯一定位",Assert.Throws<InvalidOperationException>(()=>Index()).Message);
+        }
+        [Test] public void PropertyReferencesScanSiblingLevelsWithoutMixingCatalogs()
+        {
+            var path=_root+"/siblings.asset";
+            var other=ScriptableObject.CreateInstance<HiddenObjectCatalog>();
+            AssetDatabase.CreateAsset(other,path);
+            HiddenObjectLevel Add(string id,HiddenObjectCatalog catalog)
+            {
+                var level=ScriptableObject.CreateInstance<HiddenObjectLevel>();
+                level.name=id;
+                level.Configure(id,id,catalog,_level.Pool.ToArray(),
+                    new[]{new HiddenObjectTask(id,id,1,HiddenObjectPropertyConditions.Has("fixture/"+id))},
+                    HiddenObjectQueueMode.Refill,1,60,_level.Region,1);
+                AssetDatabase.AddObjectToAsset(level,path);
+                return level;
+            }
+            Add("other",other);
+            Add("one",_catalog);
+            Add("two",_catalog);
+            EditorUtility.SetDirty(other);
+            AssetDatabase.SaveAssetIfDirty(other);
+            AssetDatabase.ImportAsset(path);
+            var refs=HiddenObjectPropertyReferences.Build(_catalog,null,_level,Array.Empty<HiddenObjectLevel>());
+            foreach(string id in new[]{"one","two"})
+            {
+                var uses=refs.For("fixture/"+id);
+                Assert.IsTrue(uses.Any(u=>u.Location.Contains("关卡源内存")),id);
+                Assert.IsTrue(uses.Any(u=>u.Location.Contains("关卡磁盘")),id);
+            }
+            Assert.IsEmpty(refs.For("fixture/other"));
+        }
         [Test] public void PropertyDelete_MapsSourceCatalogProjectReferencesAndRefreshesBeforeEveryAttempt()
         {
             _catalog.MigrateLegacyProperties();_catalog.RegisterProperty(new HiddenObjectTagDefinition("fixture/unused","属性引用"));EditorUtility.SetDirty(_catalog);AssetDatabase.SaveAssetIfDirty(_catalog);

@@ -31,10 +31,19 @@ namespace Game.HiddenObject.Editor
             if(!string.IsNullOrEmpty(catalogPath))
             {
                 var loadedCatalog=UnityEditorInternal.InternalEditorUtility.LoadSerializedFileAndForget(catalogPath);
-                try{ScanCatalog(loadedCatalog.OfType<HiddenObjectCatalog>().SingleOrDefault()??throw new InvalidOperationException("物品库磁盘引用索引不可读："+catalogPath),"物品库磁盘",source);}
+                try
+                {
+                    // Detached disk copies have no persistent identity. Never guess by name or array order.
+                    var catalogs=loadedCatalog.OfType<HiddenObjectCatalog>().ToArray();
+                    var sources=AssetDatabase.LoadAllAssetsAtPath(catalogPath).OfType<HiddenObjectCatalog>().ToArray();
+                    if(catalogs.Length!=1 || sources.Length!=1 || sources[0]!=source)
+                        throw new InvalidOperationException("无法唯一定位磁盘物品库，已阻止删除："+catalogPath);
+                    ScanCatalog(catalogs[0],"物品库磁盘",source);
+                }
                 finally{foreach(var obj in loadedCatalog)if(obj!=null&&!EditorUtility.IsPersistent(obj))UnityEngine.Object.DestroyImmediate(obj);}
             }
-            var ids=AssetDatabase.FindAssets("t:HiddenObjectLevel");if(ids.Length>1024)throw new InvalidOperationException("属性引用索引超过1024关卡预算；删除已阻止，不能猜作无引用。");
+            var ids=AssetDatabase.FindAssets("t:HiddenObjectLevel").Distinct();
+            int levelCount=0;
             int nodes=0;
             void Scan(HiddenObjectLevel level,string context,UnityEngine.Object owner)
             {
@@ -47,13 +56,21 @@ namespace Game.HiddenObject.Editor
             }
             foreach(string guid in ids)
             {
-                string path=AssetDatabase.GUIDToAssetPath(guid);var level=AssetDatabase.LoadAssetAtPath<HiddenObjectLevel>(path);
-                if(level!=null&&ReferenceEquals(level.Catalog,source))Scan(level,"关卡源内存",level);
+                string path=AssetDatabase.GUIDToAssetPath(guid);
+                var levels=AssetDatabase.LoadAllAssetsAtPath(path).OfType<HiddenObjectLevel>().ToArray();
+                foreach(var level in levels)
+                    if(level.Catalog==source)Scan(level,"关卡源内存",level);
                 var loaded=UnityEditorInternal.InternalEditorUtility.LoadSerializedFileAndForget(path);
                 try
                 {
-                    var disk=loaded.OfType<HiddenObjectLevel>().SingleOrDefault()??throw new InvalidOperationException("关卡磁盘引用索引不可读："+path);
-                    if(ReferenceEquals(disk.Catalog,source))Scan(disk,"关卡磁盘",level);
+                    var disks=loaded.OfType<HiddenObjectLevel>().ToArray();
+                    if(disks.Length==0)throw new InvalidOperationException("关卡磁盘引用索引不可读："+path);
+                    levelCount+=Math.Max(levels.Length,disks.Length);
+                    if(levelCount>1024)throw new InvalidOperationException("属性引用索引超过1024关卡预算；删除已阻止，不能猜作无引用。");
+                    var localCatalog=path==catalogPath ? loaded.OfType<HiddenObjectCatalog>().Single() : null;
+                    foreach(var disk in disks)
+                        if(disk.Catalog==source || (localCatalog!=null && disk.Catalog==localCatalog))
+                            Scan(disk,"关卡磁盘 "+path,levels.Length==1 ? levels[0] : AssetDatabase.LoadMainAssetAtPath(path));
                 }
                 finally{foreach(var obj in loaded)if(obj!=null&&!EditorUtility.IsPersistent(obj))UnityEngine.Object.DestroyImmediate(obj);}
             }

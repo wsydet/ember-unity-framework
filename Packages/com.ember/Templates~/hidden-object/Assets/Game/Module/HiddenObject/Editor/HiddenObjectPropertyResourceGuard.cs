@@ -34,26 +34,36 @@ namespace Game.HiddenObject.Editor
             if (report == null || !BuildPipeline.isBuildingPlayer || !HiddenObjectAuthoringWindow.Allowed ||
                 scene.path != EmberBuildSceneRegistry.ResolveBootstrap()) return;
 
-            var sprites = new HashSet<Sprite>();
-            var roots = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path)
-                .Concat(AssetDatabase.FindAssets("t:HiddenObjectLevel t:HiddenObjectCatalog t:HiddenObjectChapters", new[] { "Assets" })
-                    .Select(AssetDatabase.GUIDToAssetPath).Where(p => p.Contains("/Resources/") && !p.Contains("/Editor/")));
-            var dependencies = new HashSet<string>(AssetDatabase.GetDependencies(roots.ToArray(), true));
-            foreach (var path in AssetDatabase.FindAssets("t:HiddenObjectCatalog t:HiddenObjectLevel", new[] { "Assets" })
-                         .Select(AssetDatabase.GUIDToAssetPath).OrderBy(p => p, System.StringComparer.Ordinal))
-            {
-                if (!dependencies.Contains(path) || path.Contains("/Editor/")) continue;
-                var level = AssetDatabase.LoadAssetAtPath<HiddenObjectLevel>(path);
-                var catalog = level ? level.Catalog : AssetDatabase.LoadAssetAtPath<HiddenObjectCatalog>(path);
-                if (catalog) Collect(sprites, catalog, level);
-            }
+            var sprites = CollectForBuild(EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path));
             if (sprites.Count == 0) return;
             var root = new GameObject("HiddenObjectPropertyIndex");
             SceneManager.MoveGameObjectToScene(root, scene);
             root.AddComponent<HiddenObjectPropertyIndex>().Bake(sprites.ToArray());
         }
 
+        internal static HashSet<Sprite> CollectForBuild(IEnumerable<string> scenePaths)
+        {
+            // The search returns files, not individual objects. Keep chapter roots for
+            // dependencies and inspect every level and catalog at each included path.
+            var paths = AssetDatabase.FindAssets("t:HiddenObjectLevel t:HiddenObjectCatalog t:HiddenObjectChapters", new[] { "Assets" })
+                .Select(AssetDatabase.GUIDToAssetPath).Where(p => !p.Contains("/Editor/")).Distinct().ToArray();
+            var roots = scenePaths.Concat(paths.Where(p => p.Contains("/Resources/"))).Distinct().ToArray();
+            var dependencies = new HashSet<string>(AssetDatabase.GetDependencies(roots, true));
+            var assets = paths.Where(dependencies.Contains).OrderBy(p => p, System.StringComparer.Ordinal)
+                .SelectMany(AssetDatabase.LoadAllAssetsAtPath).ToArray();
+            // Resolve fallback IDs in the owning catalog, even when unrelated
+            // catalogs in the same file use identical item IDs.
+            var levels = assets.OfType<HiddenObjectLevel>().Where(l => l.Catalog).ToLookup(l => l.Catalog);
+            var catalogs = assets.OfType<HiddenObjectCatalog>().Concat(levels.Select(g => g.Key)).Distinct();
+            var sprites = new HashSet<Sprite>();
+            foreach (var catalog in catalogs) Collect(sprites, catalog, levels[catalog]);
+            return sprites;
+        }
+
         internal static void Collect(HashSet<Sprite> sprites, HiddenObjectCatalog catalog, HiddenObjectLevel level)
+            => Collect(sprites, catalog, level ? new[] { level } : System.Array.Empty<HiddenObjectLevel>());
+
+        private static void Collect(HashSet<Sprite> sprites, HiddenObjectCatalog catalog, IEnumerable<HiddenObjectLevel> levels)
         {
             var examples = new HashSet<string>();
             foreach (var property in catalog.Properties)
@@ -61,7 +71,7 @@ namespace Game.HiddenObject.Editor
                 if (property.Icon) sprites.Add(property.Icon);
                 examples.UnionWith(property.ExampleItemIds);
             }
-            if (level)
+            foreach (var level in levels)
                 foreach (var task in level.Tasks)
                 {
                     if (task.Icon) sprites.Add(task.Icon);

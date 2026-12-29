@@ -3,15 +3,15 @@
     "id": "hidden-object",
     "displayName": "寻物游戏",
     "description": "继承 UI 游戏的横屏寻物模板：整体可完成随机生成、两种任务队列、二维物品与拖动、三道具、章节进度及可视化制作中心。两章三关中性示例，消费端扩展正式内容。",
-    "version": "0.4.2",
+    "version": "0.4.3",
     "frameworkVersion": "0.37.1",
     "channel": "preview",
     "order": 99,
     "parentId": "ui-game",
     "parentVersion": "0.3.13",
     "parentContentHash": "1328421ec5399b2ac933ea58fc6f0d44",
-    "contentHash": "73c4fc4d4c9d91d19eb3e8f1b76a1b69",
-    "versionedContentHash": "73c4fc4d4c9d91d19eb3e8f1b76a1b69",
+    "contentHash": "c03e87fb0912a751175dec99ec2cff0a",
+    "versionedContentHash": "c03e87fb0912a751175dec99ec2cff0a",
     "migrations": [
         {
             "id": "Ember.Core.Editor.EmberSceneMigration",
