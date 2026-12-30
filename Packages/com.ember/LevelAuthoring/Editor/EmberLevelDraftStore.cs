@@ -164,6 +164,15 @@ namespace Ember.LevelAuthoring.Editor.Editing
         internal const string CAPACITY_ERROR = "草稿或事务超出容量（交换 32 MiB、历史展开 128 MiB），本次未写入。请导出含历史副本或重开上次保存稿。";
         internal const int LIMIT = 32 * 1024 * 1024;
         private static readonly System.Text.UTF8Encoding Utf8 = new(false,true);
+#if UNITY_EDITOR_WIN
+        // Windows 10 起 bcrypt.h 提供 SHA-256 伪句柄，无需创建或释放提供程序。
+        private static readonly IntPtr SHA256_HANDLE=new(0x41);
+        private static volatile bool _noCng;
+
+        [System.Runtime.InteropServices.DllImport("bcrypt.dll",ExactSpelling=true)]
+        private static extern int BCryptHash(IntPtr algorithm,IntPtr secret,uint secretLength,
+            byte[] input,uint length,[System.Runtime.InteropServices.Out] byte[] output,uint outputLength);
+#endif
         [Serializable] private sealed class Envelope { public int format; public string sha256, body; }
         #endregion
         // --------------------------------------------------------
@@ -180,10 +189,68 @@ namespace Ember.LevelAuthoring.Editor.Editing
             return value.GetType().IsPrimitive ? Convert.ToString(value,System.Globalization.CultureInfo.InvariantCulture) : Json(value);
         }
 
+        // 仅作相等的充分条件。不同值（含空串归一化）继续交给原 JSON 语义。
+        private static bool Same<T>(T[] a,T[] b,Func<T,T,bool> same) where T:class
+        {
+            if (ReferenceEquals(a,b)) return true;
+            if (a==null || b==null || a.Length!=b.Length) return false;
+            for (int i=0;i<a.Length;i++)
+                if (!ReferenceEquals(a[i],b[i]) && (a[i]==null || b[i]==null || !same(a[i],b[i]))) return false;
+            return true;
+        }
+
+        private static bool Exact(float a,float b) => BitConverter.SingleToInt32Bits(a)==BitConverter.SingleToInt32Bits(b);
+        private static bool Exact(Vector2 a,Vector2 b) => Exact(a.x,b.x) && Exact(a.y,b.y);
+        private static bool Exact(Rect a,Rect b) => Exact(a.position,b.position) && Exact(a.size,b.size);
+        private static bool Exact(Matrix4x4 a,Matrix4x4 b)
+        {
+            for (int i=0;i<16;i++) if (!Exact(a[i],b[i])) return false;
+            return true;
+        }
+
+        private static bool Exact(Vector2[] a,Vector2[] b)
+        {
+            if (a==null || b==null || a.Length!=b.Length) return false;
+            for (int i=0;i<a.Length;i++) if (!Exact(a[i],b[i])) return false;
+            return true;
+        }
+
+        private static bool Exact(Field a,Field b) => a.id==b.id && a.value==b.value && a.type==b.type;
+
+        private static bool Exact(Part a,Part b) =>
+            a.id==b.id && a.layerId==b.layerId && a.kind==b.kind && a.visualKey==b.visualKey &&
+            a.variant==b.variant && a.opaque==b.opaque && a.libraryId==b.libraryId && a.blueprintId==b.blueprintId &&
+            a.blueprintHash==b.blueprintHash && a.placementId==b.placementId && a.version==b.version &&
+            a.order==b.order && a.blueprintRevision==b.blueprintRevision && Exact(a.anchor,b.anchor) &&
+            Exact(a.visualOffset,b.visualOffset) && Exact(a.size,b.size) && Exact(a.path,b.path) &&
+            Exact(a.transform,b.transform) && Exact(a.clip,b.clip) && Same(a.fields,b.fields,Exact) &&
+            Same(a.bindings,b.bindings,(x,y)=>x.id==y.id && x.ownerId==y.ownerId && x.socket==y.socket &&
+                x.relation==y.relation && x.required==y.required && x.follow==y.follow && Exact(x.transform,y.transform)) &&
+            Same(a.cells,b.cells,(x,y)=>x.id==y.id && x.material==y.material && x.rule==y.rule &&
+                x.manual==y.manual && x.resolved==y.resolved && x.connections==y.connections &&
+                x.seed==y.seed && x.position==y.position && Exact(x.transform,y.transform) && Exact(x.clip,y.clip));
+
+        private static bool Exact(Document a,Document b) =>
+            Exact(a.size,b.size) && Exact(a.core,b.core) && Exact(a.localToWorld,b.localToWorld) &&
+            Exact(a.localToGrid,b.localToGrid) && Same(a.layers,b.layers,(x,y)=>x.id==y.id && x.role==y.role &&
+                x.purpose==y.purpose && x.readOnlyReason==y.readOnlyReason && x.order==y.order) &&
+            Same(a.properties,b.properties,Exact) && Same(a.parts,b.parts,Exact) &&
+            Same(a.groups,b.groups,(x,y)=>x.id==y.id && Exact(x.pivot,y.pivot) &&
+                x.members!=null && y.members!=null && x.members.SequenceEqual(y.members));
+
+        private static bool Exact(Shape a,Shape b) =>
+            a.ownerId==b.ownerId && a.id==b.id && a.purpose==b.purpose && a.condition==b.condition &&
+            a.referencePoint==b.referencePoint && a.cellId==b.cellId && Exact(a.normal,b.normal) &&
+            a.marker==b.marker && a.visual==b.visual && a.inactive==b.inactive &&
+            Same(a.paths,b.paths,(x,y)=>x.hole==y.hole && x.open==y.open && Exact(x.points,y.points));
+
         internal static bool Equal(object a, object b)
         {
             if (ReferenceEquals(a,b)) return true;
             if (a == null || b == null || a.GetType() != b.GetType()) return false;
+            if (a is Document doc && Exact(doc,(Document)b) ||
+                a is Part part && Exact(part,(Part)b) || a is Shape shape && Exact(shape,(Shape)b) ||
+                a is Shape[] shapes && Same(shapes,(Shape[])b,Exact)) return true;
             if (a is Array array) return array.Length == ((Array)b).Length &&
                 array.Cast<object>().Zip(((Array)b).Cast<object>(),Equal).All(same => same);
             if (a is string || a.GetType().IsValueType) return a.Equals(b);
@@ -194,8 +261,27 @@ namespace Ember.LevelAuthoring.Editor.Editing
         internal static string HashBytes(byte[] bytes)
         {
             if (bytes == null) return "absent";
-            using var h = System.Security.Cryptography.SHA256.Create();
-            return BitConverter.ToString(h.ComputeHash(bytes)).Replace("-","");
+            return BitConverter.ToString(Digest(bytes)).Replace("-","");
+        }
+
+        private static byte[] Digest(byte[] bytes)
+        {
+#if UNITY_EDITOR_WIN
+            if (!_noCng)
+            {
+                try
+                {
+                    var output=new byte[32];
+                    if (BCryptHash(SHA256_HANDLE,IntPtr.Zero,0,bytes,(uint)bytes.Length,output,(uint)output.Length)==0)
+                        return output;
+                }
+                catch (DllNotFoundException) { _noCng=true; }
+                catch (EntryPointNotFoundException) { _noCng=true; }
+                catch (BadImageFormatException) { _noCng=true; }
+            }
+#endif
+            using var hash=System.Security.Cryptography.SHA256.Create();
+            return hash.ComputeHash(bytes);
         }
 
         internal static string LegacyBackup(string stamp) => Path.Combine(Root,"v1-"+stamp+".json");
@@ -214,9 +300,11 @@ namespace Ember.LevelAuthoring.Editor.Editing
 
         internal static byte[] Pack(object obj) => PackBody(Json(obj));
 
-        internal static byte[] PackDraft(Draft draft)
+        internal static byte[] PackDraft(Draft draft) => PackDraftBody(Json(draft));
+
+        internal static byte[] PackDraftBody(string body)
         {
-            string body = Json(draft);
+            using var timing=EmberWorkspaceTiming.Measure("PackDraft");
             var bytes = PackBody(body);
             ReadBody<Draft>(bytes,body);
             return bytes;

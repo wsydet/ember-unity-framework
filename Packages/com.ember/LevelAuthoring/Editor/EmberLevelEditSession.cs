@@ -15,7 +15,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
         {
             internal ActionKind kind;
             internal Command command;
-            internal string digest, slot;
+            internal string digest, slot, draftBody;
             internal byte[] exchange;
             internal ImportMode mode;
             internal int direction;
@@ -44,6 +44,9 @@ namespace Ember.LevelAuthoring.Editor.Editing
             : "";
         private string _publishedFileId;
         private bool _disposed;
+        // 只复用私有规范化副本。每轮仍读取提供者全文并对全部文件独立取戳。
+        private string _makingJson, _makingHash;
+        private SourceSnapshot _makingSnapshot;
 
         // 只在同步 Game 主机调用栈内传递。跨帧回调、其他窗口和普通 Play 无法自行建立。
         [ThreadStatic] private static EmberLevelEditSession _host;
@@ -112,17 +115,31 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 ?? throw new InvalidOperationException("当前适配器不支持编辑或已停用 " + key.adapterId);
         }
 
-        private SourceSnapshot Read(RoomKey key)
+        private SourceSnapshot Read(RoomKey key,bool making=false)
         {
             if (_disposed || Resolve(key) != _provider) throw new InvalidOperationException("会话或适配器已失效");
-            var source = Codec.Copy(_provider.Read(Codec.Copy(key)));
+            using var timing=EmberWorkspaceTiming.Measure("Session.Read");
+            SourceSnapshot supplied;
+            using (EmberWorkspaceTiming.Measure("Provider.Read")) supplied=_provider.Read(Codec.Copy(key));
+            string json;
+            using (EmberWorkspaceTiming.Measure("Source.Serialize")) json=Codec.Json(supplied);
+            bool same=making && _makingSnapshot!=null && json==_makingJson;
+            SourceSnapshot source;
+            using (EmberWorkspaceTiming.Measure("Source.Copy")) source=same?_makingSnapshot:Codec.Parse<SourceSnapshot>(json);
             if (source == null || !Codec.Equal(source.key,key) || string.IsNullOrWhiteSpace(source.fingerprint)
                 || string.IsNullOrWhiteSpace(source.lineage) || string.IsNullOrWhiteSpace(source.dependencies)
                 || string.IsNullOrWhiteSpace(source.geometryVersion)) throw new InvalidDataException("来源身份或依赖不符");
-            Changes.Validate(source.document);
+            if (!same) Changes.Validate(source.document);
             foreach (var file in source.files)
                 if (ApplyTransaction.Stamp(file.path) != file.rawHash || string.IsNullOrEmpty(file.memoryHash))
                     throw new IOException("文件或内存摘要失效 " + file.path);
+            if (making && !same)
+            {
+                using var hashing=EmberWorkspaceTiming.Measure("Source.Hash");
+                _makingHash=Codec.Hash(source);
+                _makingSnapshot=source;
+                _makingJson=json;
+            }
             return source;
         }
 
@@ -256,6 +273,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
         private Pending Build(Pending input)
         {
             RequireHost();
+            using var timing=EmberWorkspaceTiming.Measure("Session.Build");
             var p = new Pending {kind=input.kind,command=input.command,exchange=input.exchange,
                 mode=input.mode,direction=input.direction,slot=input.slot};
             bool apply = p.kind == ActionKind.Apply;
@@ -349,7 +367,8 @@ namespace Ember.LevelAuthoring.Editor.Editing
             if (!apply && p.kind != ActionKind.Discard)
             {
                 // 提前定位现场同字段外改或删除，保留双方值。
-                Merge.Three(_draft.applied,after,live);
+                // 来源逐字段相同则三方合并结果就是候选，紧接着由 Inspect 校验。
+                if (!Codec.Equal(_draft.applied,live)) Merge.Three(_draft.applied,after,live);
             }
             var restored = p.kind==ActionKind.History ? after : p.kind==ActionKind.Copy ? _draft.current : null;
             p.impact = Changes.Inspect(_provider,_key,_scope,live,before,after,apply,p.command?.visualOnly == true,Slot,restored,
@@ -387,7 +406,10 @@ namespace Ember.LevelAuthoring.Editor.Editing
             }
             next.current = after;
             next.Validate(_key,p.kind==ActionKind.Edit || p.kind==ActionKind.History);
-            p.digest = Codec.Hash(p.digest + Codec.Hash(p.source) + Codec.Hash(next) + Codec.Hash(p.impact)
+            using var hashing=EmberWorkspaceTiming.Measure("Session.Digest");
+            string body=Codec.Json(next);
+            if (input.next!=null) p.draftBody=body;
+            p.digest = Codec.Hash(p.digest + Codec.Hash(p.source) + Codec.Hash(body) + Codec.Hash(p.impact)
                 + Codec.Hash(_scope) + Version + new EmberObjectContext(_provider,_key,Slot).Stamp
                 + new EmberObjectContext(_provider,_key,next.slot).Stamp);
             return p;
@@ -395,6 +417,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
 
         private Plan Issue(Pending request)
         {
+            using var timing=EmberWorkspaceTiming.Measure("Session.Issue");
             var built = Build(request);
             var plan = new Plan {Digest=built.digest,Version=Version,After=built.next.current.CloneSnapshot(),
                 Impact=Codec.Copy(built.impact), NoChange=built.kind == ActionKind.Apply
@@ -408,6 +431,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
 
         private Receipt Finish(Plan plan, string digest, bool edit)
         {
+            using var timing=EmberWorkspaceTiming.Measure("Session.Finish");
             if (plan == null || digest != plan.Digest) throw new InvalidOperationException("确认摘要不符");
             Gate(!edit && (!_pending.TryGetValue(plan,out var ticket) || ticket.kind != ActionKind.History));
             if (plan.Owner != _ticketOwner || edit != plan.EditTicket) throw new InvalidOperationException("票据类型或会话错误");
@@ -430,7 +454,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
             bool copy = p.kind == ActionKind.Copy;
             if (plan.NoChange && (edit || p.kind == ActionKind.Apply || p.kind == ActionKind.Import && p.mode == ImportMode.Merge))
                 return new Receipt {Version=Version,Cursor=Cursor};
-            var bytes = Codec.PackDraft(p.next);
+            var bytes = Codec.PackDraftBody(p.draftBody);
             if (!copy && _draft.schema==1 && _stamp!="absent")
             {
                 string legacy = Codec.LegacyBackup(_stamp);
@@ -485,7 +509,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
             _pending.Remove(plan);
             if (!copy)
             {
-                try { Changed?.Invoke(Codec.Copy(p.impact)); }
+                try { using var notify=EmberWorkspaceTiming.Measure("Session.Notify"); Changed?.Invoke(Codec.Copy(p.impact)); }
                 catch { result.RefreshPending = true; }
             }
             return result;
@@ -546,11 +570,16 @@ namespace Ember.LevelAuthoring.Editor.Editing
 
         internal string MakingSource()
         {
-            var source=Read(_key);
-            Compatible(_draft,source);
-            if (source.files.Any(f=>f.dirty) || !Codec.Equal(_draft.applied,source.document))
-                throw new InvalidOperationException("来源存在未保存或未合并的变化，请先审阅差异");
-            return Codec.Hash(source)+new EmberObjectContext(_provider,_key,Slot).Stamp;
+            using var timing=EmberWorkspaceTiming.Measure("MakingSource");
+            var source=Read(_key,true);
+            using (EmberWorkspaceTiming.Measure("Source.Compare"))
+            {
+                Compatible(_draft,source);
+                if (source.files.Any(f=>f.dirty) || !Codec.Equal(_draft.applied,source.document))
+                    throw new InvalidOperationException("来源存在未保存或未合并的变化，请先审阅差异");
+            }
+            using var context=EmberWorkspaceTiming.Measure("Source.Context");
+            return _makingHash+new EmberObjectContext(_provider,_key,Slot).Stamp;
         }
 
         internal sealed class Checkpoint
@@ -588,6 +617,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
 
         internal string MakingStamp()
         {
+            using var timing=EmberWorkspaceTiming.Measure("MakingStamp");
             if (_disposed || ApplyTransaction.Stamp(_path)!=_stamp)
                 throw new InvalidOperationException("草稿已关闭或原文已变化");
             return _stamp+"|"+Version+"|"+Cursor;
@@ -714,6 +744,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
         public Plan Preview(Command command) => Serial(() =>
         {
             RequireHost();
+            using var timing=EmberWorkspaceTiming.Measure("Session.Preview");
             if (command?.Origin != this || command.Generation!=Generation) throw new InvalidOperationException("命令来自其他房间、槽或已关闭的会话");
             if (string.IsNullOrWhiteSpace(command.operationId)) throw new ArgumentException("缺少操作 ID");
             var frozen = Codec.Copy(command);

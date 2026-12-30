@@ -131,6 +131,8 @@ namespace Ember.LevelAuthoring.Editor.Editing
 
         public Color Wash(RoomKey key,Document document)
         {
+            if (_preview==null && EmberTone.Read(document) is { } room)
+                return ToneColor(SampleCatalog.Resolve(_graph.chapters[ChapterIndex(key.roomId)],room));
             var p=_preview??EmberEnvironment.Resolve(this,key,document).preset;
             if (p==null) return Color.clear;
             var value=p.parameters[0].value*.42f;

@@ -462,7 +462,8 @@ namespace Ember.LevelAuthoring.Editor
                 float w=game?.Width??panel.position.width,h=game?.Height??panel.position.height;
                 var edit=c.Edit;
                 var doc=edit.Snapshot();
-                var frame=c.Frame(doc);
+                // 分窗只有按下镜头按钮才需要工具条 Frame，画布自行按实际候选取帧。
+                var frame=split?null:c.Frame(doc);
                 var ex=c.Extensions;
                 if (split) ex=ex.Where(x=>x.panel!=EmberPanel.Graph).ToArray();
                 if (c.Page!="" && !ex.Any(x=>IsPage(x) && x.id==c.Page)) { c.Cancel(); c.Page=""; }
@@ -566,7 +567,7 @@ namespace Ember.LevelAuthoring.Editor
                 int snap=EditorGUI.Popup(Next(94),Array.IndexOf(steps,c.Snap),new[]{"吸附关","吸附 1","吸附 0.5","吸附 0.25"});
                 if (snap>=0 && steps[snap]!=c.Snap) { c.Cancel(); c.Snap=steps[snap]; }
                 Button("全房",()=>c.Fit(new Rect(Vector2.zero,doc.size)),48);
-                Button("镜头",()=>c.Fit(frame.camera),48);
+                Button("镜头",()=>c.Fit((frame??c.Frame(doc)).camera),48);
                 Button("辅助线",()=>c.HideGuides=!c.HideGuides,62,!c.HideGuides);
                 string[] labels={"网格","房框","镜头","接口","作用区","测量","对齐"};
                 var maskRect=Next(90);

@@ -90,7 +90,27 @@ namespace Ember.LevelAuthoring.Editor.Editing
 
         public EmberAppearanceResult Resolve(RoomKey room,Part p) => ResolveBinding(room,p.visualKey,p.variant);
 
-        public EmberAppearanceResult ResolveBinding(RoomKey room,string key,string variant=null)
+        // 仅在单次投影中借用，下一次重新读取映射与历史。只在实际命中时报告重复键。
+        internal sealed class Projection
+        {
+            internal readonly ILookup<(string,string),EmberAppearanceItem> items;
+            internal readonly ILookup<string,Field> keys;
+            internal readonly string roomVariant;
+
+            internal Projection(EmberAppearanceMap map,RoomKey room)
+            {
+                var current=map.history.Current;
+                string id=Codec.Hash(room);
+                roomVariant=current.rooms.SingleOrDefault(x=>x.id==id)?.value;
+                keys=current.keys.ToLookup(x=>x.id);
+                items=map.items.ToLookup(x=>(x.key,x.variant));
+            }
+        }
+
+        public EmberAppearanceResult ResolveBinding(RoomKey room,string key,string variant=null) =>
+            ResolveBinding(room,key,variant,null);
+
+        internal EmberAppearanceResult ResolveBinding(RoomKey room,string key,string variant,Projection index)
         {
             var selection=history.Current;
             string basis="实例";
@@ -100,12 +120,13 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 variant=value;
                 basis=name;
             }
-            Try("房间",selection.rooms.SingleOrDefault(x=>x.id==Codec.Hash(room))?.value);
+            string roomKey=index==null && selection.rooms.Length>0?Codec.Hash(room):null;
+            Try("房间",index==null?selection.rooms.SingleOrDefault(x=>x.id==roomKey)?.value:index.roomVariant);
             Try("章节",chapter?.Invoke(room));
-            Try("单键",selection.keys.SingleOrDefault(x=>x.id==key)?.value);
+            Try("单键",index==null?selection.keys.SingleOrDefault(x=>x.id==key)?.value:index.keys[key].SingleOrDefault()?.value);
             Try("整套",selection.pack);
             Try("默认",fallback);
-            var item=items.SingleOrDefault(x=>x.key==key && x.variant==variant);
+            var item=index==null?items.SingleOrDefault(x=>x.key==key && x.variant==variant):index.items[(key,variant)].SingleOrDefault();
             return new EmberAppearanceResult {item=item,source=basis,variant=variant,map=this};
         }
     }

@@ -38,6 +38,7 @@ namespace Ember.LevelAuthoring.Editor
         internal static string Capture(EmberLevelTrialRequest request, string graphRevision,
             Func<EmberLevelTrialRequest, EmberTrialScenePlan, bool> authorize, Editing.EmberMakingSession owner)
         {
+            using var timing=Editing.EmberWorkspaceTiming.Measure("Scene.Capture",request?.requestId);
             EmberExtensionProject.Require(EmberExtensionProject.LevelTrial);
             if (string.IsNullOrWhiteSpace(request?.requestId) || string.IsNullOrWhiteSpace(request.levelId) ||
                 string.IsNullOrWhiteSpace(request.configurationGuid) || string.IsNullOrWhiteSpace(request.sceneGuid) ||
@@ -52,18 +53,22 @@ namespace Ember.LevelAuthoring.Editor
             var adapter = EmberLevelAdapters.Get(request.adapterId);
             if (adapter is not IEmberTrialSceneSource source)
                 throw new InvalidOperationException("制作场景来源未接入或已关闭。");
-            var level = adapter.Discover().Single(l => l.id == request.levelId && l.adapterId == request.adapterId);
+            EmberLevelDescriptor level;
+            using (Editing.EmberWorkspaceTiming.Measure("Scene.Discover"))
+                level = adapter.Discover().Single(l => l.id == request.levelId && l.adapterId == request.adapterId);
             var path = AssetDatabase.GUIDToAssetPath(request.configurationGuid);
             if (!level.configuration || level.sceneGuid != request.sceneGuid || string.IsNullOrEmpty(path) ||
                 AssetDatabase.GetAssetPath(level.configuration) != path ||
                 AssetDatabase.GetAssetDependencyHash(path).ToString() != request.configurationHash)
                 throw new InvalidOperationException("制作配置或宿主已换绑。");
-            var plan = source.ReadTrialScenes(level);
+            EmberTrialScenePlan plan;
+            using (Editing.EmberWorkspaceTiming.Measure("Scene.Read")) plan = source.ReadTrialScenes(level);
             if (plan?.contents == null || string.IsNullOrWhiteSpace(plan.sourceRevision) ||
                 plan.contents.Any(c => c.authoringOnly != string.IsNullOrEmpty(c.id)))
                 throw new InvalidOperationException("制作清单缺失或内容用途不明确。");
             string frozen = JsonUtility.ToJson(plan);
             string input = JsonUtility.ToJson(request);
+            using (Editing.EmberWorkspaceTiming.Measure("Scene.Authorize"))
             if (!authorize(JsonUtility.FromJson<EmberLevelTrialRequest>(input), JsonUtility.FromJson<EmberTrialScenePlan>(frozen)) ||
                 !ReferenceEquals(adapter, EmberLevelAdapters.Get(request.adapterId)))
                 throw new InvalidOperationException("制作许可失效。");

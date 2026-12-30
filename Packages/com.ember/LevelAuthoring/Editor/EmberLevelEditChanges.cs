@@ -38,6 +38,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
 
         internal static void CheckShapes(IEnumerable<Part> parts, Shape[] shapes)
         {
+            using var timing=EmberWorkspaceTiming.Measure("CheckShapes");
             var owners = parts.ToDictionary(part => part.id);
             var ids = new HashSet<(string,string)>();
             foreach (var s in shapes)
@@ -54,6 +55,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
         #region 外部方法
         internal static void Validate(Document doc)
         {
+            using var timing=EmberWorkspaceTiming.Measure("Validate");
             Require(Valid(doc.size) && doc.size.x > 0 && doc.size.y > 0 && Valid(doc.core.min) && Valid(doc.core.max), "房间尺寸无效");
             Matrix(doc.localToWorld);
             Matrix(doc.localToGrid);
@@ -154,22 +156,25 @@ namespace Ember.LevelAuthoring.Editor.Editing
             Document live, Document before, Document after, bool applying, bool visualOnly = false,string slot="main",
             Document restored = null, bool external = false)
         {
+            using var timing=EmberWorkspaceTiming.Measure("Changes.Inspect");
             Validate(before);
             Validate(after);
             var context = new EmberObjectContext(provider,key,slot);
-            var protection = context.Protection();
+            Protection protection;
+            using (EmberWorkspaceTiming.Measure("Scope.Protection")) protection=context.Protection();
             Require(string.IsNullOrEmpty(protection.reason), protection.reason);
             Require(Codec.Equal(before.layers,after.layers), "不能通过草稿变更层权限或用途");
             var rules = context.Rules();
             Document Isolate(Document document) => applying || external ? document.Copy() : document.CloneSnapshot();
             var resolved = Isolate(after);
-            foreach (var rule in rules) rule.Resolve(resolved);
+            using (EmberWorkspaceTiming.Measure("Rules.Resolve"))
+                foreach (var rule in rules) rule.Resolve(resolved);
             Require(Codec.Equal(resolved,after), "规则输出已变化，请重新生成候选");
-            var impact = new Impact
-            {
-                oldShapes = context.Shapes(Isolate(before), new ViewContext()),
-                newShapes = context.Shapes(Isolate(after), new ViewContext())
-            };
+            var impact = new Impact();
+            using (EmberWorkspaceTiming.Measure("Shapes.Before"))
+                impact.oldShapes=context.Shapes(Isolate(before),new ViewContext());
+            using (EmberWorkspaceTiming.Measure("Shapes.After"))
+                impact.newShapes=context.Shapes(Isolate(after),new ViewContext());
             CheckShapes(before.parts, impact.oldShapes);
             CheckShapes(after.parts, impact.newShapes);
             if (applying || external)
@@ -185,6 +190,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 foreach (var rule in rules) rule.Evaluate(after.Copy(),after.Copy(),placement);
                 Require(placement.applyBlocks.Length==0,string.Join(", ",placement.applyBlocks));
             }
+            using var calculation=EmberWorkspaceTiming.Measure("Impact");
             var targets=BindingTargets(before,after);
             if (context.Fragments!=null)
             {
@@ -315,7 +321,11 @@ namespace Ember.LevelAuthoring.Editor.Editing
                     if (saved.TryGetValue(part.id,out var original) && Codec.Equal(original,part)) trusted.Add(part.id);
             }
             impact.RestoredParts = trusted;
-            try { foreach (var rule in rules) rule.Evaluate(Isolate(before), Isolate(after), impact); }
+            try
+            {
+                using var evaluation=EmberWorkspaceTiming.Measure("Rules.Evaluate");
+                foreach (var rule in rules) rule.Evaluate(Isolate(before), Isolate(after), impact);
+            }
             finally { impact.RestoredParts = null; }
             if (context.Terrain!=null)
             {

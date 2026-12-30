@@ -159,6 +159,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
 
             internal bool Sample(EmberRoomCanvas canvas,EmberWorkspaceContext view,bool running)
             {
+                using var timing=EmberWorkspaceTiming.Measure("Live.Sample",view?.Stamp.Request);
                 if (view==null) { Reset(); return false; }
                 Prune(true);
                 var stamp=view.Stamp;
@@ -192,6 +193,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 {
                     if (!entry.Supports<IEmberWorkspaceFrames>()) continue;
                     object payload=null;
+                    using var sample=EmberWorkspaceTiming.Measure("Provider.Sample");
                     if (entry.Invoke<IEmberWorkspaceFrames>("Sample",x=>stamp.Matches(x.Sample(view,out payload))))
                         _poses[entry]=new Pose {stamp=stamp,payload=payload};
                     else _poses.Remove(entry);

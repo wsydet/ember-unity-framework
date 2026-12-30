@@ -22,7 +22,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
         public string TrialStatus => "示例只提供制作试玩";
         public bool TrialReady => false;
         public bool IsCleaning => false;
-        public EmberRoomEntry[] Rooms => new[]{Entry("arc","回廊"),Entry("gallery","展厅"),Entry("deck","露台")};
+        public EmberRoomEntry[] Rooms => SampleRooms();
         #endregion
         // --------------------------------------------------------
         #region 内部方法
@@ -175,6 +175,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
         {
             Id="ember-workbench-example"+suffix;
             _folder="UserSettings/Ember/LevelWorkbenchSample"+suffix+"/";
+            LoadGraph();
             _extensions=new[]{
                 new EmberWorkbenchExtension {id="catalog",panel=EmberPanel.Page,title="房间册",draw=Catalog},
                 new EmberWorkbenchExtension {allowInMaking=true,id="block",panel=EmberPanel.Objects,title="放置方块",pointer=Place},
@@ -193,7 +194,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 bounds=new Rect(p.anchor+p.visualOffset,p.size),label=p.id,
                 tint=p.variant=="冷色"?Color.cyan:p.kind=="图形"?new Color(1,.6f,.25f):Color.white,
                 image=actor?_figure:p.id=="台面"?null:_tile};
-            if (action) style.tint=new Color(TriggerTint.r,TriggerTint.g,TriggerTint.b);
+            if (action) style.tint=p.variant==ICE_SWITCH?Color.cyan:new Color(TriggerTint.r,TriggerTint.g,TriggerTint.b);
             if (action || p.id=="拱门") MapStrips(style,p,shape);
             return style;
         }
@@ -222,6 +223,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
             var bytes=ApplyTransaction.Read(path);
             var data=bytes==null?new Data {doc=CreateRoom(key.roomId=="arc")}:Codec.Unpack<Data>(bytes);
             if (bytes==null && key.roomId=="gallery") EmberRoomGeometry.Set(data.doc,EmberEnvironment.CATEGORY,"jade");
+            if (bytes==null && Initial(key.roomId) is { } room) EmberTone.Write(data.doc,room.initial);
             return new SourceSnapshot {key=key,document=data.doc,revision=data.revision,geometryVersion="1",dependencies="1",
                 lineage=Id+"."+key.roomId,fingerprint=Codec.Hash(data),files=new[]{new SourceFile {path=path,
                     rawHash=Codec.HashBytes(bytes),memoryHash=Codec.Hash(data.doc)}}};
@@ -230,8 +232,14 @@ namespace Ember.LevelAuthoring.Editor.Editing
         public bool Owns(RoomKey key,string path) => PathFor(key)==path ||
             path.StartsWith(_folder+"appearance-",StringComparison.Ordinal) &&
             System.Text.RegularExpressions.Regex.IsMatch(path.Substring(_folder.Length),@"^appearance-[0-9a-fA-F]{64}\.json$") ||
-            Codec.Equal(key,Rooms.First().key) && (path==PresetPath("cool") || path==PresetPath("warm"));
-        public void Reconcile(RoomKey key,bool committed) => Read(key);
+            Codec.Equal(key,Rooms.First().key) && (path==PresetPath("cool") || path==PresetPath("warm") || path==GraphPath);
+        public void Reconcile(RoomKey key,bool committed)
+        {
+            LoadGraph();
+            _undoTone.Clear();
+            _redoTone.Clear();
+            Read(key);
+        }
         public virtual Protection GetProtection(RoomKey key) => new();
         public virtual IEditRule[] Rules(RoomKey key) => new IEditRule[] {new EmberRoomGeometry(this,key)};
         public IApplyBatch Prepare(SourceSnapshot live,Document candidate,Impact impact)

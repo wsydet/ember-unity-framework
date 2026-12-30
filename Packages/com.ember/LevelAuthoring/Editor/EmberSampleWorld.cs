@@ -23,7 +23,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
             internal string owner,layer;
             internal SpriteRenderer art;
             internal Collider2D collider;
-            internal bool decoration;
+            internal bool decoration,iceSwitch;
             internal Color color;
             internal Vector2 offset;
         }
@@ -74,7 +74,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
             if (box.width<=0 || box.height<=0) return;
             var go=Create(p.id);
             var piece=new Piece {owner=p.id,layer=p.layerId,decoration=decoration,
-                color=style.tint,
+                color=style.tint,iceSwitch=p.kind=="区域" && p.variant==EmberWorkbenchSample.ICE_SWITCH,
                 offset=decoration?Vector2.zero:p.visualOffset};
             _pieces.Add(piece);
             go.transform.position=_origin+box.center;
@@ -137,6 +137,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
                     piece.offset=piece.decoration?Vector2.zero:b.visualOffset;
                     if (piece.decoration) piece.art.transform.parent.position+=(Vector3)(b.visualOffset-a.visualOffset);
                     piece.color=style.tint;
+                    piece.iceSwitch=b.kind=="区域" && b.variant==EmberWorkbenchSample.ICE_SWITCH;
                 }
                 return false;
             }).ToArray();
@@ -266,6 +267,17 @@ namespace Ember.LevelAuthoring.Editor.Editing
 
         public virtual void Display(Scope scope,bool white)
         {
+            // 只改样例拥有的临时相机。回滚时 _doc 已换回原稿，白盒和旧房沿用原底色。
+            if (Camera)
+            {
+                var background=new Color(.018f,.044f,.043f);
+                if (!white && EmberTone.Read(_doc)!=null)
+                {
+                    var wash=_source.Wash(_key,_doc);
+                    background=Color.Lerp(background,new Color(wash.r,wash.g,wash.b),wash.a);
+                }
+                Camera.backgroundColor=background;
+            }
             foreach (var piece in _pieces)
             {
                 var art=piece.art;
@@ -273,7 +285,11 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 art.transform.position=art.transform.parent.position+(white?Vector3.zero:(Vector3)piece.offset);
                 art.sprite=white?_white:_block;
                 var tint=white?new Color(.83f,.94f,.89f):piece.color;
-                if (piece.collider && piece.collider.isTrigger) tint=EmberWorkbenchSample.TriggerTint;
+                if (piece.collider && piece.collider.isTrigger)
+                {
+                    if (white || !piece.iceSwitch) tint=EmberWorkbenchSample.TriggerTint;
+                    else tint.a=EmberWorkbenchSample.TriggerTint.a;
+                }
                 if (scope.Dimmed(piece.layer)) tint.a*=.25f;
                 art.color=tint;
             }

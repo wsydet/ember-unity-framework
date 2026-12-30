@@ -131,7 +131,7 @@ namespace Ember.LevelAuthoring.Tests
         [SetUp]
         public void Begin()
         {
-            _scope=new EmberExtensionTestScope(EmberExtensionProject.LevelAuthoring);
+            _scope=EmberExtensionTestScope.LevelSample();
             try
             {
                 _sample=new Sample();

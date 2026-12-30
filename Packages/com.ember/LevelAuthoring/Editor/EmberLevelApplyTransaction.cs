@@ -225,15 +225,21 @@ namespace Ember.LevelAuthoring.Editor.Editing
 
         internal static void CheckPath(string path)
         {
-            if (string.IsNullOrWhiteSpace(path) || Path.IsPathRooted(path) ||
-                path.Replace('\\','/').Split('/').Any(s => s == "" || s == "." || s == ".." ||
-                s.Contains(':') || s.EndsWith(" ") || s.EndsWith("."))) throw new IOException("路径非法 " + path);
+            if (string.IsNullOrWhiteSpace(path) || Path.IsPathRooted(path)) throw new IOException("路径非法 " + path);
+            var segments=path.Replace('\\','/').Split('/');
             string current = ".";
-            foreach (var segment in path.Replace('\\','/').Split('/'))
+            foreach (var segment in segments)
             {
+                if (segment=="" || segment=="." || segment==".." || segment.Contains(':') ||
+                    segment.EndsWith(" ",StringComparison.Ordinal) || segment.EndsWith(".",StringComparison.Ordinal))
+                    throw new IOException("路径非法 " + path);
                 current = Path.Combine(current,segment);
-                if ((File.Exists(current) || Directory.Exists(current)) &&
-                    (File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0) throw new IOException("链接路径 " + path);
+                // 每次重新查询整个路径。一次属性查询同时覆盖目录、文件与链接。
+                FileAttributes attributes;
+                try { attributes=File.GetAttributes(current); }
+                catch (FileNotFoundException) { continue; }
+                catch (DirectoryNotFoundException) { continue; }
+                if ((attributes & FileAttributes.ReparsePoint) != 0) throw new IOException("链接路径 " + path);
             }
         }
 
@@ -246,7 +252,11 @@ namespace Ember.LevelAuthoring.Editor.Editing
             return File.ReadAllBytes(path);
         }
 
-        internal static string Stamp(string path) => Codec.HashBytes(Read(path));
+        internal static string Stamp(string path)
+        {
+            using var timing=EmberWorkspaceTiming.Measure("File.Stamp",detail:path);
+            return Codec.HashBytes(Read(path));
+        }
         internal static void Ready()
         {
             if (Read(ACTIVE) != null) throw new IOException("存在未决关卡事务，请先恢复");
@@ -274,6 +284,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
 
         internal static void Write(RoomKey key, string slot, List<Item> items, Action verify, Action restore)
         {
+            using var timing=EmberWorkspaceTiming.Measure("Transaction.Write");
             using var handle = Lock();
             Ready();
             if (items.Select(i => Path.GetFullPath(i.path)).Distinct(StringComparer.OrdinalIgnoreCase).Count() != items.Count)

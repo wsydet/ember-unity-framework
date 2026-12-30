@@ -8,6 +8,13 @@ using UnityEngine;
 
 namespace Ember.LevelAuthoring.Editor.Editing
 {
+    /// <summary>可选。静态轮廓、样式、资源、保护或规则变化时同步换版。空值禁止复用。
+    /// 提供者不得在返回后修改已交给画布的轮廓或样式。仅作用于绘制，不影响命中与提交。</summary>
+    public interface IEmberCanvasRevision
+    {
+        string CanvasRevision(RoomKey room,string slot);
+    }
+
     public sealed partial class EmberRoomCanvas
     {
         #region 内部参数
@@ -35,6 +42,18 @@ namespace Ember.LevelAuthoring.Editor.Editing
             internal bool dim,dynamic;
         }
 
+        private sealed class StaticDrawing
+        {
+            internal EmberWorkspaceStamp stamp;
+            internal string revision,scope,phase;
+            internal Rect viewport;
+            internal bool white,overlay,hold,hide;
+            internal EmberCanvasMode mode;
+            internal EmberGuides guides;
+            internal Ink[] inks;
+        }
+
+        private StaticDrawing _staticDrawing;
         private Surface _first,_second;
         private Scope _drawing;
         internal bool ShowComponents;
@@ -103,8 +122,37 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 ink.style.role==EmberCanvasRole.Essential;
         }
 
+        private Ink[] Drawing(Document doc,EmberWorkspaceContext view)
+        {
+            if (view!=null && view.Visible && view.DraftVersion==view.Stamp.ConfirmedVersion &&
+                Preview==null && AppearancePreview==null && Making==null && !Display.Entries.Any() &&
+                HiddenComponents.Count==0 && Source is IEmberCanvasRevision source)
+            {
+                var revision=source.CanvasRevision(Key,Edit.Slot);
+                if (!string.IsNullOrWhiteSpace(revision))
+                {
+                    var scope=Codec.Json(Scope);
+                    var cached=_staticDrawing;
+                    if (cached!=null && view.Stamp.SameTarget(cached.stamp) && cached.revision==revision &&
+                        cached.scope==scope && cached.phase==Phase && cached.viewport.Equals(Viewport) &&
+                        cached.white==White && cached.overlay==Overlay && cached.hold==_hold &&
+                        cached.hide==HideGuides && cached.mode==Mode && cached.guides==Guides)
+                        return cached.inks;
+                    _staticDrawing=null;
+                    var inks=Inks(doc);
+                    _staticDrawing=new StaticDrawing {stamp=view.Stamp,revision=revision,scope=scope,phase=Phase,
+                        viewport=Viewport,white=White,overlay=Overlay,hold=_hold,hide=HideGuides,mode=Mode,
+                        guides=Guides,inks=inks};
+                    return inks;
+                }
+            }
+            _staticDrawing=null;
+            return Inks(doc);
+        }
+
         private Ink[] ReadInks(Document doc,List<Shape> dynamicShapes,bool onlyStatic=false,bool onlyDynamic=false)
         {
+            using var timing=EmberWorkspaceTiming.Measure(onlyDynamic?"ReadInks.Dynamic":"ReadInks");
             var list=new List<Ink>();
             var dynamic=Display.Entries.ToDictionary(x=>x.Key,x=>x.Value);
             var byId=doc.parts.Where(p=>!onlyDynamic || dynamic.ContainsKey(p.id)).ToDictionary(x=>x.id);
@@ -124,7 +172,8 @@ namespace Ember.LevelAuthoring.Editor.Editing
             if (!onlyDynamic)
             {
                 var context=Objects;
-                foreach (var h in context.Components(doc.Copy(),view))
+                var snapshot=Preview==null?doc.CloneSnapshot():doc.Copy();
+                foreach (var h in context.Components(snapshot,view))
                     if (!dynamic.ContainsKey(h.ownerId)) Add(h,context.Style(byId[h.ownerId],h) ??
                         new EmberCanvasStyle {role=h.visual?EmberCanvasRole.Decoration:EmberCanvasRole.Solid});
             }
@@ -448,7 +497,11 @@ namespace Ember.LevelAuthoring.Editor.Editing
         #endregion
         // --------------------------------------------------------
         #region 外部方法
-        public EmberCanvasFrame Frame(Document doc) => Source?.Frame(Key,doc) ?? new EmberCanvasFrame();
+        public EmberCanvasFrame Frame(Document doc)
+        {
+            using var timing=EmberWorkspaceTiming.Measure("Provider.Frame");
+            return Source?.Frame(Key,doc) ?? new EmberCanvasFrame();
+        }
 
         private void DrawMarkers(Document doc,EmberCanvasFrame frame,bool running=false)
         {
@@ -481,9 +534,10 @@ namespace Ember.LevelAuthoring.Editor.Editing
                     _drawing.pan=new Vector2(union.x*.5f,doc.size.y-union.y*.5f);
                     _drawing.zoom=Mathf.Max(.01f,Mathf.Min((Viewport.width-48)/union.x,(Viewport.height-48)/union.y));
                 }
-                var inks=Inks(doc);
-                var currentFrame=Frame(doc);
+                using var timing=EmberWorkspaceTiming.Measure("Canvas.Paint",Making?.RequestId);
                 var view=panel && EmberWorkspace.Active?Workspace.Context(panel,Viewport,Viewport,Projection(Viewport,_drawing),true):null;
+                var inks=Drawing(doc,view);
+                var currentFrame=Frame(doc);
                 var live=panel?panel.Live:null;
                 if (view!=null) live.Sample(this,view,false);
                 void Layer(EmberWorkspaceBlock block,Action draw)

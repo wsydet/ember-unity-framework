@@ -168,6 +168,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
 
         private void Check(bool disk=true)
         {
+            using var timing=EmberWorkspaceTiming.Measure("Making.Check",RequestId);
             Require(Owns(_request) && EditorSettings.enterPlayModeOptionsEnabled==_enabled && EditorSettings.enterPlayModeOptions==_options &&
                 !EditorApplication.isCompiling && !EditorApplication.isUpdating &&
                 !EditorUtility.scriptCompilationFailed && Canvas.Alive && Canvas.Edit==_edit &&
@@ -176,10 +177,13 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 EmberExtensionProject.AllowsScope(EmberExtensionProject.LevelAuthoring,_scope) &&
                 EmberExtensionProject.AllowsScope(EmberExtensionProject.LevelTrial,_trialScope),"制作授权、编辑器或存储已失效");
             Require(!disk || _stamp==_edit.MakingStamp(),"本次草稿版本已变化");
-            ResolveSlot(_source,_key,_edit.Slot);
+            using (EmberWorkspaceTiming.Measure("ResolveSlot")) ResolveSlot(_source,_key,_edit.Slot);
             Require(_sourceStamp==_edit.MakingSource(),
                 "房间目录或来源变化");
-            var level=_source.Discover().Single(l=>l.id==_key.levelId && l.adapterId==_key.adapterId);
+            EmberLevelDescriptor level;
+            using (EmberWorkspaceTiming.Measure("Provider.Discover"))
+                level=_source.Discover().Single(l=>l.id==_key.levelId && l.adapterId==_key.adapterId);
+            using (EmberWorkspaceTiming.Measure("Provider.Validate"))
             Require(level.configuration && level.configuration==Level.configuration && !EditorUtility.IsDirty(level.configuration) &&
                 !_source.Validate(level,Codec.Copy(_request)).Any(d=>d.Severity==EmberLevelSeverity.Error),"启动配置不再可用");
             var signature=EmberTrialSceneAccess.Capture(_request,_graph==null?"":_graph(level),
@@ -247,6 +251,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
 
         internal void Tick()
         {
+            using var timing=EmberWorkspaceTiming.Measure("Making.Tick",RequestId);
             using var host=Host();
             if (_disposed) return;
             Require(!_busy,"制作事务未正常结束");
@@ -309,6 +314,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
             BindGame(false);
             Canvas.RefreshDisplay();
             _view?.Tick();
+            PollDoor();
         }
 
         internal void SelectGame(EditorWindow target)

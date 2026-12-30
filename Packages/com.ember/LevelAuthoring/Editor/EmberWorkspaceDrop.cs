@@ -129,7 +129,13 @@ namespace Ember.LevelAuthoring.Editor
         #endregion
         // --------------------------------------------------------
         #region 内部方法
-        private static string Fingerprint(EmberRoomCanvas c) => Codec.Hash(c.Source.Read(c.Key))+c.Objects.Stamp;
+        private static string Fingerprint(EmberRoomCanvas c)
+        {
+            using var timing=EmberWorkspaceTiming.Measure("Drop.Fingerprint");
+            SourceSnapshot source;
+            using (EmberWorkspaceTiming.Measure("Provider.Read")) source=c.Source.Read(c.Key);
+            return Codec.Hash(source)+c.Objects.Stamp;
+        }
 
         private void BindFragmentSave(EmberWorkspaceCommands commands,EmberLevelWorkbench window,
             EmberWorkspaceContext context,EmberWorkspace.Registration entry)
@@ -217,6 +223,7 @@ namespace Ember.LevelAuthoring.Editor
 
         private string CheckDrop(Transfer d,EmberWorkspaceContext view,bool perform)
         {
+            using var timing=EmberWorkspaceTiming.Measure("Drop.Gate");
             var c=d.Canvas;
             if (!Bound(d) || d.Live?.Invoke()==false || perform && d.Live!=null && EditorWindow.focusedWindow!=d.Panel ||
                 !d.Target.Stamp.SameTarget(view.Stamp) || !Codec.Equal(d.Origin.Key,c.Key) ||
@@ -245,6 +252,7 @@ namespace Ember.LevelAuthoring.Editor
 
         private static string CheckMaterial(Transfer d)
         {
+            using var timing=EmberWorkspaceTiming.Measure("Drop.Check");
             string error=null;
             return d.Entry.Invoke<IEmberWorkspaceDrop>("Drop.Check",x=>
             {
@@ -271,6 +279,9 @@ namespace Ember.LevelAuthoring.Editor
 
         internal string Place(Transfer d,EmberWorkspaceContext view,Vector2 mouse,bool perform)
         {
+            using var timing=EmberWorkspaceTiming.Measure(d.Fragment==null?
+                (perform?"Material.Perform":"Material.Hover"):(perform?"Fragment.Perform":"Fragment.Hover"),
+                d.Origin.Stamp.Request,d.Material);
             if (d.Consumed || _commandBusy || d.Canvas.IsInteracting) return "拖动已结束或存在其他手势";
             _commandBusy=true;
             var c=d.Canvas;
@@ -300,18 +311,19 @@ namespace Ember.LevelAuthoring.Editor
                         c.Edit.Cancel(preview);
                         return null;
                     }
-                    c.Propose(d.Placement);
+                    using (EmberWorkspaceTiming.Measure("Drop.Propose")) c.Propose(d.Placement);
                 }
                 else
                 {
                     if (!perform) return null;
                     Document candidate=null;
-                    if (Fingerprint(c)!=d.Source ||
-                        !d.Entry.Invoke<IEmberWorkspaceDrop>("Drop.Build",x=> (candidate=x.Build(view,d.Point))!=null))
-                        return "来源已改变或素材不可用";
+                    if (Fingerprint(c)!=d.Source) return "来源已改变或素材不可用";
+                    using (EmberWorkspaceTiming.Measure("Drop.Build"))
+                        if (!d.Entry.Invoke<IEmberWorkspaceDrop>("Drop.Build",x=> (candidate=x.Build(view,d.Point))!=null))
+                            return "来源已改变或素材不可用";
                     reason=CheckDrop(d,view,true);
                     if (reason!=null || c.IsInteracting) return reason??"存在其他手势";
-                    Propose(c,view,candidate);
+                    using (EmberWorkspaceTiming.Measure("Drop.Propose")) Propose(c,view,candidate);
                 }
                 try
                 {
@@ -388,6 +400,7 @@ namespace Ember.LevelAuthoring.Editor
             if (e.type==EventType.Repaint)
             {
                 if (d.Point==null) return false;
+                using var paint=EmberWorkspaceTiming.Measure("Drop.Paint",d.Origin.Stamp.Request,d.Material);
                 var color=GUI.color;
                 var matrix=GUI.matrix;
                 var handles=Handles.color;

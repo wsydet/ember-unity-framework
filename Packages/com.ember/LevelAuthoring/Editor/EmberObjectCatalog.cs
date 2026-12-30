@@ -211,10 +211,24 @@ namespace Ember.LevelAuthoring.Editor.Editing
 
         public Shape[] Shapes(Document d,ViewContext view)
         {
+            using var timing=EmberWorkspaceTiming.Measure("Objects.Shapes");
             var baseDoc=_catalog==null?d:d.Copy();
             var shapes=_source is IEmberContextualSource contextual ? contextual.Shapes(this,baseDoc,view) : _source.Shapes(baseDoc,view);
             if (_catalog==null && Map==null && Terrain==null) return shapes;
-            var result=shapes.Where(h=>Legacy(d.Get(h.ownerId))).ToList();
+            var owners=d.parts.ToDictionary(p=>p.id);
+            var result=new List<Shape>(shapes.Length);
+            var visible=new HashSet<string>();
+            bool Replaced(Part p) => Map!=null && !string.IsNullOrEmpty(p.visualKey) &&
+                (p.cells.Length==0 || Map.cells!=null);
+            var terrain=Terrain==null?null:d.parts.Where(p=>Terrain.Policy.Owns(p)).Select(p=>p.id).ToHashSet();
+            foreach (var h in shapes)
+            {
+                var owner=owners[h.ownerId];
+                if (!Legacy(owner) || h.visual && (terrain?.Contains(owner.id)==true || Replaced(owner))) continue;
+                result.Add(h);
+                if (!h.marker) visible.Add(h.ownerId);
+            }
+            EmberAppearanceMap.Projection index=null;
             foreach (var p in d.parts)
             {
                 if (!Legacy(p))
@@ -225,20 +239,21 @@ namespace Ember.LevelAuthoring.Editor.Editing
                     {
                         if (h.visual) throw new InvalidDataException("判定不能包含美术 "+p.id);
                         h.ownerId=p.id;
+                        if (!h.marker) visible.Add(p.id);
                         return h;
                     }));
                 }
-                if (Terrain?.Policy.Owns(p)==true)
+                if (terrain?.Contains(p.id)==true)
                 {
                     if (!Legacy(p)) throw new InvalidDataException("地形与对象目录重复接管 "+p.id);
-                    result.RemoveAll(h=>h.ownerId==p.id && h.visual);
                     continue;
                 }
-                if (Map==null || string.IsNullOrEmpty(p.visualKey) || p.cells.Length!=0 && Map.cells==null) continue;
-                var art=Map.Resolve(Room,p);
-                result.RemoveAll(h=>h.ownerId==p.id && h.visual);
-                result.AddRange(art.Shapes(p));
-                if (art.Problem!=null && !result.Any(h=>h.ownerId==p.id && !h.marker))
+                if (!Replaced(p)) continue;
+                index??=new EmberAppearanceMap.Projection(Map,Room);
+                var art=Map.ResolveBinding(Room,p.visualKey,p.variant,index);
+                var images=art.Shapes(p);
+                result.AddRange(images);
+                if (art.Problem!=null && !visible.Contains(p.id) && images.Length==0)
                 {
                     var bounds=art.Unsafe?new Rect(p.anchor+p.visualOffset,p.size):art.Bounds(p);
                     if (bounds.width<=0 || bounds.height<=0) bounds.size=Vector2.one;

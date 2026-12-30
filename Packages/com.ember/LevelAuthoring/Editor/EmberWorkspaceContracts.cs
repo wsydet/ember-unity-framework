@@ -20,7 +20,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
     public enum EmberWorkspaceEvent
     {
         Bound, Rebound, Started, Stopped, Phase, Selection, Room, Version, Publishing, Confirmed,
-        Failed, Revoked, Unbound, Destroyed, Command, Display
+        Failed, Revoked, Unbound, Destroyed, Command, Display, Tone
     }
 
     public readonly struct EmberWorkspaceResult

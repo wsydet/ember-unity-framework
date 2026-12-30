@@ -195,6 +195,8 @@ namespace Ember.LevelAuthoring.Editor
             {
                 commands.dispatch=Dispatch;
                 BindFragmentSave(commands,window,context,entry);
+                if (block==EmberWorkspaceBlock.Navigation && window.Role==EmberLevelPanelRole.World)
+                    BindTone(commands,window,context,entry);
             }
             try
             {
@@ -207,7 +209,7 @@ namespace Ember.LevelAuthoring.Editor
                 }
                 return drawn;
             }
-            finally { commands.dispatch=null; commands.saveFragment=null; }
+            finally { commands.dispatch=null; commands.saveFragment=null; commands.tone=null; }
         }
         #endregion
     }
