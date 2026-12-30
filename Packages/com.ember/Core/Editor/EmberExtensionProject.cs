@@ -97,7 +97,13 @@ namespace Ember.Core.Editor
             return config;
         }
         public static Configuration Load() => CloneConfiguration(LoadCurrent());
-        public static EmberExtensionResolution Resolve() => ResolveCurrent();
+        public static EmberExtensionResolution Resolve()
+        {
+#if UNITY_INCLUDE_TESTS
+            if (EmberExtensionTestScope.ResolveSample() is { } sample) return sample;
+#endif
+            return ResolveCurrent();
+        }
         public static bool IsEnabled(string id)
         {
             try { return Resolve().IsEnabled(id); }

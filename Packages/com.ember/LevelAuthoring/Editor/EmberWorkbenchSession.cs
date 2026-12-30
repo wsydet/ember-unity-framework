@@ -13,7 +13,7 @@ namespace Ember.LevelAuthoring.Editor
     {
         #region 内部参数
         internal static readonly EmberWorkbenchSession Shared=new();
-        private readonly Dictionary<EditorWindow,Binding> _windows=new();
+        private Dictionary<EditorWindow,Binding> _windows=new();
         private readonly Dictionary<string,EmberRoomCanvas> _rooms=new();
         private EmberWorkbenchSample _sample;
         private EmberRoomCanvas _room;
@@ -204,6 +204,18 @@ namespace Ember.LevelAuthoring.Editor
             string id=EmberLevelDraftStore.DraftPath(key,slot);
             if (!_rooms.TryGetValue(id,out var target))
             {
+                if (!_restoring && System.IO.File.Exists(id) &&
+                    _windows.Keys.OfType<EmberLevelWorkbench>().Any(w=>w.ReviewReboundDrafts && Attached(w)))
+                {
+                    CheckReboundSlot(provider,key,slot);
+                    string stamp=ApplyTransaction.Stamp(id);
+                    if (!EditorUtility.DisplayDialog("核对重绑前的本地草稿",
+                            $"房间 {key.roomId} / 槽 {slot} 已有本地草稿。确认沿用其内容和历史？取消将保留原件。",
+                            "确认沿用","取消") || stamp!=ApplyTransaction.Stamp(id) || !HasAccess ||
+                            !ReferenceEquals(provider,EmberLevelAdapters.Get(key.adapterId)))
+                        throw new InvalidOperationException("未确认当前草稿或原文已变化，已保留原件。");
+                    CheckReboundSlot(provider,key,slot);
+                }
                 var edit=EmberLevelEditSession.Open(key,slot);
                 if (Codec.Equal(edit.CurrentScope,new Scope())) edit.SetScope(new Scope {linked=true});
                 target=new EmberRoomCanvas(edit,provider,()=>CurrentEdit(edit),Repaint,ShowRoom);

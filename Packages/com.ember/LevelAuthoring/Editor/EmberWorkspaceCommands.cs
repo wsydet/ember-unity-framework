@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Ember.LevelAuthoring.Editor.Editing
 {
     /// <summary>仅在 Draw 返回前有效。Preview 接收已修改的副本，Commit 使用同一扩展在同一窗口签发的预览。</summary>
-    public sealed class EmberWorkspaceCommands
+    public sealed partial class EmberWorkspaceCommands
     {
         internal Func<EmberWorkspaceAction,bool,Document,string[],RoomKey,string,bool,EmberLayerAction?,EmberWorkspaceResult> dispatch;
         internal EmberWorkspaceCommands() { }
@@ -68,7 +68,10 @@ namespace Ember.LevelAuthoring.Editor
             }
             if (action==Op.Jump)
             {
-                if (making!=null || c.IsInteracting) return "制作或预览中禁止切房";
+                if (c.IsInteracting) return "请先结束当前手势或预览";
+                if (making!=null)
+                    return making.World is IEmberMakingRoomSwitch
+                        ?making.CommandDenied(window,action):"当前制作世界未提供暂停切房";
                 EmberLevelAccess.RequireWrite();
                 return null;
             }
@@ -113,7 +116,8 @@ namespace Ember.LevelAuthoring.Editor
                     if (target==null || target.adapterId!=context.Stamp.Source ||
                         Array.FindAll(c.Source.Rooms,r=>r!=null && r.slot==slotOrTool && Codec.Equal(r.key,target)).Length!=1)
                         throw new InvalidOperationException("目标房间、槽位或来源未唯一登记");
-                    ShowRoom(Codec.Copy(target),slotOrTool,"");
+                    if (c.Making!=null) c.Making.SwitchRoom(Codec.Copy(target),slotOrTool);
+                    else ShowRoom(Codec.Copy(target),slotOrTool,"");
                     break;
                 case Op.Select:
                     var scope=c.Scope;
@@ -187,7 +191,11 @@ namespace Ember.LevelAuthoring.Editor
                 return result;
             }
 
-            if (enabled) commands.dispatch=Dispatch;
+            if (enabled)
+            {
+                commands.dispatch=Dispatch;
+                BindFragmentSave(commands,window,context,entry);
+            }
             try
             {
                 int before=entry.InvocationFailures;
@@ -199,7 +207,7 @@ namespace Ember.LevelAuthoring.Editor
                 }
                 return drawn;
             }
-            finally { commands.dispatch=null; }
+            finally { commands.dispatch=null; commands.saveFragment=null; }
         }
         #endregion
     }

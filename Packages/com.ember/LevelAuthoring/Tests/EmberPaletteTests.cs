@@ -29,7 +29,7 @@ namespace Ember.LevelAuthoring.Tests
             Assert.IsNull(Host.Room);
             Assert.IsEmpty(Resources.FindObjectsOfTypeAll<EmberLevelWorkbench>());
             Assert.IsFalse(EmberLevelEditSession.Playing);
-            _scope=new EmberExtensionTestScope(EmberExtensionProject.LevelAuthoring);
+            _scope=EmberExtensionTestScope.LevelSample();
             _source=new EmberWorkbenchSample("-"+Guid.NewGuid().ToString("N"));
             EmberLevelAdapters.Register(_source,"",()=>true);
             _room=ScriptableObject.CreateInstance<EmberLevelRoomWindow>();

@@ -73,14 +73,15 @@ namespace Ember.LevelAuthoring.Editor.Editing
 
         private EmberLevelEditSession _edit;
         private IEmberMakingSource _source;
-        private readonly EmberMakingStart _start;
-        private readonly RoomKey _key;
-        private readonly string _sourceStamp, _scope, _trialScope;
-        private readonly Scope _original;
-        private readonly string _page;
-        private readonly EmberCanvasMode _mode;
+        private EmberMakingStart _start;
+        private RoomKey _key;
+        private string _sourceStamp;
+        private readonly string _scope, _trialScope;
+        private Scope _original;
+        private string _page;
+        private EmberCanvasMode _mode;
         private readonly Func<EmberLevelDescriptor,string> _graph;
-        private readonly bool _left,_right;
+        private bool _left,_right;
         private EmberLevelTrialRequest _request;
         private string _signature,_stamp,_storage;
         private IEmberMakingStore _store;
@@ -149,11 +150,13 @@ namespace Ember.LevelAuthoring.Editor.Editing
             if (!value) throw new InvalidOperationException(message);
         }
 
-        private void ValidatePoint(Document doc)
+        private void ValidatePoint(Document doc) => ValidatePoint(doc,_edit,_start);
+
+        private void ValidatePoint(Document doc,EmberLevelEditSession edit,EmberMakingStart start)
         {
-            Require(doc.parts.Any(x=>x.id==_start.support) && doc.size.x>_start.feet.x && doc.size.y>_start.feet.y &&
-                _start.feet.x>=0 && _start.feet.y>=0 && _source.Frame(_edit.Key,doc.CloneSnapshot()).issues.Length==0 &&
-                Codec.Equal(_start,_source.ResolveStart(_edit.Key,_edit.Slot,doc.CloneSnapshot(),_start.feet)),
+            Require(doc.parts.Any(x=>x.id==start.support) && doc.size.x>start.feet.x && doc.size.y>start.feet.y &&
+                start.feet.x>=0 && start.feet.y>=0 && _source.Frame(edit.Key,doc.CloneSnapshot()).issues.Length==0 &&
+                Codec.Equal(start,_source.ResolveStart(edit.Key,edit.Slot,doc.CloneSnapshot(),start.feet)),
                 "试跳支撑、净空、能力或房间已变化，请重新选择");
         }
 

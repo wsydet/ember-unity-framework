@@ -166,6 +166,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
             _sourceStamp = null;
             _tool = null;
             _original = null;
+            _stroke = null;
         }
 
         // 静态形状沿用会话查询。动态形状替换同 owner 的整组静态轮廓，沿用相同权限和层排序。
@@ -264,6 +265,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
 
         private void UpdateSelection(Rect area,bool point,bool add,bool subtract)
         {
+            _box=null;
             var hits = VisibleHits(area);
             var ids = hits.Where(h=>h.Selectable).Select(h=>h.shape.ownerId).Distinct().ToArray();
             var scope = Scope;
@@ -282,10 +284,11 @@ namespace Ember.LevelAuthoring.Editor.Editing
             return cmd;
         }
 
-        private void Down(Event e)
+        internal void Down(Event e,Vector2 local)
         {
             Cancel();
-            _start = _last = Pointer;
+            _button=e.button;
+            _start = _last = Pointer=local;
             _pan = Scope.pan;
             if (_space || e.button == 2) { _gesture="pan"; _start=e.mousePosition; return; }
             if (Mode == EmberCanvasMode.Measure) { Measure(Pointer); return; }
@@ -342,11 +345,25 @@ namespace Ember.LevelAuthoring.Editor.Editing
             _tool.pointer(this,type,Pointer);
         }
 
-        private void Up(Event e)
+        internal bool CancelOutside(Event e)
         {
+            if (!e.isMouse || Viewport.Contains(e.mousePosition)) return false;
+            Blur();
+            return true;
+        }
+
+        internal void Up(Event e,Vector2 local)
+        {
+            Pointer=local;
             if (_gesture=="box")
             {
-                if (_last!=_start) UpdateSelection(Bounds(_start,Pointer),false,e.shift,e.control || e.command);
+                if (Pointer!=_start)
+                {
+                    var area=Bounds(_start,Pointer);
+                    UpdateSelection(area,false,e.shift,e.control || e.command);
+                    _box=area;
+                    _boxVersion=_edit.Version;
+                }
             }
             else if (_tool!=null)
             {
@@ -460,6 +477,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
             Cancel();
             if (s.mode==SelectionMode.Single || Mode==EmberCanvasMode.Gameplay) s.linked=false;
             var old=Scope;
+            if (!old.selection.SequenceEqual(s.selection)) _box=null;
             ApplyScope(s);
             if (HasPalette && Making?.Independent==true && (old.solo!=s.solo ||
                 !old.hidden.SequenceEqual(s.hidden) || !old.dimmed.SequenceEqual(s.dimmed)))
@@ -616,8 +634,9 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 if (_control!=0 && (e.type is EventType.Ignore or EventType.MouseLeaveWindow or EventType.MouseDown ||
                     e.type is EventType.MouseUp or EventType.MouseDrag && e.button!=_button ||
                     e.rawType==EventType.MouseUp && e.type!=EventType.MouseUp ||
-                    GUIUtility.hotControl!=_control || e.isMouse && !inside))
+                    GUIUtility.hotControl!=_control))
                 { Blur(); return false; }
+                if (_control!=0 && CancelOutside(e)) return false;
                 if (e.type==EventType.KeyUp)
                 {
                     if (e.keyCode==KeyCode.Space) _space=false;
@@ -625,7 +644,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 }
                 if (e.type==EventType.MouseDown && !inside) _hold=_space=false;
                 if (GUIUtility.hotControl!=0 && GUIUtility.hotControl!=_control) return false;
-                if (e.type==EventType.MouseDown && inside && (e.button==0 || e.button==2))
+                if (e.type==EventType.MouseDown && inside && (e.button==0 || e.button==2 || e.button==1 && CanErase()))
                 {
                     if (Scope.tool==_fragments.Tool.id && (EditorGUIUtility.editingTextField ||
                         !string.IsNullOrEmpty(UnityEngine.Input.compositionString)))
@@ -644,11 +663,11 @@ namespace Ember.LevelAuthoring.Editor.Editing
                         PickStart=false;
                         Status="候选脚点 "+Pointer.ToString("F2")+" · 点击制作试玩校验";
                     }
-                    else Down(e);
-                    if (_gesture!=null) { _button=e.button; GUIUtility.hotControl=_control=id; }
+                    else Down(e,Pointer);
+                    if (_gesture!=null) { GUIUtility.hotControl=_control=id; }
                 }
                 else if (_control!=0 && e.type==EventType.MouseDrag) Drag(e);
-                else if (_control!=0 && e.type==EventType.MouseUp) Up(e);
+                else if (_control!=0 && e.type==EventType.MouseUp) Up(e,Pointer);
                 else if (inside && e.type==EventType.ScrollWheel && _control==0 && Project==null)
                 {
                     var s=Scope;

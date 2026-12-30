@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
@@ -6,7 +7,64 @@ using Ember.LevelAuthoring.Editor.Editing;
 
 namespace Ember.LevelAuthoring.Editor.Editing
 {
+    public sealed partial class EmberWorkspaceCommands
+    {
+        internal Func<string[],Vector2,string,string,EmberFragment,EmberFragment> saveFragment;
+
+        /// <summary>仅在编辑态，从本次已确认选区中保存指定成员。不会修改来源房间或历史。</summary>
+        public EmberWorkspaceResult SaveFragment(string[] members,Vector2 anchor,string title,
+            out EmberFragment saved,string tags="",EmberFragment previous=null)
+        {
+            saved=null;
+            if (saveFragment==null) return Expired();
+            try
+            {
+                saved=saveFragment(members,anchor,title,tags,previous);
+                return new EmberWorkspaceResult(nameof(SaveFragment));
+            }
+            catch (ExitGUIException) { throw; }
+            catch (Exception error)
+            {
+                return new EmberWorkspaceResult(nameof(SaveFragment),
+                    string.IsNullOrWhiteSpace(error.Message)?"蓝图保存失败":error.Message);
+            }
+        }
+    }
+
     public enum EmberDropPhase { Hover, Paint, Exit, Cancel, Accepted, Rejected }
+
+    /// <summary>发起拖动时解析一次。返回 null 沿用普通素材的 Build，蓝图由宿主签发专用命令。</summary>
+    public interface IEmberWorkspaceFragmentDrop : IEmberWorkspaceDrop
+    {
+        EmberFragmentDrop ResolveFragment(string key);
+    }
+
+    /// <summary>冻结已保存蓝图及映射选择。预览和放置时仍核对库原文。</summary>
+    public sealed class EmberFragmentDrop
+    {
+        #region 内部参数
+        private readonly EmberFragment _fragment;
+        private readonly bool _mirror;
+        private readonly Dictionary<string,string> _layers,_bindings;
+        #endregion
+        // --------------------------------------------------------
+        #region 外部方法
+        public EmberFragmentDrop(EmberFragment fragment,bool mirror=false,
+            Dictionary<string,string> layers=null,Dictionary<string,string> bindings=null)
+        {
+            if (fragment==null || string.IsNullOrEmpty(fragment.rawHash))
+                throw new ArgumentException("请先选择已保存的蓝图");
+            _fragment=Codec.Copy(fragment);
+            _fragment.rawHash=fragment.rawHash;
+            _mirror=mirror;
+            _layers=layers==null?null:new Dictionary<string,string>(layers);
+            _bindings=bindings==null?null:new Dictionary<string,string>(bindings);
+        }
+
+        internal void Begin(Command command) =>
+            EmberFragmentPlacement.Begin(command,_fragment,_mirror,_layers,_bindings);
+        #endregion
+    }
 
     public sealed class EmberDropPoint
     {
@@ -60,6 +118,9 @@ namespace Ember.LevelAuthoring.Editor
             internal EmberRoomCanvas Canvas;
             internal string Material,Source;
             internal EmberDropPoint Point;
+            internal EmberFragmentDrop Fragment;
+            internal Command Placement;
+            internal bool InGap;
             internal Func<bool> Live;
             internal bool Consumed;
         }
@@ -69,6 +130,28 @@ namespace Ember.LevelAuthoring.Editor
         // --------------------------------------------------------
         #region 内部方法
         private static string Fingerprint(EmberRoomCanvas c) => Codec.Hash(c.Source.Read(c.Key))+c.Objects.Stamp;
+
+        private void BindFragmentSave(EmberWorkspaceCommands commands,EmberLevelWorkbench window,
+            EmberWorkspaceContext context,EmberWorkspace.Registration entry)
+        {
+            var canvas=Room;
+            commands.saveFragment=(members,anchor,title,tags,previous)=>
+            {
+                using var host=new EmberLevelEditSession.HostScope(canvas.Session);
+                var reason=Denied(window,context,entry,EmberWorkspaceAction.Select);
+                if (reason!=null) throw new InvalidOperationException(reason);
+                if (Room!=canvas || canvas.Making!=null || EmberLevelEditSession.Playing ||
+                    context.DraftVersion!=context.Stamp.ConfirmedVersion || canvas.IsInteracting || _drag!=null)
+                    throw new InvalidOperationException("请在编辑态结束手势并确认草稿后再保存蓝图");
+                var selection=canvas.Scope.selection;
+                if (members==null || members.Length==0 || !selection.SequenceEqual(context.Selection.selection) ||
+                    members.Except(selection).Any())
+                    throw new InvalidOperationException("请从当前选区选择蓝图成员");
+                _commandBusy=true;
+                try { return EmberFragmentLibrary.Save(canvas.Edit,members.ToArray(),anchor,title,tags,previous); }
+                finally { _commandBusy=false; }
+            };
+        }
 
         private void BeginDrag(EmberRoomCanvas c,EmberWorkspaceContext origin,EmberWorkspace.Registration entry,string key)
         {
@@ -85,8 +168,7 @@ namespace Ember.LevelAuthoring.Editor
             _token=new DragToken(key);
             DragAndDrop.SetGenericData(DragId,_token);
             DragAndDrop.StartDrag(key);
-            drag.Live=()=>Native && EditorApplication.isFocused &&
-                (EditorWindow.focusedWindow==tools || EditorWindow.focusedWindow==drag.Panel);
+            drag.Live=()=>Native && EditorApplication.isFocused && FocusAllowed(drag,EditorWindow.focusedWindow);
             Track(drag);
             Event.current.Use();
         }
@@ -101,6 +183,9 @@ namespace Ember.LevelAuthoring.Editor
         {
             if (!focused) EndDrag(EmberDropPhase.Cancel,"编辑器失去焦点");
         }
+
+        private static bool FocusAllowed(Transfer d,EditorWindow current) =>
+            current==d.Tools || current==d.Panel || d.InGap && current==null;
 
         private bool Native => _drag!=null && _token!=null && ReferenceEquals(DragAndDrop.GetGenericData(DragId),_token) &&
             _token.Key==_drag.Material && DragAndDrop.objectReferences is not {Length:>0} && DragAndDrop.paths is not {Length:>0};
@@ -150,6 +235,8 @@ namespace Ember.LevelAuthoring.Editor
                 if (EmberLevelEditSession.Playing) return "运行中只读";
                 EmberLevelAccess.RequireWrite();
             }
+            // 蓝图专用命令检查全部实际写入层，不要求无关的活动层可写。
+            if (d.Fragment!=null) return null;
             var scope=c.Scope;
             var layer=view.Document.layers.SingleOrDefault(x=>x.id==scope.active);
             if (layer==null || !scope.Includes(layer.id)) return "请选择可编辑的可见层";
@@ -169,9 +256,18 @@ namespace Ember.LevelAuthoring.Editor
         // --------------------------------------------------------
         #region 外部方法
         internal static Transfer Issue(EmberRoomCanvas c,EmberLevelWorkbench tools,EmberWorkspaceContext origin,
-            EmberWorkspaceContext target,EmberWorkspace.Registration entry,string key) =>
-            new() {Canvas=c,Tools=tools,Panel=c.Workbench,Entry=entry,Origin=origin,Target=target,
+            EmberWorkspaceContext target,EmberWorkspace.Registration entry,string key)
+        {
+            var d=new Transfer {Canvas=c,Tools=tools,Panel=c.Workbench,Entry=entry,Origin=origin,Target=target,
                 Material=key,Source=Fingerprint(c)};
+            if (entry.Supports<IEmberWorkspaceFragmentDrop>() &&
+                !entry.Invoke<IEmberWorkspaceFragmentDrop>("Drop.Resolve",x=>
+                {
+                    d.Fragment=x.ResolveFragment(key);
+                    return true;
+                })) throw new InvalidOperationException("蓝图来源已失效");
+            return d;
+        }
 
         internal string Place(Transfer d,EmberWorkspaceContext view,Vector2 mouse,bool perform)
         {
@@ -187,22 +283,44 @@ namespace Ember.LevelAuthoring.Editor
                 d.Target=view;
                 reason=CheckMaterial(d);
                 if (!string.IsNullOrEmpty(reason)) return d.Point.Reason=reason;
-                if (!perform) return null;
-                Document candidate=null;
-                if (Fingerprint(c)!=d.Source ||
-                    !d.Entry.Invoke<IEmberWorkspaceDrop>("Drop.Build",x=> (candidate=x.Build(view,d.Point))!=null))
-                    return "来源已改变或素材不可用";
-                reason=CheckDrop(d,view,true);
-                if (reason!=null || c.IsInteracting) return reason??"存在其他手势";
-                Propose(c,view,candidate);
+                if (d.Fragment!=null)
+                {
+                    if (Fingerprint(c)!=d.Source) return d.Point.Reason="蓝图目标来源已改变";
+                    if (d.Placement==null)
+                    {
+                        var command=c.Begin();
+                        d.Fragment.Begin(command);
+                        d.Placement=command;
+                    }
+                    d.Placement.to=d.Point.Snapped;
+                    if (!perform)
+                    {
+                        // 悬停不占用画布手势，也不保留提交票据。
+                        var preview=c.Edit.Preview(d.Placement);
+                        c.Edit.Cancel(preview);
+                        return null;
+                    }
+                    c.Propose(d.Placement);
+                }
+                else
+                {
+                    if (!perform) return null;
+                    Document candidate=null;
+                    if (Fingerprint(c)!=d.Source ||
+                        !d.Entry.Invoke<IEmberWorkspaceDrop>("Drop.Build",x=> (candidate=x.Build(view,d.Point))!=null))
+                        return "来源已改变或素材不可用";
+                    reason=CheckDrop(d,view,true);
+                    if (reason!=null || c.IsInteracting) return reason??"存在其他手势";
+                    Propose(c,view,candidate);
+                }
                 try
                 {
                     var plan=c.Preview;
                     EmberRoomGeometry.RequireSameGeometry(view.Document,plan.After);
                     if (!Codec.Equal(view.Document.properties,plan.After.properties) ||
                         plan.NoChange || plan.Impact.members.Length==0 ||
-                        plan.After.parts.Any(p=>plan.Impact.members.Contains(p.id) && p.layerId!=d.Point.Layer) ||
-                        view.Document.parts.Any(p=>plan.Impact.members.Contains(p.id) && p.layerId!=d.Point.Layer))
+                        d.Fragment==null && (plan.After.parts.Any(p=>plan.Impact.members.Contains(p.id) && p.layerId!=d.Point.Layer) ||
+                        view.Document.parts.Any(p=>plan.Impact.members.Contains(p.id) && p.layerId!=d.Point.Layer)))
                         return "拖动必须在当前层产生有效放置";
                     reason=CheckMaterial(d);
                     if (!string.IsNullOrEmpty(reason)) return reason;
@@ -230,16 +348,19 @@ namespace Ember.LevelAuthoring.Editor
             // Confirm 同步通知 Publishing 时，由 DragInput 唯一收尾。
             var d=_drag;
             if (d==null || d.Consumed) return;
-            if (!focused || current!=d.Tools && current!=d.Panel || !Bound(d) || d.Live?.Invoke()==false)
-                EndDrag(EmberDropPhase.Cancel,"素材身份、焦点、权限或目标已变化");
+            if (!focused) EndDrag(EmberDropPhase.Cancel,"编辑器失去焦点");
+            else if (!FocusAllowed(d,current)) EndDrag(EmberDropPhase.Cancel,"焦点离开拖动窗口");
+            else if (!Bound(d)) EndDrag(EmberDropPhase.Cancel,"拖动绑定或权限变化");
+            else if (d.Live?.Invoke()==false) EndDrag(EmberDropPhase.Cancel,"素材身份已失效");
+            else if (current==d.Panel) d.InGap=false;
         }
 
         internal void DragLifecycle(EmberLevelWorkbench window,Event e)
         {
             var d=_drag;
             if (d==null || window!=d.Tools && window!=d.Panel) return;
-            // 跨窗口时源窗也收到 DragExited。等编辑器下一次更新再核验宿主签发的身份。
-            if (window==d.Tools && e.type==EventType.DragExited) return;
+            // 浮窗间允许焦点窗口暂空。仍逐帧核验应用焦点、原生令牌和绑定。
+            if (window==d.Tools && e.type==EventType.DragExited) { d.InGap=true; return; }
             if (e.type==EventType.MouseDown ||
                 e.type==EventType.KeyDown && e.keyCode==KeyCode.Escape || e.type==EventType.MouseUp ||
                 e.type==EventType.DragExited && window==d.Panel || !EditorApplication.isFocused || !Bound(d))
@@ -255,7 +376,7 @@ namespace Ember.LevelAuthoring.Editor
                 return;
             }
             if (e.type==EventType.DragPerform && d.Canvas.Viewport.Contains(e.mousePosition) &&
-                EditorWindow.focusedWindow==d.Tools) window.Focus();
+                (EditorWindow.focusedWindow==d.Tools || d.InGap && EditorWindow.focusedWindow==null)) window.Focus();
         }
 
         internal bool Hovering(EmberLevelWorkbench panel) => _drag?.Panel==panel && Native;

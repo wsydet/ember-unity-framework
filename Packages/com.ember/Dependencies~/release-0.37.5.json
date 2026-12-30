@@ -1,0 +1,241 @@
+{
+  "schemaVersion": 1,
+  "frameworkVersion": "0.37.5",
+  "frameworkTag": "v0.37.5",
+  "status": "框架定向验证完成，消费端原停靠窗、原生输入和试玩联动待验",
+  "unityBaseline": "6000.5.4f1",
+  "manifest": "manifest-0.37.5.json",
+  "coverage": "关卡工作区支持三窗原位重新绑定、连续笔刷、多层蓝图拖放与暂停切房。框架维护仓支持安全卸载模板和无模板开发。模板、技能与第三方依赖版本不变。",
+  "automaticDependencySync": false,
+  "thirdPartyRepository": "https://github.com/wsydet/ember-thirdparty-upm.git",
+  "thirdPartyTag": "ember-v0.11.1",
+  "privateRepositoryAccessRequired": true,
+  "thirdPartyPackages": [
+    {
+      "name": "com.borodar.rainbow-folders",
+      "version": "2.4.5",
+      "path": "com.borodar.rainbow-folders",
+      "tag": "ember-v0.11.1"
+    },
+    {
+      "name": "com.borodar.rainbow-hierarchy",
+      "version": "2.6.5",
+      "path": "com.borodar.rainbow-hierarchy",
+      "tag": "ember-v0.11.1"
+    },
+    {
+      "name": "com.demigiant.dotween",
+      "version": "1.2.815",
+      "path": "com.demigiant.dotween",
+      "tag": "ember-v0.11.1"
+    },
+    {
+      "name": "com.flyingworm.consolepro",
+      "version": "3.9.81",
+      "path": "com.flyingworm.consolepro",
+      "tag": "ember-v0.11.1"
+    },
+    {
+      "name": "com.moremountains.feel",
+      "version": "5.4.1",
+      "path": "com.moremountains.feel",
+      "tag": "feel-v5.4.1"
+    },
+    {
+      "name": "com.ryanindiedev.inputdevicedetector",
+      "version": "1.0.0",
+      "path": "com.ryanindiedev.inputdevicedetector",
+      "tag": "ember-v0.11.1"
+    },
+    {
+      "name": "com.sirenix.odin-inspector",
+      "version": "4.0.3",
+      "path": "com.sirenix.odin-inspector",
+      "tag": "odin-v4.0.3"
+    },
+    {
+      "name": "com.neuecc.unirx",
+      "path": "com.neuecc.unirx",
+      "version": "7.1.1",
+      "tag": "unirx-v7.1.1"
+    }
+  ],
+  "optionalDevelopmentPackages": [
+    "com.coplaydev.unity-mcp",
+    "com.github-glitchenzo.nugetforunity",
+    "com.unity.ide.rider",
+    "com.unity.ide.visualstudio",
+    "com.unity.multiplayer.center",
+    "com.unity.test-framework",
+    "com.borodar.rainbow-folders",
+    "com.borodar.rainbow-hierarchy",
+    "com.flyingworm.consolepro"
+  ],
+  "templates": [
+    {
+      "id": "base",
+      "version": "0.13.11",
+      "frameworkVersion": "0.37.1",
+      "channel": "stable",
+      "parentId": "",
+      "parentVersion": "",
+      "parentContentHash": "",
+      "contentHash": "4ec62c2839be2bca4933ed0ba19bfb57",
+      "versionedContentHash": "4ec62c2839be2bca4933ed0ba19bfb57"
+    },
+    {
+      "id": "hidden-object",
+      "version": "0.4.3",
+      "frameworkVersion": "0.37.1",
+      "channel": "preview",
+      "parentId": "ui-game",
+      "parentVersion": "0.3.13",
+      "parentContentHash": "1328421ec5399b2ac933ea58fc6f0d44",
+      "contentHash": "c03e87fb0912a751175dec99ec2cff0a",
+      "versionedContentHash": "c03e87fb0912a751175dec99ec2cff0a"
+    },
+    {
+      "id": "lane-defense-2d",
+      "version": "0.2.11",
+      "frameworkVersion": "0.37.1",
+      "channel": "preview",
+      "parentId": "base",
+      "parentVersion": "0.13.11",
+      "parentContentHash": "4ec62c2839be2bca4933ed0ba19bfb57",
+      "contentHash": "df8e468456fabaf98ae5cae9a39f91bf",
+      "versionedContentHash": "df8e468456fabaf98ae5cae9a39f91bf"
+    },
+    {
+      "id": "platformer-2d",
+      "version": "0.14.13",
+      "frameworkVersion": "0.37.1",
+      "channel": "preview",
+      "parentId": "base",
+      "parentVersion": "0.13.11",
+      "parentContentHash": "4ec62c2839be2bca4933ed0ba19bfb57",
+      "contentHash": "09918b40b503fd5be15e88f0d4d5d206",
+      "versionedContentHash": "09918b40b503fd5be15e88f0d4d5d206"
+    },
+    {
+      "id": "source3d-2p5d",
+      "version": "0.7.13",
+      "frameworkVersion": "0.37.1",
+      "channel": "preview",
+      "parentId": "base",
+      "parentVersion": "0.13.11",
+      "parentContentHash": "4ec62c2839be2bca4933ed0ba19bfb57",
+      "contentHash": "21ab62669a6a732502eff7a9a5682c3b",
+      "versionedContentHash": "21ab62669a6a732502eff7a9a5682c3b"
+    },
+    {
+      "id": "topdown-2d",
+      "version": "0.2.12",
+      "frameworkVersion": "0.37.1",
+      "channel": "preview",
+      "parentId": "base",
+      "parentVersion": "0.13.11",
+      "parentContentHash": "4ec62c2839be2bca4933ed0ba19bfb57",
+      "contentHash": "549ea428721f02a75ec74eea3297ef1f",
+      "versionedContentHash": "549ea428721f02a75ec74eea3297ef1f"
+    },
+    {
+      "id": "ui-game",
+      "version": "0.3.13",
+      "frameworkVersion": "0.37.1",
+      "channel": "preview",
+      "parentId": "base",
+      "parentVersion": "0.13.11",
+      "parentContentHash": "4ec62c2839be2bca4933ed0ba19bfb57",
+      "contentHash": "1328421ec5399b2ac933ea58fc6f0d44",
+      "versionedContentHash": "1328421ec5399b2ac933ea58fc6f0d44"
+    },
+    {
+      "id": "visual-novel",
+      "version": "0.23.15",
+      "frameworkVersion": "0.37.1",
+      "channel": "preview",
+      "parentId": "base",
+      "parentVersion": "0.13.11",
+      "parentContentHash": "4ec62c2839be2bca4933ed0ba19bfb57",
+      "contentHash": "e6c389f50a22b5545018bc80ec6d3902",
+      "versionedContentHash": "e6c389f50a22b5545018bc80ec6d3902"
+    }
+  ],
+  "validation": "Unity 6000.5.4f1 编译与域重载完成，工作区定向 EditMode 52/52 通过。隐藏测试窗真实重载后保留实例、位置和签收字段，恢复样例权限后模拟 OnEnable 通过。8 个模板实际内容、封存、父快照和谱系校验通过。未验证消费端停靠、真实跨缝慢拖、Play 联动或构建。",
+  "optionalPackageInstallTargets": {
+    "com.borodar.rainbow-folders": "https://github.com/wsydet/ember-thirdparty-upm.git?path=/com.borodar.rainbow-folders#rainbow-folders-v2.4.5",
+    "com.borodar.rainbow-hierarchy": "https://github.com/wsydet/ember-thirdparty-upm.git?path=/com.borodar.rainbow-hierarchy#rainbow-hierarchy-v2.6.5",
+    "com.flyingworm.consolepro": "https://github.com/wsydet/ember-thirdparty-upm.git?path=/com.flyingworm.consolepro#consolepro-v3.9.81",
+    "com.ryanindiedev.inputdevicedetector": "https://github.com/wsydet/ember-thirdparty-upm.git?path=/com.ryanindiedev.inputdevicedetector#inputdevicedetector-v1.0.0",
+    "com.moremountains.feel": "https://github.com/wsydet/ember-thirdparty-upm.git?path=/com.moremountains.feel#feel-v5.4.1",
+    "com.coplaydev.unity-mcp": "https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#v10.3.0"
+  },
+  "aiSkills": {
+    "repository": "https://github.com/wsydet/ember-unity-framework.git",
+    "catalog": ".agents/skills/catalog.json",
+    "revision": "v0.37.5",
+    "skills": [
+      "ember-template-version",
+      "ember-add-font",
+      "ember-template-conflict-recovery",
+      "ember-eui-build",
+      "ember-commit-review",
+      "ember-region-organizer",
+      "ember-dev-workflow",
+      "ember-package-scan",
+      "ember-generate-doc",
+      "ember-odin-inspector",
+      "ember-doc-maintenance",
+      "ember-odin-capture-style",
+      "ember-ui-normalize",
+      "ember-ui-feature-bind"
+    ],
+    "automaticInstall": true,
+    "minimumUpdaterVersion": "0.14.0",
+    "capabilitiesBySkill": {
+      "ember-template-version": "template-maintenance-v1",
+      "ember-eui-build": "eui-regenerate-v1",
+      "ember-ui-normalize": "eui-regenerate-v1",
+      "ember-ui-feature-bind": "ui-feature-bind-v1"
+    },
+    "templateSkills": [
+      "ember-level-add-background",
+      "ember-level-add-decoration",
+      "ember-level-add-mechanism",
+      "ember-level-add-terrain",
+      "ember-platformer-add-attack",
+      "ember-platformer-add-state",
+      "ember-platformer-replace-animation",
+      "ember-platformer-tune-feel",
+      "ember-vn-custom-node",
+      "ember-vn-edit-skin",
+      "ember-vn-export-story",
+      "ember-vn-generate-save",
+      "ember-vn-import-images",
+      "ember-vn-import-story",
+      "ember-vn-polish-presentation",
+      "ember-vn-replace-images",
+      "ember-vn-sync-images"
+    ],
+    "bundleSourceCommit": "4052cc3d2118e5f7dafaabe01014d6b1b4b16095",
+    "templateSkillUpdaterVersion": "0.14.4",
+    "templateSkillStateSchemaVersion": 3,
+    "minimumFrameworkVersionsBySkill": {
+      "ember-template-version": "0.28.1",
+      "ember-add-font": "0.17.0",
+      "ember-template-conflict-recovery": "0.14.5",
+      "ember-eui-build": "0.13.0",
+      "ember-commit-review": "0.13.0",
+      "ember-region-organizer": "0.13.0",
+      "ember-dev-workflow": "0.25.1",
+      "ember-package-scan": "0.13.0",
+      "ember-generate-doc": "0.13.0",
+      "ember-odin-inspector": "0.13.0",
+      "ember-doc-maintenance": "0.13.0",
+      "ember-odin-capture-style": "0.13.0",
+      "ember-ui-normalize": "0.25.2",
+      "ember-ui-feature-bind": "0.28.0"
+    }
+  },
+  "thirdPartyTagNote": "Default baseline for unchanged packages; per-package tag takes precedence."
+}

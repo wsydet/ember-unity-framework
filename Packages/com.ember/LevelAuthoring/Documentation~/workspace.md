@@ -73,9 +73,39 @@ IMGUI 保持 Layout 到 Repaint 的控件树稳定，成对结束布局。可选
 | 当前可见、有焦点的真实输入 | White 按目标 bool 切换 | 不取得编辑权，避开文本、IME、热控件和冲突 |
 | 普通编辑 | Select、Tool、Preview、Cancel、Commit、Undo、Redo，唯一目录 Jump | 需要写权限，编辑限 Room、Tools 或兼容工作台；无正式应用命令 |
 | Running | 满足制作条件时 Pause、Retry | 禁止切房、写属性、拖动对象、历史或提交 |
-| 独占暂停 Editing | 获本窗写租约后可编辑，确认版一致可 Continue 或 Retry | 不开放 Jump。Unity 暂停、发布中、失去暂停或同步异常时禁止写入 |
+| 独占暂停 Editing | 获本窗写租约后可编辑，确认版一致可 Continue 或 Retry。可选切房见下文 | Unity 暂停、发布中、失去暂停或同步异常时禁止写入 |
 
 预览直接修改当前窗口 `context.Snapshot()` 返回的对象并传给 Preview，另行复制会丢失签发身份。同一登记和绑定在鼠标释放时仅 Commit 一次，放弃用 Cancel。制作中同步接受后还要等待世界下一帧复核并收到 Confirmed，遇 Failed 保持原稿、检查原因。游戏按键由来源的 Run 处理，ClearInput 立即清空持续动作。
+
+## 四窗可选能力
+
+以下接口按实际源码检查，旧包也可能声明 VERSION=1。收到撤权或解绑通知时丢弃面板缓存、拖动与预览，重新读取当前上下文。
+
+### 原位恢复三窗
+
+先结束试玩，在项目中心确认当前模板已签收关卡制作扩展。保留原有世界地图、房间画布、制作工具各一个。在任一失效窗点击“重新绑定”，一次恢复三窗。界面若显示已有房间，先核对来源、房间、槽和版本。此操作不创建、关闭、重排窗口，也不切换 Game。
+
+项目 Editor 可调用 [EmberLevelWorkbench.TryRebindWorkspace](../Editor/EmberLevelWorkbench.Rebind.cs)。无活动房间时使用 `Ember.LevelAuthoring.Editor.EmberLevelWorkbench.TryRebindWorkspace(out var reason)`，成功后打开明确的房间和槽。已有活动房间时仅在用户确认后传入 `TryRebindWorkspace(out var reason, roomKey, slot, version)`。返回 false 时显示 reason，核对窗口数量、签收状态和稿件，不要用自动重试或新建窗口处理。重绑只接受当前有效签收，不能指定任意扩展摘要。重绑标记和签收身份随窗口序列化，域重载时重新核权。若模板或签收再次变化则重新确认。
+
+重绑后首次打开未载入的既有磁盘稿时需要确认，取消保留原件。项目适配器须在来源谱系和依赖中体现不兼容变化。旧稿格式未记录永久的扩展身份，全部重绑窗口关闭后新窗口沿用常规兼容检查。
+
+### 工具窗与画布
+
+实现 IEmberWorkspacePalette，在 ToolsBody 中按固定区域组织面板。把多个 IEmberWorkspaceContent 交给 `context.Collect(sources, EmberWorkspaceContent.Material, layer: layerId, search: text)`。Layer、Material、Object、Fragment、Property 分别提供图层、素材、对象、片段、属性行。属性用 target 指定目标。每类可见行的 Key 须唯一，空 Layer 跨层显示，调用方处理 Item.DisabledReason。行描述只供显示，修改仍走命令。
+
+在来源中持有稳定的 [EmberCanvasBrush](../Editor/EmberRoomCanvas.Brush.cs)，从 Extensions 返回其 Tool。举例用 `new EmberCanvasBrush("tiles", "地块", key => new EmberCanvasBrush.Settings(layerId, 1, Paint), allowInMaking: true)`。Paint 接收 Document 副本、本笔全部去重格和右键擦除标志。每次都从起笔稿重算，回调不可改外部状态。宽度 1–256，单段跨度最多 4096 格，跨度乘宽度及总格数各不超过 65536。房内框选范围见 SelectionBox，实际命中看 Scope.selection。选择、笔刷、拖放和叠加都使用房内坐标，同一视口下用 LocalToScreen 和 LocalToGrid 换算。
+
+### 拖放与蓝图
+
+面板同时实现 [IEmberWorkspaceDrop](../Editor/EmberWorkspaceDrop.cs)。在 Tools 左键 MouseDrag 且未捕获热控件时调用 `commands.Drag(key)`。Check 返回拒绝原因或空，Update 在 Hover/ Paint 中读取 Local、Cell、Snapped、Reason，在 Exit 清预览，在 Cancel、Rejected、Accepted 清拖动状态。普通素材在 Build 中修改并返回该次 view.Snapshot()，限当前可写层。点选放置仍可通过 Pointer 或来源工具实现。
+
+项目来源实现 IEmberFragmentSource，提供用途、类型、引用和冲突策略。编辑态从已确认选区中取成员，调用 `commands.SaveFragment(ids, anchor, title, out var saved)`，成功后保留返回的库版本或由 EmberFragmentLibrary.Read 重新读取。只收录完整成员，裁切须由项目在数据建模时处理。多层放置先用 All 或 Custom 设定范围，再调用 `commands.Layer(EmberLayerAction.Linked, enabled: true)`。单层和仅玩法模式拒绝联动。
+
+拖放扩展实现 IEmberWorkspaceFragmentDrop。ResolveFragment 对蓝图返回 `new EmberFragmentDrop(saved, mirror: false, layers: map, bindings: refs)`，对普通素材返回 null。字典从片段层、外部引用槽分别映射到目标层、目标成员。宿主冻结选择，按目标吸附点和相对锚点预览及复核，通过专用片段命令整组提交，跳过普通 Build。保持 Check 无副作用，项目据冲突原因绘制提示。拖动时禁止切换目标房槽。
+
+### 暂停切房
+
+制作世界可实现 [IEmberMakingRoomSwitch](../Editor/EmberMakingRoomSwitch.cs)。在编辑时先打开所需房间，使用同一来源、levelId 与槽。独立制作获独占暂停后，在有写租约的 Room 或 Tools 中执行 `commands.Execute(EmberWorkspaceAction.Jump, target: key, slotOrTool: slot)`。目标须唯一登记。世界的 Entry 返回目标房内落点，EnterRoom 同步切换并返回复核失败时恢复原房的动作，若自身抛错须先自行恢复。保持原请求、隔离存储与暂停租约，切房时清输入和轨迹，按新 GameBinding 重采样。未接入者继续拒绝制作中切房。跨关卡或跨槽另启请求。
 
 ## 迁移
 

@@ -76,7 +76,7 @@ namespace Ember.LevelAuthoring.Tests
             initial = Example();
             Resolve(initial);
             ResetSource(initial);
-            _extensions = new EmberExtensionTestScope(EmberExtensionProject.LevelAuthoring);
+            _extensions = EmberExtensionTestScope.LevelSample();
             try
             {
                 EmberLevelAdapters.Register(this,"",() => enabled);

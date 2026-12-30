@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using UnityEngine;
 
@@ -76,6 +77,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
         public bool GameBound { get; internal set; }
         public EmberMakingPhase? Phase { get; internal set; }
         public string Status { get; internal set; }
+        public Rect? SelectionBox { get; internal set; }
         public Vector2? Start { get; internal set; }
         public long DraftVersion { get; internal set; }
         public int Cursor { get; internal set; }
@@ -101,6 +103,26 @@ namespace Ember.LevelAuthoring.Editor.Editing
         public Matrix4x4 LocalToGrid => Document.localToGrid;
         public Matrix4x4 LocalToScreen { get; internal set; }
         public Vector2 Size => Document.size;
+
+        /// <summary>按注入顺序组合各来源。搜索只过滤展示，禁用原因由条目保留，写入仍经 Commands。</summary>
+        public EmberWorkspaceRow[] Collect(IEnumerable<IEmberWorkspaceContent> sources,EmberWorkspaceContent kind,
+            string target=null,string layer=null,string search=null)
+        {
+            var keys=new HashSet<string>(StringComparer.Ordinal);
+            var rows=new List<EmberWorkspaceRow>();
+            bool Match(string value) => value?.IndexOf(search,StringComparison.OrdinalIgnoreCase)>=0;
+            foreach (var source in sources)
+            foreach (var row in source.Rows(this,kind,target))
+            {
+                if (!row.Item.Visible) continue;
+                if (string.IsNullOrWhiteSpace(row.Key) || !keys.Add(row.Key))
+                    throw new InvalidOperationException("工作区条目标识缺失或重复 "+row.Key);
+                if (!string.IsNullOrEmpty(layer) && !string.IsNullOrEmpty(row.Layer) && layer!=row.Layer) continue;
+                if (string.IsNullOrEmpty(search) || Match(row.Key) || Match(row.Item.Label) || Match(row.Item.Group))
+                    rows.Add(row);
+            }
+            return rows.ToArray();
+        }
     }
 
     public interface IEmberWorkspaceObserver
@@ -123,6 +145,27 @@ namespace Ember.LevelAuthoring.Editor.Editing
         }
     }
 
+    public enum EmberWorkspaceContent { Layer, Material, Object, Fragment, Property }
+
+    /// <summary>同一类别内 Key 唯一，可直接供面板选择或 Drag。Layer 留空表示跨层或不属于渲染层。</summary>
+    public readonly struct EmberWorkspaceRow
+    {
+        public readonly string Key, Layer;
+        public readonly EmberWorkspaceItem Item;
+        public EmberWorkspaceRow(string key,EmberWorkspaceItem item,string layer=null)
+        {
+            Key=key;
+            Item=item;
+            Layer=layer;
+        }
+    }
+
+    /// <summary>供 Palette 组合。属性来源按当前 Scope 和面板选中的素材或对象 target 给出条目。</summary>
+    public interface IEmberWorkspaceContent
+    {
+        IEnumerable<EmberWorkspaceRow> Rows(EmberWorkspaceContext view,EmberWorkspaceContent kind,string target);
+    }
+
     public interface IEmberWorkspacePanel
     {
         EmberWorkspaceItem Describe(EmberWorkspaceContext context,EmberWorkspaceBlock block);
@@ -136,7 +179,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
         bool ResetArtVisibility { get; }
     }
 
-    public enum EmberLayerAction { Activate, Visible, Dim, Solo, Lock, All, Single, Custom }
+    public enum EmberLayerAction { Activate, Visible, Dim, Solo, Lock, All, Single, Custom, Linked }
 
     /// <summary>筛选已通过宿主校验的命中，只能排除。</summary>
     public interface IEmberWorkspacePick

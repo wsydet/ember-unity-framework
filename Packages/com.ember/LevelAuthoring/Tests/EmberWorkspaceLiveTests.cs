@@ -182,7 +182,8 @@ namespace Ember.LevelAuthoring.Tests
         {
             Assert.IsNull(EmberWorkbenchSession.Shared.Room);
             Assert.IsEmpty(Resources.FindObjectsOfTypeAll<EmberLevelWorkbench>());
-            _scope=new EmberExtensionTestScope(EmberExtensionProject.LevelAuthoring);
+            _scope=TestContext.CurrentContext.Test.MethodName==nameof(SamplesMonotonicFramesAndRejectsEveryForeignIdentity)
+                ? EmberExtensionTestScope.LevelSample() : new EmberExtensionTestScope(EmberExtensionProject.LevelAuthoring);
             _source=new Source("-"+Guid.NewGuid().ToString("N"));
             EmberLevelAdapters.Register(_source,"",()=>true);
             _room=ScriptableObject.CreateInstance<EmberLevelRoomWindow>();

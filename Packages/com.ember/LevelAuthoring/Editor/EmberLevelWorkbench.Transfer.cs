@@ -26,6 +26,7 @@ namespace Ember.LevelAuthoring.Editor
             return new EmberMakingTransfer.Room
             {
                 key=c.Key,slot=c.Session.Slot,page=c.Page,scope=c.Session.CurrentScope,mode=c.Mode,
+                stamp=c.Session.MakingStamp(),
                 left=c.Left,right=c.Right,intent=c.ResizeCandidate,white=c.White,overlay=c.Overlay,
                 guides=c.Guides,snap=c.Snap
             };

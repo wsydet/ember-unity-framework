@@ -17,6 +17,8 @@ namespace Ember.LevelAuthoring.Editor
         private EmberLevelDescriptor[] _levels = Array.Empty<EmberLevelDescriptor>();
         [SerializeField] private string _templateScope;
         [SerializeField] private string _extensionScope;
+        [SerializeField] private bool _reviewReboundDrafts;
+        internal bool ReviewReboundDrafts => _reviewReboundDrafts;
         internal bool HasAccess => EmberLevelAccess.Available && _templateScope == (EmberFsmBlueprintAccess.CurrentTemplateId ?? "")
             && EmberExtensionProject.AllowsScope(EmberExtensionProject.LevelAuthoring, _extensionScope);
         private EmberLevelMaterial[] _materials = Array.Empty<EmberLevelMaterial>();
@@ -52,7 +54,11 @@ namespace Ember.LevelAuthoring.Editor
         private void OnGUI()
         {
             if (!VerifyAccess())
-            { EditorGUILayout.HelpBox("关卡制作扩展已关闭，或活动模板已变化。资产与草稿保留。", MessageType.Info); if (EmberLevelTrialSession.Active && GUILayout.Button("停止试玩并恢复现场")) EmberLevelTrialSession.Stop(); return; }
+            {
+                DrawRebind();
+                if (_messageError) EditorGUILayout.HelpBox(_message,MessageType.Error);
+                return;
+            }
             if (!Workspace.Attached(this))
             {
                 EditorGUILayout.HelpBox("原工作台绑定已失效。请重新进入并检查当前草稿。",MessageType.Info);

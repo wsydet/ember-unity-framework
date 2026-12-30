@@ -15,12 +15,44 @@ namespace Ember.Core.Editor
         private readonly byte[] _before;
         private bool _disposed;
         private static int _busyWriteScopes;
+        [ThreadStatic] private static EmberExtensionTestScope _sample;
+        private readonly EmberExtensionTestScope _parent;
+        private readonly bool _memory;
+        private EmberExtensionProject.Configuration _config;
+        private static bool UnassignedEditor => !EditorApplication.isPlayingOrWillChangePlaymode &&
+            !EditorApplication.isPlaying && EmberProjectSetup.IsEmbeddedPackage() &&
+            string.IsNullOrEmpty(EmberFsmBlueprintAccess.CurrentTemplateId) &&
+            string.IsNullOrEmpty(EmberExtensionProject.CurrentTemplateVersion);
         #endregion
         // --------------------------------------------------------
         #region 外部方法
 
-        internal EmberExtensionTestScope(params string[] enabled)
+        // 无模板维护仓内限同一编辑器更新的同步关卡样例。正常项目继续沿用原有夹具。
+        internal static EmberExtensionTestScope LevelSample() =>
+            new(UnassignedEditor, EmberExtensionProject.LevelAuthoring);
+
+        private static EmberExtensionProject.Configuration SampleConfiguration =>
+            _sample != null && UnassignedEditor ? _sample._config : null;
+
+        internal static bool IsSample(EmberExtensionProject.Configuration config) =>
+            config != null && ReferenceEquals(config, SampleConfiguration);
+
+        internal static EmberExtensionResolution ResolveSample() =>
+            SampleConfiguration is { } sample ? EmberExtensionProject.ResolveConfiguration(sample, null, null) : null;
+
+        internal EmberExtensionTestScope(params string[] enabled) : this(_sample != null, enabled) { }
+
+        private EmberExtensionTestScope(bool memory, params string[] enabled)
         {
+            _memory = memory;
+            if (_memory)
+            {
+                _parent = _sample;
+                Set(enabled);
+                _sample = this;
+                EditorApplication.update += Dispose;
+                return;
+            }
             // 作用域存活期间允许在编译/导入中写入，见 EmberExtensionProject.Require 的测试分支。
             System.Threading.Interlocked.Increment(ref _busyWriteScopes);
             EmberExtensionProject.TestAllowsBusyWrites = true;
@@ -33,6 +65,14 @@ namespace Ember.Core.Editor
         internal void Set(params string[] enabled)
         {
             if (_disposed) throw new ObjectDisposedException(nameof(EmberExtensionTestScope));
+            if (_memory)
+            {
+                if (!UnassignedEditor || Array.Exists(enabled, id => id != EmberExtensionProject.LevelAuthoring &&
+                    id != EmberExtensionProject.RoomGraph))
+                    throw new InvalidOperationException("内存组合仅限无模板编辑态的关卡制作样例。");
+                _config = EmberExtensionProject.CreateConfiguration(enabled);
+                return;
+            }
             Write(EmberExtensionProject.CreateConfiguration(enabled));
         }
 
@@ -70,6 +110,13 @@ namespace Ember.Core.Editor
         {
             if (_disposed) return;
             _disposed = true;
+            if (_memory)
+            {
+                EditorApplication.update -= Dispose;
+                while (_sample != null && _sample._disposed) _sample = _sample._parent;
+                _config = null;
+                return;
+            }
             if (_before == null) File.Delete(_path); else File.WriteAllBytes(_path, _before);
             Refresh();
             if (System.Threading.Interlocked.Decrement(ref _busyWriteScopes) <= 0)

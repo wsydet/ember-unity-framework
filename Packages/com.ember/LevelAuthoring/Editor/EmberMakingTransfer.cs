@@ -31,7 +31,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
         internal sealed class Room
         {
             public RoomKey key;
-            public string slot,page;
+            public string slot,page,stamp;
             public Scope scope;
             public EmberCanvasMode mode;
             public EmberResizeIntent intent;

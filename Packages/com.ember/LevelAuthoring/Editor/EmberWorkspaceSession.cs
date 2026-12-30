@@ -130,7 +130,7 @@ namespace Ember.LevelAuthoring.Editor
             var bounds=area??new Rect(Vector2.zero,window.position.size);
             var context=new EmberWorkspaceContext
             {
-                Identity=key, Selection=edit.CurrentScope, Document=_document, Phase=making?.Phase,
+                Identity=key, Selection=edit.CurrentScope, SelectionBox=c.SelectionBox, Document=_document, Phase=making?.Phase,
                 White=c.White, Start=c.StartPoint, Status=c.Status, DraftVersion=edit.Version,
                 Cursor=edit.Cursor, HistoryCount=edit.HistoryCount,
                 Role=game?EmberWorkspaceRole.Game:(EmberWorkspaceRole)((EmberLevelWorkbench)window).Role,

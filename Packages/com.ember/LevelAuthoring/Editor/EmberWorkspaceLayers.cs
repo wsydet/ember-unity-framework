@@ -20,9 +20,14 @@ namespace Ember.LevelAuthoring.Editor
             }
             string[] Set(string[] values,bool on) => on?values.Append(id).Distinct().ToArray():
                 values.Where(x=>x!=id).ToArray();
-            if (action is not (EmberLayerAction.All or EmberLayerAction.Custom)) Find(id);
+            if (action is not (EmberLayerAction.All or EmberLayerAction.Custom or EmberLayerAction.Linked)) Find(id);
             switch (action)
             {
+                case EmberLayerAction.Linked:
+                    if (enabled && (scope.mode==SelectionMode.Single || c.Mode==EmberCanvasMode.Gameplay))
+                        throw new InvalidOperationException("单层或仅玩法模式不能联动");
+                    scope.linked=enabled;
+                    break;
                 case EmberLayerAction.Activate: Writable(id); scope.active=id; break;
                 case EmberLayerAction.Visible: scope.hidden=Set(scope.hidden,!enabled); break;
                 case EmberLayerAction.Dim: scope.dimmed=Set(scope.dimmed,enabled); break;

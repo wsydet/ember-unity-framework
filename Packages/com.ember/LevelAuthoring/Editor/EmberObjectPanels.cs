@@ -36,8 +36,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
             if (_libraryStamp!=Objects.Stamp+Codec.Hash(_provider.Read(Key))+Edit.Version)
                 throw new InvalidOperationException("拖动期间来源变更");
             ReleaseLibrary();
-            Down(e);
-            _button=0;
+            Down(e,Pointer);
             GUIUtility.hotControl=_control=id;
             return true;
         }

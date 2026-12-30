@@ -104,10 +104,14 @@ namespace Ember.Core.Editor
             string reason = config.schemaVersion != 2 ? "旧扩展配置尚未签收版本/hash，请在项目中心检查并保存组合。"
                 : (config.ownerTemplateId ?? "") != (templateId ?? "") || (config.ownerTemplateVersion ?? "") != (version ?? "")
                     ? "扩展配置与正式活动模板 ID/版本不一致。" : null;
+            bool missingOwner = string.IsNullOrEmpty(templateId);
+#if UNITY_INCLUDE_TESTS
+            if (EmberExtensionTestScope.IsSample(config)) missingOwner = false;
+#endif
             return All.Select(d =>
             {
                 string stableProblem = d.Kind == EmberExtensionKind.Infrastructure ? null
-                    : string.IsNullOrEmpty(templateId) ? "缺少有效的正式模板身份。" : reason ?? BindingProblem(d.Id, config);
+                    : missingOwner ? "缺少有效的正式模板身份。" : reason ?? BindingProblem(d.Id, config);
                 return new EmberExtensionDefinition(d.Id, d.DisplayName, d.Kind, d.Dependencies,
                 d.Compatibility, () =>
                 {
