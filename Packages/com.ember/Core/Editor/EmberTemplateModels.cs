@@ -138,6 +138,9 @@ namespace Ember.Core.Editor
         public string templateVersion;
         public string contentHash;
         public string loadedAt;
+        public string editingGeneration;
+        public string editingMetaHash;
+        public string pipelineBefore, fontFolderBefore;
 
         #endregion
     }

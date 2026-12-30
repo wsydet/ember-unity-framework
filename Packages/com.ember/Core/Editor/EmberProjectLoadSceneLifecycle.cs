@@ -131,10 +131,13 @@ namespace Ember.Core.Editor
         {
             result.sceneSession = Session; result.sceneEpoch = Epoch; result.scenePlan = Capture(result.projectRoot); result.prefabPath = PrefabPath;
             if (result.prefabPath != null) blockers.Add("scene_prefab_stage_open:首版Load须先具名退出PrefabStage。");
-            if (result.scenePlan.Any(s => string.IsNullOrEmpty(s.path))) blockers.Add("scene_untitled_open:不自动关闭用户Untitled。");
+            if (result.scenePlan.Any(s => string.IsNullOrEmpty(s.path) && !UnloadPlaceholder(s)))
+                blockers.Add("scene_untitled_open:请先保护未命名场景。无模板时可在模板开发页明确指定唯一干净、零根的空场景。");
             if (result.scenePlan.Any(s => s.dirty)) blockers.Add("scene_dirty");
             var requested = request.parameters.scenePolicy == "restore_existing_paths" ? result.scenePlan : request.parameters.sceneSetup;
             if (request.parameters.scenePolicy != "restore_existing_paths" && request.parameters.scenePolicy != "open_target_setup") blockers.Add("unknown_scene_policy");
+            if (request.parameters.scenePolicy == "restore_existing_paths" && result.scenePlan.Length == 1 && UnloadPlaceholder(result.scenePlan[0]))
+                requested = new[] { new EmberOperationScene { path = EmberBuildSceneRegistry.DefaultPath, loaded = true, active = true } };
             if (requested == null || requested.Length == 0) { blockers.Add("scene_target_required"); result.targetScenes = Array.Empty<EmberOperationScene>(); return; }
             var targets = new List<EmberOperationScene>();
             foreach (var scene in requested)
@@ -151,17 +154,38 @@ namespace Ember.Core.Editor
                 changes.Add(new EmberOperationDifference { path = path, kind = "scene_park_restore:对象引用/Selection/Undo瞬态上下文不保证恢复" });
             result.sceneStatus = "planned";
         }
+        internal static bool EligibleEmpty(EmberOperationScene item, int count, int roots, string credential) =>
+            count == 1 && roots == 0 && item != null && item.valid && item.loaded && item.active && !item.dirty &&
+            string.IsNullOrEmpty(item.path) && !string.IsNullOrEmpty(item.handle) && item.handle == credential;
+
+        internal static string EmptyCandidate()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorApplication.isUpdating ||
+                PrefabPath != null || SceneManager.sceneCount != 1 || !EmberTemplateUnload.EmptySource) return null;
+            var scene = SceneManager.GetActiveScene();
+            return scene.IsValid() && scene.isLoaded && string.IsNullOrEmpty(scene.path) && !scene.isDirty &&
+                scene.rootCount == 0 ? Handle(scene) : null;
+        }
+
+        private static bool UnloadPlaceholder(EmberOperationScene item)
+        {
+            return EligibleEmpty(item, SceneManager.sceneCount, 0, SessionState.GetString(EmberTemplateUnload.EMPTY_HANDLE, ""))
+                && item.handle == EmptyCandidate();
+        }
+
         internal static void Park(EmberOperationResult result)
         {
-            if (Session != result.sceneSession || Epoch != result.sceneEpoch || PrefabPath != null || result.scenePlan.Any(s => s.dirty || string.IsNullOrEmpty(s.path))
+            if (Session != result.sceneSession || Epoch != result.sceneEpoch || PrefabPath != null || result.scenePlan.Any(s => s.dirty || string.IsNullOrEmpty(s.path) && !UnloadPlaceholder(s))
                 || Context(result.projectRoot) != JsonUtility.ToJson(new Scenes { scenes = result.scenePlan, prefab = result.prefabPath }))
                 throw new InvalidOperationException("stale_preview:停车前scene上下文变化。");
             result.sceneStatus = "parking"; result.closedScenes = Array.Empty<string>(); Event(result, "scene_parking_started");
-            var parking = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+            bool reuse = result.scenePlan.Length == 1 && UnloadPlaceholder(result.scenePlan[0]);
+            var parking = reuse ? SceneManager.GetActiveScene() :
+                EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
             result.parkingHandle = Handle(parking); SessionState.SetString("Ember.LoadScenes.Owner." + result.operationId, result.parkingHandle);
-            Event(result, "scene_parking_created");
+            Event(result, reuse ? "scene_parking_reused" : "scene_parking_created");
             int closeIndex = 0;
-            foreach (var item in result.scenePlan)
+            foreach (var item in reuse ? Array.Empty<EmberOperationScene>() : result.scenePlan)
             {
                 BeforeCloseForTest?.Invoke(closeIndex++);
                 var scene = Find(item.handle);
@@ -182,6 +206,29 @@ namespace Ember.Core.Editor
                 || PrefabPath != null || Epoch != result.parkedEpoch || Context(result.projectRoot) != result.parkedContext)
                 throw new InvalidOperationException("scene_context_changed:停车归属/现场不可证，保留当前内容。");
         }
+        internal static bool UntouchedFailure(EmberOperationResult parent) =>
+            parent.action == "load" && parent.status == "needs_decision" && parent.sceneStatus == "scene_prepare_failed" &&
+            !parent.filesCommitted && string.IsNullOrEmpty(parent.parkingHandle) && string.IsNullOrEmpty(parent.parkedContext) &&
+            parent.closedScenes?.Length == 0 && parent.backupPaths?.Length == 0 && parent.recoveryPaths?.Length == 0 &&
+            parent.events.Select(e => e.phase).SequenceEqual(new[] { "requested", "accepted", "validating", "preparing",
+                "scene_parking_started", "needs_decision" });
+
+        private static bool ReturningEmpty(EmberOperationResult parent) =>
+            !parent.filesCommitted && parent.targetScenes?.Length == 1 && string.IsNullOrEmpty(parent.targetScenes[0].path);
+
+        private static void VerifyEmptyReturn(EmberOperationResult parent)
+        {
+            string owner = SessionState.GetString("Ember.LoadScenes.Owner." + parent.operationId, "");
+            if (Session != parent.sceneSession || parent.scenePlan?.Length != 1 || !UnloadPlaceholder(parent.scenePlan[0])
+                || !UnloadPlaceholder(parent.targetScenes[0]) || parent.closedScenes?.Length != 0
+                || Context(parent.projectRoot) != parent.restoreContext)
+                throw new InvalidOperationException("scene_context_changed:原空占位不可证");
+            if (UntouchedFailure(parent) && owner == "") return;
+            if (parent.parkingHandle != parent.scenePlan[0].handle || parent.status != "failed_rolled_back"
+                && parent.sceneStatus != "scene_prepare_failed") throw new InvalidOperationException("scene_parking_unknown");
+            ValidateParked(parent);
+        }
+
         internal static void PlanRestore(EmberOperationResult parent, EmberOperationResult result, List<string> blockers, List<EmberOperationDifference> changes, string policy = "restore_parked")
         {
             result.parentOperationId = parent.operationId; result.scenePlan = Capture(result.projectRoot); result.prefabPath = PrefabPath;
@@ -196,6 +243,7 @@ namespace Ember.Core.Editor
             {
                 if (policy == "confirm_existing_targets") ValidateExistingTargets(parent);
                 else if (policy != "restore_parked") throw new InvalidOperationException("unknown_scene_restore_policy");
+                else if (ReturningEmpty(parent)) VerifyEmptyReturn(parent);
                 else if (parent.sceneStatus == "restore_failed" || parent.sceneStatus == "scene_prepare_failed")
                 {
                     if (Session != parent.sceneSession || Context(result.projectRoot) != parent.restoreContext)
@@ -206,7 +254,7 @@ namespace Ember.Core.Editor
                 }
                 else ValidateParked(parent);
                 if (BusinessState(result.projectRoot) != parent.loadedBusinessFingerprint) blockers.Add("scene_business_changed");
-                foreach (var scene in parent.targetScenes ?? Array.Empty<EmberOperationScene>())
+                if (!ReturningEmpty(parent)) foreach (var scene in parent.targetScenes ?? Array.Empty<EmberOperationScene>())
                 {
                     string path = ProjectPath(result.projectRoot, scene.path);
                     if (Raw(path) != scene.raw || Raw(path + ".meta") != scene.meta) blockers.Add("scene_target_changed:" + scene.path);
@@ -214,7 +262,8 @@ namespace Ember.Core.Editor
             }
             catch (Exception error) { blockers.Add(error.Message); }
             result.sceneStatus = "restore_planned";
-            changes.Add(new EmberOperationDifference { path = "@scene_restore:" + parent.operationId, kind = policy == "confirm_existing_targets" ? "scene_confirm_existing_targets_only" : "scene_restore_only" });
+            changes.Add(new EmberOperationDifference { path = "@scene_restore:" + parent.operationId, kind = ReturningEmpty(parent)
+                ? "confirm_unchanged_empty_scene" : policy == "confirm_existing_targets" ? "scene_confirm_existing_targets_only" : "scene_restore_only" });
         }
 
         private static void ValidateExistingTargets(EmberOperationResult parent)
@@ -246,18 +295,39 @@ namespace Ember.Core.Editor
         }
         internal static void Restore(EmberOperationResult parent)
         {
+            if (ReturningEmpty(parent))
+            {
+                VerifyEmptyReturn(parent);
+                parent.actualScenes = Capture(parent.projectRoot);
+                parent.dirtyAfterOpen = Array.Empty<string>();
+                parent.sceneStatus = "completed";
+                SessionState.EraseString("Ember.LoadScenes.Owner." + parent.operationId);
+                Event(parent, "scene_empty_confirmed");
+                return;
+            }
             parent.sceneStatus = "restoring"; Event(parent, "scene_restore_started");
             try
             {
                 CheckTargetSetup(parent.targetScenes);
                 BeforeRestoreForTest?.Invoke();
-                foreach (var target in parent.targetScenes)
+                foreach (var target in parent.targetScenes.OrderByDescending(s => s.loaded))
                 {
                     if (Capture(parent.projectRoot).Any(s => s.handle != parent.parkingHandle && !parent.targetScenes.Any(t => t.path == s.path)))
                         throw new InvalidOperationException("scene_new_content_during_open");
                     var scene = SceneManager.GetSceneByPath(target.path);
                     if (scene.IsValid() && scene.isLoaded != target.loaded) throw new InvalidOperationException("scene_partial_loaded_mismatch");
-                    if (!scene.IsValid()) EditorSceneManager.OpenScene(target.path, target.loaded ? OpenSceneMode.Additive : OpenSceneMode.AdditiveWithoutLoading);
+                    if (!scene.IsValid())
+                    {
+                        if (SceneManager.sceneCount == 1 && Find(parent.parkingHandle).IsValid())
+                        {
+                            ValidateParked(parent);
+                            if (!target.loaded) throw new InvalidOperationException("scene_loaded_target_required");
+                            EditorSceneManager.OpenScene(target.path, OpenSceneMode.Single);
+                            if (SessionState.GetString(EmberTemplateUnload.EMPTY_HANDLE, "") == parent.parkingHandle)
+                                SessionState.EraseString(EmberTemplateUnload.EMPTY_HANDLE);
+                        }
+                        else EditorSceneManager.OpenScene(target.path, target.loaded ? OpenSceneMode.Additive : OpenSceneMode.AdditiveWithoutLoading);
+                    }
                 }
                 for (int i = parent.targetScenes.Length - 2; i >= 0; i--)
                     EditorSceneManager.MoveSceneBefore(SceneManager.GetSceneByPath(parent.targetScenes[i].path), SceneManager.GetSceneByPath(parent.targetScenes[i + 1].path));

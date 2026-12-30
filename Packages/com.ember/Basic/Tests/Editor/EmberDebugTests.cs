@@ -6,6 +6,19 @@ using Object = UnityEngine.Object;
 
 namespace Ember.Basic.Editor.Tests
 {
+    public sealed class EmberConfigCreationTests
+    {
+        [TestCase(true, true, false, true)]
+        [TestCase(true, true, true, false)]
+        [TestCase(false, true, false, false)]
+        [TestCase(true, false, false, false)]
+        [TestCase(false, false, false, false)]
+        public void DefaultsFollowCurrentIdentity(bool embedded, bool source, bool editing, bool suppressed)
+        {
+            Assert.AreEqual(suppressed, EmberDebugConfigCreator.SuppressDefaults(embedded, source, editing));
+        }
+    }
+
     public sealed class EmberDebugTests : ILogHandler
     {
         private const string TAG = LogTags.CoreEventBus;

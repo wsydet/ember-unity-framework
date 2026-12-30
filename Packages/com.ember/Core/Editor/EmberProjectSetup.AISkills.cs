@@ -23,7 +23,11 @@ namespace Ember.Core.Editor
                 new EmberAISkillInstaller.TemplateContext(template.id, template.version, template.contentHash,
                     previousId, GetFrameworkVersion(), HasSkillEuiApi(), editing,
                     extensions: extensions ?? EmberExtensionProject.SourceIdentities(assets, projectRoot, template.id, template.version),
-                    moduleScopes: template.id == EmberFsmBlueprintAccess.CurrentTemplateId ? EmberExtensionDocuments.EnabledScopes : Array.Empty<string>()));
+                    moduleScopes: template.id == EmberFsmBlueprintAccess.CurrentTemplateId ? EmberExtensionDocuments.EnabledScopes : Array.Empty<string>()),
+                preserveUnmanagedOnLoad: editing && string.IsNullOrEmpty(previousId) && EmberProjectOperationService.IsSource(false)
+                    && Path.GetFullPath(projectRoot) == Directory.GetParent(Application.dataPath).FullName
+                    && Path.GetFullPath(assets) == Path.GetFullPath(GetTemplateAssetsPath(template.id))
+                    && !File.Exists(EditingRecordPath) && !File.Exists(EditingRecordPath + ".meta"));
             EmberAISkillInstaller.BindTemplateIdentityRecord(preview, EditingRecordPath);
             EmberAISkillInstaller.BindTemplateIdentityRecord(preview, DeployedRecordsPath);
             EmberAISkillInstaller.BindReadOnlyInput(preview, Path.Combine(assets, "Game/Config/EmberExtensionDefaults.json"));
@@ -59,10 +63,10 @@ namespace Ember.Core.Editor
             if (!editing && IsEmbeddedPackage() && preview.Differences.Count > 0)
                 throw new InvalidOperationException("框架开发项目请通过加载模板建立编辑身份，不通过消费端部署启用模板技能。");
             EmberAISkillInstaller.ValidateTemplatePreview(preview);
-            if (preview.HasChanges && !EditorUtility.DisplayDialog("模板 Skill 同步预览",
+            if ((preview.HasChanges || preview.HasUnsyncedSkills) && !EditorUtility.DisplayDialog("模板 Skill 同步预览",
                     string.Join("\n", preview.Differences) + "\n\n旧副本备份到 .utmp/ember-ai-skills。"
                     + "\nAI 客户端可能需要重新加载会话；已载入的内容不能即时撤回。",
-                    preview.NeedsBackupConfirmation ? "备份并同步" : "同步", "取消"))
+                    !preview.HasChanges ? "保留并加载" : preview.NeedsBackupConfirmation ? "备份并同步" : "同步", "取消"))
                 throw new OperationCanceledException("已取消模板和技能操作，项目内容未改动。");
             return preview;
         }
@@ -356,10 +360,44 @@ namespace Ember.Core.Editor
                 EnsureStoredContentMatchesMetadata(template, sourceAssets, "部署");
                 Action verifyRenderingLayers = editing ? () => { }
                     : PrepareRenderingLayers(targets, stageRoot, projectRoot, Path.Combine(stageRoot, "Assets"));
+                Action verifyShared = null;
                 if (editing)
                 {
                     string stagedRecord = Path.Combine(stageRoot, "editing.json");
-                    EmberTemplateTransaction.WriteJson(stagedRecord, CreateEditingRecord(template));
+                    var record = CreateEditingRecord(template);
+                    if (EmberProjectOperationService.IsSource(false) && Path.GetFullPath(projectRoot) == Directory.GetParent(Application.dataPath).FullName)
+                    {
+                        Action checkOriginal = EmberUnloadShared.Capture(projectRoot, record);
+                        verifyShared = () =>
+                        {
+                            checkOriginal();
+                            EmberTemplateUnload.CheckLoadFolder(projectRoot, Path.Combine(stageRoot, "Assets"));
+                        };
+                    }
+                    string meta = Path.Combine(projectRoot, EditingRecordPath + ".meta");
+                    EmberTemplateTransaction.ValidatePathLinks(meta);
+                    if (!File.Exists(meta))
+                    {
+                        if (File.Exists(Path.Combine(projectRoot, EditingRecordPath)) || Directory.Exists(meta))
+                            throw new IOException("编辑记录与 meta 不配对 " + meta);
+                        string stagedMeta = stagedRecord + ".meta";
+                        string guid = Guid.NewGuid().ToString("N");
+                        File.WriteAllText(stagedMeta, "fileFormatVersion: 2\nguid: " + guid +
+                            "\nTextScriptImporter:\n  externalObjects: {}\n  userData: \n  assetBundleName: \n  assetBundleVariant: \n",
+                            new System.Text.UTF8Encoding(false));
+                        record.editingMetaHash = EmberUnloadShared.FileValue(stagedMeta);
+                        targets.Add(new TemplateTransactionTarget(stagedMeta, meta));
+                    }
+                    else
+                    {
+                        string actual = EmberUnloadShared.FileValue(meta);
+                        if (!File.Exists(Path.Combine(projectRoot, EditingRecordPath)) ||
+                            !EmberTemplateUnload.HasMetaProof(record, actual))
+                            throw new IOException("编辑记录 meta 与加载证据不符 " + meta);
+                        record.editingMetaHash = actual;
+                    }
+                    record.editingGeneration = Guid.NewGuid().ToString("N");
+                    EmberTemplateTransaction.WriteJson(stagedRecord, record);
                     targets.Add(new TemplateTransactionTarget(stagedRecord, Path.Combine(projectRoot, EditingRecordPath)));
                 }
                 else if (replace || previous == null)
@@ -393,12 +431,16 @@ namespace Ember.Core.Editor
                     {
                         faultInjector?.Invoke(i);
                         if (i == targets.Count-1) InstallScenes();
-                    },beforeWrite:()=>sceneInstall?.Verify());
+                    },beforeWrite:()=> { verifyShared?.Invoke(); sceneInstall?.Verify(); });
                 }
                 else
                 {
                     ConfigureTemplateProjection(commitOptions, targets, projectRoot, sourceAssets, template, skills, sourceRaw);
                     configureCommit?.Invoke(commitOptions);
+                    if (verifyShared != null) commitOptions.ValidateOriginalData += (index, _) =>
+                    {
+                        if (index == 0) verifyShared();
+                    };
                     if (journal != null)
                     {
                         commitOptions.ValidateOriginalData += (i,_)=>{ if (i==0) sceneInstall.Verify(); };

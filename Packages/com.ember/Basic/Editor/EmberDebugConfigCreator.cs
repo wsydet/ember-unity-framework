@@ -15,11 +15,28 @@ namespace Ember.Basic.Editor
         {
             EditorApplication.delayCall += EnsureConfigExists;
             // 预定义标签无需创建缓存条目，也要应用编辑器的过滤与符号设置。
-            EditorApplication.delayCall += EmberDebug.LoadConfig;
+            EditorApplication.delayCall += () =>
+            {
+                if (!EmptySource()) EmberDebug.LoadConfig();
+            };
         }
+
+        // 由回调实际执行时的源码工程身份决定。Basic 不反向依赖 Core.Editor。
+        internal static bool EmptySource()
+        {
+            var package = UnityEditor.PackageManager.PackageInfo.FindForAssembly(typeof(EmberDebugConfigCreator).Assembly);
+            return SuppressDefaults(package?.source == UnityEditor.PackageManager.PackageSource.Embedded,
+                System.IO.File.Exists(".agents/skills/catalog.json") && System.IO.File.Exists("scripts/upm-bump-version.ps1")
+                && (System.IO.Directory.Exists(".git") || System.IO.File.Exists(".git")),
+                System.IO.File.Exists("Assets/Editor/EmberEditingTemplate.json"));
+        }
+
+        internal static bool SuppressDefaults(bool embedded, bool frameworkSource, bool editing) =>
+            embedded && frameworkSource && !editing;
 
         private static void EnsureConfigExists()
         {
+            if (EmptySource()) return;
             // 已存在则跳过
             if (AssetDatabase.LoadAssetAtPath<EmberDebugConfigSO>(Path) != null)
                 return;

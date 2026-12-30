@@ -34,6 +34,7 @@ namespace Ember.Basic.Editor
 
         private static void EnsureConfigExists()
         {
+            if (EmberDebugConfigCreator.EmptySource()) return;
             // 已存在则跳过
             if (AssetDatabase.LoadAssetAtPath<EmberPerformanceConfigSO>(AssetPath) != null)
                 return;

@@ -52,13 +52,28 @@ namespace Ember.UI.Tests
         public void SetUp()
         {
             string name = "__EmberSceneQuickOpenerTests_" + Guid.NewGuid().ToString("N");
-            _folder = "Assets/" + name;
-            AssetDatabase.CreateFolder("Assets", name);
-            // Copy only an asset; never open or replace the user's loaded scenes.
-            const string source = "Assets/Game/Scenes/FrameworkScene.unity";
-            Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<SceneAsset>(source));
+            // Templates~ is outside the AssetDatabase. Import only a private copy without its meta.
+            var package = UnityEditor.PackageManager.PackageInfo.FindForAssembly(GetType().Assembly);
+            Assert.IsNotNull(package);
+            string source = System.IO.Path.Combine(package.resolvedPath,
+                "Templates~/base/Assets/Game/Scenes/FrameworkScene.unity");
+            Assert.IsTrue(System.IO.File.Exists(source), source);
+            string guid = AssetDatabase.CreateFolder("Assets", name);
+            Assert.IsNotEmpty(guid);
+            _folder = AssetDatabase.GUIDToAssetPath(guid);
+            Assert.AreEqual("Assets/" + name, _folder);
             _scenePath = _folder + "/" + name + ".unity";
-            Assert.IsTrue(AssetDatabase.CopyAsset(source, _scenePath));
+            try
+            {
+                System.IO.File.Copy(source, _scenePath);
+                AssetDatabase.ImportAsset(_scenePath, ImportAssetOptions.ForceSynchronousImport);
+                Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<SceneAsset>(_scenePath));
+            }
+            catch
+            {
+                TearDown();
+                throw;
+            }
             _mapping = ScriptableObject.CreateInstance<EmberSceneMapping>();
             _mapping.frameworkScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(_scenePath);
             _mapping.entries.Add(new StateSceneEntry("MainState", AssetOnlyField(_scenePath)));

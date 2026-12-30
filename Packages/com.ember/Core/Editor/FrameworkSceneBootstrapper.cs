@@ -75,6 +75,7 @@ namespace Ember.Core.Editor
             {
                 if (!string.IsNullOrEmpty(SessionState.GetString(SavedScenesKey, "")))
                     throw new InvalidOperationException("尚有待恢复布局。");
+                if (EmberTemplateUnload.EmptySource) throw new InvalidOperationException("请先在项目中心加载模板再试玩。");
                 EmberScenePlayProof.Cancel();
                 var before = EmberSceneModeService.Resolve();
                 // 试玩自行管理场景布局，但正式启动器仍需要本次 Play 的证明。
@@ -228,7 +229,7 @@ namespace Ember.Core.Editor
 
         private static void SyncBuildScenes()
         {
-            if (EditorApplication.isPlayingOrWillChangePlaymode || IsTestRunActive()) return;
+            if (EditorApplication.isPlayingOrWillChangePlaymode || IsTestRunActive() || EmberTemplateUnload.EmptySource) return;
             try { Synchronize(); }
             catch (Exception error) { EmberDebug.LogWarning(TAG, error.Message); }
         }

@@ -14,7 +14,7 @@ namespace Ember.Core.Editor
         private static bool Managed(UnityEngine.Object asset) => EmberProjectSetup.BusinessDirectories.Any(d => AssetDatabase.GetAssetPath(asset).StartsWith("Assets/" + d + "/", StringComparison.Ordinal));
         private static string Raw(string path) => string.Join("\n", EmberTemplateRawTree.Capture(path).Nodes.Select(p => p.Key + ":" + p.Value));
         private const string GeneratedRoot = "Assets/GameResource/Resources/UI/Common/Fonts/EmberGenerated/";
-        private static bool GeneratedAtlas(UnityEngine.Object texture, string path)
+        private static bool GeneratedAtlas(UnityEngine.Object texture, string path, bool requireSource = true)
         {
             if (!path.StartsWith(GeneratedRoot, StringComparison.Ordinal)
                 || !path.EndsWith(".asset", StringComparison.Ordinal)) return false;
@@ -23,7 +23,7 @@ namespace Ember.Core.Editor
             using var font = new SerializedObject(main);
             var pages = font.FindProperty("m_AtlasTextures");
             if (font.FindProperty("m_AtlasPopulationMode")?.intValue != 1
-                || !(font.FindProperty("m_SourceFontFile")?.objectReferenceValue is Font)
+                || requireSource && !(font.FindProperty("m_SourceFontFile")?.objectReferenceValue is Font)
                 || pages == null || !pages.isArray) return false;
             for (int i = 0; i < pages.arraySize; i++)
                 if (pages.GetArrayElementAtIndex(i).objectReferenceValue == texture) return true;
@@ -57,6 +57,11 @@ namespace Ember.Core.Editor
             if (action == "scene_restore") return true; // 只开关scene，业务raw另有写后冻结核对。
             if (action == "bump" || action == "parent_sync") return true; // 只写模板快照/metadata，当前Assets字体保持原位。
             string path = AssetDatabase.GetAssetPath(asset);
+            if (action == "unload") return EmberUnloadShared.IsSharedFont(path) &&
+                Application.platform == RuntimePlatform.WindowsEditor && File.Exists(path) && File.Exists(path + ".meta") &&
+                (path.EndsWith(".ttf", StringComparison.Ordinal)
+                    ? AssetDatabase.LoadMainAssetAtPath(path) is Font && AssetDatabase.IsSubAsset(asset)
+                    : GeneratedAtlas(asset, path, false));
             if (action == "template_skills" && !path.StartsWith("Assets/" + Ember.UPMManager.Editor.EmberAISkillInstaller.TemplateSourceDirectory + "/", StringComparison.Ordinal)) return true;
             if (action != "save" && action != "load") return false;
             if (action == "load" && Application.platform != RuntimePlatform.WindowsEditor) return false;

@@ -19,6 +19,7 @@ visual-novel 0.18.2 选择关联标记与概览标色随 [框架 0.17.3](dev/rel
 | 文档 | 内容 |
 |---|---|
 | [多语言中心](../Packages/com.ember/Documentation~/manual/localization-center.md) | 通用文案编辑、语言切换与辅助翻译 |
+| [无模板主分支的维护与回退](../Packages/com.ember/Documentation~/maintenance/repository-architecture.md#无模板主分支的维护与回退) | 加载、保存、卸载、Git 差异核查与历史活动路径查阅 |
 | [项目规则](../CLAUDE.md) | 架构、编码、Unity 验证与模板维护约束 |
 | [所有模板通用的测试与 MCP 规则](../Packages/com.ember/Documentation~/maintenance/unity-validation.md) | 部分测试、全量/长时间测试授权、每隔 30 秒重连最多 10 次；消费项目入口见[包说明](../Packages/com.ember/README.md#消费项目公共规则所有模板) |
 | [业务代码与资源目录规范](../Packages/com.ember/Documentation~/maintenance/business-directory-layout.md) | Game/Module、Game/UI/Runtime/Module、GameResource 的模块归属；Runtime 必需，UI 必须通过 UI 中心生成；专用 Atlas 与 Common 规则 |

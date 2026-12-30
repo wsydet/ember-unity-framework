@@ -90,7 +90,8 @@ namespace Ember.UPMManager.Editor
             public bool IsEditing => Context.Editing;
             public bool IsIndependentUpdate => Context.UpdateSource;
             public string BusinessTemplateVersion => Context.BusinessVersion;
-            public string[] BackupSkillIds => Entries.Where(e => e.Existed).Select(e => e.Id).Distinct().OrderBy(x => x, StringComparer.Ordinal).ToArray();
+            public bool HasUnsyncedSkills => Entries.Any(e => e.Preserve);
+            public string[] BackupSkillIds => Entries.Where(e => e.Existed && !e.Preserve).Select(e => e.Id).Distinct().OrderBy(x => x, StringComparer.Ordinal).ToArray();
             public string LastBackupPath { get; internal set; }
             public bool ChangesUnityCode
             {
@@ -107,6 +108,7 @@ namespace Ember.UPMManager.Editor
 
         internal sealed class TemplateEntry
         {
+            internal bool Preserve;
             internal string Id;
             internal Package Package;
             internal Fingerprint[] Local;
@@ -221,6 +223,40 @@ namespace Ember.UPMManager.Editor
         public static void ValidateTemplateSkillSource(string assetsPath)
         {
             ReadTemplatePackages(Within(assetsPath, TemplateSourceDirectory));
+        }
+
+        /// <summary>只读计算开发端卸载后像。未登记发现副本即使同名也不接管。</summary>
+        public static string PreviewEditingSkillRemoval(string root, string id, string version, string hash,
+            out string[] owned, out string[] protectedCopies)
+        {
+            var state = ReadState(root);
+            if (state.templateBaseline != null) throw new InvalidDataException("存在部署技能源基线，不能卸载编辑副本。");
+            var packages = ReadTemplatePackages(Within(root, "Assets/" + TemplateSourceDirectory));
+            var managed = state.skills.Where(s => s.ownerKind == "template").ToArray();
+            owned = managed.Select(s => s.id).ToArray();
+            protectedCopies = packages.Select(p => p.Definition.id).Except(owned)
+                .Where(name => EmberTemplateFileSystem.Directory.Exists(Within(root, ".agents/skills/" + name))).ToArray();
+            if (managed.Length == 0) return null;
+            var catalog = JsonUtility.FromJson<Catalog>(EmberTemplateFileSystem.File.ReadAllText(
+                Within(root, ".agents/skills/catalog.json"), Utf8));
+            foreach (var item in managed)
+            {
+                string path = Within(root, ".agents/skills/" + item.id);
+                var source = packages.SingleOrDefault(p => p.Definition.id == item.id);
+                if (source == null || item.templateId != id || item.templateVersion != version ||
+                    item.templateContentHash != hash || item.templateMode != "editing" ||
+                    item.originTemplateId != source.Definition.templateId || item.repository != "package:com.ember" ||
+                    catalog?.skills == null || catalog.skills.Any(s => s.id == item.id) ||
+                    !Same(source.Files, item.files) || !Same(Snapshot(path), item.files) ||
+                    !SnapshotDirectories(path).SequenceEqual(item.directories ?? Array.Empty<string>()) ||
+                    !SnapshotDirectories(source.Directory).SequenceEqual(SnapshotDirectories(path)))
+                    throw new InvalidDataException("技能归属或内容变化，保留 " + path);
+            }
+            string original = EmberTemplateFileSystem.File.ReadAllText(Within(root, StateFile), Utf8);
+            if (original != JsonUtility.ToJson(state, true) + "\n")
+                throw new InvalidDataException("技能状态有未知字段或格式变化，保留 " + StateFile);
+            state.skills.RemoveAll(s => s.ownerKind == "template");
+            return JsonUtility.ToJson(state, true) + "\n";
         }
 
         /// <summary>只查询有明确模板所有权的安装记录。</summary>
@@ -393,8 +429,14 @@ namespace Ember.UPMManager.Editor
 
         /// <summary>只读检查；context 必须由模板生命周期调用方根据正式记录构建。</summary>
         public static TemplatePreview PreviewTemplateSkills(string projectRoot, string sourceAssets, TemplateContext context)
+            => PreviewTemplateSkills(projectRoot, sourceAssets, context, false);
+
+        public static TemplatePreview PreviewTemplateSkills(string projectRoot, string sourceAssets, TemplateContext context,
+            bool preserveUnmanagedOnLoad)
         {
             if (context == null) throw new ArgumentNullException(nameof(context));
+            if (preserveUnmanagedOnLoad && (!context.Editing || context.UpdateSource || !string.IsNullOrEmpty(context.PreviousTemplateId)))
+                throw new InvalidOperationException("仅无编辑身份的维护端加载可原位保留未登记技能。");
             CheckId(context.TemplateId);
             if (!Version.TryParse(context.Version, out _) || string.IsNullOrEmpty(context.ContentHash))
                 throw new InvalidDataException("模板技能缺少固定的模板版本/contentHash。");
@@ -420,6 +462,19 @@ namespace Ember.UPMManager.Editor
             var entries = new List<TemplateEntry>();
             bool confirm = false, changed = false;
             var desired = packages.ToDictionary(p => p.Definition.id, StringComparer.OrdinalIgnoreCase);
+            var preserved = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            // 空态没有当前模块作用域。即使未启用，也要展示并复核同名的未登记副本。
+            if (preserveUnmanagedOnLoad)
+                foreach (var candidate in allPackages.Where(p => !IsProject(p)))
+                {
+                    string id = candidate.Definition.id;
+                    if (!state.skills.Any(s => string.Equals(s.id, id, StringComparison.OrdinalIgnoreCase))
+                        && EmberTemplateFileSystem.Directory.Exists(Within(projectRoot, ".agents/skills/" + id)))
+                    {
+                        if (!desired.ContainsKey(id)) desired.Add(id, candidate);
+                        preserved.Add(id);
+                    }
+                }
             var owned = state.skills.Where(s => s.ownerKind == "project" || (s.ownerKind == "template"
                 && s.templateId == context.PreviousTemplateId)).ToList();
             if (!context.UpdateSource && packages.Count == 0 && owned.Count == 0 && state.templateBaseline == null)
@@ -429,7 +484,7 @@ namespace Ember.UPMManager.Editor
                 errors.Add(foreign.id + ": 所有权模板 " + foreign.templateId
                     + " 与正式当前模板记录不一致。请先恢复匹配的记录与备份，不能删除或接管其他模板技能。");
             // A conflicting owner is never silently adopted, even if bytes happen to match.
-            foreach (var package in packages)
+            foreach (var package in desired.Values)
             {
                 var definition = package.Definition;
                 string incompatible = Incompatibility(definition, context.FrameworkVersion, context.HasEuiApi);
@@ -443,7 +498,7 @@ namespace Ember.UPMManager.Editor
                 string target = Within(projectRoot, ".agents/skills/" + definition.id);
                 if (EmberTemplateFileSystem.File.Exists(target)) errors.Add(definition.id + ": 目标是文件。");
                 if ((installed != null && !owned.Contains(installed))
-                    || (installed == null && EmberTemplateFileSystem.Directory.Exists(target)))
+                    || (installed == null && !preserved.Contains(definition.id) && EmberTemplateFileSystem.Directory.Exists(target)))
                     errors.Add(definition.id + ": 同名目录属于通用/其他模板/未管理技能。请先自行移走或改 ID，不能接管。");
                 // Development repository generic source is protected even if it has no installation record.
                 string genericCatalog = Within(projectRoot, ".agents/skills/catalog.json");
@@ -464,6 +519,14 @@ namespace Ember.UPMManager.Editor
                 bool exists = EmberTemplateFileSystem.Directory.Exists(target);
                 var localDirectories = SnapshotDirectories(target);
                 var sourceDirectories = package == null ? Array.Empty<string>() : SnapshotDirectories(package.Directory);
+                if (preserved.Contains(id))
+                {
+                    if (!exists) throw new IOException("未登记技能在预览中消失 " + id);
+                    differences.Add("未登记技能保留原件，未同步且未接管：" + id);
+                    entries.Add(new TemplateEntry { Id = id, Package = package, Local = local, Existed = exists,
+                        LocalDirectories = localDirectories, SourceDirectories = sourceDirectories, Preserve = true });
+                    continue;
+                }
                 bool modified = old != null && (!exists || !Same(local, old.files)
                     || (old.directories != null && !localDirectories.SequenceEqual(old.directories)));
                 if (modified) { confirm = true; differences.Add("本地修改，需确认备份：" + id); }
@@ -609,6 +672,7 @@ namespace Ember.UPMManager.Editor
             if (EmberTemplateFileSystem.File.Exists(statePath)) EmberTemplateFileSystem.File.Copy(statePath, Path.Combine(backupRoot, "ember-ai-skills.json"));
             foreach (var entry in preview.Entries)
             {
+                if (entry.Preserve) continue;
                 string target = Within(preview.ProjectRoot, ".agents/skills/" + entry.Id);
                 if (entry.Existed) CopySkillFiles(target, Path.Combine(backupRoot, entry.Id), entry.Local);
                 string staged = Path.Combine(transaction, "incoming", entry.Id);

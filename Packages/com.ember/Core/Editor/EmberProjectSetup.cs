@@ -993,7 +993,9 @@ namespace Ember.Core.Editor
             {
                 var value = EmberEditorMetadataCache.ReadJson<EditingTemplateRecord>(ToFullPath(EditingRecordPath));
                 return value == null ? null : new EditingTemplateRecord { templateId = value.templateId,
-                    templateVersion = value.templateVersion, contentHash = value.contentHash, loadedAt = value.loadedAt };
+                    templateVersion = value.templateVersion, contentHash = value.contentHash, loadedAt = value.loadedAt,
+                    editingGeneration = value.editingGeneration, editingMetaHash = value.editingMetaHash,
+                    pipelineBefore = value.pipelineBefore, fontFolderBefore = value.fontFolderBefore };
             }
             catch (Exception)
             {
@@ -1183,8 +1185,14 @@ namespace Ember.Core.Editor
 
         private static EditingTemplateRecord CreateEditingRecord(TemplateInfo template)
         {
+            // 保存只继承正式加载时的证据。绝不把未知的现场 meta 当成加载前像。
+            var previous = GetEditingTemplate();
             return new EditingTemplateRecord
             {
+                editingGeneration = previous?.editingGeneration,
+                editingMetaHash = previous?.editingMetaHash,
+                pipelineBefore = previous?.pipelineBefore,
+                fontFolderBefore = previous?.fontFolderBefore,
                 templateId = template.id,
                 templateVersion = template.version,
                 contentHash = template.contentHash,
@@ -1253,6 +1261,10 @@ namespace Ember.Core.Editor
                         templateId = editing.templateId,
                         templateVersion = updated.version,
                         contentHash = sealedInfo.contentHash,
+                        editingGeneration = editing.editingGeneration,
+                        editingMetaHash = editing.editingMetaHash,
+                        pipelineBefore = editing.pipelineBefore,
+                        fontFolderBefore = editing.fontFolderBefore,
                         loadedAt = editing.loadedAt
                     };
                     var stagedEditing = Path.Combine(stageRoot, "EmberEditingTemplate.json");

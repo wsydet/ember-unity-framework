@@ -18,7 +18,8 @@ namespace Ember.Core.Editor
         #region 内部参数
         private static readonly string _domain = Guid.NewGuid().ToString("N");
         private static readonly HashSet<string> _scheduled = new HashSet<string>();
-        private static readonly string[] ACTIONS = { "save", "load", "bump", "derived_adapt", "parent_sync", "template_skills", "general_skills_check", "general_skill_install", "scene_restore" };
+        private static readonly string[] ACTIONS = { "save", "load", "bump", "derived_adapt", "parent_sync", "template_skills", "general_skills_check", "general_skill_install", "scene_restore", "unload" };
+        private static EmberOperationResult _unloadPreview;
         private static readonly string[] ROOTS = { "Game", "Resources", "Ember/Editor", "Settings", "GameResource" };
         internal static string TestRoot;
         internal static Func<EmberOperationRequest, EmberOperationResult> PreviewForTest;
@@ -35,6 +36,7 @@ namespace Ember.Core.Editor
             internal TemplateSyncPlan Parent;
             internal EmberAISkillInstaller.TemplatePreview Skills;
             internal EmberOperationResult ParentOperation;
+            internal EmberTemplateUnload Unload;
         }
         [Serializable] private sealed class DefaultsDetail { public string review; }
         [Serializable] private sealed class Capabilities
@@ -43,6 +45,7 @@ namespace Ember.Core.Editor
             public string capability = "template-maintenance-v1", projectRoot, packagePath, frameworkVersion;
             public bool sourceProject;
             public string[] actions;
+            public string[] incrementalPreviewActions = { "unload" };
         }
         #endregion
 
@@ -100,6 +103,11 @@ namespace Ember.Core.Editor
                 throw new ArgumentException("一次操作必须指定一个目标；批次逐项记录结果。");
             if (request.action == "general_skills_check" && request.targetIds?.Length > 0)
                 throw new ArgumentException("通用技能检查不接受模板目标。");
+            if (request.action == "unload")
+            {
+                if (TestRoot != null || !IsSource(false)) throw new InvalidOperationException("卸载仅限框架源码工程。");
+                EmberTemplateUnload.ValidateRequest(request);
+            }
             return request;
         }
         private static string RequestKey(EmberOperationRequest request)
@@ -125,13 +133,20 @@ namespace Ember.Core.Editor
         private static string[] Dirty(EmberOperationRequest request, out string[] readOnly, params string[] copies)
         {
             var approved = new List<string>();
-            if (request.action != "derived_adapt" && request.action != "save" && request.action != "load" && request.action != "template_skills" && request.action != "scene_restore"
+            if (request.action != "unload" && request.action != "derived_adapt" && request.action != "save" && request.action != "load" && request.action != "template_skills" && request.action != "scene_restore"
                 && !(request.action == "parent_sync" && EmberProjectSetup.GetEditingTemplate()?.templateId == request.targetIds[0]))
             {
                 readOnly = EmberProjectDirtyAssets.ReadOnly(request.action, request.targetIds?.FirstOrDefault());
                 return Array.Empty<string>();
             }
             var dirty = new List<string>();
+            if (request.action == "unload")
+            {
+                foreach (var window in Resources.FindObjectsOfTypeAll<EditorWindow>())
+                    if (window && window.hasUnsavedChanges) dirty.Add("窗口草稿 " + window.GetType().FullName);
+                try { EmberExtensionPanel.RequireCleanDraft(); }
+                catch (Exception error) { dirty.Add("扩展草稿 " + error.Message); }
+            }
             for (int i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCount; i++)
             {
                 var scene = UnityEngine.SceneManagement.SceneManager.GetSceneAt(i);
@@ -143,7 +158,8 @@ namespace Ember.Core.Editor
             {
                 if (asset == null || !EditorUtility.IsPersistent(asset) || !EditorUtility.IsDirty(asset)) continue;
                 string path = AssetDatabase.GetAssetPath(asset);
-                if (ROOTS.Any(p => path.StartsWith("Assets/" + p + "/", StringComparison.Ordinal)))
+                if (ROOTS.Any(p => path.StartsWith("Assets/" + p + "/", StringComparison.Ordinal)) ||
+                    request.action == "unload" && path == EmberProjectSetup.EditingRecordPath)
                 {
                     string description = EmberProjectDirtyAssets.Describe(asset);
                     if (request.action == "derived_adapt")
@@ -179,6 +195,7 @@ namespace Ember.Core.Editor
             var paths = new SortedSet<string>(StringComparer.Ordinal)
             {
                 Path.Combine(Root, "Assets/Editor/EmberEditingTemplate.json"),
+                Path.Combine(Root, EmberProjectSetup.EditingRecordPath + ".meta"),
                 Path.Combine(Root, "Assets/Editor/EmberDeployedTemplates.json"),
                 Path.Combine(Root, ".agents/ember-ai-skills.json"),
                 Path.Combine(Root, ".agents/skills"),
@@ -214,6 +231,7 @@ namespace Ember.Core.Editor
         private static string[] Recoveries()
         {
             var found = new List<string>();
+            found.AddRange(EmberUnloadJournal.Unresolved(Root));
             foreach (string root in new[] { Path.Combine(Root, "Temp"), Path.Combine(Package, "Templates~"),
                 Path.Combine(Root, "ProjectSettings"), Path.Combine(Root, ".agents"), Path.Combine(Root, "Assets/Editor") }
                 .Concat(ROOTS.Select(p => Path.Combine(Root, "Assets", p))))
@@ -225,8 +243,42 @@ namespace Ember.Core.Editor
             }
             return found.OrderBy(x => x, StringComparer.Ordinal).ToArray();
         }
+        private static IEnumerable<string> PreviewUnload(EmberOperationRequest request, Plan plan, bool incremental)
+        {
+            EmberEditorMetadataCache.ValidateNow();
+            var result = new EmberOperationResult
+            {
+                action = request.action, projectRoot = Root, packagePath = Package,
+                frameworkVersion = EmberProjectSetup.GetFrameworkVersion(), sourceProject = IsSource(),
+                status = "preview", targetIds = request.targetIds ?? Array.Empty<string>(), dirtyObjects = Dirty(request, out var readOnly),
+                backupSkillIds = Array.Empty<string>(), recoveryPaths = Recoveries()
+            };
+            result.readOnlyDirtyObjects = readOnly;
+            plan.Result = result;
+            var blockers = new List<string>(); var changes = new List<EmberOperationDifference>();
+            if (EditorApplication.isCompiling || EditorApplication.isUpdating || EditorApplication.isPlayingOrWillChangePlaymode)
+                blockers.Add("editor_busy");
+            if (result.dirtyObjects.Except(result.readOnlyDirtyObjects).Any()) blockers.Add("dirty_content:先具名保存作者内容，再重新预览；服务不全局保存。");
+            if (result.recoveryPaths.Length > 0) blockers.Add("recovery_required");
+            EmberProjectOperationGate.EnsureAvailable();
+            if (!result.sourceProject) throw new InvalidOperationException("卸载仅限源码工程。");
+            blockers.AddRange(result.dirtyObjects.Except(result.readOnlyDirtyObjects));
+            plan.Unload = new EmberTemplateUnload(result);
+            foreach (var step in plan.Unload.Preview(blockers, changes, incremental)) yield return step;
+            result.differences = changes.ToArray();
+            result.blockers = blockers.ToArray();
+            result.status = blockers.Count > 0 ? "needs_decision" : changes.Count == 0 ? "no_change" : "preview";
+            result.inputFingerprint = EmberProjectOperationJournal.Digest(JsonUtility.ToJson(result));
+        }
+
         private static Plan Build(EmberOperationRequest request)
         {
+            if (request.action == "unload")
+            {
+                var unload = new Plan();
+                foreach (var _ in PreviewUnload(request, unload, false)) { }
+                return unload;
+            }
             if (PreviewForTest != null) return new Plan { Result = PreviewForTest(request) };
             EmberEditorMetadataCache.ValidateNow();
             var result = new EmberOperationResult
@@ -358,11 +410,14 @@ namespace Ember.Core.Editor
                     if (request.action == "load")
                     {
                         plan.Skills = EmberProjectSetup.PreviewLoadSkills(id);
+                        EmberTemplateUnload.CheckLoadFolder(Root, EmberProjectSetup.GetTemplateAssetsPath(id));
                         var report = new EmberProjectValidationReport();
                         EmberProjectValidationService.CompareFiles(Application.dataPath, EmberProjectSetup.GetTemplateAssetsPath(id), report, false);
                         changes.AddRange(report.Issues.Where(i => i.Severity == EmberValidationSeverity.Difference)
                             .Select(i => new EmberOperationDifference { path = i.AssetPath, kind = i.Message }));
                         changes.Add(new EmberOperationDifference { path = "Assets/Editor/EmberEditingTemplate.json", kind = "load_identity" });
+                        if (!File.Exists(EmberProjectSetup.EditingRecordPath + ".meta"))
+                            changes.Add(new EmberOperationDifference { path = EmberProjectSetup.EditingRecordPath + ".meta", kind = "create_identity_meta" });
                         EmberProjectLoadSceneLifecycle.PlanLoad(request, result, blockers, changes);
                     }
                     else
@@ -371,7 +426,7 @@ namespace Ember.Core.Editor
                         if (plan.Skills.TemplateId != id) blockers.Add("target_is_not_current_template");
                     }
                     blockers.AddRange(plan.Skills.Errors);
-                    if (plan.Skills.HasChanges)
+                    if (plan.Skills.HasChanges || plan.Skills.HasUnsyncedSkills)
                         changes.AddRange(plan.Skills.Differences.Select(d => new EmberOperationDifference { path = d, kind = "template_skill" }));
                     if (plan.Skills.NeedsBackupConfirmation) result.backupSkillIds = plan.Skills.BackupSkillIds;
                     result.reloadSessionRequired = plan.Skills.HasChanges;
@@ -472,30 +527,35 @@ namespace Ember.Core.Editor
                             plan.Parent.Changes.Any(c => c.WillChangeChildContent || c.IsConflict && Choice(request, c) == TemplateConflictChoice.AcceptParent)
                                 ? request.parameters.bumpField : (int?)null);
                         break;
+                    case "unload":
+                        plan.Unload.Commit(result, () => Dirty(request, out _));
+                        break;
                     case "load": EmberProjectSetup.CommitLoadOperation(plan.Template.id, plan.Skills); break;
                     case "template_skills": EmberProjectSetup.CommitSkillOperation(plan.Skills, true); break;
                     case "general_skill_install": result.detailJson = EmberAISkillOperationService.Install(request.parameters.catalogTicket,
                         request.targetIds[0], plan.Result.detailJson, result.frameworkVersion,
                         request.authorization.backupSkillIds?.Contains(request.targetIds[0]) == true); break;
                 }
-                result.filesCommitted = true; result.cleanupStatus = "completed";
+                result.filesCommitted = true;
+                if (request.action != "unload") result.cleanupStatus = "completed";
                 if (CommitForTest == null && plan.Template != null)
                     result.identities = new[] { JsonUtility.ToJson(EmberProjectSetup.GetTemplates().Find(t => t.id == plan.Template.id)),
                         JsonUtility.ToJson(EmberProjectSetup.GetEditingTemplate()), JsonUtility.ToJson(EmberProjectSetup.GetActiveDeployedTemplate()) };
-                if (request.action != "derived_adapt") result.backupPaths = plan.Skills?.LastBackupPath == null ? Array.Empty<string>() : new[] { plan.Skills.LastBackupPath };
+                if (request.action != "derived_adapt" && request.action != "unload") result.backupPaths = plan.Skills?.LastBackupPath == null ? Array.Empty<string>() : new[] { plan.Skills.LastBackupPath };
                 result.recoveryPaths = Recoveries();
                 if (result.recoveryPaths.Length > 0) result.cleanupStatus = "pending";
-                if (request.action == "load" || request.action == "template_skills")
-                { result.importStatus = "pending"; result.compileStatus = request.action == "load" || plan.Skills.ChangesUnityCode ? "pending_verification" : "not_required"; }
+                if (request.action == "load" || request.action == "unload" || request.action == "template_skills")
+                { result.importStatus = "pending"; result.compileStatus = request.action != "template_skills" || plan.Skills.ChangesUnityCode ? "pending_verification" : "not_required"; }
                 if (request.action == "load" && CommitForTest == null)
                 {
                     result.loadedBusinessFingerprint = EmberProjectLoadSceneLifecycle.BusinessState(Root);
                     result.sceneStatus = "awaiting_import_compile";
                 }
                 // 必须先记文件提交成功，再进入可能触发重载的导入。
-                EmberProjectOperationJournal.Phase(result, "committed");
+                if (result.status != "committed") EmberProjectOperationJournal.Phase(result, "committed");
+                else EmberProjectOperationJournal.Write(Root, result);
                 AfterCommitForTest?.Invoke();
-                if (request.action == "load" || request.action == "template_skills")
+                if (request.action == "load" || request.action == "unload" || request.action == "template_skills")
                 {
                     EmberProjectOperationJournal.Phase(result, "importing");
                     AssetDatabase.Refresh();
@@ -537,7 +597,7 @@ namespace Ember.Core.Editor
                 if (entered) EmberProjectOperationGate.Exit();
                 _scheduled.Remove(request.operationId);
                 if (result.status != "downloading" && result.status != "recovery_required" && result.status != "interrupted_unknown"
-                    && !EmberProjectLoadSceneLifecycle.Pending(result))
+                    && !EmberProjectLoadSceneLifecycle.Pending(result) && !EmberUnloadJournal.Pending(result))
                 {
                     EmberProjectOperationGate.Release(request.operationId);
                     if (request.action == "scene_restore" && CommitForTest == null)
@@ -575,6 +635,8 @@ namespace Ember.Core.Editor
             {
                 var value = EmberProjectOperationJournal.Read(Root, Path.GetFileNameWithoutExtension(path));
                 if (value.operationId == sceneParent) continue;
+                if (EmberUnloadJournal.Pending(value))
+                    throw new InvalidOperationException("卸载后处理尚未完成，查询原号 " + value.operationId);
                 if (new[] { "accepted", "validating", "preparing", "committing", "recovery_required", "interrupted_unknown", "downloading" }.Contains(value.status))
                     throw new InvalidOperationException("needs_decision:未解决操作 " + value.operationId + " / " + value.status + "，先查询原操作并核恢复资料。");
                 if (EmberProjectLoadSceneLifecycle.Pending(value))
@@ -590,7 +652,7 @@ namespace Ember.Core.Editor
             {
                 var value = EmberProjectOperationJournal.Read(Root, Path.GetFileNameWithoutExtension(path));
                 if (new[] { "accepted", "validating", "preparing", "committing", "recovery_required", "interrupted_unknown", "downloading" }.Contains(value.status)
-                    || EmberProjectLoadSceneLifecycle.Pending(value)) return value.operationId;
+                    || EmberProjectLoadSceneLifecycle.Pending(value) || EmberUnloadJournal.Pending(value)) return value.operationId;
             }
             return null;
         }
@@ -604,11 +666,90 @@ namespace Ember.Core.Editor
         }
         public static string GetCapabilities() => JsonUtility.ToJson(new Capabilities { projectRoot = Root, packagePath = Package,
             frameworkVersion = EmberProjectSetup.GetFrameworkVersion(), sourceProject = IsSource(), actions = ACTIONS });
+        private static EmberOperationResult _preview;
+
+        public static string BeginPreview(string requestJson)
+        {
+            try
+            {
+                var request = Parse(requestJson);
+                if (request.action != "unload") throw new ArgumentException("此入口只用于卸载预览。");
+                if (_scheduled.Contains(EmberProjectOperationGate.Owner) || _preview != null) throw new InvalidOperationException("已有操作或预览在执行。");
+                var pending = new EmberOperationResult { projectRoot = Root, action = request.action, targetIds = request.targetIds,
+                    previewToken = Guid.NewGuid().ToString("N"), status = "preview_pending" };
+                var plan = new Plan();
+                var steps = PreviewUnload(request, plan, true).GetEnumerator();
+                _unloadPreview = null;
+                _preview = pending;
+                EditorApplication.update += Advance;
+                EditorApplication.QueuePlayerLoopUpdate();
+                return JsonUtility.ToJson(pending);
+
+                void Advance()
+                {
+                    bool finished = true;
+                    try
+                    {
+                        if (!ReferenceEquals(_preview, pending)) return;
+                        if (steps.MoveNext())
+                        {
+                            EditorApplication.QueuePlayerLoopUpdate();
+                            finished = false;
+                            return;
+                        }
+                        if (!ReferenceEquals(_preview, pending)) return;
+                        plan.Result.previewToken = pending.previewToken;
+                        plan.Result.requestJson = JsonUtility.ToJson(request);
+                        _unloadPreview = plan.Result;
+                    }
+                    catch (Exception error)
+                    {
+                        if (!ReferenceEquals(_preview, pending)) return;
+                        pending.status = "needs_decision";
+                        pending.message = error.Message;
+                        pending.blockers = new[] { error.Message };
+                        EmberProjectOperationJournal.CaptureError(pending, error);
+                        _unloadPreview = pending;
+                    }
+                    finally
+                    {
+                        if (finished)
+                        {
+                            EditorApplication.update -= Advance;
+                            if (ReferenceEquals(_preview, pending)) _preview = null;
+                            steps.Dispose();
+                        }
+                    }
+                }
+            }
+            catch (Exception error) { return Failure(error); }
+        }
+
+        public static void CancelUnloadPreview(string previewToken)
+        {
+            if (_preview?.action == "unload" && _preview.previewToken == previewToken) _preview = null;
+            if (_unloadPreview?.previewToken == previewToken) _unloadPreview = null;
+        }
+
+        public static string GetPreview(string previewToken)
+        {
+            try
+            {
+                if (_preview != null && _preview.previewToken == previewToken) return JsonUtility.ToJson(_preview);
+                if (_unloadPreview != null && _unloadPreview.previewToken == previewToken) return JsonUtility.ToJson(_unloadPreview);
+                return JsonUtility.ToJson(EmberProjectOperationJournal.Read(Root, previewToken, true)
+                    ?? new EmberOperationResult { status = "not_found", previewToken = previewToken });
+            }
+            catch (Exception error) { return Failure(error); }
+        }
+
         public static string Preview(string requestJson)
         {
             try
             {
-                var request = Parse(requestJson); var result = Build(request).Result;
+                var request = Parse(requestJson);
+                if (request.action == "unload") throw new InvalidOperationException("请通过 BeginPreview 预览卸载。");
+                var result = Build(request).Result;
                 result.previewToken = Guid.NewGuid().ToString("N"); result.requestJson = JsonUtility.ToJson(request);
                 EmberProjectOperationJournal.Write(Root, result, true);
                 return JsonUtility.ToJson(result);
@@ -628,12 +769,20 @@ namespace Ember.Core.Editor
                     if (existing.requestFingerprint != key) throw new InvalidOperationException("operation_id_conflict:同 ID 参数不同。");
                     return GetOperation(request.operationId);
                 }
-                var preview = EmberProjectOperationJournal.Read(Root, request.previewToken, true)
+                if (_preview != null) throw new InvalidOperationException("请等待分帧预览结束。");
+                bool unload = request.action == "unload";
+                var preview = (unload ? _unloadPreview : EmberProjectOperationJournal.Read(Root, request.previewToken, true))
                     ?? throw new InvalidOperationException("预览不存在，请重新预览。");
+                if (unload)
+                {
+                    if (request.previewToken != preview.previewToken) throw new InvalidOperationException("卸载预览已失效。");
+                    if (preview.status != "preview") return JsonUtility.ToJson(preview);
+                    _unloadPreview = null;
+                }
                 var original = Parse(preview.requestJson);
                 original.authorization = request.authorization;
                 if (RequestKey(original) != key) throw new InvalidOperationException("预览参数不匹配。");
-                var plan = Build(request);
+                var plan = unload ? new Plan { Result = preview } : Build(request);
                 var result = plan.Result;
                 result.operationId = request.operationId; result.previewToken = request.previewToken;
                 result.requestFingerprint = key; result.domainId = _domain; result.requestJson = JsonUtility.ToJson(request);
@@ -685,12 +834,17 @@ namespace Ember.Core.Editor
                     EmberProjectOperationJournal.Phase(result, result.compileStatus == "pending_verification" ? "awaiting_compile" : result.importStatus == "pending" ? "awaiting_import"
                         : result.cleanupStatus == "pending" ? "committed_cleanup_pending" : "completed");
                 if (result.filesCommitted && result.status != "recovery_required" && result.status != "interrupted_unknown"
-                    && !EmberProjectLoadSceneLifecycle.Pending(result))
+                    && !EmberProjectLoadSceneLifecycle.Pending(result) && !EmberUnloadJournal.Pending(result))
                     EmberProjectOperationGate.Release(operationId);
                 if (result.status == "awaiting_import" && !EditorApplication.isUpdating && !EditorApplication.isCompiling)
                 {
                     result.importStatus = "idle_observed";
                     EmberProjectOperationJournal.Phase(result, result.cleanupStatus == "pending" ? "committed_cleanup_pending" : "completed");
+                }
+                if (result.action == "unload" && result.status == "committed_postprocess_failed")
+                {
+                    ObserveUnloadRecovery(result);
+                    return JsonUtility.ToJson(result);
                 }
                 if (result.status == "awaiting_compile" || result.status == "importing"
                     || result.filesCommitted && EmberProjectLoadSceneLifecycle.Pending(result) && result.compileStatus == "pending_verification")
@@ -710,11 +864,40 @@ namespace Ember.Core.Editor
                         EmberProjectOperationJournal.Phase(result, result.compileStatus == "failed" ? "committed_postprocess_failed"
                             : EmberProjectLoadSceneLifecycle.Pending(result) ? "awaiting_scene_restore"
                             : result.cleanupStatus == "pending" ? "committed_cleanup_pending" : "completed");
+                        if (result.action == "unload" && result.status == "completed") EmberProjectOperationGate.Release(operationId);
                     }
                 }
                 return JsonUtility.ToJson(result);
             }
             catch (Exception error) { return Failure(error); }
+        }
+
+        private static void ObserveUnloadRecovery(EmberOperationResult result)
+        {
+            if (TestRoot != null || EditorApplication.isUpdating || EditorApplication.isCompiling ||
+                EditorApplication.isPlayingOrWillChangePlaymode || BuildPipeline.isBuildingPlayer) return;
+            DateTime.TryParse(SessionState.GetString("Ember.Operations.CompileStart", ""), out var start);
+            DateTime.TryParse(SessionState.GetString("Ember.Operations.CompileFinish", ""), out var finish);
+            DateTime.TryParse(SessionState.GetString("Ember.Operations.BeforeReload", ""), out var reload);
+            if (!EmberUnloadJournal.CanRecheck(result, _domain, start, finish, reload,
+                SessionState.GetBool("Ember.Operations.CompileError", true))) return;
+            try
+            {
+                if (!IsSource() || !EmberTemplateUnload.EmptySource || Recoveries().Length != 0 ||
+                    EmberSceneModeService.Declared || EditorBuildSettings.globalScenes.Any(s => EmberSceneMigration.ManagedScene(s.path)))
+                    throw new IOException("工程、编辑身份、恢复目录或场景登记无法确认。");
+                EmberUnloadJournal.VerifyCommitted(result, new HashSet<string>(AssetDatabase.GetAllAssetPaths(), StringComparer.OrdinalIgnoreCase));
+            }
+            catch (Exception error)
+            {
+                result.message += "\n卸载后处理复核未通过 " + error.Message;
+                return;
+            }
+            result.importStatus = "idle_observed";
+            result.compileStatus = "completed_observed";
+            result.message += "\n已核验原卸载后像及失败后的编译重载，仍需核对 Console。";
+            EmberProjectOperationJournal.Phase(result, "completed");
+            EmberProjectOperationGate.Release(result.operationId);
         }
         #endregion
     }

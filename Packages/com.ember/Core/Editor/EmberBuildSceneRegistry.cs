@@ -85,6 +85,7 @@ namespace Ember.Core.Editor
 
         public static string ResolveBootstrap()
         {
+            if (EmberTemplateUnload.EmptySource) throw new InvalidOperationException("请先在项目中心加载模板。");
             if (!RequiresBootstrap) return DefaultPath;
             if (Store.mode != 1 || string.IsNullOrEmpty(Store.overrideGuid) || string.IsNullOrEmpty(Store.lastPath))
                 throw new InvalidOperationException("缺失或损坏的启动声明，请在项目中心重新选择。");
@@ -112,6 +113,7 @@ namespace Ember.Core.Editor
 
         public static string Describe()
         {
+            if (EmberTemplateUnload.EmptySource) return "未加载模板";
             try { return (RequiresBootstrap ? "项目 GUID · " : "默认 · ") + ResolveBootstrap(); }
             catch (InvalidOperationException error) { return error.Message; }
         }
@@ -2174,6 +2176,72 @@ namespace Ember.Core.Editor
                     RestoreGuidFile(path,Convert.ToBase64String(projected),Convert.ToBase64String(before));
                 throw;
             }
+        }
+
+        internal static EditorBuildSettingsScene[] UnloadRows(EditorBuildSettingsScene[] rows,
+            IReadOnlyList<EmberBuildSceneDeclarations.Origin> origins, string enrollmentBefore, string current)
+        {
+            var retained = rows.Where(s => !EmberSceneMigration.ManagedScene(s.path)).ToList();
+            if (string.IsNullOrEmpty(enrollmentBefore))
+            {
+                if (origins.Count != 0) throw new IOException("缺少原始登记，保留 " + RegistryFile);
+                return retained.ToArray();
+            }
+            var prior = Ember.Basic.LitJson.JsonMapper.ToObject(enrollmentBefore);
+            var now = Ember.Basic.LitJson.JsonMapper.ToObject(current);
+            foreach (var field in new[] { "modeProject", "modeStartup", "modeConfig", "modeTemplate",
+                "enrollmentBefore", "enrollmentRows", "origins" })
+            {
+                if (!prior.ContainsKey(field) || !now.ContainsKey(field) ||
+                    (field == "origins" ? !prior[field].IsArray || prior[field].Count != 0 :
+                        !prior[field].IsString || prior[field].ToString() != ""))
+                    throw new IOException("原始登记仍含受管状态，保留 " + RegistryFile + " / " + field);
+                now[field] = prior[field];
+            }
+            if (now.ToJson() != prior.ToJson())
+                throw new IOException("接入后自定义登记已变化，请核对 " + RegistryFile);
+            var historical = EmberSceneModeService.RestoreOrigins(origins);
+            if (historical.Select(s => s.guid).Distinct().Count() != historical.Length)
+                throw new IOException("原场景 GUID 重复，保留 " + RegistryFile);
+            var shared = historical.Where(s => !EmberSceneMigration.ManagedScene(s.path)).ToArray();
+            var originalIds = shared.Select(s => s.guid).ToHashSet();
+            if (retained.Any(s => !originalIds.Contains(s.guid)))
+                throw new IOException("当前构建清单有新增公共场景，需确认位置 " + GlobalFile);
+            return shared;
+        }
+
+        internal static EditorBuildSettingsScene[] CheckUnload(string id)
+        {
+            var rows = EditorBuildSettings.globalScenes;
+            var mode = EmberSceneModeService.Resolve();
+            mode.Check();
+            if (mode.State != SceneModeState.Ready || Store.modeTemplate != id ||
+                EditorUtility.IsDirty(mode.Proof.Config) || EditorUtility.IsDirty(Store) ||
+                Store.entries.Any(e => EmberSceneMigration.ManagedScene(e.lastPath)) ||
+                EmberSceneMigration.ManagedScene(Store.lastPath) || ActiveGuidTicket() != null ||
+                !string.IsNullOrEmpty(Store.enrollmentBefore) && !EmberSceneModeService.MatchesEnrollment(Store.enrollmentRows, rows))
+                throw new IOException("场景登记与模板不一致或有自定义登记，请核对 " + RegistryFile);
+            var known = mode.Proof.Entries.Select(e => e.Guid).ToHashSet();
+            foreach (var row in rows)
+            {
+                string guid = row.guid.ToString();
+                if (EmberSceneMigration.ManagedScene(row.path) != known.Contains(guid) ||
+                    AssetDatabase.GUIDToAssetPath(guid) != row.path)
+                    throw new IOException("无法确认场景归属 " + row.path);
+            }
+            return UnloadRows(rows, Store.origins, Store.enrollmentBefore, JsonUtility.ToJson(Store));
+        }
+
+        internal static void Unload(string id, EmberSceneMigrationJournal journal)
+        {
+            var retained = CheckUnload(id);
+            var rows = EditorBuildSettings.globalScenes;
+            Commit(rows, retained, () =>
+            {
+                Store.modeProject = Store.modeStartup = Store.modeConfig = Store.modeTemplate = "";
+                Store.enrollmentBefore = Store.enrollmentRows = "";
+                Store.origins.Clear();
+            }, true, journal);
         }
 
         private static void Commit(EditorBuildSettingsScene[] current, EditorBuildSettingsScene[] plan, Action change,bool persistGlobal=false,EmberSceneMigrationJournal journal=null,Action beforeChange=null)

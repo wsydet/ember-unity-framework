@@ -9,29 +9,17 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
+  m_Script: {fileID: 11500000, guid: bdd84f3144bd423d8d49828bf17f399e, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Ember.Core.Editor:Ember.Core.Editor:EmberBuildSceneDeclarations
+  m_EditorClassIdentifier: Ember.Core.Editor::Ember.Core.Editor.EmberBuildSceneDeclarations
   entries: []
-  modeProject: visual-novel
-  modeStartup: 30fc7ce87c922d343a7920d067a6930e
-  modeConfig: 13522a0731f142d8955363f71eec8ad0
-  modeTemplate: visual-novel
-  enrollmentBefore: '{"entries":[],"modeProject":"","modeStartup":"","modeConfig":"","modeTemplate":"","enrollmentBefore":"","enrollmentRows":"","origins":[],"overrideGuid":"","lastPath":"","managed":"","mode":0,"oldIndex":0,"oldEnabled":false,"retired":[]}'
-  enrollmentRows: v2|41:32:30fc7ce87c922d343a7920d067a6930e4:True41:32:a9a3785235b5dee5d24b11877c3b107c4:True41:32:4c97a8e9eb881a878a1117946df1183b4:True
-  origins:
-  - guid: 30fc7ce87c922d343a7920d067a6930e
-    enabled: 1
-    index: 0
-  - guid: 5ec98bca5bd440c6886024e8c003fc40
-    enabled: 1
-    index: 1
-  - guid: 52c77c0328797324cad897b4a2cf3c7d
-    enabled: 1
-    index: 2
-  - guid: cd975f68b13a20749a05e30ee953aa6e
-    enabled: 1
-    index: 3
+  modeProject: 
+  modeStartup: 
+  modeConfig: 
+  modeTemplate: 
+  enrollmentBefore: 
+  enrollmentRows: 
+  origins: []
   overrideGuid: 
   lastPath: 
   managed: 

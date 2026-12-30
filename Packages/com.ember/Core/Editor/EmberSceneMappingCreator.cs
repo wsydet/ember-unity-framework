@@ -50,6 +50,7 @@ namespace Ember.Core.Editor
 
         private static string Ensure(bool rescan)
         {
+            if (EmberTemplateUnload.EmptySource) return "未加载模板，保留空场景映射。";
             bool busy = EditorApplication.isCompiling || EditorApplication.isUpdating ||
                 EditorApplication.isPlaying || EditorApplication.isPlayingOrWillChangePlaymode ||
                 UnityEditor.BuildPipeline.isBuildingPlayer;

@@ -179,6 +179,15 @@ namespace Ember.Core.Editor
                 "加载到项目  →  编辑与验证  →  保存到模板  →  封存版本",
                 EditorStyles.boldLabel);
             GUI.enabled = !_context.OperationsBlocked;
+            string candidate = EmberProjectLoadSceneLifecycle.EmptyCandidate();
+            if (candidate != null && candidate != SessionState.GetString(EmberTemplateUnload.EMPTY_HANDLE, "")
+                && GUILayout.Button("指定空场景用于加载", GUILayout.Width(145))
+                && EditorUtility.DisplayDialog("指定本会话空场景",
+                    "加载模板后会替换当前未命名场景，不保存场景设置或撤销历史。请确认无需保留当前场景。",
+                    "指定此空场景", "取消") && candidate == EmberProjectLoadSceneLifecycle.EmptyCandidate())
+                SessionState.SetString(EmberTemplateUnload.EMPTY_HANDLE, candidate);
+            if (EmberProjectOperationService.IsSource(false) && EmberProjectSetup.GetEditingTemplate() != null &&
+                GUILayout.Button("卸载当前模板", GUILayout.Width(110))) EmberTemplateUnloadWindow.Open();
             if (GUILayout.Button("刷新状态", GUILayout.Width(90)))
             {
                 _context.Invalidate();
