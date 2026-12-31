@@ -9,12 +9,14 @@ using PackageInfo = UnityEditor.PackageManager.PackageInfo;
 
 namespace Ember.UPMManager.Editor
 {
-    /// <summary>可选包安装地址和只读检测，不引用任何第三方程序集。</summary>
+    /// <summary>编辑器必装包和可选包的安装地址与只读检测，不引用第三方程序集。</summary>
     internal static class EmberUPMOptionalPackages
     {
         internal sealed class Definition
         {
             internal readonly string Name, Label, TypeName, Description, Version, Tag;
+            internal bool Required => Name is "com.coplaydev.unity-mcp" or "com.borodar.rainbow-folders"
+                or "com.borodar.rainbow-hierarchy" or "com.flyingworm.consolepro";
             private readonly string _installUrl;
             internal string InstallUrl => _installUrl ?? "https://github.com/wsydet/ember-thirdparty-upm.git?path=/" + Name + "#" + Tag;
 
@@ -69,7 +71,7 @@ namespace Ember.UPMManager.Editor
             if (info != null)
                 return InspectRegistered(definition, info.version, info.source, info.packageId, info.isDirectDependency);
             bool loaded = AppDomain.CurrentDomain.GetAssemblies().Any(a => a.GetType(definition.TypeName, false) != null);
-            return FromEvidence(false, null, null, loaded, !loaded && HasImportedScript(definition.TypeName));
+            return FromEvidence(false, null, null, loaded, !loaded && HasImportedScript(definition.TypeName), definition.Required);
         }
 
         internal static State InspectRegistered(Definition definition, string version, PackageSource source,
@@ -169,13 +171,14 @@ namespace Ember.UPMManager.Editor
             return true;
         }
 
-        internal static State FromEvidence(bool registered, string version, string source, bool typeLoaded, bool scriptFound)
+        internal static State FromEvidence(bool registered, string version, string source, bool typeLoaded, bool scriptFound,
+            bool required = false)
         {
             if (registered)
                 return new State("已安装" + (string.IsNullOrEmpty(version) ? "" : " v" + version) + "（" + source + "）", true, false);
             if (typeLoaded) return new State("已安装（直接导入 / 自定义包，版本未知）", true, false);
             if (scriptFound) return new State("已发现 Assets 插件文件（待编译确认）", false, false);
-            return new State("未安装（可选）", false, true);
+            return new State(required ? "未安装（必装）" : "未安装（可选）", false, true);
         }
 
         private static string SourceLabel(PackageSource source)

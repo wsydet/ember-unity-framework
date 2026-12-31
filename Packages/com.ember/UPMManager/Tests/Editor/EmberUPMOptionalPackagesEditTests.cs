@@ -196,6 +196,20 @@ namespace Ember.UPMManager.Editor.Tests
         }
 
         [Test]
+        public void StarterRequiresOnlyTheFourEditorTools()
+        {
+            CollectionAssert.AreEquivalent(new[] { "com.coplaydev.unity-mcp", "com.borodar.rainbow-folders",
+                "com.borodar.rainbow-hierarchy", "com.flyingworm.consolepro" },
+                EmberUPMOptionalPackages.All.Where(p => p.Required).Select(p => p.Name));
+            foreach (var item in EmberUPMOptionalPackages.All)
+            {
+                var state = EmberUPMOptionalPackages.FromEvidence(false, null, null, false, false, item.Required);
+                StringAssert.Contains(item.Required ? "必装" : "可选", state.Text);
+                Assert.IsTrue(state.CanInstall);
+            }
+        }
+
+        [Test]
         public void UncompiledAssets_AreNotMisreportedAsMissingOrSuccessfullyInstalled()
         {
             var pending = EmberUPMOptionalPackages.FromEvidence(false, null, null, false, true);

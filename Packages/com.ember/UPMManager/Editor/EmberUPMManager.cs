@@ -168,13 +168,18 @@ namespace Ember.UPMManager.Editor
                 "补间动画（UI 过渡等）");
 
             GUILayout.Space(8);
-            EditorGUILayout.LabelField("可选第三方包", EditorStyles.boldLabel);
-            EditorGUILayout.LabelField("按需安装，缺少可选包不影响框架基础运行。", EditorStyles.wordWrappedMiniLabel);
+            EditorGUILayout.LabelField("编辑器工具（必装）", EditorStyles.boldLabel);
+            EditorGUILayout.LabelField("新版 Ember Starter 已预装。已有项目请补齐缺失项，Unity MCP 需另行配置连接。", EditorStyles.wordWrappedMiniLabel);
             if (GUILayout.Button("刷新安装状态", GUILayout.Width(120))) RequestOptionalPackageRefresh();
             if (!string.IsNullOrEmpty(_optionalPackagesError))
                 EditorGUILayout.HelpBox(_optionalPackagesError, MessageType.Warning);
             foreach (var package in EmberUPMOptionalPackages.All)
-                DrawOptionalDependencyRow(package);
+                if (package.Required) DrawOptionalDependencyRow(package);
+
+            GUILayout.Space(8);
+            EditorGUILayout.LabelField("可选第三方包", EditorStyles.boldLabel);
+            foreach (var package in EmberUPMOptionalPackages.All)
+                if (!package.Required) DrawOptionalDependencyRow(package);
 
             GUILayout.Space(8);
             EditorGUILayout.LabelField("团队兼容性补丁", EditorStyles.boldLabel);

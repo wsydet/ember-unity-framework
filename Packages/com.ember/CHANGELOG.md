@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.37.11] - 2026-12-31
+
+- Ember Starter 预装 Unity MCP、Rainbow Folders、Rainbow Hierarchy 和 Console Pro，共八个本地包。UPM Manager 将这四项列为必装工具，InputDeviceDetector 和 Feel 仍可选。
+
 ## [0.37.10] - 2026-12-31
 
 - 首次部署刷新后续办时，允许干净动态字体的只读导入图集保留脏标记，继续保护未保存的字体、导入设置和场景。框架与 Starter 显式依赖 Newtonsoft JSON 3.2.2。

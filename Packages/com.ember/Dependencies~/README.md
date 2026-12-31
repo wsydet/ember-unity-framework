@@ -1,14 +1,14 @@
 # Ember 消费端依赖声明
 
-本版依赖示例为[manifest-0.37.10.json](manifest-0.37.10.json)，第三方版本沿用0.30.4。以下带旧版本号的说明保留其历史含义。
+本版依赖示例为[manifest-0.37.11.json](manifest-0.37.11.json)，第三方版本沿用0.30.4。以下带旧版本号的说明保留其历史含义。
 
-Ember **0.37.10** 首次部署刷新后续办时，允许干净动态字体的只读导入图集保留脏标记，继续保护未保存的字体、导入设置和场景。框架与 Starter 显式依赖 Newtonsoft JSON 3.2.2。
+Ember **0.37.11** Ember Starter 预装 Unity MCP、Rainbow Folders、Rainbow Hierarchy 和 Console Pro，共八个本地包。UPM Manager 将这四项列为必装工具，InputDeviceDetector 和 Feel 仍可选。
 
 ## 清单范围
 
-0.37.10 完整 manifest（新增 Newtonsoft JSON 3.2.2）包含 58 项直接依赖，按需选用，不代表每个消费项目都需要全部开发工具。Odin、Feel、UniRx 分别使用 `odin-v4.0.3`、`feel-v5.4.1`、`unirx-v7.1.1`；其他三方包保留原标签，可选 Unity MCP 固定到官方 v10.3.0 标签。Collections 6.5.0及其余Unity/OpenUPM和内置模块版本不变，间接依赖由 UPM 解析；本清单不是跨 Unity 版本的 lock。
+0.37.11 完整 manifest包含 58 项直接依赖，按需选用，不代表每个消费项目都需要全部开发工具。Odin、Feel、UniRx 分别使用 `odin-v4.0.3`、`feel-v5.4.1`、`unirx-v7.1.1`；其他三方包保留原标签，Unity MCP 固定到官方 v10.3.0 标签。Collections 6.5.0及其余Unity/OpenUPM和内置模块版本不变，间接依赖由 UPM 解析；本清单不是跨 Unity 版本的 lock。
 
-本版清单：[release-0.37.10.json](release-0.37.10.json)、[manifest-0.37.10.json](manifest-0.37.10.json)。接入与验收边界见[发布说明](../../../docs/dev/release-0.37.10.md)。以下带旧版本号的流程记录保留其历史含义。
+本版清单：[release-0.37.11.json](release-0.37.11.json)、[manifest-0.37.11.json](manifest-0.37.11.json)。接入与验收边界见[发布说明](../../../docs/dev/release-0.37.11.md)。以下带旧版本号的流程记录保留其历史含义。
 
 ## 已有消费项目升级
 
@@ -18,7 +18,7 @@ Ember **0.37.10** 首次部署刷新后续办时，允许干净动态字体的�
 
 ## 首次安装与依赖配置
 
-1. 先确认第三方仓库清单所列各包标签 和框架仓库 `v0.37.10` 已真正发布，且消费机器有私有仓库访问权限及适用的插件授权。
+1. 先确认第三方仓库清单所列各包标签 和框架仓库 `v0.37.11` 已真正发布，且消费机器有私有仓库访问权限及适用的插件授权。
 2. 备份消费项目的 `Packages/manifest.json`、`packages-lock.json` 和现有插件/设置。
 3. 将本清单的 `dependencies` 按包名合并到消费项目 manifest，将 `scopedRegistries` 按 registry URL 合并 scope。保留该项目其他依赖、registry、testables 及其他配置，不直接覆盖整份 manifest。
 4. 已有同名 embedded 包或 Assets 插件时，先核对本地修改并制定迁移；特别是 Feel/MMTools/MMFeedbacks/NiceVibrations，不能让原 Assets 插件和新 UPM 包同时被导入。本文不授权自动删除旧内容。
@@ -26,7 +26,7 @@ Ember **0.37.10** 首次部署刷新后续办时，允许干净动态字体的�
 
 这些 JSON 是发布声明，不是会自动执行的安装脚本。框架升级只更新 `com.ember`；可选包须逐项点击安装，不会自动装齐全部依赖。
 
-可选包按钮使用 `release-0.21.4.json` 的 `optionalPackageInstallTargets`：Rainbow Folders、Rainbow Hierarchy、Console Pro、InputDeviceDetector 使用各自独立版本标签，Feel 使用 `feel-v5.4.1`。Unity MCP 使用官方仓库 10.3.0 的固定标签，与完整 manifest 的 Unity MCP 地址一致。依赖沿用 0.20.0 的逐包声明。已安装包不会被安装按钮覆盖；MCP 旧官方稳定版可显式点击升级，具体来源保护见[安装与更新说明](../README.md#unity-mcp-的安装与更新)。
+新版 Starter 预装 Unity MCP、Rainbow Folders、Rainbow Hierarchy 和 Console Pro。发布声明的 `requiredEditorPackageInstallTargets` 记录必装工具的补装地址，`optionalPackageInstallTargets` 保留 InputDeviceDetector 和 Feel。Rainbow Folders、Rainbow Hierarchy、Console Pro、InputDeviceDetector 使用各自独立版本标签，Feel 使用 `feel-v5.4.1`。Unity MCP 使用官方仓库 10.3.0 的固定标签，与完整 manifest 的 Unity MCP 地址一致。依赖沿用 0.20.0 的逐包声明。已安装包不会被安装按钮覆盖；MCP 旧官方稳定版可显式点击升级，具体来源保护见[安装与更新说明](../README.md#unity-mcp-的安装与更新)。
 
 ## 模板声明与验证
 
@@ -36,4 +36,4 @@ Ember **0.37.10** 首次部署刷新后续办时，允许干净动态字体的�
 
 ## 发布顺序
 
-本版按 package.json、CHANGELOG、release/manifest、提交与 annotated tag 对齐 v0.37.10。模板内容版本、hash、父基线与兼容声明以当版 release JSON 为准；公共技能来源以包内 AISkills~/bundle.json 的 sourceCommit 为准，模板版本维护最低0.28.1且要求真实 template-maintenance-v1 API，第三方标签保持上一版。发布准备不代表远端已发布。
+本版按 package.json、CHANGELOG、release/manifest、提交与 annotated tag 对齐 v0.37.11。模板内容版本、hash、父基线与兼容声明以当版 release JSON 为准；公共技能来源以包内 AISkills~/bundle.json 的 sourceCommit 为准，模板版本维护最低0.28.1且要求真实 template-maintenance-v1 API，第三方标签保持上一版。发布准备不代表远端已发布。
