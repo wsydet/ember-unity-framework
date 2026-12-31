@@ -38,7 +38,7 @@ python .agents/skills/ember-release-framework/scripts/release_metadata.py --repo
 
 1. 检查准确的变更清单和发布说明。使用 Unity MCP 验证正确项目的编译、相关测试及模板实际内容/父快照。遵守 CLAUDE 的有界查询及失败停止规则；不可用时如实记录限制并给出规定的手动编译提醒，不绕道编译。存在已知编译错误、未封存模板或未完成的必要谱系同步时停止发布。
 2. 对本次拟发布文件逐个暂存，审阅 `git diff --cached`。无关暂存内容不能混入提交，也不能被清空；采用限定路径的提交或隔离 index。运行仓库要求的共享二进制、字体、技能 bundle 检查，命令见参考文档。仅文档/技能变更不必启动 Unity。
-3. 提交后核对实际提交内容，创建 `v<版本>` annotated tag。已有 tag 先比较 peeled commit；相同则续做未完成步骤，不同则停止，禁止移动或强推旧 tag。
+3. 提交后核对实际提交内容，按 [Ember Starter 交付](references/release-workflow.md#ember-starter-交付) 从候选 HEAD 生成并核验内部 Hub 模板，失败时停止发布。通过后创建 `v<版本>` annotated tag。已有 tag 先比较 peeled commit；相同则续做未完成步骤，不同则停止，禁止移动或强推旧 tag。
 4. 推送实际目标分支及这一个 tag，优先 `git push --atomic <remote> HEAD:refs/heads/<branch> refs/tags/v<版本>`。不用 `--force` 或 `--tags`。推送失败先查远端，保留现有提交/tag，再决定是否重试，不重新升版。
 5. 用 `git ls-remote` 确认目标分支和 tag 的 peeled commit 均为发布提交。UPM tag 发布不依赖 GitHub Release 页面或 gh 登录；用户额外要求页面时另行完成。
-6. 最终报告版本、提交、发布说明、实际验证结果和未验证事项。框架升级与消费项目模板迁移是两步；未经请求不要替用户升级消费项目。
+6. 最终报告版本、提交、发布说明、Starter 本地产物路径、四包来源与 SHA256、实际验证结果和未验证事项。框架升级与消费项目模板迁移是两步；未经请求不要替用户升级消费项目。

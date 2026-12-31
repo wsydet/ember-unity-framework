@@ -50,6 +50,30 @@ Unity MCP 不可用时按 CLAUDE 停止编译尝试；最终必须写：
 
 > 当前 Unity MCP 未连接或不可用，本次未完成 Unity 编译验证。请在 Unity 中手动触发编译；如果仍有报错，请将首条编译错误及其完整堆栈发回当前对话。
 
+## Ember Starter 交付
+
+每次正式发布在候选提交完成后、打 tag 前，从仓库根执行以下步骤。准备发布阶段尚未提交时，运行脚本只会得到旧 HEAD 的预览，不能将其作为候选交付物。使用 Python 3.11+、Git 和本地只读的第三方镜像，默认位置为同级 `ember-thirdparty-upm`，可在两个命令中分别传入 `--third-party <镜像目录>`。先确认镜像含目标版本声明所列的正式标签。
+
+```powershell
+$tools = ".agents/skills/ember-release-framework/scripts"
+$version = (git show HEAD:Packages/com.ember/package.json | ConvertFrom-Json).version
+python -B "$tools/build_starter.py"
+if ($LASTEXITCODE -ne 0) { throw "Starter 构建失败" }
+python -B "$tools/test_build_starter.py" "upm-stage/com.ember.template.starter-$version.tgz"
+if ($LASTEXITCODE -ne 0) { throw "Starter 验证失败" }
+```
+
+脚本只读取 Git 对象，直接写归档流。框架取 HEAD 的 `Packages/com.ember`，Odin Inspector、DOTween、UniRx 取同版 `Dependencies~/release-<版本>.json` 与消费 manifest 共同指定的标签。按各自 package.json 的版本生成 `Packages/EmberPackages/<包名>-<版本>.tgz` 和 `file:EmberPackages/…` 引用。保留 Unity Registry 版本和已核准的 OpenUPM 范围，首次解析 Unity 依赖需要网络。开发机的 Assets、项目身份、锁文件、可选插件和 Git 凭据不参与组装。Assets 初始为空，使用最小项目设置并开启新输入系统，业务模板随后通过项目中心部署。
+
+验证脚本逐项核对外层目录、版本、依赖清单和四个内包的 Git 文件内容。保存命令输出中的四个提交、版本、归档位置及 SHA256，核对框架提交与最终 tag 一致。发现同名不同内容时停止，保留原件并调查来源，必要时用 `--output-dir` 指定新的私有产物目录后重新核验。不要提交产物、上传公开附件或随 tag 推送。归档含授权插件，只交付给具备相应许可的内部成员，单独对外发送须获授权。
+
+### 成员安装和验收
+
+1. 用 Hub 配套 CLI 的 `unity templates location` 查看自定义模板目录。在该目录下为 Starter 版本建独立子目录，仅放入通过 SHA256 核验的一个 tgz，避免相邻 package.json 干扰模板识别。无需解包或修改编辑器安装目录。
+2. 使用与发布声明完全相同的编辑器版本，运行 `unity templates list --editor 6000.5.4f1 --custom` 检查 Ember Starter，示例版本换成当版完整 `unityBaseline`。自定义模板包头的 `unity` 也填写完整版本，包含补丁和发行后缀。
+3. 成员在 Hub 新项目入口选 Ember Starter，等待依赖解析和编译完成。核对四个本地包、Unity Registry、Console 及项目中心的消费身份，再按需部署业务模板。已有项目按原升级入口操作，不用 Starter 覆盖项目。
+4. 首次通过 Ember/UPM Manager 升级需要 Git、网络和框架私库读取权限。选择更新的稳定版本，确认框架切换到对应 Git tag，其余三个本地包和项目依赖保持原样。归档检查不能替代 Unity 编译或消费端验收。
+
 ## 恢复中断的发布
 
 检查 package/release 版本、当前 HEAD、工作区、local tag 与 remote branch/tag。已经创建的正确提交或 tag 直接复用；远端已一致则报告已完成。网络错误不意味着推送没成功，先 `git ls-remote`。tag 对比使用 peeled commit（`refs/tags/v<版本>^{}`），而非 annotated tag 对象 SHA。禁止 force，禁止批量推送所有本地 tag。
