@@ -10,6 +10,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
     public sealed class RoomKey
     {
         public string adapterId, levelId, graphGuid, definitionGuid, roomId, placementId, hostGuid, contentGuidOrPath;
+        internal RoomKey Clone() => (RoomKey)MemberwiseClone();
     }
 
     [Serializable]
@@ -17,6 +18,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
     {
         public string path, rawHash, memoryHash;
         public bool dirty;
+        internal SourceFile Clone() => (SourceFile)MemberwiseClone();
     }
 
     /// <summary>提供者须按完整身份唯一反查。lineage 是可信祖先标识，不随普通编辑而变。</summary>
@@ -29,6 +31,24 @@ namespace Ember.LevelAuthoring.Editor.Editing
         public SourceFile[] files = {};
         public RoomKey[] references = {};
         public Document document;
+
+        // 比较用的原始值必须保留 null 字符串。非规范结构只走原 JSON 路径。
+        internal SourceSnapshot ComparisonCopy()
+        {
+            if (key==null || files==null || references==null || document?.layers==null ||
+                document.properties==null || document.parts==null || document.groups==null ||
+                document.layers.Any(x=>x==null) || document.properties.Any(x=>x==null) ||
+                document.groups.Any(x=>x?.members==null) ||
+                document.parts.Any(p=>p?.path==null || p.fields==null || p.bindings==null || p.cells==null ||
+                    p.fields.Any(x=>x==null) || p.bindings.Any(x=>x==null) || p.cells.Any(x=>x==null)))
+                return null;
+            var copy=(SourceSnapshot)MemberwiseClone();
+            copy.key=key.Clone();
+            copy.files=Array.ConvertAll(files,x=>x?.Clone());
+            copy.references=Array.ConvertAll(references,x=>x?.Clone());
+            copy.document=document.CloneSnapshot();
+            return copy;
+        }
     }
 
     [Serializable]
@@ -126,7 +146,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
         public Vector2 Offset(string id, string relativeTo) => Get(id).anchor - Get(relativeTo).anchor;
         public Document Copy() => Codec.Copy(this);
 
-        // 仅供会话已规范化的快照。外来数据和规则输出仍走 JSON 往返。
+        // 仅供会话已规范化的快照和结构已检查的私有比较副本。外来数据和规则输出仍走 JSON 往返。
         internal Document CloneSnapshot()
         {
             var copy = (Document)MemberwiseClone();
@@ -266,6 +286,16 @@ namespace Ember.LevelAuthoring.Editor.Editing
         public float snap;
         public bool visualOnly;
         public Document candidate;
+
+        // 只用于已经经过 JSON 往返、与外部命令隔离的私有副本。
+        internal Command CloneFrozen()
+        {
+            var copy=(Command)MemberwiseClone();
+            copy.ids=(string[])ids.Clone();
+            copy.cellIds=(string[])cellIds.Clone();
+            copy.candidate=candidate?.CloneSnapshot();
+            return copy;
+        }
     }
 
     public interface IEditRule

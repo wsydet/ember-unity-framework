@@ -166,9 +166,10 @@ namespace Ember.LevelAuthoring.Editor.Editing
             Codec.Equal(_request,request) && Codec.Equal(_request,EmberLevelTrialSession.Request) &&
             (!EditorApplication.isPlaying || _entered && _leaving);
 
-        private void Check(bool disk=true)
+        private void Check(bool disk=true,bool periodic=false)
         {
-            using var timing=EmberWorkspaceTiming.Measure("Making.Check",RequestId);
+            using var timing=EmberWorkspaceTiming.Measure("Making.Check",RequestId,periodic?"periodic":"immediate");
+            using (EmberWorkspaceTiming.Measure("Making.Access"))
             Require(Owns(_request) && EditorSettings.enterPlayModeOptionsEnabled==_enabled && EditorSettings.enterPlayModeOptions==_options &&
                 !EditorApplication.isCompiling && !EditorApplication.isUpdating &&
                 !EditorUtility.scriptCompilationFailed && Canvas.Alive && Canvas.Edit==_edit &&
@@ -186,7 +187,9 @@ namespace Ember.LevelAuthoring.Editor.Editing
             using (EmberWorkspaceTiming.Measure("Provider.Validate"))
             Require(level.configuration && level.configuration==Level.configuration && !EditorUtility.IsDirty(level.configuration) &&
                 !_source.Validate(level,Codec.Copy(_request)).Any(d=>d.Severity==EmberLevelSeverity.Error),"启动配置不再可用");
-            var signature=EmberTrialSceneAccess.Capture(_request,_graph==null?"":_graph(level),
+            string graph;
+            using (EmberWorkspaceTiming.Measure("Provider.Graph")) graph=_graph==null?"":_graph(level);
+            var signature=EmberTrialSceneAccess.Capture(_request,graph,
                 (r,p)=>_source.Authorize(r,p,_edit.Key,_edit.Slot,Start,_store),this);
             _signature??=signature;
             Require(_signature==signature && _store.IsIsolated && _store.Identity==_storage && Owns(_request),
@@ -303,7 +306,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
             if (now>=_nextCheck)
             {
                 _nextCheck=now+.5;
-                Check();
+                Check(periodic:true);
             }
             if (Phase==EmberMakingPhase.Editing)
             {

@@ -41,7 +41,184 @@ namespace Ember.LevelAuthoring.Tests
 
     internal sealed class EmberFourPaneBindingTests : EmberLevelEditSample
     {
+        #region 内部方法
+        private sealed class ReloadSample : EmberWorkbenchSample,IEmberWorkbenchSource
+        {
+            internal bool dirty,duplicate,missingPage;
+            EmberRoomEntry[] IEmberWorkbenchSource.Rooms => duplicate?Rooms.Concat(Rooms).ToArray():Rooms;
+            public override EmberWorkbenchExtension[] Extensions(RoomKey room) =>
+                missingPage?Array.Empty<EmberWorkbenchExtension>():base.Extensions(room);
+            internal ReloadSample(string suffix) : base(suffix) { }
+            public override SourceSnapshot Read(RoomKey room)
+            {
+                var source=base.Read(room);
+                source.files[0].dirty=dirty;
+                return source;
+            }
+        }
+
+        #endregion
+        // --------------------------------------------------------
         #region 外部方法
+        [TestCase("auto")]
+        [TestCase("review")]
+        [TestCase("absent")]
+        [TestCase("switch")]
+        [TestCase("disableFirst")]
+        [TestCase("captureFailed")]
+        public void OriginalPanelsReloadWithoutRoutingOrLosingHistory(string mode)
+        {
+            var workspace=EmberWorkbenchSession.Shared;
+            Assert.IsNull(workspace.Room);
+            Assert.IsEmpty(Resources.FindObjectsOfTypeAll<EmberLevelWorkbench>());
+            string suffix="-"+Guid.NewGuid().ToString("N");
+            using var source=new ReloadSample(suffix);
+            using var replacement=new ReloadSample(suffix);
+            EmberLevelAdapters.Register(source,"",()=>true);
+            var entry=source.Rooms[1];
+            string path=EmberLevelDraftStore.DraftPath(entry.key,entry.slot);
+            Assert.IsFalse(File.Exists(path));
+            var panels=new EmberLevelWorkbench[3];
+            try
+            {
+                panels[0]=ScriptableObject.CreateInstance<EmberLevelRoomWindow>();
+                panels[1]=ScriptableObject.CreateInstance<EmberLevelWorldWindow>();
+                panels[2]=ScriptableObject.CreateInstance<EmberLevelToolsWindow>();
+                if (mode=="review")
+                {
+                    var field=typeof(EmberLevelWorkbench).GetField("_extensionScope",BindingFlags.NonPublic|BindingFlags.Instance);
+                    foreach (var panel in panels) { field.SetValue(panel,"stale"); panel.VerifyAccess(); }
+                    Assert.IsTrue(EmberLevelWorkbench.TryRebindWorkspace(out string reason),reason);
+                }
+                var ids=panels.Select(w=>w.GetEntityId()).ToArray();
+                var bounds=panels.Select(w=>w.position).ToArray();
+                workspace.ShowRoom(entry.key,entry.slot,"catalog");
+                var prior=workspace.Room;
+                prior.SetWhite(true);
+                var edit=prior.Edit;
+                var before=edit.Snapshot();
+                Document middle=null,last=null;
+                if (mode!="absent")
+                {
+                    void Step(Vector2 delta) => edit.Commit(edit.Preview(new Command(edit)
+                        {operationId=Guid.NewGuid().ToString("N"),ids=new[]{"独立方块"},to=delta}));
+                    Step(Vector2.right);
+                    middle=edit.Snapshot();
+                    Step(Vector2.left);
+                    last=edit.Snapshot();
+                    edit.Undo(edit.Version);
+                }
+                var stamp=edit.MakingStamp();
+                var bytes=ApplyTransaction.Read(path);
+                if (mode=="disableFirst")
+                {
+                    var disable=typeof(EmberLevelWorkbench).GetMethod("OnDisable",BindingFlags.NonPublic|BindingFlags.Instance);
+                    foreach (var panel in panels) disable.Invoke(panel,null);
+                    Assert.IsTrue(panels.All(w=>!workspace.Attached(w)));
+                }
+                if (mode=="captureFailed") source.dirty=true;
+                workspace.BeforeReload();
+                Assert.IsFalse(prior.Alive);
+                foreach (var panel in panels) panel.Binding?.Dispose();
+                EmberLevelAdapters.Unregister(source);
+                workspace.ReadReload();
+                panels[0].Reenter();
+                workspace.ResumeReload();
+                Assert.IsNull(workspace.Room);
+                panels[1].Reenter();
+                panels[2].Reenter();
+                workspace.ResumeReload();
+                Assert.IsNull(workspace.Room);
+                EmberLevelAdapters.Register(replacement,"",()=>true);
+                if (mode=="captureFailed")
+                {
+                    Assert.IsFalse(workspace.TryReload((_,_)=>true));
+                    Assert.IsNull(workspace.Room);
+                    Assert.AreEqual(bytes,ApplyTransaction.Read(path));
+                    workspace.ForgetReload();
+                    workspace.ShowRoom(entry.key,entry.slot,"");
+                    Assert.AreEqual(stamp,workspace.Room.Edit.MakingStamp());
+                    return;
+                }
+                if (mode=="switch")
+                {
+                    var other=replacement.Rooms[0];
+                    workspace.ShowRoom(other.key,other.slot,"");
+                    Assert.IsFalse(workspace.TryReload(null));
+                    Assert.IsTrue(Codec.Equal(other.key,workspace.Room.Key));
+                    return;
+                }
+                using (var occupied=EmberLevelEditSession.Open(entry.key,entry.slot))
+                {
+                    Assert.IsFalse(workspace.TryReload((_,_)=>true));
+                    Assert.AreEqual(stamp,occupied.MakingStamp());
+                }
+                replacement.dirty=true;
+                Assert.IsFalse(workspace.TryReload((_,_)=>true));
+                replacement.dirty=false;
+                replacement.duplicate=true;
+                Assert.IsFalse(workspace.TryReload((_,_)=>true));
+                replacement.duplicate=false;
+                replacement.missingPage=true;
+                Assert.IsFalse(workspace.TryReload((_,_)=>true));
+                replacement.missingPage=false;
+                var duplicate=ScriptableObject.CreateInstance<EmberLevelToolsWindow>();
+                try { Assert.IsFalse(workspace.TryReload((_,_)=>true)); }
+                finally { UnityEngine.Object.DestroyImmediate(duplicate); }
+                var identity=typeof(EmberLevelWorkbench).GetField("_templateScope",BindingFlags.NonPublic|BindingFlags.Instance);
+                var previous=identity.GetValue(panels[0]);
+                identity.SetValue(panels[0],"different");
+                Assert.IsFalse(workspace.TryReload((_,_)=>true));
+                identity.SetValue(panels[0],previous);
+                if (mode=="review")
+                {
+                    int calls=0;
+                    Assert.IsFalse(workspace.TryReload(null));
+                    Assert.IsFalse(workspace.TryReload((_,_)=> { calls++; return false; }));
+                    Assert.AreEqual(1,calls);
+                    CollectionAssert.AreEqual(bytes,File.ReadAllBytes(path));
+                    Assert.IsFalse(workspace.TryReload((_,_)=> { File.WriteAllBytes(path,new byte[]{1}); return true; }));
+                    CollectionAssert.AreEqual(new byte[]{1},File.ReadAllBytes(path));
+                    File.Delete(path);
+                    Assert.IsFalse(workspace.TryReload((_,_)=>true));
+                    Assert.IsFalse(File.Exists(path));
+                    File.WriteAllBytes(path,bytes);
+                }
+                Assert.IsTrue(panels.All(w=>w.Current==null));
+                if (mode=="review") Assert.IsTrue(workspace.TryReload((_,_)=>true));
+                else workspace.ResumeReload();
+                Assert.IsNotNull(workspace.Room,(string)typeof(EmberWorkbenchSession).GetField("_reloadMessage",
+                    BindingFlags.NonPublic|BindingFlags.Instance).GetValue(workspace));
+                Assert.IsFalse(workspace.TryReload(null));
+                Assert.AreEqual(3,Resources.FindObjectsOfTypeAll<EmberLevelWorkbench>().Length);
+                CollectionAssert.AreEqual(ids,panels.Select(w=>w.GetEntityId()).ToArray());
+                CollectionAssert.AreEqual(bounds,panels.Select(w=>w.position).ToArray());
+                Assert.IsTrue(panels.All(w=>w.Current==workspace.Room && w.ReviewReboundDrafts==(mode=="review")));
+                Assert.IsTrue(workspace.Room.White);
+                Assert.AreEqual("catalog",workspace.Room.Page);
+                var live=workspace.Room.Edit;
+                Assert.IsTrue(Codec.Equal(entry.key,live.Key));
+                Assert.AreEqual(entry.slot,live.Slot);
+                Assert.AreEqual(stamp,live.MakingStamp());
+                Assert.AreEqual(bytes,ApplyTransaction.Read(path));
+                if (mode=="absent") { Assert.IsFalse(File.Exists(path)); return; }
+                Assert.AreEqual(2,live.HistoryCount);
+                Assert.AreEqual(1,live.Cursor);
+                Assert.IsTrue(Codec.Equal(middle,live.Snapshot()));
+                live.Undo(live.Version);
+                Assert.IsTrue(Codec.Equal(before,live.Snapshot()));
+                live.Redo(live.Version);
+                live.Redo(live.Version);
+                Assert.IsTrue(Codec.Equal(last,live.Snapshot()));
+            }
+            finally
+            {
+                workspace.Close();
+                foreach (var panel in panels) if (panel) UnityEngine.Object.DestroyImmediate(panel);
+                if (!File.Exists(Codec.Root+"/pending.json") && File.Exists(path)) File.Delete(path);
+            }
+        }
+
         [Test]
         public void ThreeStalePanelsRebindInPlaceWithoutWorkspaceExtensions()
         {

@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [0.37.12] - 2026-12-31
+
+- 关卡工作台减少拖放确认时的重复构建，分开绘制静态轮廓与动态 Owner，支持脚本重载后原窗恢复。优化 Windows 写权限检查和来源核验，保留实时校验与 0.5 秒周期。
+- 制作核验仍有长尾，原窗恢复需要提供者在新域重新登记。
+
 ## [0.37.11] - 2026-12-31
 
 - Ember Starter 预装 Unity MCP、Rainbow Folders、Rainbow Hierarchy 和 Console Pro，共八个本地包。UPM Manager 将这四项列为必装工具，InputDeviceDetector 和 Feel 仍可选。

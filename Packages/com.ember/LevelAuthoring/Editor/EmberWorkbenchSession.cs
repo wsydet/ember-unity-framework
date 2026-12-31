@@ -34,8 +34,9 @@ namespace Ember.LevelAuthoring.Editor
         private EmberWorkbenchSession()
         {
             SetWorkspaceWhite=(canvas,white)=>canvas.SetWhite(white);
-            AssemblyReloadEvents.beforeAssemblyReload+=Close;
+            AssemblyReloadEvents.beforeAssemblyReload+=BeforeReload;
             EditorApplication.quitting+=Close;
+            ReadReload();
         }
 
         internal bool CurrentEdit(EmberLevelEditSession edit) =>
@@ -109,6 +110,7 @@ namespace Ember.LevelAuthoring.Editor
 
         internal Binding Attach(EditorWindow window,Func<bool> access)
         {
+            if (window is EmberLevelWorkbench) ClearDisablingPanels();
             if (!window || !access()) throw new InvalidOperationException("面板身份或授权已失效");
             if (_scope!=null) Tick();
             if (_windows.ContainsKey(window)) Detach(window);
@@ -169,6 +171,7 @@ namespace Ember.LevelAuthoring.Editor
 
         internal void Close()
         {
+            ForgetReload();
             _closing=true;
             if (EmberLevelEditSession.DeferWhileBusy(Close)) return;
             UnbindAll(EmberWorkspaceEvent.Destroyed);
@@ -196,6 +199,7 @@ namespace Ember.LevelAuthoring.Editor
 
         internal void ShowRoom(RoomKey key,string slot,string page)
         {
+            ForgetReload();
             Capture();
             if (_rotationPending || _closing || !HasAccess || EditorApplication.isPlayingOrWillChangePlaymode || EmberLevelTrialSession.Active)
                 throw new InvalidOperationException("当前不能进入房间制作");
@@ -209,19 +213,14 @@ namespace Ember.LevelAuthoring.Editor
                 {
                     CheckReboundSlot(provider,key,slot);
                     string stamp=ApplyTransaction.Stamp(id);
-                    if (!EditorUtility.DisplayDialog("核对重绑前的本地草稿",
-                            $"房间 {key.roomId} / 槽 {slot} 已有本地草稿。确认沿用其内容和历史？取消将保留原件。",
-                            "确认沿用","取消") || stamp!=ApplyTransaction.Stamp(id) || !HasAccess ||
+                    if (!ConfirmDraft(key,slot) || stamp!=ApplyTransaction.Stamp(id) || !HasAccess ||
                             !ReferenceEquals(provider,EmberLevelAdapters.Get(key.adapterId)))
                         throw new InvalidOperationException("未确认当前草稿或原文已变化，已保留原件。");
                     CheckReboundSlot(provider,key,slot);
                 }
                 var edit=EmberLevelEditSession.Open(key,slot);
                 if (Codec.Equal(edit.CurrentScope,new Scope())) edit.SetScope(new Scope {linked=true});
-                target=new EmberRoomCanvas(edit,provider,()=>CurrentEdit(edit),Repaint,ShowRoom);
-                target.Workspace=this;
-                target.Lookup=entry=>_rooms.TryGetValue(EmberLevelDraftStore.DraftPath(entry.key,entry.slot),out var other)
-                    ?other.Thumbnail():null;
+                target=CreateCanvas(edit,provider);
                 _rooms.Add(id,target);
             }
             if (!target.Alive) throw new InvalidOperationException("房间提供者已更换");
@@ -229,8 +228,26 @@ namespace Ember.LevelAuthoring.Editor
                 target.Extensions.Single(x=>x.id==page && EmberLevelWorkbench.IsPage(x));
             bool routeGraph=requested?.panel==EmberPanel.Graph && !_restoring &&
                 Window?.Role==EmberLevelPanelRole.Room;
+            PublishRoom(target,page,requested,routeGraph,_room?.White??target.White);
+        }
+
+        private static bool ConfirmDraft(RoomKey key,string slot) =>
+            EditorUtility.DisplayDialog("核对重绑前的本地草稿",
+                $"房间 {key.roomId} / 槽 {slot} 已有本地草稿。确认沿用其内容和历史？取消将保留原件。",
+                "确认沿用","取消");
+
+        private EmberRoomCanvas CreateCanvas(EmberLevelEditSession edit,IEmberLevelEditProvider provider)
+        {
+            var canvas=new EmberRoomCanvas(edit,provider,()=>CurrentEdit(edit),Repaint,ShowRoom);
+            canvas.Workspace=this;
+            canvas.Lookup=entry=>_rooms.TryGetValue(EmberLevelDraftStore.DraftPath(entry.key,entry.slot),out var other)
+                ?other.Thumbnail():null;
+            return canvas;
+        }
+
+        private void PublishRoom(EmberRoomCanvas target,string page,EmberWorkbenchExtension requested,bool routeGraph,bool white)
+        {
             foreach (var window in _windows.Keys.OfType<EmberLevelWorkbench>()) window.PrepareRoom();
-            bool white=_room?.White??target.White;
             if (_room!=target) _room?.PanelState.environment?.Pause();
             _room?.Suspend();
             _room?.Session.InvalidatePlans();

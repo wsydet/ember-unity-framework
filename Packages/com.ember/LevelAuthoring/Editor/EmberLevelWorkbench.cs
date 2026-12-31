@@ -49,7 +49,16 @@ namespace Ember.LevelAuthoring.Editor
         private void OnEnable() { if (string.IsNullOrEmpty(_templateScope)) _templateScope = EmberFsmBlueprintAccess.CurrentTemplateId ?? "";
             if (string.IsNullOrEmpty(_extensionScope)) _extensionScope = EmberExtensionProject.CaptureScope(EmberExtensionProject.LevelAuthoring);
             titleContent = new GUIContent(PanelTitle(Role)); if (HasAccess) Reenter(); }
-        private void OnDisable() { Binding?.Dispose(); Binding=null; _renderer=null; CancelStroke(); SceneView.duringSceneGui -= SceneGUI; if (_inspector != null) DestroyImmediate(_inspector); }
+        private void OnDisable()
+        {
+            if (Binding!=null) Workspace.BeforePanelDisable(this);
+            Binding?.Dispose();
+            Binding=null;
+            _renderer=null;
+            CancelStroke();
+            SceneView.duringSceneGui -= SceneGUI;
+            if (_inspector != null) DestroyImmediate(_inspector);
+        }
         private void OnSelectionChange() { if (_inspector != null) DestroyImmediate(_inspector); _inspector = null; _objectError = ""; Repaint(); }
         private void OnGUI()
         {
@@ -65,6 +74,8 @@ namespace Ember.LevelAuthoring.Editor
                 if (GUILayout.Button("重新进入关卡制作")) { Reenter(); GUIUtility.ExitGUI(); }
                 return;
             }
+            if (Role is EmberLevelPanelRole.World or EmberLevelPanelRole.Room or EmberLevelPanelRole.Tools &&
+                Workspace.DrawReload()) return;
             if (Editing) { RoomGUI(); return; }
             Entry();
             if (Role!=EmberLevelPanelRole.Legacy)

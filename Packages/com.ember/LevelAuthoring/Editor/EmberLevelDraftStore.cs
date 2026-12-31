@@ -65,7 +65,8 @@ namespace Ember.LevelAuthoring.Editor.Editing
         internal void Record(string id, string digest, Document after, Impact impact)
             => RecordCandidate(id,digest,after,impact,null);
 
-        internal void RecordCandidate(string id, string digest, Document after, Impact impact, Step preview)
+        internal void RecordCandidate(string id, string digest, Document after, Impact impact, Step preview,
+            string candidateJson=null,string beforeJson=null)
         {
             // 仅复用同一票据的编码结果。提交时已重新执行规则，逐字比较规范化结果。
             string Block(string json, string encoded) =>
@@ -73,8 +74,8 @@ namespace Ember.LevelAuthoring.Editor.Editing
 
             var entry = new Step
             {
-                id = id, digest = digest, before = cursor==0 ? Block(Codec.Json(current),preview?.before) : "",
-                after = Block(Codec.Json(after),preview?.after),
+                id = id, digest = digest, before = cursor==0 ? Block(beforeJson??Codec.Json(current),preview?.before) : "",
+                after = Block(candidateJson??Codec.Json(after),preview?.after),
                 version = checked(++version), cursor = ++cursor, impact = Block(Codec.Json(impact),preview?.impact)
             };
             history = history.Take(cursor - 1).Append(entry).ToArray();
@@ -116,7 +117,13 @@ namespace Ember.LevelAuthoring.Editor.Editing
                     throw new InvalidDataException("重复的前像 " + step.id);
                 // 只有从已通过完整校验的会话共享的不可变前缀可跳过重复解码。
                 // 新步骤的落位由 Inspect 校验，编码时反读，仍需核对游标和回执。
-                if (sharedHistory && i!=cursor && i+1!=cursor) continue;
+                if (sharedHistory && schema==2)
+                {
+                    // 相邻两步共享游标快照。新块已在 Encode 中反读，旧块来自已校验的私有稿。
+                    if (i==(cursor==0?0:cursor-1) && SnapshotAt(cursor)!=active)
+                        throw new InvalidDataException("历史游标不一致 " + step.id);
+                    continue;
+                }
                 string before = schema==1 ? step.before : previous ?? SnapshotAt(i);
                 string after = schema==1 ? step.after : SnapshotAt(i+1);
                 if (previous!=null && previous!=before || cursor==i && before!=active || cursor==i+1 && after!=active)
@@ -217,6 +224,19 @@ namespace Ember.LevelAuthoring.Editor.Editing
 
         private static bool Exact(Field a,Field b) => a.id==b.id && a.value==b.value && a.type==b.type;
 
+        private static bool Exact(RoomKey a,RoomKey b) =>
+            a.adapterId==b.adapterId && a.levelId==b.levelId && a.graphGuid==b.graphGuid &&
+            a.definitionGuid==b.definitionGuid && a.roomId==b.roomId && a.placementId==b.placementId &&
+            a.hostGuid==b.hostGuid && a.contentGuidOrPath==b.contentGuidOrPath;
+
+        internal static bool ExactSource(SourceSnapshot a,SourceSnapshot b) =>
+            a?.key!=null && b?.key!=null && Exact(a.key,b.key) &&
+            a.lineage==b.lineage && a.fingerprint==b.fingerprint && a.geometryVersion==b.geometryVersion &&
+            a.dependencies==b.dependencies && a.revision==b.revision && a.initialDraftVersion==b.initialDraftVersion &&
+            Same(a.files,b.files,(x,y)=>x.path==y.path && x.rawHash==y.rawHash &&
+                x.memoryHash==y.memoryHash && x.dirty==y.dirty) && Same(a.references,b.references,Exact) &&
+            a.document!=null && b.document!=null && Exact(a.document,b.document);
+
         private static bool Exact(Part a,Part b) =>
             a.id==b.id && a.layerId==b.layerId && a.kind==b.kind && a.visualKey==b.visualKey &&
             a.variant==b.variant && a.opaque==b.opaque && a.libraryId==b.libraryId && a.blueprintId==b.blueprintId &&
@@ -289,9 +309,14 @@ namespace Ember.LevelAuthoring.Editor.Editing
         internal static byte[] ReadExchange(string path)
         {
             using var stream = File.OpenRead(path);
+            return ReadExchange(stream);
+        }
+
+        internal static byte[] ReadExchange(FileStream stream)
+        {
             long size = stream.Length;
             if (size>LIMIT) throw new InvalidDataException("超过 32 MiB 交换上限，保留原件");
-            using var reader = new BinaryReader(stream);
+            using var reader = new BinaryReader(stream,Utf8,true);
             int length = (int)size;
             var bytes = reader.ReadBytes(length);
             if (length!=bytes.Length || stream.ReadByte()!=-1) throw new IOException("草稿读取期间已变化");
@@ -302,11 +327,14 @@ namespace Ember.LevelAuthoring.Editor.Editing
 
         internal static byte[] PackDraft(Draft draft) => PackDraftBody(Json(draft));
 
-        internal static byte[] PackDraftBody(string body)
+        internal static byte[] PackDraftBody(string body) => PackDraftBody(body,out _);
+
+        internal static byte[] PackDraftBody(string body,out Draft verified)
         {
             using var timing=EmberWorkspaceTiming.Measure("PackDraft");
             var bytes = PackBody(body);
-            ReadBody<Draft>(bytes,body);
+            using var reading=EmberWorkspaceTiming.Measure("Draft.ReadBody");
+            verified=ReadBody<Draft>(bytes,body);
             return bytes;
         }
 

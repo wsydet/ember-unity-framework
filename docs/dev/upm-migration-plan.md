@@ -2,7 +2,7 @@
 
 发布候选和证据复用按[发布耗时与影响矩阵](../../Packages/com.ember/Documentation~/maintenance/release-efficiency.md)执行。模板维护优先[项目中心无模态协议](../../Packages/com.ember/Documentation~/maintenance/project-operations.md)与公共`ember-template-version`，不固定七模板重封；先查已成功操作，分清文件提交、导入、编译和清理。此维护约定不改变下方各历史版本事实。
 
-Ember **0.37.11** Ember Starter 预装 Unity MCP、Rainbow Folders、Rainbow Hierarchy 和 Console Pro，共八个本地包。UPM Manager 将这四项列为必装工具，InputDeviceDetector 和 Feel 仍可选。 详见 [0.37.11 发布说明](release-0.37.11.md)。
+Ember **0.37.12** 关卡工作台减少拖放确认时的重复构建，分开绘制静态轮廓与动态 Owner，支持脚本重载后原窗恢复。优化 Windows 写权限检查和来源核验，保留实时校验与 0.5 秒周期。 Starter 八包与第三方依赖不变。 详见 [0.37.12 发布说明](release-0.37.12.md)。
 
 Ember **0.37.4** 修复 Windows 深路径下丢弃草稿时备份暂存失败的问题。关卡工作区支持跨窗素材拖放、替换 Tools 导航与正文，以及受控图层命令。模板、技能与第三方依赖不变。 详见 [0.37.4 发布说明](release-0.37.4.md)。
 

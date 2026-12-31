@@ -40,6 +40,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
             internal Shape shape;
             internal EmberCanvasStyle style;
             internal bool dim,dynamic;
+            internal (bool essential,int layer,long order) sortKey;
         }
 
         private sealed class StaticDrawing
@@ -50,6 +51,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
             internal bool white,overlay,hold,hide;
             internal EmberCanvasMode mode;
             internal EmberGuides guides;
+            internal HashSet<string> owners;
             internal Ink[] inks;
         }
 
@@ -104,7 +106,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
         private Ink[] Inks(Document doc,List<Shape> dynamicShapes=null)
         {
             try { return ReadInks(doc,dynamicShapes); }
-            catch { FallbackArt(); throw; }
+            catch { _staticDrawing=null; FallbackArt(); throw; }
         }
 
         private void FallbackArt()
@@ -124,37 +126,64 @@ namespace Ember.LevelAuthoring.Editor.Editing
 
         private Ink[] Drawing(Document doc,EmberWorkspaceContext view)
         {
+            try { return ReadDrawing(doc,view); }
+            catch { _staticDrawing=null; FallbackArt(); throw; }
+        }
+
+        private Ink[] ReadDrawing(Document doc,EmberWorkspaceContext view)
+        {
             if (view!=null && view.Visible && view.DraftVersion==view.Stamp.ConfirmedVersion &&
-                Preview==null && AppearancePreview==null && Making==null && !Display.Entries.Any() &&
+                Preview==null && AppearancePreview==null && Making==null &&
                 HiddenComponents.Count==0 && Source is IEmberCanvasRevision source)
             {
                 var revision=source.CanvasRevision(Key,Edit.Slot);
                 if (!string.IsNullOrWhiteSpace(revision))
                 {
                     var scope=Codec.Json(Scope);
+                    // 一次绘制只取一次登记快照。缓存只保留遮挡静态轮廓的 owner，不持有旧回调。
+                    var entries=Display.Entries.ToDictionary(x=>x.Key,x=>x.Value);
                     var cached=_staticDrawing;
-                    if (cached!=null && view.Stamp.SameTarget(cached.stamp) && cached.revision==revision &&
-                        cached.scope==scope && cached.phase==Phase && cached.viewport.Equals(Viewport) &&
-                        cached.white==White && cached.overlay==Overlay && cached.hold==_hold &&
-                        cached.hide==HideGuides && cached.mode==Mode && cached.guides==Guides)
-                        return cached.inks;
-                    _staticDrawing=null;
-                    var inks=Inks(doc);
-                    _staticDrawing=new StaticDrawing {stamp=view.Stamp,revision=revision,scope=scope,phase=Phase,
-                        viewport=Viewport,white=White,overlay=Overlay,hold=_hold,hide=HideGuides,mode=Mode,
-                        guides=Guides,inks=inks};
-                    return inks;
+                    if (cached==null || !view.Stamp.SameTarget(cached.stamp) || cached.revision!=revision ||
+                        cached.scope!=scope || cached.phase!=Phase || !cached.viewport.Equals(Viewport) ||
+                        cached.white!=White || cached.overlay!=Overlay || cached.hold!=_hold ||
+                        cached.hide!=HideGuides || cached.mode!=Mode || cached.guides!=Guides ||
+                        !cached.owners.SetEquals(entries.Keys))
+                    {
+                        cached=new StaticDrawing {stamp=view.Stamp,revision=revision,scope=scope,phase=Phase,
+                            viewport=Viewport,white=White,overlay=Overlay,hold=_hold,hide=HideGuides,mode=Mode,
+                            guides=Guides,owners=new HashSet<string>(entries.Keys),
+                            inks=ReadInks(doc,null,onlyStatic:true,dynamic:entries)};
+                    }
+                    var result=entries.Count==0?cached.inks:
+                        Merge(cached.inks,ReadInks(doc,null,onlyDynamic:true,dynamic:entries));
+                    _staticDrawing=cached;
+                    return result;
                 }
             }
             _staticDrawing=null;
-            return Inks(doc);
+            return ReadInks(doc,null);
         }
 
-        private Ink[] ReadInks(Document doc,List<Shape> dynamicShapes,bool onlyStatic=false,bool onlyDynamic=false)
+        // 与完整读取的稳定排序一致，同键时文档项在登记项之前。
+        private static Ink[] Merge(Ink[] document,Ink[] display)
+        {
+            if (display.Length==0) return document;
+            if (document.Length==0) return display;
+            var result=new Ink[document.Length+display.Length];
+            int i=0,j=0;
+            while (i<document.Length && j<display.Length)
+                result[i+j]=document[i].sortKey.CompareTo(display[j].sortKey)<=0?document[i++]:display[j++];
+            Array.Copy(document,i,result,i+j,document.Length-i);
+            Array.Copy(display,j,result,i+j,display.Length-j);
+            return result;
+        }
+
+        private Ink[] ReadInks(Document doc,List<Shape> dynamicShapes,bool onlyStatic=false,bool onlyDynamic=false,
+            Dictionary<string,EmberCanvasDisplay.Item> dynamic=null)
         {
             using var timing=EmberWorkspaceTiming.Measure(onlyDynamic?"ReadInks.Dynamic":"ReadInks");
             var list=new List<Ink>();
-            var dynamic=Display.Entries.ToDictionary(x=>x.Key,x=>x.Value);
+            dynamic??=Display.Entries.ToDictionary(x=>x.Key,x=>x.Value);
             var byId=doc.parts.Where(p=>!onlyDynamic || dynamic.ContainsKey(p.id)).ToDictionary(x=>x.id);
             var layers=doc.layers.ToDictionary(x=>x.id);
             var seen=new HashSet<(string,string)>();
@@ -167,7 +196,10 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 var layer=byId.TryGetValue(h.ownerId,out var p)?h.DisplayLayer(p,doc):null;
                 if (layer!=null && !Selection.Visible(layer,s)) return;
                 var ink=new Ink {shape=h,style=style,dynamic=dynamic.ContainsKey(h.ownerId),dim=s.Dimmed(layer)};
-                if (Visible(ink)) list.Add(ink);
+                if (!Visible(ink)) return;
+                ink.sortKey=(style.role==EmberCanvasRole.Essential,p==null?int.MaxValue:layers[layer].order,
+                    p==null?0:(long)p.order+style.orderOffset);
+                list.Add(ink);
             }
             if (!onlyDynamic)
             {
@@ -186,9 +218,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
                     dynamicShapes?.Add(h);
                     Add(h,item.Value.style(h));
                 }
-            return list.OrderBy(i=>i.style.role==EmberCanvasRole.Essential)
-                .ThenBy(i=>byId.TryGetValue(i.shape.ownerId,out var p)?layers[i.shape.DisplayLayer(p,doc)].order:int.MaxValue)
-                .ThenBy(i=>byId.TryGetValue(i.shape.ownerId,out var p)?(long)p.order+i.style.orderOffset:0).ToArray();
+            return list.OrderBy(i=>i.sortKey).ToArray();
         }
 
         // 每条水平带对所有闭环同时按奇偶配对，孔与离岛共享同一规则，不描瓦片内边。

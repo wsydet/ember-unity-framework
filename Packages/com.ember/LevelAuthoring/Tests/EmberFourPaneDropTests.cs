@@ -14,7 +14,7 @@ namespace Ember.LevelAuthoring.Tests
     {
         #region 内部参数
         private EmberExtensionTestScope _scope;
-        private EmberWorkbenchSample _source;
+        private Source _source;
         private EmberLevelRoomWindow _room;
         private EmberLevelToolsWindow _tools;
         private EmberLevelWorldWindow _world;
@@ -28,19 +28,39 @@ namespace Ember.LevelAuthoring.Tests
         #endregion
         // --------------------------------------------------------
         #region 内部方法
+        private sealed class Source : EmberWorkbenchSample
+        {
+            internal bool fail;
+            internal Source():base("-"+Guid.NewGuid().ToString("N")) { }
+            public override Protection GetProtection(RoomKey key) =>
+                fail?throw new InvalidDataException("松手时保护来源故障"):base.GetProtection(key);
+        }
+
         private sealed class Palette : IEmberWorkspacePalette,IEmberWorkspaceFragmentDrop
         {
             internal EmberFragment fragment;
-            internal int cancellations;
+            internal int cancellations,builds,rejections,accepted;
+            internal string reason;
+            internal bool material;
             public bool ResetArtVisibility => false;
             public EmberWorkspaceItem Describe(EmberWorkspaceContext view,EmberWorkspaceBlock block) => new("片段");
             public bool Draw(EmberWorkspaceContext view,EmberWorkspaceBlock block,EmberWorkspaceCommands commands) => false;
-            public EmberFragmentDrop ResolveFragment(string key) => new(fragment);
+            public EmberFragmentDrop ResolveFragment(string key) => material?null:new(fragment);
             public string Check(EmberWorkspaceContext view,EmberDropPoint point) => point.Key==fragment.id?null:"过期";
-            public Document Build(EmberWorkspaceContext view,EmberDropPoint point) => throw new InvalidOperationException();
+            public Document Build(EmberWorkspaceContext view,EmberDropPoint point)
+            {
+                if (!material) throw new InvalidOperationException();
+                builds++;
+                var doc=view.Snapshot();
+                doc.parts=doc.parts.Append(new Part {id="新增支撑",kind="结构",layerId=point.Layer,
+                    size=Vector2.one,anchor=point.Snapped,variant="常态"}).ToArray();
+                return doc;
+            }
             public void Update(EmberWorkspaceContext view,EmberDropPoint point,EmberDropPhase phase)
             {
                 if (phase==EmberDropPhase.Cancel) cancellations++;
+                if (phase==EmberDropPhase.Accepted) accepted++;
+                if (phase==EmberDropPhase.Rejected) { rejections++; reason=point.Reason; }
             }
         }
 
@@ -93,7 +113,7 @@ namespace Ember.LevelAuthoring.Tests
             Assert.IsEmpty(Resources.FindObjectsOfTypeAll<EmberLevelWorkbench>());
             Assert.False(EmberLevelEditSession.Playing);
             _scope=EmberExtensionTestScope.LevelSample();
-            _source=new EmberWorkbenchSample("-"+Guid.NewGuid().ToString("N"));
+            _source=new Source();
             EmberLevelAdapters.Register(_source,"",()=>true);
             _room=ScriptableObject.CreateInstance<EmberLevelRoomWindow>();
             _tools=ScriptableObject.CreateInstance<EmberLevelToolsWindow>();
@@ -205,6 +225,100 @@ namespace Ember.LevelAuthoring.Tests
             Assert.True(Codec.Equal(before,Canvas.Edit.Snapshot()));
             Assert.Null(Canvas.Preview);
             Assert.Zero(Canvas.Edit.HistoryCount);
+            Assert.False(File.Exists(_draft));
+        }
+
+        [Test]
+        public void SameAndMovedHoverRecheckWithoutDraftOrTicket()
+        {
+            var d=Issue();
+            EmberWorkspaceTiming.Sample[] samples;
+            EmberWorkspaceTiming.Start();
+            try
+            {
+                Assert.IsNull(Host.Place(d,View,_area.center,false));
+                var command=d.Placement;
+                Assert.IsNull(Host.Place(d,View,_area.center,false));
+                Assert.IsNull(Host.Place(d,View,_area.center+Vector2.left*16,false));
+                Assert.AreSame(command,d.Placement);
+                Assert.Null(Canvas.Preview);
+                Assert.False(File.Exists(_draft));
+                EmberWorkbenchSession.ChangeLayer(Canvas,EmberLayerAction.Lock,"图形",true,null);
+                Assert.NotNull(Host.Place(d,View,_area.center+Vector2.left*16,false));
+            }
+            finally { samples=EmberWorkspaceTiming.Stop(); }
+            foreach (var sample in samples.Where(x=>x.stage.StartsWith("Fragment.")))
+                TestContext.WriteLine(JsonUtility.ToJson(sample));
+            Assert.IsTrue(samples.Any(x=>x.stage=="Fragment.Same"));
+            Assert.IsTrue(samples.Count(x=>x.stage=="Fragment.Moved")>=2);
+            Assert.IsTrue(samples.Count(x=>x.stage=="Session.CheckPlacement")>=3);
+            Assert.IsFalse(samples.Any(x=>x.stage is "History.Record" or "Session.Issue" or "PackDraft"));
+            Assert.Zero(Canvas.Edit.HistoryCount);
+        }
+
+        [Test]
+        public void MaterialChecksWithoutBuildUntilPerform()
+        {
+            _palette.material=true;
+            var d=Issue();
+            Assert.IsNull(Host.Place(d,View,_area.center,false));
+            Assert.IsNull(Host.Place(d,View,_area.center+Vector2.left*16,false));
+            Assert.Zero(_palette.builds);
+            Assert.IsNull(Host.Place(d,View,_area.center,true));
+            Assert.NotNull(Host.Place(d,View,_area.center,true));
+            Assert.AreEqual(1,_palette.builds);
+            Assert.AreEqual(1,Canvas.Edit.HistoryCount);
+            Assert.AreEqual(new Vector2(7,10),Canvas.Edit.Snapshot().Get("新增支撑").anchor);
+        }
+
+        [Test]
+        public void ThrowingReleaseRejectsOnceAndNextCommandCommits()
+        {
+            _palette.material=true;
+            var d=Issue();
+            Host.Track(d);
+            Assert.IsNull(Host.Place(d,View,_area.center,false));
+            var input=new Event {type=EventType.DragPerform,mousePosition=_area.center};
+            _source.fail=true;
+            try { Assert.False(Host.TryRelease(d,View,input)); }
+            finally { _source.fail=false; }
+            Assert.AreEqual(EventType.Used,input.type);
+            Assert.True(d.Consumed);
+            Host.ObserveDrag(false,null);
+            Assert.AreEqual(1,_palette.rejections);
+            Assert.AreEqual("松手时保护来源故障",_palette.reason);
+            Assert.Zero(_palette.cancellations);
+            Assert.Zero(_palette.builds);
+            Assert.Zero(Canvas.Edit.HistoryCount);
+            Assert.False(File.Exists(_draft));
+
+            // 模拟面板收到延后命令，不借用系统鼠标或要求窗口置前。
+            var next=Issue();
+            Host.Track(next);
+            Assert.IsTrue(Host.TryRelease(next,View,new Event {type=EventType.DragPerform,mousePosition=_area.center}));
+            Assert.Zero(_palette.builds);
+            var command=new Event {type=EventType.ExecuteCommand,commandName=next.Release};
+            Assert.False(Host.DragInput(_room,_area,command));
+            next.Dispatching=true;
+            Assert.True(Host.DragInput(_room,_area,command));
+            Assert.IsTrue(next.Consumed);
+            Assert.AreEqual(1,_palette.accepted);
+            Assert.AreEqual(1,_palette.builds);
+            Assert.AreEqual(1,Canvas.Edit.HistoryCount);
+            Assert.AreEqual(1,_palette.rejections);
+        }
+
+        [Test]
+        public void ReleasedDragLosesFocusBeforeDispatch()
+        {
+            var d=Issue();
+            Host.Track(d);
+            d.Release="test";
+            d.Live=()=>true;
+            Host.ObserveDrag(true,_tools);
+            Assert.True(d.Consumed);
+            Assert.AreEqual(1,_palette.cancellations);
+            Assert.NotNull(Host.Place(d,View,_area.center,true));
             Assert.False(File.Exists(_draft));
         }
 

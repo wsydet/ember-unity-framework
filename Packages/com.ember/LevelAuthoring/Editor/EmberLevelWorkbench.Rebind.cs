@@ -150,6 +150,7 @@ namespace Ember.LevelAuthoring.Editor
             foreach (var room in rooms) room.Session.InvalidatePlans();
             for (int i=0;i<panels.Length;i++) panels[i].ApplySignedBinding(scope,bindings[i]);
             _windows=next;
+            ForgetReload();
         }
         #endregion
     }

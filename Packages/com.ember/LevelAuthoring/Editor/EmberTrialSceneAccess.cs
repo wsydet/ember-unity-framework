@@ -3,6 +3,7 @@ using System.Linq;
 using Ember.Core.Editor;
 using UnityEditor;
 using UnityEngine;
+using Timing=Ember.LevelAuthoring.Editor.Editing.EmberWorkspaceTiming;
 
 namespace Ember.LevelAuthoring.Editor
 {
@@ -39,7 +40,7 @@ namespace Ember.LevelAuthoring.Editor
             Func<EmberLevelTrialRequest, EmberTrialScenePlan, bool> authorize, Editing.EmberMakingSession owner)
         {
             using var timing=Editing.EmberWorkspaceTiming.Measure("Scene.Capture",request?.requestId);
-            EmberExtensionProject.Require(EmberExtensionProject.LevelTrial);
+            using (Timing.Measure("Scene.Access")) EmberExtensionProject.Require(EmberExtensionProject.LevelTrial);
             if (string.IsNullOrWhiteSpace(request?.requestId) || string.IsNullOrWhiteSpace(request.levelId) ||
                 string.IsNullOrWhiteSpace(request.configurationGuid) || string.IsNullOrWhiteSpace(request.sceneGuid) ||
                 graphRevision == null || authorize == null ||
@@ -47,40 +48,70 @@ namespace Ember.LevelAuthoring.Editor
                     (EditorSettings.enterPlayModeOptions & EnterPlayModeOptions.DisableDomainReload) != 0 &&
                     owner?.Owns(request)!=true))
                 throw new InvalidOperationException("制作请求、授权或域重载条件不完整。");
-            if (EditorApplication.isPlaying && (!EmberLevelTrialSession.Active ||
-                JsonUtility.ToJson(EmberLevelTrialSession.Request) != JsonUtility.ToJson(request)))
-                throw new InvalidOperationException("当前 Play 不属于此制作请求。");
+            string input=null;
+            EmberLevelTrialRequest original=null;
+            if (EditorApplication.isPlaying)
+            {
+                using var play=Timing.Measure("Scene.Play");
+                input=JsonUtility.ToJson(request);
+                if (!EmberLevelTrialSession.Active || JsonUtility.ToJson(EmberLevelTrialSession.Request)!=input)
+                    throw new InvalidOperationException("当前 Play 不属于此制作请求。");
+                original=request.CopyValues();
+            }
             var adapter = EmberLevelAdapters.Get(request.adapterId);
             if (adapter is not IEmberTrialSceneSource source)
                 throw new InvalidOperationException("制作场景来源未接入或已关闭。");
             EmberLevelDescriptor level;
             using (Editing.EmberWorkspaceTiming.Measure("Scene.Discover"))
                 level = adapter.Discover().Single(l => l.id == request.levelId && l.adapterId == request.adapterId);
-            var path = AssetDatabase.GUIDToAssetPath(request.configurationGuid);
-            if (!level.configuration || level.sceneGuid != request.sceneGuid || string.IsNullOrEmpty(path) ||
-                AssetDatabase.GetAssetPath(level.configuration) != path ||
-                AssetDatabase.GetAssetDependencyHash(path).ToString() != request.configurationHash)
-                throw new InvalidOperationException("制作配置或宿主已换绑。");
+            using (Timing.Measure("Scene.Configuration"))
+            {
+                var path = AssetDatabase.GUIDToAssetPath(request.configurationGuid);
+                if (!level.configuration || level.sceneGuid != request.sceneGuid || string.IsNullOrEmpty(path) ||
+                    AssetDatabase.GetAssetPath(level.configuration) != path ||
+                    AssetDatabase.GetAssetDependencyHash(path).ToString() != request.configurationHash)
+                    throw new InvalidOperationException("制作配置或宿主已换绑。");
+            }
             EmberTrialScenePlan plan;
             using (Editing.EmberWorkspaceTiming.Measure("Scene.Read")) plan = source.ReadTrialScenes(level);
             if (plan?.contents == null || string.IsNullOrWhiteSpace(plan.sourceRevision) ||
                 plan.contents.Any(c => c.authoringOnly != string.IsNullOrEmpty(c.id)))
                 throw new InvalidOperationException("制作清单缺失或内容用途不明确。");
-            string frozen = JsonUtility.ToJson(plan);
-            string input = JsonUtility.ToJson(request);
+            string frozen;
+            EmberLevelTrialRequest copy;
+            EmberTrialScenePlan planCopy;
+            using (Timing.Measure("Scene.Freeze"))
+            {
+                frozen=JsonUtility.ToJson(plan);
+                // Discover 和 ReadTrialScenes 可回调外部代码，授权前再次核对请求原值。
+                if (!SameRequest(original,request)) input=JsonUtility.ToJson(request);
+                copy=JsonUtility.FromJson<EmberLevelTrialRequest>(input);
+                planCopy=JsonUtility.FromJson<EmberTrialScenePlan>(frozen);
+            }
             using (Editing.EmberWorkspaceTiming.Measure("Scene.Authorize"))
-            if (!authorize(JsonUtility.FromJson<EmberLevelTrialRequest>(input), JsonUtility.FromJson<EmberTrialScenePlan>(frozen)) ||
+            if (!authorize(copy,planCopy) ||
                 !ReferenceEquals(adapter, EmberLevelAdapters.Get(request.adapterId)))
                 throw new InvalidOperationException("制作许可失效。");
-            var signature = EmberSceneModeService.TrialSceneSignature(plan.hostId, plan.hostPath, request.sceneGuid,
+            string signature,context;
+            using (Timing.Measure("Scene.Physical"))
+                signature = EmberSceneModeService.TrialSceneSignature(plan.hostId, plan.hostPath, request.sceneGuid,
                 plan.contents.Select(c => (c.authoringOnly ? null : c.id, c.path, c.guid)).ToArray());
+            using (Timing.Measure("Scene.Context")) context=EmberSceneModeService.Context();
+            using var digest=Timing.Measure("Scene.Hash");
             return Hash128.Compute(JsonUtility.ToJson(new Stamp
             {
                 input = input, plan = frozen, graph = graphRevision, physical = signature,
-                adapter = adapter.GetType().AssemblyQualifiedName, context = EmberSceneModeService.Context()
+                adapter = adapter.GetType().AssemblyQualifiedName, context = context
             })).ToString();
         }
         #endregion
+
+        internal static bool SameRequest(EmberLevelTrialRequest a,EmberLevelTrialRequest b) =>
+            a!=null && b!=null && a.requestId==b.requestId && a.adapterId==b.adapterId && a.levelId==b.levelId &&
+            a.sceneGuid==b.sceneGuid && a.configurationGuid==b.configurationGuid && a.checkpointId==b.checkpointId &&
+            a.configurationHash==b.configurationHash && a.mode==b.mode &&
+            BitConverter.SingleToInt32Bits(a.position.x)==BitConverter.SingleToInt32Bits(b.position.x) &&
+            BitConverter.SingleToInt32Bits(a.position.y)==BitConverter.SingleToInt32Bits(b.position.y);
 
         [Serializable]
         private sealed class Stamp

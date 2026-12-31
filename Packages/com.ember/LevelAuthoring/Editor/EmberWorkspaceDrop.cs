@@ -123,8 +123,15 @@ namespace Ember.LevelAuthoring.Editor
             internal bool InGap;
             internal Func<bool> Live;
             internal bool Consumed;
+            internal string Release;
+            internal Vector2 Mouse;
+            internal bool Sent,Dispatching;
+            internal double ReleasedAt;
         }
         private Transfer _drag;
+        private EmberRoomCanvas _paintCanvas;
+        private long _paintVersion;
+        private string _paintRequest,_paintMaterial;
         private DragToken _token;
         #endregion
         // --------------------------------------------------------
@@ -240,7 +247,7 @@ namespace Ember.LevelAuthoring.Editor
             else
             {
                 if (EmberLevelEditSession.Playing) return "运行中只读";
-                EmberLevelAccess.RequireWrite();
+                using (EmberWorkspaceTiming.Measure("Drop.RequireWrite")) EmberLevelAccess.RequireWrite();
             }
             // 蓝图专用命令检查全部实际写入层，不要求无关的活动层可写。
             if (d.Fragment!=null) return null;
@@ -296,19 +303,21 @@ namespace Ember.LevelAuthoring.Editor
                 if (!string.IsNullOrEmpty(reason)) return d.Point.Reason=reason;
                 if (d.Fragment!=null)
                 {
-                    if (Fingerprint(c)!=d.Source) return d.Point.Reason="蓝图目标来源已改变";
+                    if (perform && Fingerprint(c)!=d.Source) return d.Point.Reason="蓝图目标来源已改变";
+                    bool repeated=d.Placement!=null;
                     if (d.Placement==null)
                     {
                         var command=c.Begin();
                         d.Fragment.Begin(command);
                         d.Placement=command;
                     }
+                    bool same=repeated && d.Placement.to.Equals(d.Point.Snapped);
                     d.Placement.to=d.Point.Snapped;
                     if (!perform)
                     {
-                        // 悬停不占用画布手势，也不保留提交票据。
-                        var preview=c.Edit.Preview(d.Placement);
-                        c.Edit.Cancel(preview);
+                        using var hover=EmberWorkspaceTiming.Measure(same?"Fragment.Same":"Fragment.Moved");
+                        // 使用实时校验读取的同一份来源，不额外读取提供者。
+                        c.Session.CheckPlacement(d.Placement,source=>Codec.Hash(source)+c.Objects.Stamp==d.Source);
                         return null;
                     }
                     using (EmberWorkspaceTiming.Measure("Drop.Propose")) c.Propose(d.Placement);
@@ -361,7 +370,10 @@ namespace Ember.LevelAuthoring.Editor
             var d=_drag;
             if (d==null || d.Consumed) return;
             if (!focused) EndDrag(EmberDropPhase.Cancel,"编辑器失去焦点");
-            else if (!FocusAllowed(d,current)) EndDrag(EmberDropPhase.Cancel,"焦点离开拖动窗口");
+            // 等待反馈采用编辑器实时时钟，避免面板隐藏后遗留可执行的旧输入。
+            else if (d.Release!=null && EditorApplication.timeSinceStartup-d.ReleasedAt>2)
+                EndDrag(EmberDropPhase.Cancel,"放置等待超时");
+            else if (d.Release!=null && current!=d.Panel || !FocusAllowed(d,current)) EndDrag(EmberDropPhase.Cancel,"焦点离开拖动窗口");
             else if (!Bound(d)) EndDrag(EmberDropPhase.Cancel,"拖动绑定或权限变化");
             else if (d.Live?.Invoke()==false) EndDrag(EmberDropPhase.Cancel,"素材身份已失效");
             else if (current==d.Panel) d.InGap=false;
@@ -371,6 +383,13 @@ namespace Ember.LevelAuthoring.Editor
         {
             var d=_drag;
             if (d==null || window!=d.Tools && window!=d.Panel) return;
+            if (d.Release!=null)
+            {
+                if (!Bound(d) || !EditorApplication.isFocused || EditorWindow.focusedWindow!=d.Panel ||
+                    e.type is EventType.MouseDown or EventType.KeyDown or EventType.DragUpdated or EventType.ScrollWheel)
+                    EndDrag(EmberDropPhase.Cancel,"等待放置期间输入或绑定变化");
+                return;
+            }
             // 浮窗间允许焦点窗口暂空。仍逐帧核验应用焦点、原生令牌和绑定。
             if (window==d.Tools && e.type==EventType.DragExited) { d.InGap=true; return; }
             if (e.type==EventType.MouseDown ||
@@ -393,8 +412,111 @@ namespace Ember.LevelAuthoring.Editor
 
         internal bool Hovering(EmberLevelWorkbench panel) => _drag?.Panel==panel && Native;
 
+        // 原生拖动结束后不再依赖 Unity 的临时令牌。仅原面板在绘制反馈后可消费一次。
+        private void DispatchDrop(Transfer d)
+        {
+            if (_drag!=d || d.Consumed) return;
+            try
+            {
+                if (!d.Panel || !Bound(d) || !d.Live() || EditorApplication.timeSinceStartup-d.ReleasedAt>2) return;
+                d.Dispatching=true;
+                d.Panel.SendEvent(new Event {type=EventType.ExecuteCommand,commandName=d.Release});
+            }
+            finally
+            {
+                d.Dispatching=false;
+                if (_drag==d) EndDrag(EmberDropPhase.Cancel,"未取得房间面板写入权限");
+            }
+        }
+
+        private bool ReleasedInput(Transfer d,Rect area,Event e)
+        {
+            if (e.type==EventType.Repaint)
+            {
+                using var feedback=EmberWorkspaceTiming.Measure("Drop.Feedback",d.Origin.Stamp.Request,d.Material);
+                EditorGUI.HelpBox(new Rect(area.x+4,area.y+4,Mathf.Max(1,area.width-8),28),"正在核对放置位置…",MessageType.Info);
+                if (!d.Sent)
+                {
+                    d.Sent=true;
+                    EditorApplication.delayCall+=()=>DispatchDrop(d);
+                }
+                return false;
+            }
+            if (e.type==EventType.DragPerform) { e.Use(); return true; }
+            if (!d.Dispatching || e.type!=EventType.ExecuteCommand || e.commandName!=d.Release) return false;
+            var view=Context(d.Panel,area,area,EmberRoomCanvas.Projection(area,Room.Scope),true);
+            string error="等待放置期间画布已变化";
+            try
+            {
+                if (view!=null && area.Equals(d.Target.Area) && view.LocalToScreen.Equals(d.Target.LocalToScreen) &&
+                    Codec.Equal(view.Selection,d.Target.Selection) && view.White==d.Target.White)
+                    error=Place(d,view,d.Mouse,true);
+                if (error!=null && Room==d.Canvas) Room.Notice(error,MessageType.Warning);
+                if (error==null)
+                {
+                    _paintCanvas=d.Canvas;
+                    _paintVersion=d.Canvas.Session.Version;
+                    _paintRequest=d.Origin.Stamp.Request;
+                    _paintMaterial=d.Material;
+                }
+            }
+            finally
+            {
+                if (_drag==d) EndDrag(error==null?EmberDropPhase.Accepted:EmberDropPhase.Rejected,error);
+                e.Use();
+            }
+            return true;
+        }
+
+        // 原生令牌和窗口焦点已由 DragInput 确认。门禁可能调用提供者，失败也必须消费事件并结束本次拖动。
+        internal bool TryRelease(Transfer d,EmberWorkspaceContext view,Event e)
+        {
+            if (_drag!=d || d.Consumed || d.Release!=null) return false;
+            string denied="房间未取得写焦点或拖动已失效";
+            try
+            {
+                if (view==null || _commandBusy || d.Canvas.IsInteracting) return false;
+                using var host=new EmberLevelEditSession.HostScope(d.Canvas.Session);
+                denied=CheckDrop(d,view,true);
+                if (denied!=null || _drag!=d || d.Consumed) return false;
+                d.Mouse=e.mousePosition;
+                d.Target=view;
+                d.ReleasedAt=EditorApplication.timeSinceStartup;
+                d.Release=Guid.NewGuid().ToString("N");
+                return true;
+            }
+            catch (ExitGUIException) { throw; }
+            catch (Exception error)
+            {
+                denied=string.IsNullOrWhiteSpace(error.Message)?"放置检查失败":error.Message;
+                return false;
+            }
+            finally
+            {
+                if (denied!=null && _drag==d)
+                {
+                    e.Use();
+                    if (Room==d.Canvas) Room.Notice(denied,MessageType.Warning);
+                    EndDrag(EmberDropPhase.Rejected,denied);
+                }
+            }
+        }
+
         internal bool DragInput(EmberLevelWorkbench panel,Rect area,Event e)
         {
+            if (_paintCanvas!=null && e.type==EventType.Repaint)
+            {
+                if (_paintCanvas!=Room || !Room.Alive) _paintCanvas=null;
+                else if (Room.Workbench==panel && (Room.Making?.ConfirmedVersion??Room.Session.Version)>=_paintVersion)
+                {
+                    if ((Room.Making?.ConfirmedVersion??Room.Session.Version)==_paintVersion)
+                    {
+                        using var first=EmberWorkspaceTiming.Measure("Drop.FirstPaint",_paintRequest,_paintMaterial);
+                    }
+                    _paintCanvas=null;
+                }
+            }
+            if (_drag?.Release!=null && _drag.Panel==panel) return ReleasedInput(_drag,area,e);
             if (!Hovering(panel)) return false;
             var d=_drag;
             if (e.type==EventType.Repaint)
@@ -424,19 +546,23 @@ namespace Ember.LevelAuthoring.Editor
                 return false;
             }
             var view=Context(panel,area,area,EmberRoomCanvas.Projection(area,Room.Scope),true);
-            var error=view==null || !EditorApplication.isFocused || perform && EditorWindow.focusedWindow!=panel?
-                "房间未取得写焦点":Place(d,view,e.mousePosition,perform);
-            DragAndDrop.visualMode=error==null?DragAndDropVisualMode.Copy:DragAndDropVisualMode.Rejected;
+            bool focused=EditorApplication.isFocused && EditorWindow.focusedWindow==panel;
             if (perform)
             {
-                try
-                {
-                    if (error==null) DragAndDrop.AcceptDrag();
-                    else if (Room==d.Canvas) Room.Notice(error,MessageType.Warning);
-                }
-                finally { EndDrag(error==null?EmberDropPhase.Accepted:EmberDropPhase.Rejected,error); }
+                using var release=EmberWorkspaceTiming.Measure("Drop.Release",d.Origin.Stamp.Request,d.Material);
+                DragAndDrop.visualMode=DragAndDropVisualMode.Rejected;
+                if (!TryRelease(d,focused && d.Live!=null?view:null,e)) return true;
+                d.Live=()=>_drag==d && EditorApplication.isFocused && EditorWindow.focusedWindow==panel;
+                DragAndDrop.visualMode=DragAndDropVisualMode.Copy;
+                DragAndDrop.AcceptDrag();
+                e.Use();
+                panel.Repaint();
+                return true;
             }
-            else if (d.Point==null || !NotifyDrop(d,EmberDropPhase.Hover)) EndDrag(EmberDropPhase.Cancel,error??"预览失败");
+            var error=view==null || !EditorApplication.isFocused?
+                "房间未取得写焦点或拖动已失效":Place(d,view,e.mousePosition,false);
+            DragAndDrop.visualMode=error==null?DragAndDropVisualMode.Copy:DragAndDropVisualMode.Rejected;
+            if (d.Point==null || !NotifyDrop(d,EmberDropPhase.Hover)) EndDrag(EmberDropPhase.Cancel,error??"预览失败");
             e.Use();
             panel.Repaint();
             return true;

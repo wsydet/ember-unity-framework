@@ -1,6 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+#if UNITY_EDITOR_WIN
+using System.Runtime.InteropServices;
+#endif
 using System.Threading;
 using System.Threading.Tasks;
 using UnityEditor;
@@ -22,6 +25,19 @@ namespace Ember.Core.Editor
         }
         private readonly struct Stamp : IEquatable<Stamp>
         {
+#if UNITY_EDITOR_WIN
+            // WIN32_FILE_ATTRIBUTE_DATA 由 9 个 DWORD 组成，FILETIME 按两个 DWORD 对齐。
+            [StructLayout(LayoutKind.Sequential)]
+            private struct AttributeData
+            {
+                internal FileAttributes Attributes;
+                internal uint CreationLow, CreationHigh, AccessLow, AccessHigh;
+                internal uint WriteLow, WriteHigh, SizeHigh, SizeLow;
+            }
+
+            [DllImport("kernel32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+            private static extern bool GetFileAttributesExW(string path, int level, out AttributeData data);
+#endif
             private readonly long _ticks, _length;
             internal readonly bool Directory;
             internal readonly bool Content;
@@ -29,6 +45,17 @@ namespace Ember.Core.Editor
             {
                 Directory = directory;
                 Content = content;
+#if UNITY_EDITOR_WIN
+                // Track 已规范化绝对路径。普通输入一次同步取齐，失败、类型替换及重解析点仍走原有异常处理。
+                if (GetFileAttributesExW(path, 0, out var data) &&
+                    (data.Attributes & FileAttributes.ReparsePoint) == 0 &&
+                    ((data.Attributes & FileAttributes.Directory) != 0) == directory)
+                {
+                    _ticks = DateTime.FromFileTimeUtc(((long)data.WriteHigh << 32) | data.WriteLow).Ticks;
+                    _length = directory ? -2 : ((long)data.SizeHigh << 32) | data.SizeLow;
+                    return;
+                }
+#endif
                 try { System.IO.File.GetAttributes(path); }
                 catch (FileNotFoundException) { _ticks = -1; _length = -1; return; }
                 catch (DirectoryNotFoundException) { _ticks = -1; _length = -1; return; }

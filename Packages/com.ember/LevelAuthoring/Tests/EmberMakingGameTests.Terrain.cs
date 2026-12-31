@@ -52,7 +52,7 @@ namespace Ember.LevelAuthoring.Tests
         [Test]
         public void SharedTerrainCells()
         {
-            using var scope=new EmberExtensionTestScope(EmberExtensionProject.LevelAuthoring);
+            using var scope=EmberExtensionTestScope.LevelSample();
             using var source=new TerrainSource {sameSize=true};
             EmberLevelAdapters.Register(source,"",()=>true);
             var key=source.Rooms[1].key;

@@ -14,6 +14,40 @@ namespace Ember.LevelAuthoring.Tests
         private const string PENDING=Codec.Root+"/pending.json";
 
         [Test]
+        public void StampAlwaysReadsSameSizeReplacementAndKeepsSnapshotsPrivate()
+        {
+            var data=new byte[157411];
+            data[0]=42;
+            File.WriteAllBytes(source,data);
+            var time=File.GetLastWriteTimeUtc(source);
+            var snapshot=ApplyTransaction.Read(source);
+            Assert.AreEqual(Codec.HashBytes(data),ApplyTransaction.Stamp(source));
+            data[data.Length-1]=7;
+            File.WriteAllBytes(source,data);
+            File.SetLastWriteTimeUtc(source,time);
+            Assert.AreEqual(Codec.HashBytes(data),ApplyTransaction.Stamp(source));
+            Assert.AreEqual(42,snapshot[0]);
+            Assert.AreEqual(0,snapshot[snapshot.Length-1]);
+            File.WriteAllBytes(second,new byte[data.Length]);
+            var hashes=new string[12];
+            System.Threading.Tasks.Parallel.For(0,hashes.Length,i =>
+                hashes[i]=ApplyTransaction.Stamp(i%2==0 ? source : second));
+            for (int i=0;i<hashes.Length;i++)
+                Assert.AreEqual(Codec.HashBytes(File.ReadAllBytes(i%2==0 ? source : second)),hashes[i]);
+        }
+
+        [Test]
+        public void StampDistinguishesEmptyMissingAndInvalidPaths()
+        {
+            File.WriteAllBytes(second,Array.Empty<byte>());
+            Assert.AreEqual(Codec.HashBytes(Array.Empty<byte>()),ApplyTransaction.Stamp(second));
+            File.Delete(second);
+            Assert.AreEqual("absent",ApplyTransaction.Stamp(second));
+            foreach (var prefix in new[]{"../","./","UserSettings//","bad:/","bad./","bad /"})
+                Assert.Throws<IOException>(()=>ApplyTransaction.Stamp(prefix+source));
+        }
+
+        [Test]
         public void ConcurrentStagingNamesStayShortAndDistinct()
         {
             var path=EmberLevelDraftStore.DraftPath(key,session.Slot);

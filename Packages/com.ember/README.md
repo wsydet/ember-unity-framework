@@ -7,11 +7,11 @@ Ember 是以单个 UPM 包交付的 Unity 游戏框架，包含事件、资源�
 
 ## 安装
 
-Ember **0.37.11** Ember Starter 预装 Unity MCP、Rainbow Folders、Rainbow Hierarchy 和 Console Pro，共八个本地包。UPM Manager 将这四项列为必装工具，InputDeviceDetector 和 Feel 仍可选。
+Ember **0.37.12** 关卡工作台减少拖放确认时的重复构建，分开绘制静态轮廓与动态 Owner，支持脚本重载后原窗恢复。优化 Windows 写权限检查和来源核验，保留实时校验与 0.5 秒周期。 Starter 八包与第三方依赖不变。
 
 ```json
 {
-  "com.ember": "https://github.com/wsydet/ember-unity-framework.git?path=/Packages/com.ember#v0.37.11"
+  "com.ember": "https://github.com/wsydet/ember-unity-framework.git?path=/Packages/com.ember#v0.37.12"
 }
 ```
 
@@ -24,7 +24,7 @@ UniRx 从 OpenUPM 解析，消费项目需配置 `com.neuecc` scope。Unity Regi
 
 Rainbow 两包、Console Pro、InputDeviceDetector、Feel 也已确定纳入团队第三方交付，统一存放于私有 `ember-thirdparty-upm`，不内嵌到本包。新版 Ember Starter 将 Unity MCP、Rainbow Folders、Rainbow Hierarchy 和 Console Pro 作为必装编辑器工具预装，InputDeviceDetector 和 Feel 仍按需安装；升级本包不会自动同步所有第三方依赖，详见开发仓库的包清单与交付维护文档。
 
-完整工程的依赖见随包 [消费端依赖声明](Dependencies~/README.md) 与 [0.37.11 manifest](Dependencies~/manifest-0.37.11.json)。本版第三方依赖保持不变；已有项目通过 UPM Manager 升级。
+完整工程的依赖见随包 [消费端依赖声明](Dependencies~/README.md) 与 [0.37.12 manifest](Dependencies~/manifest-0.37.12.json)。本版第三方依赖保持不变；已有项目通过 UPM Manager 升级。
 
 框架升级不会自动改写已部署的模板源码。需要同步模板改动时，请在项目中心预览三方补丁并核对本地定制。旧版迁移示例见 [Ember 0.21.5 的 platformer-2d 0.11.1 → 0.11.2 说明](../../docs/dev/release-0.21.5.md)。
 

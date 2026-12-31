@@ -32,6 +32,8 @@ namespace Ember.LevelAuthoring.Editor
     [Serializable]
     public sealed class EmberLevelTrialRequest
     {
+        internal EmberLevelTrialRequest CopyValues() => (EmberLevelTrialRequest)MemberwiseClone();
+
         public string requestId, adapterId, levelId, sceneGuid, configurationGuid, checkpointId, configurationHash;
         public EmberLevelStartMode mode;
         public Vector2 position;

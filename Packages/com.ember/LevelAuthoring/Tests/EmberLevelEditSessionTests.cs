@@ -13,6 +13,49 @@ namespace Ember.LevelAuthoring.Tests
     public sealed class EmberLevelEditSessionTests : EmberLevelEditSample
     {
         [Test]
+        public void PlacementReadsLiveDirtyFlagsAndKeepsItsSnapshotPrivate()
+        {
+            SourceSnapshot first=null;
+            var command=Move();
+            session.CheckPlacement(command,s=> { first=s; return true; });
+            first.document.Get("support").anchor.x=-512;
+            first.files[0].dirty=true;
+            session.CheckPlacement(command,s=>!s.files[0].dirty && s.document.Get("support").anchor.x==10);
+            dirty=true;
+            Assert.Throws<InvalidOperationException>(()=>session.CheckPlacement(command,s=>!s.files[0].dirty));
+            Assert.AreEqual(0,session.HistoryCount);
+        }
+
+        [Test]
+        public void RecheckRunsRulesOnceMoreWithoutEncodingAnotherHistory()
+        {
+            var command=Move();
+            EmberWorkspaceTiming.Sample[] samples;
+            EmberWorkspaceTiming.Start();
+            try
+            {
+                var plan=session.Preview(command);
+                plan.Impact.members=Array.Empty<string>();
+                plan.After.parts=Array.Empty<Part>();
+                command.to=Vector2.zero;
+                session.Commit(plan);
+            }
+            finally { samples=EmberWorkspaceTiming.Stop(); }
+            Assert.AreEqual(1,samples.Count(x=>x.stage=="Session.Build"));
+            Assert.AreEqual(1,samples.Count(x=>x.stage=="Session.Recheck"));
+            Assert.AreEqual(2,samples.Count(x=>x.stage=="Rules.Evaluate"));
+            Assert.AreEqual(1,samples.Count(x=>x.stage=="History.Record"));
+            Assert.AreEqual(3,samples.Count(x=>x.stage=="Provider.Read"));
+            Assert.AreEqual(4,samples.Count(x=>x.stage=="Gate.Write"));
+            Assert.AreEqual(1,samples.Count(x=>x.stage=="Edit.SourceFreeze"));
+            var draft=Codec.Unpack<Draft>(File.ReadAllBytes(EmberLevelDraftStore.DraftPath(key,session.Slot)));
+            draft.Validate(key);
+            Assert.AreEqual(4,Codec.Parse<Impact>(EmberDraftBlock.Text(draft.history.Single().impact)).members.Length);
+            Assert.AreEqual(new Vector2(9,4),draft.current.Get("support").anchor);
+            Assert.True(Codec.Equal(draft.current,session.Snapshot()));
+        }
+
+        [Test]
         public void FourPartsOneHistoryAndIdempotentReplay()
         {
             string raw = ApplyTransaction.Stamp(source);

@@ -159,6 +159,39 @@ namespace Ember.UI.Tests
             finally { scope.Dispose(); }
         }
 
+        [Test] public void ForcedChecksObserveContentAndDirectoryChangesOutsideWatchedRoots()
+        {
+            string path = Path.Combine(_root, "权限 输入.cs");
+            void CheckChange(bool directory, Action change)
+            {
+                EmberEditorMetadataCache.ValidateNow();
+                EmberEditorMetadataCache.Track(path, directory, content: true);
+                long generation = EmberEditorMetadataCache.Generation;
+                EmberEditorMetadataCache.ValidateNow();
+                Assert.AreEqual(generation, EmberEditorMetadataCache.Generation);
+                change();
+                EmberEditorMetadataCache.ValidateNow();
+                Assert.Greater(EmberEditorMetadataCache.Generation, generation);
+            }
+
+            CheckChange(false, () => File.WriteAllText(path, "one"));
+            DateTime time = File.GetLastWriteTimeUtc(path);
+            CheckChange(false, () => File.SetLastWriteTimeUtc(path, time.AddMinutes(-1)));
+            CheckChange(false, () =>
+            {
+                File.AppendAllText(path, "two");
+                File.SetLastWriteTimeUtc(path, time.AddMinutes(-1));
+            });
+            CheckChange(false, () => File.Delete(path));
+            CheckChange(true, () => Directory.CreateDirectory(path));
+            CheckChange(true, () => Directory.SetLastWriteTimeUtc(path, time.AddMinutes(-2)));
+            CheckChange(true, () =>
+            {
+                Directory.Delete(path);
+                File.WriteAllText(path, "replacement");
+            });
+        }
+
         [Test] public void TransactionCommitInvalidatesCachedInputImmediately()
         {
             string destination = Path.Combine(_root, "record.json");

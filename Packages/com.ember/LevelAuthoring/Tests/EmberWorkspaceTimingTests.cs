@@ -90,6 +90,10 @@ namespace Ember.LevelAuthoring.Tests
         [Test]
         public void ExactComparisonCoversAllSerializedFields()
         {
+            Fields<EmberLevelTrialRequest>("requestId adapterId levelId sceneGuid configurationGuid checkpointId configurationHash mode position");
+            Fields<SourceSnapshot>("key lineage fingerprint geometryVersion dependencies revision initialDraftVersion files references document");
+            Fields<RoomKey>("adapterId levelId graphGuid definitionGuid roomId placementId hostGuid contentGuidOrPath");
+            Fields<SourceFile>("path rawHash memoryHash dirty");
             Fields<Document>("size core localToWorld localToGrid layers properties parts groups");
             Fields<Layer>("id role purpose readOnlyReason order");
             Fields<Field>("id value type");
@@ -109,6 +113,88 @@ namespace Ember.LevelAuthoring.Tests
         }
 
         [Test]
+        public void SourceComparisonRejectsChangedIdentityAndVersionFields()
+        {
+            var current=Read(key);
+            current.references=new[]{key.Clone()};
+            var frozen=current.ComparisonCopy();
+            var json=Codec.Json(frozen);
+            Assert.AreEqual(json,Codec.Json(current));
+            foreach (var value in new object[]{current,current.key,current.references[0],current.files[0]})
+            foreach (var field in value.GetType().GetFields(BindingFlags.Instance|BindingFlags.Public))
+            {
+                var prior=field.GetValue(value);
+                if (field.FieldType==typeof(string)) field.SetValue(value,prior+"!");
+                else if (prior is long number) field.SetValue(value,number+1);
+                else if (prior is bool flag) field.SetValue(value,!flag);
+                else continue;
+                Assert.False(Codec.ExactSource(current,frozen),field.Name);
+                Assert.AreNotEqual(json,Codec.Json(current),field.Name);
+                field.SetValue(value,prior);
+            }
+            Array.Reverse(current.files);
+            Assert.False(Codec.ExactSource(current,frozen));
+            Array.Reverse(current.files);
+            Assert.True(Codec.ExactSource(current,frozen));
+            current.document.parts[0].path=null;
+            Assert.IsNull(current.ComparisonCopy());
+            Assert.False(Codec.ExactSource(current,frozen));
+        }
+
+        [Test]
+        public void RequestReuseRequiresUnchangedInputAcrossCallbacks()
+        {
+            var request=new EmberLevelTrialRequest {levelId="level"};
+            var copy=request.CopyValues();
+            Assert.True(EmberTrialSceneAccess.SameRequest(copy,request));
+            request.position.x=BitConverter.Int32BitsToSingle(int.MinValue);
+            Assert.False(EmberTrialSceneAccess.SameRequest(copy,request));
+            request.position.x=0;
+            request.checkpointId="";
+            Assert.False(EmberTrialSceneAccess.SameRequest(copy,request));
+        }
+
+        [Test]
+        public void MakingChecksOriginalValuesAndFallsBackToJson()
+        {
+            _fixed=Read(key);
+            try
+            {
+                _fixed.references=new[]{key.Clone(),key.Clone()};
+                _fixed.references[1].placementId="other";
+                _fixed.document.Get("support").opaque=null;
+                var stamp=session.MakingSource();
+                void Check(bool serialize)
+                {
+                    EmberWorkspaceTiming.Sample[] samples;
+                    EmberWorkspaceTiming.Start();
+                    try { Assert.AreEqual(stamp,session.MakingSource()); }
+                    finally { samples=EmberWorkspaceTiming.Stop(); }
+                    Assert.AreEqual(serialize,samples.Any(s=>s.stage=="Source.Serialize"));
+                    Assert.AreEqual(1,samples.Count(s=>s.stage=="Source.Exact"));
+                }
+                Check(false);
+                var json=Codec.Json(_fixed);
+                _fixed.document.Get("support").opaque="";
+                Assert.AreEqual(json,Codec.Json(_fixed));
+                Check(true);
+                Check(false);
+                Array.Reverse(_fixed.references);
+                Assert.AreNotEqual(stamp,session.MakingSource());
+                Array.Reverse(_fixed.references);
+                Check(true);
+                _fixed.files[0].memoryHash+="changed";
+                Assert.AreNotEqual(stamp,session.MakingSource());
+                _fixed.files[0].dirty=true;
+                Assert.Throws<InvalidOperationException>(()=>session.MakingSource());
+                _fixed.files[0].dirty=false;
+                _fixed.document.Get("body").cells[1].seed++;
+                Assert.Throws<InvalidOperationException>(()=>session.MakingSource());
+            }
+            finally { _fixed=null; }
+        }
+
+        [Test]
         public void UnchangedProviderStillChecksEveryFileAndMeta()
         {
             var paths=Enumerable.Range(0,16).Select(i=>source+"."+i+".meta").ToArray();
@@ -125,9 +211,17 @@ namespace Ember.LevelAuthoring.Tests
                 finally { samples=EmberWorkspaceTiming.Stop(); }
                 Assert.AreEqual(18,samples.Count(s=>s.stage=="File.Stamp"));
                 Assert.AreEqual(1,samples.Count(s=>s.stage=="Provider.Read"));
+                Assert.AreEqual(18,samples.Count(s=>s.stage=="File.Path"));
+                Assert.AreEqual(18,samples.Count(s=>s.stage=="File.Read"));
+                Assert.AreEqual(18,samples.Count(s=>s.stage=="File.Hash"));
+                Assert.False(samples.Any(s=>s.stage=="Source.Serialize"));
                 Assert.False(samples.Any(s=>s.stage=="Source.Hash"));
                 Assert.True(samples.All(s=>s.milliseconds>=s.selfMilliseconds && s.selfMilliseconds>=0));
+                var time=File.GetLastWriteTimeUtc(paths[15]);
                 File.WriteAllText(paths[15],"b");
+                File.SetLastWriteTimeUtc(paths[15],time);
+                Assert.Throws<IOException>(()=>session.MakingSource());
+                File.Delete(paths[15]);
                 Assert.Throws<IOException>(()=>session.MakingSource());
                 File.WriteAllText(paths[15],"a");
                 File.AppendAllText(source," ");

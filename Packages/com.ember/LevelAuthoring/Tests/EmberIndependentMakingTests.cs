@@ -21,7 +21,7 @@ namespace Ember.LevelAuthoring.Tests
         [Test]
         public void SampleHasSeparateSupportAndMovableBlock()
         {
-            using var scope=new EmberExtensionTestScope(EmberExtensionProject.LevelAuthoring,EmberExtensionProject.LevelTrial);
+            using var scope=EmberExtensionTestScope.LevelSample();
             using var source=new EmberWorkbenchSample("-"+Guid.NewGuid().ToString("N"));
             EmberLevelAdapters.Register(source,"",()=>true);
             Assert.IsInstanceOf<IEmberIndependentMakingSource>(source);

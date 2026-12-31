@@ -15,7 +15,9 @@ namespace Ember.LevelAuthoring.Editor.Editing
         {
             internal ActionKind kind;
             internal Command command;
-            internal string digest, slot, draftBody;
+            internal string digest, slot, draftBody, editJson, commandHash;
+            internal Draft basis;
+            internal bool unchanged;
             internal byte[] exchange;
             internal ImportMode mode;
             internal int direction;
@@ -46,7 +48,9 @@ namespace Ember.LevelAuthoring.Editor.Editing
         private bool _disposed;
         // 只复用私有规范化副本。每轮仍读取提供者全文并对全部文件独立取戳。
         private string _makingJson, _makingHash;
-        private SourceSnapshot _makingSnapshot;
+        private SourceSnapshot _makingSnapshot, _makingInput;
+        // 编辑读取独立于制作周期。缓存不交给规则、适配器或悬停回调。
+        private SourceSnapshot _editSnapshot, _editInput;
 
         // 只在同步 Game 主机调用栈内传递。跨帧回调、其他窗口和普通 Play 无法自行建立。
         [ThreadStatic] private static EmberLevelEditSession _host;
@@ -115,17 +119,28 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 ?? throw new InvalidOperationException("当前适配器不支持编辑或已停用 " + key.adapterId);
         }
 
-        private SourceSnapshot Read(RoomKey key,bool making=false)
+        private SourceSnapshot Read(RoomKey key,bool making=false,bool editing=false)
         {
-            if (_disposed || Resolve(key) != _provider) throw new InvalidOperationException("会话或适配器已失效");
+            using (EmberWorkspaceTiming.Measure("Read.Resolve"))
+                if (_disposed || Resolve(key) != _provider) throw new InvalidOperationException("会话或适配器已失效");
             using var timing=EmberWorkspaceTiming.Measure("Session.Read");
             SourceSnapshot supplied;
-            using (EmberWorkspaceTiming.Measure("Provider.Read")) supplied=_provider.Read(Codec.Copy(key));
-            string json;
-            using (EmberWorkspaceTiming.Measure("Source.Serialize")) json=Codec.Json(supplied);
+            RoomKey input;
+            using (EmberWorkspaceTiming.Measure("Source.Key")) input=Codec.Copy(key);
+            using (EmberWorkspaceTiming.Measure("Provider.Read")) supplied=_provider.Read(input);
+            SourceSnapshot reused=null;
+            if (editing && _editSnapshot!=null)
+                using (EmberWorkspaceTiming.Measure("Edit.SourceMatch"))
+                    if (Codec.ExactSource(supplied,_editInput)) reused=_editSnapshot.ComparisonCopy();
+            bool exact=false;
+            if (making && _makingInput!=null)
+                using (EmberWorkspaceTiming.Measure("Source.Exact")) exact=Codec.ExactSource(supplied,_makingInput);
+            string json=_makingJson;
+            if (!exact && reused==null)
+                using (EmberWorkspaceTiming.Measure("Source.Serialize")) json=Codec.Json(supplied);
             bool same=making && _makingSnapshot!=null && json==_makingJson;
             SourceSnapshot source;
-            using (EmberWorkspaceTiming.Measure("Source.Copy")) source=same?_makingSnapshot:Codec.Parse<SourceSnapshot>(json);
+            using (EmberWorkspaceTiming.Measure("Source.Copy")) source=reused??(same?_makingSnapshot:Codec.Parse<SourceSnapshot>(json));
             if (source == null || !Codec.Equal(source.key,key) || string.IsNullOrWhiteSpace(source.fingerprint)
                 || string.IsNullOrWhiteSpace(source.lineage) || string.IsNullOrWhiteSpace(source.dependencies)
                 || string.IsNullOrWhiteSpace(source.geometryVersion)) throw new InvalidDataException("来源身份或依赖不符");
@@ -133,10 +148,22 @@ namespace Ember.LevelAuthoring.Editor.Editing
             foreach (var file in source.files)
                 if (ApplyTransaction.Stamp(file.path) != file.rawHash || string.IsNullOrEmpty(file.memoryHash))
                     throw new IOException("文件或内存摘要失效 " + file.path);
-            if (making && !same)
+            if (editing && reused==null)
             {
-                using var hashing=EmberWorkspaceTiming.Measure("Source.Hash");
-                _makingHash=Codec.Hash(source);
+                using var freeze=EmberWorkspaceTiming.Measure("Edit.SourceFreeze");
+                var raw=supplied.ComparisonCopy();
+                _editSnapshot=raw==null?null:source.ComparisonCopy();
+                _editInput=raw;
+            }
+            if (making && !exact)
+            {
+                // 仅当原始值逐字段与解析值一致时共用私有副本。JSON 可将 null 规范化成空串。
+                SourceSnapshot comparison;
+                using (EmberWorkspaceTiming.Measure("Source.Freeze"))
+                    comparison=Codec.ExactSource(supplied,source)?source:supplied.ComparisonCopy();
+                if (!same)
+                    using (EmberWorkspaceTiming.Measure("Source.Hash")) _makingHash=Codec.Hash(source);
+                _makingInput=comparison;
                 _makingSnapshot=source;
                 _makingJson=json;
             }
@@ -167,14 +194,16 @@ namespace Ember.LevelAuthoring.Editor.Editing
 
         private void Gate(bool formal)
         {
+            using var timing=EmberWorkspaceTiming.Measure("Session.Gate");
             RequireHost();
-            ApplyTransaction.Ready();
-            if (_disposed || Resolve(_key) != _provider) throw new InvalidOperationException("会话或适配器已失效");
+            using (EmberWorkspaceTiming.Measure("Gate.Ready")) ApplyTransaction.Ready();
+            using (EmberWorkspaceTiming.Measure("Gate.Resolve"))
+                if (_disposed || Resolve(_key) != _provider) throw new InvalidOperationException("会话或适配器已失效");
             if (Playing)
             {
                 if (formal || _replica == null || _lease?.Invoke() != true) throw new InvalidOperationException("没有有效制作授权");
             }
-            else EmberLevelAccess.RequireWrite();
+            else using (EmberWorkspaceTiming.Measure("Gate.Write")) EmberLevelAccess.RequireWrite();
             if (_stamp != ApplyTransaction.Stamp(_path)) throw new IOException("本地草稿原文已变化，请重开");
         }
 
@@ -228,11 +257,12 @@ namespace Ember.LevelAuthoring.Editor.Editing
         {
             if (command.expectedVersion != Version) throw new InvalidOperationException("过期版本 " + Version);
             if (!(command.snap >= 0 && command.snap <= 1000000)) throw new InvalidDataException("吸附步长无效");
-            var candidate = command.kind == "replace" ? command.candidate?.Copy() : _draft.current.CloneSnapshot();
+            using var timing=EmberWorkspaceTiming.Measure("Session.Edit");
+            var candidate = command.kind == "replace" ? command.candidate?.CloneSnapshot() : _draft.current.CloneSnapshot();
             if (candidate == null) throw new InvalidDataException("缺少候选");
             if (command.kind == "move") Selection.Move(candidate,command,_scope);
             var rules = new EmberObjectContext(_provider,_key,Slot).Rules();
-            foreach (var rule in rules) rule.Expand(_draft.current.CloneSnapshot(),Codec.Copy(command),candidate);
+            foreach (var rule in rules) rule.Expand(_draft.current.CloneSnapshot(),command.CloneFrozen(),candidate);
             foreach (var rule in rules) rule.Resolve(candidate);
             if (rules.Any(r=>r is EmberFragmentPlacement))
                 EmberFragmentPlacement.CheckCommand(_draft.current,candidate,command);
@@ -270,6 +300,57 @@ namespace Ember.LevelAuthoring.Editor.Editing
             p.digest = string.Concat(stamps);
         }
 
+        private void Inspect(Pending p,Document before,Document after)
+        {
+            bool apply=p.kind==ActionKind.Apply;
+            var live=p.source.document;
+            if (!apply && p.kind != ActionKind.Discard)
+            {
+                // 提前定位现场同字段外改或删除，保留双方值。
+                // 来源逐字段相同则三方合并结果就是候选，紧接着由 Inspect 校验。
+                if (!Codec.Equal(_draft.applied,live)) Merge.Three(_draft.applied,after,live);
+            }
+            var restored = p.kind==ActionKind.History ? after : p.kind==ActionKind.Copy ? _draft.current : null;
+            p.impact = Changes.Inspect(_provider,_key,_scope,live,before,after,apply,p.command?.visualOnly == true,Slot,restored,
+                external:p.kind==ActionKind.Import);
+            if (p.command?.kind==EmberTerrainProjection.COMMAND)
+            {
+                var terrain=new EmberObjectContext(_provider,_key,Slot).Terrain;
+                if (terrain==null || Playing && !terrain.Policy.Making) throw new InvalidOperationException("地形工具不可用");
+                terrain.Verify(before,after,p.command,p.impact);
+            }
+        }
+
+        // 悬停和确认重跑规则、保护与冲突检查。仅签发票据时构建完整历史。
+        private Document CheckEdit(Pending p,Func<SourceSnapshot,bool> matches=null)
+        {
+            Gate(false);
+            p.source=Read(_key,editing:true);
+            Compatible(_draft,p.source);
+            if (matches!=null && !matches(p.source)) throw new InvalidOperationException("蓝图目标来源已改变");
+            var after=Edit(p.command);
+            Inspect(p,_draft.current,after);
+            return after;
+        }
+
+        private string Digest(Pending p,string body,string slot) =>
+            Codec.Hash(p.digest + Codec.Hash(p.source) + Codec.Hash(body) + Codec.Hash(p.impact)
+                + Codec.Hash(_scope) + Version + new EmberObjectContext(_provider,_key,Slot).Stamp
+                + new EmberObjectContext(_provider,_key,slot).Stamp);
+
+        private Pending Recheck(Pending original)
+        {
+            using var timing=EmberWorkspaceTiming.Measure("Session.Recheck");
+            if (original.basis!=_draft || original.commandHash!=Codec.Hash(original.command))
+                throw new InvalidOperationException("草稿或命令已变化，请重新预览");
+            var p=new Pending {kind=ActionKind.Edit,command=original.command,draftBody=original.draftBody};
+            var after=CheckEdit(p);
+            if (Codec.Json(after)!=original.editJson || Codec.Hash(p.command)!=original.commandHash)
+                throw new InvalidOperationException("候选已变化，请重新预览");
+            p.digest=Digest(p,p.draftBody,Slot);
+            return p;
+        }
+
         private Pending Build(Pending input)
         {
             RequireHost();
@@ -278,7 +359,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 mode=input.mode,direction=input.direction,slot=input.slot};
             bool apply = p.kind == ActionKind.Apply;
             Gate(p.kind != ActionKind.Edit && p.kind != ActionKind.History);
-            p.source = Read(_key);
+            p.source = Read(_key,editing:p.kind==ActionKind.Edit);
             Compatible(_draft,p.source);
             var live = p.source.document;
             var before = _draft.current;
@@ -364,23 +445,10 @@ namespace Ember.LevelAuthoring.Editor.Editing
                     next.version = checked(Version + 1);
                     break;
             }
-            if (!apply && p.kind != ActionKind.Discard)
-            {
-                // 提前定位现场同字段外改或删除，保留双方值。
-                // 来源逐字段相同则三方合并结果就是候选，紧接着由 Inspect 校验。
-                if (!Codec.Equal(_draft.applied,live)) Merge.Three(_draft.applied,after,live);
-            }
-            var restored = p.kind==ActionKind.History ? after : p.kind==ActionKind.Copy ? _draft.current : null;
-            p.impact = Changes.Inspect(_provider,_key,_scope,live,before,after,apply,p.command?.visualOnly == true,Slot,restored,
-                external:p.kind==ActionKind.Import);
-            if (p.command?.kind==EmberTerrainProjection.COMMAND)
-            {
-                var terrain=new EmberObjectContext(_provider,_key,Slot).Terrain;
-                if (terrain==null || Playing && !terrain.Policy.Making) throw new InvalidOperationException("地形工具不可用");
-                terrain.Verify(before,after,p.command,p.impact);
-            }
+            Inspect(p,before,after);
             if (p.kind == ActionKind.Copy || p.kind == ActionKind.Import && p.mode == ImportMode.NewSlot)
             {
+                var restored=p.kind==ActionKind.Copy?_draft.current:null;
                 // 另存既要核对旧新差异，也要保护新槽内每一个实际落位。
                 var empty = after.Copy();
                 empty.parts = Array.Empty<Part>();
@@ -398,20 +466,28 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 else if (p.source.files.Any(f => f.dirty)) throw new IOException("不能采用未保存的内存基准");
             }
             if (apply && !noChange) PrepareTargets(p,after);
+            string beforeJson=null;
+            if (p.kind==ActionKind.Edit)
+            {
+                using var comparison=EmberWorkspaceTiming.Measure("Edit.Compare");
+                p.basis=_draft;
+                p.editJson=Codec.Json(after);
+                if (next.cursor==0 || before.parts.Length==after.parts.Length) beforeJson=Codec.Json(before);
+                p.unchanged=p.editJson==beforeJson;
+                p.commandHash=Codec.Hash(p.command);
+            }
             if (record && !noChange)
             {
-                var preview = p.kind == ActionKind.Edit && input.next?.version == Version + 1
-                    ? input.next.history[Cursor] : null;
-                next.RecordCandidate(p.command.operationId,Codec.Hash(p.command),after,p.impact,preview);
+                using var history=EmberWorkspaceTiming.Measure("History.Record");
+                next.RecordCandidate(p.command.operationId,p.commandHash??Codec.Hash(p.command),after,p.impact,null,p.editJson,beforeJson);
             }
             next.current = after;
-            next.Validate(_key,p.kind==ActionKind.Edit || p.kind==ActionKind.History);
+            using (EmberWorkspaceTiming.Measure("Draft.Validate"))
+                next.Validate(_key,p.kind==ActionKind.Edit || p.kind==ActionKind.History);
             using var hashing=EmberWorkspaceTiming.Measure("Session.Digest");
             string body=Codec.Json(next);
-            if (input.next!=null) p.draftBody=body;
-            p.digest = Codec.Hash(p.digest + Codec.Hash(p.source) + Codec.Hash(body) + Codec.Hash(p.impact)
-                + Codec.Hash(_scope) + Version + new EmberObjectContext(_provider,_key,Slot).Stamp
-                + new EmberObjectContext(_provider,_key,next.slot).Stamp);
+            if (input.next!=null || p.kind==ActionKind.Edit) p.draftBody=body;
+            p.digest=Digest(p,body,next.slot);
             return p;
         }
 
@@ -421,10 +497,17 @@ namespace Ember.LevelAuthoring.Editor.Editing
             var built = Build(request);
             var plan = new Plan {Digest=built.digest,Version=Version,After=built.next.current.CloneSnapshot(),
                 Impact=Codec.Copy(built.impact), NoChange=built.kind == ActionKind.Apply
-                    ? built.next.version == Version : Codec.Equal(built.next.current,_draft.current),
+                    ? built.next.version == Version : built.kind==ActionKind.Edit ? built.unchanged : Codec.Equal(built.next.current,_draft.current),
                 LocalSyncOnly=built.kind == ActionKind.Apply && built.batch == null && built.next.version != Version};
             plan.EditTicket = built.kind == ActionKind.Edit;
             plan.Owner = _ticketOwner;
+            // 只保存私有命令和不可变正文，不依赖可由回调持有的对象。
+            if (plan.EditTicket)
+            {
+                built.next=null;
+                built.impact=null;
+                built.source=null;
+            }
             _pending.Add(plan,built);
             return plan;
         }
@@ -449,12 +532,13 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 }
             }
             if (plan.Version != Version) throw new InvalidOperationException("过期预览 " + Version);
-            var p = Build(original);
+            var p = edit ? Recheck(original) : Build(original);
             if (p.digest != digest) throw new InvalidOperationException("来源、目标或影响已变化，请重新预览");
             bool copy = p.kind == ActionKind.Copy;
             if (plan.NoChange && (edit || p.kind == ActionKind.Apply || p.kind == ActionKind.Import && p.mode == ImportMode.Merge))
                 return new Receipt {Version=Version,Cursor=Cursor};
-            var bytes = Codec.PackDraftBody(p.draftBody);
+            var bytes = Codec.PackDraftBody(p.draftBody,out var verified);
+            if (edit) p.next=verified;
             if (!copy && _draft.schema==1 && _stamp!="absent")
             {
                 string legacy = Codec.LegacyBackup(_stamp);
@@ -476,7 +560,9 @@ namespace Ember.LevelAuthoring.Editor.Editing
             p.items.Add(ApplyTransaction.Stage(_key,path,copy ? "absent" : _stamp,bytes,true));
             var replica = UnityEditor.EditorApplication.isPlaying ? _replica : null;
             Gate(!edit && p.kind != ActionKind.History);
-            if (!Codec.Equal(Read(_key),p.source)) throw new IOException("现场已变化");
+            var currentSource=Read(_key,editing:edit);
+            if ((!edit || !Codec.ExactSource(currentSource,p.source)) && !Codec.Equal(currentSource,p.source))
+                throw new IOException("现场已变化");
             try
             {
                 replica?.Stage(p.next.current.CloneSnapshot(),Codec.Copy(p.impact));
@@ -524,7 +610,11 @@ namespace Ember.LevelAuthoring.Editor.Editing
         #endregion
         // --------------------------------------------------------
         #region 外部方法
-        public static EmberLevelEditSession Open(RoomKey key, string localSlotId) => Serial(() =>
+        public static EmberLevelEditSession Open(RoomKey key, string localSlotId) => Open(key,localSlotId,false);
+
+        internal static EmberLevelEditSession OpenExclusive(RoomKey key,string slot) => Open(key,slot,true);
+
+        private static EmberLevelEditSession Open(RoomKey key,string localSlotId,bool exclusive) => Serial(() =>
         {
             if (Playing) throw new InvalidOperationException("运行或切换期间不能打开草稿");
             ApplyTransaction.Ready();
@@ -532,6 +622,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
             string path = EmberLevelDraftStore.DraftPath(key,localSlotId);
             if (Sessions.TryGetValue(path,out var value))
             {
+                if (exclusive) throw new InvalidOperationException("原槽已由其他编辑会话打开，请核对后重试。");
                 value.Read(key);
                 return value;
             }
@@ -739,6 +830,16 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 .OrderByDescending(h => layers[h.shape.DisplayLayer(owners[h.shape.ownerId],doc)].order)
                 .ThenByDescending(h => owners[h.shape.ownerId].order)
                 .ThenBy(h => h.shape.ownerId,StringComparer.Ordinal).ThenBy(h => h.shape.id,StringComparer.Ordinal).ToArray();
+        });
+
+        internal void CheckPlacement(Command command,Func<SourceSnapshot,bool> matches) => Serial(() =>
+        {
+            RequireHost();
+            using var timing=EmberWorkspaceTiming.Measure("Session.CheckPlacement");
+            if (command?.Origin!=this || command.Generation!=Generation || string.IsNullOrWhiteSpace(command.operationId)
+                || _draft.receipts.Any(r=>r.id==command.operationId))
+                throw new InvalidOperationException("蓝图命令无效或已使用");
+            return CheckEdit(new Pending {kind=ActionKind.Edit,command=Codec.Copy(command)},matches);
         });
 
         public Plan Preview(Command command) => Serial(() =>

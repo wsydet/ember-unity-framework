@@ -53,6 +53,9 @@ namespace Ember.LevelAuthoring.Editor.Editing
         internal static Action<string,string,int> OnConflict;
         internal sealed class Interrupted : Exception { }
 #if UNITY_EDITOR_WIN
+        [DllImport("kernel32.dll",CharSet=CharSet.Unicode,ExactSpelling=true)]
+        private static extern uint GetFileAttributesW(string path);
+
         [StructLayout(LayoutKind.Sequential)]
         private struct FileInformation
         {
@@ -94,6 +97,13 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 return "absent";
             }
             using var stream=File.OpenRead(path);
+            // 常规草稿使用 Codec 的平台摘要，保持同一读句柄核验物理身份。
+            if (stream.Length<=Codec.LIMIT)
+            {
+                string digest=Codec.HashBytes(Codec.ReadExchange(stream));
+                if (digest!=hash) throw new IOException($"文件变化 {path} 预期 {hash} 实际 {digest}");
+                return Identity(stream);
+            }
             using var sha=System.Security.Cryptography.SHA256.Create();
             string actual=BitConverter.ToString(sha.ComputeHash(stream)).Replace("-","");
             if (actual!=hash) throw new IOException($"文件变化 {path} 预期 {hash} 实际 {actual}");
@@ -116,6 +126,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
         private static string Put(string path, byte[] bytes, string expected,
             Action<string> register=null,string requiredId=null)
         {
+            using var timing=EmberWorkspaceTiming.Measure(path==ACTIVE?"Transaction.Journal":"Transaction.Put");
             CheckPath(path);
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             string temp = TemporaryPath(path);
@@ -172,6 +183,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
         // 大稿的 Base64 前像可能单独超过交换上限。只压缩本地草稿，保留旧清单读取。
         private static string Backup(byte[] bytes,bool draft)
         {
+            using var timing=EmberWorkspaceTiming.Measure("Transaction.Backup");
             if (bytes==null) return "";
             if (draft && bytes.Length>=256*1024) return "z:" + EmberDraftBlock.Encode(bytes);
             return Convert.ToBase64String(bytes);
@@ -223,11 +235,27 @@ namespace Ember.LevelAuthoring.Editor.Editing
         internal static string TemporaryPath(string path) =>
             Path.Combine(Path.GetDirectoryName(path),Guid.NewGuid().ToString("N") + ".tmp");
 
+        private static FileAttributes Attributes(string path)
+        {
+#if UNITY_EDITOR_WIN
+            // 仅普通盘符路径。失败时保留托管异常和缺失路径的处理。
+            if (path.Length<260 && path.Length>2 && path[1]==':' && path.IndexOf('\0')<0)
+            {
+                uint value=GetFileAttributesW(path);
+                if (value!=uint.MaxValue) return (FileAttributes)value;
+            }
+#endif
+            return File.GetAttributes(path);
+        }
+
         internal static void CheckPath(string path)
         {
             if (string.IsNullOrWhiteSpace(path) || Path.IsPathRooted(path)) throw new IOException("路径非法 " + path);
             var segments=path.Replace('\\','/').Split('/');
             string current = ".";
+#if UNITY_EDITOR_WIN
+            current=Path.GetFullPath(current);
+#endif
             foreach (var segment in segments)
             {
                 if (segment=="" || segment=="." || segment==".." || segment.Contains(':') ||
@@ -236,7 +264,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 current = Path.Combine(current,segment);
                 // 每次重新查询整个路径。一次属性查询同时覆盖目录、文件与链接。
                 FileAttributes attributes;
-                try { attributes=File.GetAttributes(current); }
+                try { attributes=Attributes(current); }
                 catch (FileNotFoundException) { continue; }
                 catch (DirectoryNotFoundException) { continue; }
                 if ((attributes & FileAttributes.ReparsePoint) != 0) throw new IOException("链接路径 " + path);
@@ -245,8 +273,12 @@ namespace Ember.LevelAuthoring.Editor.Editing
 
         internal static byte[] Read(string path)
         {
-            CheckPath(path);
-            if (!File.Exists(path)) return null;
+            using (EmberWorkspaceTiming.Measure("File.Path",detail:path))
+            {
+                CheckPath(path);
+                if (!File.Exists(path)) return null;
+            }
+            using var timing=EmberWorkspaceTiming.Measure("File.Read",detail:path);
             if (Path.GetFileName(path)=="draft.json" && path.StartsWith(Codec.Root,StringComparison.Ordinal))
                 return Codec.ReadExchange(path);
             return File.ReadAllBytes(path);
@@ -255,7 +287,9 @@ namespace Ember.LevelAuthoring.Editor.Editing
         internal static string Stamp(string path)
         {
             using var timing=EmberWorkspaceTiming.Measure("File.Stamp",detail:path);
-            return Codec.HashBytes(Read(path));
+            var bytes=Read(path);
+            using var hashing=EmberWorkspaceTiming.Measure("File.Hash",detail:path);
+            return Codec.HashBytes(bytes);
         }
         internal static void Ready()
         {
@@ -274,6 +308,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
 
         internal static Item Stage(RoomKey key, string path, string expected, byte[] bytes, bool draft = false)
         {
+            using var timing=EmberWorkspaceTiming.Measure("Transaction.Stage");
             if (!draft && Path.GetFullPath(path).StartsWith(Path.GetFullPath(Codec.Root),StringComparison.OrdinalIgnoreCase))
                 throw new IOException("来源不能指向草稿目录");
             byte[] before = Read(path);
