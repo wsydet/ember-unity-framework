@@ -7,6 +7,7 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using UnityEditor;
+using PackageSource = UnityEditor.PackageManager.PackageSource;
 using UnityEngine;
 
 namespace Ember.UPMManager.Editor
@@ -22,8 +23,7 @@ namespace Ember.UPMManager.Editor
     /// 否则用户将陷入「没面板 → 不知道装 Odin → 编译不过」的死锁。
     ///
     /// 版本升级原理：git 安装的包无 registry「Update」按钮，本面板通过
-    /// `git ls-remote --tags` 对比远程与当前版本，提取 manifest 中 com.ember 的
-    /// git URL 并替换 #tag 后调用 Client.Add 重装——体验等同点击升级，零服务器。
+    /// `git ls-remote --tags` 对比远程与当前版本，替换 Git tag 或将 Starter 压缩包切换到正式 Git 地址。
     /// </summary>
     public partial class EmberUPMManager : EditorWindow
     {
@@ -470,40 +470,44 @@ namespace Ember.UPMManager.Editor
             _retryReleaseNotes = false;
         }
 
+        internal static string GetFrameworkUpgradeUrl(string manifest, PackageSource source,
+            bool directDependency, string installedVersion, Version target, out string declared)
+        {
+            if (!directDependency ||
+                !EmberUPMOptionalPackages.TryReadManifestDependency(PackageName, manifest, out declared) ||
+                string.IsNullOrEmpty(declared))
+                throw new InvalidOperationException("无法确认 manifest 中唯一的 com.ember 直接依赖。");
+
+            if (source == PackageSource.LocalTarball &&
+                EmberUPMOptionalPackages.TryStableVersion(installedVersion, out var current) &&
+                declared == $"file:EmberPackages/{PackageName}-{installedVersion}.tgz" && target > current)
+                return $"{FrameworkRepoUrl}?path=/Packages/{PackageName}#v{target}";
+
+            if (source == PackageSource.Git && !declared.StartsWith("file:", StringComparison.OrdinalIgnoreCase) &&
+                Regex.IsMatch(declared, @"#v[0-9]+\.[0-9]+\.[0-9]+\z"))
+                return declared.Substring(0, declared.LastIndexOf('#')) + "#v" + target;
+
+            throw new InvalidOperationException("仅支持带版本标签的 Git 依赖或版本匹配的 Starter 压缩包。已保留当前框架来源。");
+        }
+
         private void UpgradeTo(Version target)
         {
             if (_checking || _installing || EmberUPMUpgradeTracker.IsActive) return;
 
             try
             {
-                // 1. 从 manifest 提取 com.ember 当前 git URL，替换 #tag
-                var projectRoot = Directory.GetParent(Application.dataPath)?.FullName;
-                if (projectRoot == null) throw new InvalidOperationException("无法定位项目根目录。");
-
-                var manifestPath = Path.Combine(projectRoot, "Packages", "manifest.json");
-                if (!File.Exists(manifestPath)) throw new InvalidOperationException("未找到 Packages/manifest.json。");
-
-                var json = File.ReadAllText(manifestPath);
-                var urlMatch = Regex.Match(json, "\"com\\.ember\"\\s*:\\s*\"([^\"]+)\"");
-                if (!urlMatch.Success)
-                    throw new InvalidOperationException("manifest.json 中未找到 com.ember 条目。");
-
-                var currentUrl = urlMatch.Groups[1].Value;
-                var newUrl = Regex.Replace(currentUrl, "#v[\\d.]+$", "#v" + target);
-                if (newUrl == currentUrl)
+                var package = UnityEditor.PackageManager.PackageInfo.FindForPackageName(PackageName);
+                if (package == null) throw new InvalidOperationException("请等待 Unity 完成 com.ember 解析。");
+                var json = File.ReadAllText(Path.Combine(Application.dataPath, "../Packages/manifest.json"));
+                var newUrl = GetFrameworkUpgradeUrl(json, package.source, package.isDirectDependency,
+                    package.version, target, out var declared);
+                if (newUrl == declared)
                 {
-                    if (Regex.IsMatch(currentUrl, "#v[\\d.]+$"))
-                    {
-                        // 已是目标 tag：无需替换（此前误报「URL 未找到 tag」）
-                        EditorUtility.DisplayDialog("已是最新",
-                            $"manifest 的 com.ember tag 已经是 v{target}，无需替换。", "确定");
-                        return;
-                    }
-                    throw new InvalidOperationException("URL 中未找到 #vX.Y.Z tag，无法替换：" + currentUrl);
+                    EditorUtility.DisplayDialog("已是最新", $"com.ember 已经是 v{target}，无需替换。", "确定");
+                    return;
                 }
 
-                // 2. Client.Add 同 URL 新 tag = 重新安装新版本（返回请求句柄可用于轮询）
-                var sourceVersion = GetPackageVersion(PackageName) ?? string.Empty;
+                var sourceVersion = package.version;
                 if (!EmberUPMUpgradeTracker.BeginUpgrade(
                         newUrl, sourceVersion, target.ToString(), out _))
                 {

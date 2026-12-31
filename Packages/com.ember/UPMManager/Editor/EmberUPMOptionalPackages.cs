@@ -111,7 +111,7 @@ namespace Ember.UPMManager.Editor
                 || Regex.IsMatch(uri.Fragment, @"^#v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$");
         }
 
-        private static bool TryStableVersion(string value, out Version version)
+        internal static bool TryStableVersion(string value, out Version version)
         {
             version = null;
             return value != null && Regex.IsMatch(value, @"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$")
@@ -149,6 +149,9 @@ namespace Ember.UPMManager.Editor
         }
 
         internal static bool TryReadManifestDependency(Definition definition, string manifestJson, out string declared)
+            => TryReadManifestDependency(definition.Name, manifestJson, out declared);
+
+        internal static bool TryReadManifestDependency(string packageName, string manifestJson, out string declared)
         {
             declared = null;
             var maps = Regex.Matches(manifestJson ?? "", "\"dependencies\"\\s*:\\s*\\{([^{}]*)\\}");
@@ -161,7 +164,7 @@ namespace Ember.UPMManager.Editor
             {
                 string name = entry.Groups[1].Value;
                 if (!names.Add(name)) return false;
-                if (name == definition.Name) declared = entry.Groups[2].Value;
+                if (name == packageName) declared = entry.Groups[2].Value;
             }
             return true;
         }
