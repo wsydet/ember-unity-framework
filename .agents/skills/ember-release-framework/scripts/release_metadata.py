@@ -83,6 +83,10 @@ def generate(repo, baseline, target, coverage, validation, status):
     if not re.fullmatch('[0-9a-f]{40}', source_commit):
         raise ValueError('Invalid bundle sourceCommit')
     manifest['dependencies']['com.ember'] = prefix + '#v' + target
+    # Starter builds its registry list from this manifest. UI authoring needs
+    # Newtonsoft even when the optional Unity MCP package is absent.
+    json_package = 'com.unity.nuget.newtonsoft-json'
+    manifest['dependencies'][json_package] = package['dependencies'][json_package]
     release.update(frameworkVersion=target, frameworkTag='v' + target,
                    manifest=f'manifest-{target}.json', coverage=coverage.strip(),
                    validation=validation.strip(), status=status.strip(),
