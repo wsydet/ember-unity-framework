@@ -37,9 +37,9 @@ namespace Ember.LevelAuthoring.Editor
 
         private void Update()
         {
-            if (!VerifyAccess() || !Workspace.Attached(this)) return;
+            if (Dormant || !VerifyAccess() || !Workspace.Attached(this)) return;
             Workspace.Tick();
-            bool bound=_room?.Making?.View?.Bound==true;
+            bool bound=_room?.Making?.GameBound==true;
             _renderer?.live.Prune(bound);
             if (!bound && _summaryTarget?.Request!=null)
             {
@@ -68,6 +68,7 @@ namespace Ember.LevelAuthoring.Editor
         {
             _displayKey.Reset();
             _viewDrag=false;
+            if (Dormant) return;
             if (_room?.Making is {Independent:true} making) making.ReleasePanel(this);
             else if ((OwnsCanvas || Role==EmberLevelPanelRole.Tools) && _room?.HasHost==true && _room.Making==null) _room.Blur();
         }
@@ -98,9 +99,9 @@ namespace Ember.LevelAuthoring.Editor
                 if (making.Phase==EmberMakingPhase.Running && making.CommandDenied(this,EmberWorkspaceAction.Pause)==null)
                 {
                     if (GUI.Button(new Rect(4,28,80,23),"暂停编辑")) { making.ToggleEdit(); GUIUtility.ExitGUI(); }
-                    if (GUI.Button(new Rect(174,28,64,23),"重试")) { making.Retry(); GUIUtility.ExitGUI(); }
+                    if (!making.IsAttached && GUI.Button(new Rect(174,28,64,23),"重试")) { making.Retry(); GUIUtility.ExitGUI(); }
                 }
-                if (GUI.Button(new Rect(242,28,64,23),"结束")) { EmberLevelTrialSession.Stop(); GUIUtility.ExitGUI(); }
+                if (!making.IsAttached && GUI.Button(new Rect(242,28,64,23),"结束")) { EmberLevelTrialSession.Stop(); GUIUtility.ExitGUI(); }
             }
             catch (ExitGUIException) { throw; }
             catch (Exception error)
@@ -262,6 +263,13 @@ namespace Ember.LevelAuthoring.Editor
 
         internal void PrepareRoom()
         {
+            _displayKey.Reset();
+            _viewDrag=false;
+            _renderer=null;
+            _summaryDocument=null;
+            _summaryTarget=null;
+            _frame=null;
+            _directory=null;
             CancelStroke();
             _placing=false;
             _blocked=null;
@@ -344,7 +352,7 @@ namespace Ember.LevelAuthoring.Editor
                 input.Use();
                 return;
             }
-            if (_blocked==null && _room?.Making is {Independent:true,View:{Bound:true}} independent &&
+            if (_blocked==null && _room?.Making is {Independent:true,GameBound:true} independent &&
                 independent==EmberLevelTrialSession.Making)
             {
                 IndependentGUI(independent);
@@ -356,8 +364,8 @@ namespace Ember.LevelAuthoring.Editor
                 // 故障可能发生在 Layout 阶段，恢复栏不能依赖中断的 GUILayout 控件树。
                 float width=Mathf.Max(100,position.width-8);
                 EditorGUI.HelpBox(new Rect(4,2,width,27),_blocked??"房间制作已暂停，请先退出运行或恢复权限。",MessageType.Warning);
-                if (EmberLevelTrialSession.Active && GUI.Button(new Rect(4,77,width,20),"停止并恢复")) EmberLevelTrialSession.Stop();
-                if (EmberLevelTrialSession.Making is {View:null} making && making.Canvas==_room)
+                if (EmberLevelTrialSession.Active && GUI.Button(new Rect(4,77,width,20),EmberLevelTrialSession.Making?.IsAttached==true?"解除附着":"停止并恢复")) EmberLevelTrialSession.Stop();
+                if (EmberLevelTrialSession.Making is {View:null,IsAttached:false} making && making.Canvas==_room)
                 {
                     if (Role==EmberLevelPanelRole.Room && making.Canvas.Making==making &&
                         GUI.Button(new Rect(4,32,92,21),_room.DisplayTitle)) _room.ToggleDisplay();
@@ -494,8 +502,11 @@ namespace Ember.LevelAuthoring.Editor
                 {
                     Button("继续",c.Making.ToggleEdit);
                     Button(c.DisplayTitle,c.ToggleDisplay,82,c.White);
-                    Button("重试",c.Making.Retry);
-                    Button("结束",EmberLevelTrialSession.Stop);
+                    if (!c.Making.IsAttached)
+                    {
+                        Button("重试",c.Making.Retry);
+                        Button("结束",EmberLevelTrialSession.Stop);
+                    }
                 }
                 else
                 {

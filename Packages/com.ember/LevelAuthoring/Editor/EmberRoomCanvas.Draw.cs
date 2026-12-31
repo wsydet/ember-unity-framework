@@ -60,6 +60,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
         private Scope _drawing;
         internal bool ShowComponents;
         internal readonly HashSet<(string owner,string id)> HiddenComponents=new();
+        private bool GameWhite => White && Making?.IsAttached==true;
         private bool DrawArt => Making==null || Making.Independent;
         private static readonly Color Mint=new(.54f,1,.66f);
         private static readonly Color Lilac=new(.82f,.72f,1);
@@ -117,6 +118,9 @@ namespace Ember.LevelAuthoring.Editor.Editing
 
         private bool Visible(Ink ink)
         {
+            if (GameWhite) return ink.style.role==EmberCanvasRole.Essential ||
+                !ink.shape.visual && !ink.shape.inactive && !EmberObjectContext.IsPlaceholder(ink.shape) &&
+                ink.style.role is EmberCanvasRole.Solid or EmberCanvasRole.Surface or EmberCanvasRole.Action;
             if (White && ink.style.role==EmberCanvasRole.Decoration) return false;
             if (!White && ink.style.role==EmberCanvasRole.Action && !Guide(EmberGuides.Actions) && !Overlay && !_hold)
                 return false;
@@ -326,6 +330,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
             if (DrawArt) EditorGUI.DrawRect(Viewport,new Color(.055f,.101f,.088f));
             var room=Box(new Rect(Vector2.zero,doc.size));
             if (DrawArt) EditorGUI.DrawRect(room,new Color(.017f,.036f,.031f));
+            if (GameWhite) return;
             if (Guide(EmberGuides.Grid))
             {
                 var r=Bounds(ToLocal(Viewport.min),ToLocal(Viewport.max));
@@ -478,6 +483,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
             if (DrawArt && !essential && !action && !h.inactive && style.role!=EmberCanvasRole.Boundary &&
                 (White && !h.visual || !White && style.image==null && style.terrainQuad==null)) Fill(h,color);
             if (DrawArt && White && action && !h.visual && !h.inactive) Fill(h,new Color(color.r,color.g,color.b,.52f*tint.a));
+            if (GameWhite) return;
             if (show && !h.visual && !h.inactive && !essential) Fill(h,new Color(.18f,.87f,.98f,.32f*tint.a));
             foreach (var path in h.paths)
             {
@@ -535,6 +541,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
 
         private void DrawMarkers(Document doc,EmberCanvasFrame frame,bool running=false)
         {
+            if (GameWhite) return;
             DrawGuides(doc,frame,running);
             if (!StartPoint.HasValue) return;
             var point=ToScreen(StartPoint.Value);
@@ -598,6 +605,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
                         EditorGUI.DrawRect(Viewport,effect.Wash(Key,doc.Copy()));
                 });
                 Layer(EmberWorkspaceBlock.Guides,()=>DrawMarkers(doc,currentFrame));
+                if (GameWhite) { Measurement=""; return; }
                 if (Guide(EmberGuides.Measure)) Ruler(inks); else Measurement="";
                 if (old!=null)
                 {

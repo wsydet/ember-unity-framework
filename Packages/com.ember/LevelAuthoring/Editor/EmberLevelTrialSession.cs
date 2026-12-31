@@ -11,7 +11,7 @@ namespace Ember.LevelAuthoring.Editor
 {
     /// <summary>跨域保存描述符和编辑现场；实际初始化/隔离由明确的适配器拥有。</summary>
     [InitializeOnLoad]
-    public static class EmberLevelTrialSession
+    public static partial class EmberLevelTrialSession
     {
         #region 内部参数
         private const string KEY = "Ember.LevelAuthoring.Trial";
@@ -72,7 +72,7 @@ namespace Ember.LevelAuthoring.Editor
             }
         }
         public static EmberLevelTrialRequest Request => _state == null ? null : JsonUtility.FromJson<EmberLevelTrialRequest>(JsonUtility.ToJson(_state.request));
-        public static bool Active => _state != null;
+        public static bool Active => _state != null || Making?.IsAttached==true;
         public static string LastError { get; private set; }
         public static string Status => Making!=null ? "制作 · "+Making.Title : _state == null ? LastError ?? "编辑" : EmberLevelAdapters.GetForCleanup(_state.request.adapterId)?.TrialStatus ?? "缺少试玩适配器；可停止并恢复编辑现场。";
         #endregion
@@ -95,6 +95,9 @@ namespace Ember.LevelAuthoring.Editor
         private static void OnPlay(PlayModeStateChange state)
         {
             ++_playGeneration;
+            if (state==PlayModeStateChange.EnteredEditMode) GameIds.Clear();
+            if (Making?.IsAttached==true && state is PlayModeStateChange.ExitingPlayMode or PlayModeStateChange.EnteredEditMode)
+                DetachGame();
             Shutdown.Revoke();
             if (_state == null) return;
             if (_state.making)
@@ -116,6 +119,11 @@ namespace Ember.LevelAuthoring.Editor
         private static void Tick()
         {
             using var batch = EmberExtensionProject.BeginCheckBatch();
+            if (Making?.IsAttached==true)
+            {
+                TickGame();
+                return;
+            }
             string returningOwner=_state is {making:true,returning:true} && EditorApplication.isPlaying
                 ? _state.request.requestId : null;
             if (Shutdown.Poll(returningOwner,_playGeneration,EditorApplication.timeSinceStartup,FinishShutdown)) return;
@@ -294,6 +302,7 @@ namespace Ember.LevelAuthoring.Editor
         { SessionState.EraseString(KEY + ".Retry"); StopCurrent(); }
         private static void StopCurrent()
         {
+            if (Making?.IsAttached==true) { DetachGame(); return; }
             if (_state == null || _state.making && _state.returning) return;
             if (_state.making)
             {
@@ -344,10 +353,10 @@ namespace Ember.LevelAuthoring.Editor
         { LastError = message; SessionState.SetString(KEY + ".Error", message ?? ""); }
         /// <summary>异步回调必须带请求所有权；旧会话不得覆盖新会话诊断。</summary>
         public static void ReportFailure(string requestId, string message)
-        { if (_state != null && _state.request.requestId == requestId) ReportFailure(message); }
+        { if (Active && (_state?.request.requestId ?? Making?.RequestId)==requestId) ReportFailure(message); }
         /// <summary>仅停止该请求；旧窗口或迟到回调不影响新会话。</summary>
         public static void Stop(string requestId)
-        { if (_state != null && _state.request.requestId == requestId) Stop(); }
+        { if (Active && (_state?.request.requestId ?? Making?.RequestId)==requestId) Stop(); }
         /// <summary>仅重试该请求；旧会话请求不能重启当前试玩。</summary>
         public static void Retry(string requestId)
         { if (_state != null && _state.request.requestId == requestId) Retry(); }

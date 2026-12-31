@@ -59,9 +59,12 @@ namespace Ember.LevelAuthoring.Editor
             SceneView.duringSceneGui -= SceneGUI;
             if (_inspector != null) DestroyImmediate(_inspector);
         }
-        private void OnSelectionChange() { if (_inspector != null) DestroyImmediate(_inspector); _inspector = null; _objectError = ""; Repaint(); }
+        private void OnSelectionChange() { if (_inspector != null) DestroyImmediate(_inspector); _inspector = null; _objectError = ""; if (!Dormant) Repaint(); }
+        private bool Dormant => Role!=EmberLevelPanelRole.Legacy && EmberWorkbenchSession.PanelsHidden;
+
         private void OnGUI()
         {
+            if (Dormant) return;
             if (!VerifyAccess())
             {
                 DrawRebind();

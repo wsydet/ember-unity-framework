@@ -182,7 +182,11 @@ namespace Ember.LevelAuthoring.Tests
         {
             Assert.IsNull(EmberWorkbenchSession.Shared.Room);
             Assert.IsEmpty(Resources.FindObjectsOfTypeAll<EmberLevelWorkbench>());
-            _scope=TestContext.CurrentContext.Test.MethodName==nameof(SamplesMonotonicFramesAndRejectsEveryForeignIdentity)
+            // 无模板维护仓的内存授权仅在同一编辑器更新内有效，跨帧用例仍需实际模板。
+            _scope=TestContext.CurrentContext.Test.MethodName is nameof(SamplesMonotonicFramesAndRejectsEveryForeignIdentity)
+                or nameof(DynamicOwnerReplacesOldInksAndReleasesOnRemoval)
+                or nameof(FailedFrameAndDynamicReadClearPoseAndRetryOnlyNextFrame)
+                or nameof(CameraZoomPanAndPickingLeaveHistoryUntouched)
                 ? EmberExtensionTestScope.LevelSample() : new EmberExtensionTestScope(EmberExtensionProject.LevelAuthoring);
             _source=new Source("-"+Guid.NewGuid().ToString("N"));
             EmberLevelAdapters.Register(_source,"",()=>true);

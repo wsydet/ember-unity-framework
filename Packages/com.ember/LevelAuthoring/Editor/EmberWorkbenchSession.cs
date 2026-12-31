@@ -36,6 +36,7 @@ namespace Ember.LevelAuthoring.Editor
             SetWorkspaceWhite=(canvas,white)=>canvas.SetWhite(white);
             AssemblyReloadEvents.beforeAssemblyReload+=BeforeReload;
             EditorApplication.quitting+=Close;
+            EditorApplication.playModeStateChanged+=OnPlayChanged;
             ReadReload();
         }
 
@@ -46,12 +47,12 @@ namespace Ember.LevelAuthoring.Editor
         private void Repaint()
         {
             foreach (var window in _windows.Keys)
-                if (window) window.Repaint();
+                if (window && (!PanelsHidden || window is not EmberLevelWorkbench panel || panel.Role==EmberLevelPanelRole.Legacy)) window.Repaint();
         }
 
         internal void Tick()
         {
-            if (_scope==null) return;
+            if (_scope==null || PanelsHidden) return;
             if (EmberLevelTrialSession.Active) return; // 制作期间由 Trial.Tick 复核，禁止在这里释放隔离。
             using var batch=EmberExtensionProject.BeginCheckBatch();
             if (!HasAccess || _rooms.Values.Any(c=>!c.Alive))

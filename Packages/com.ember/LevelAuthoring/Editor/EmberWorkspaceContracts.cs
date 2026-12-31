@@ -79,6 +79,8 @@ namespace Ember.LevelAuthoring.Editor.Editing
         public string Status { get; internal set; }
         public Rect? SelectionBox { get; internal set; }
         public Vector2? Start { get; internal set; }
+        /// <summary>游戏附着时的当前玩家脚底坐标，与独立试跳点分开。</summary>
+        public Vector2? PlayerFeet { get; internal set; }
         public long DraftVersion { get; internal set; }
         public int Cursor { get; internal set; }
         public int HistoryCount { get; internal set; }

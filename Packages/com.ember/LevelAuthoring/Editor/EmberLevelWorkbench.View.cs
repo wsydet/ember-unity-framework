@@ -171,6 +171,7 @@ namespace Ember.LevelAuthoring.Editor
             if (Body(c,view,Block.Navigation)) return;
             var s=view.Stamp;
             TextLine($"当前  {view.Identity.levelId} / {s.Room} · 放置 {s.Placement} · 槽 {s.Slot}");
+            if (view.PlayerFeet is { } feet) TextLine($"玩家脚底  {feet:F2}");
             TextLine("来源未提供可用的只读拼接图，以下为房间目录与当前房出口。");
             if (_directoryError!=null) TextLine("目录不可用 · "+_directoryError);
             foreach (var room in _directory??Array.Empty<EmberRoomEntry>())

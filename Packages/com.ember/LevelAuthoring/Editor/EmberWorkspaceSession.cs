@@ -45,7 +45,7 @@ namespace Ember.LevelAuthoring.Editor
 
         private void ObservePanels()
         {
-            if (!EmberWorkspace.Active && _observed==null) return;
+            if (PanelsHidden || !EmberWorkspace.Active && _observed==null) return;
             using var batch=Core.Editor.EmberExtensionProject.BeginCheckBatch();
             try
             {
@@ -137,7 +137,8 @@ namespace Ember.LevelAuthoring.Editor
                 Visible=visible??(window.rootVisualElement.panel!=null && window.rootVisualElement.visible),
                 Focused=EditorApplication.isFocused && EditorWindow.focusedWindow==window,
                 Area=bounds, Clip=clip??bounds, LocalToScreen=projection??Matrix4x4.identity,
-                PixelsPerPoint=EditorGUIUtility.pixelsPerPoint, GameBound=making?.View?.Bound==true,
+                PixelsPerPoint=EditorGUIUtility.pixelsPerPoint, GameBound=making?.GameBound==true,
+                PlayerFeet=making?.IsAttached==true?making.PlayerFeet:null,
                 Stamp=new EmberWorkspaceStamp
                 {
                     Binding=prior==null || rebound?EmberWorkspace.NextBinding():prior.Stamp.Binding,

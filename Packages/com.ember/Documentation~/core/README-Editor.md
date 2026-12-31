@@ -9,7 +9,7 @@
 | [SceneUI/Editor](../../SceneUI/Editor) | 运行时 SceneUI 诊断 |
 | [UPMManager/Editor](../../UPMManager/Editor) | 前置依赖检测、可选第三方包安装、框架升级与公共 AI Skill 更新 |
 | [RuntimeBlueprint/Editor](../../RuntimeBlueprint/Editor) | 内置运行蓝图，无需单独安装 |
-| [LevelAuthoring/Editor](../../LevelAuthoring/Editor) | 关卡制作与工作区布局管理 |
+| [LevelAuthoring/Editor](../../LevelAuthoring/Editor) | 关卡制作、工作区布局管理与[正常 Play 中接入游戏](../manual/level-attached-game.md) |
 
 ### 编辑器入口
 

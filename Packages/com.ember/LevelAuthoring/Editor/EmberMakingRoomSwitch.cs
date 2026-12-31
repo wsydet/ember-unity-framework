@@ -55,7 +55,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
             using var host=Host();
             bool Authorized() => door==null ? PanelWrite : DoorBound(door);
             bool paused=door==null ? Editable() : _busy && _edit.HasHost && Paused();
-            Require(Independent && paused && Authorized() && !Canvas.IsInteracting &&
+            Require(!IsAttached && Independent && paused && Authorized() && !Canvas.IsInteracting &&
                 _world is IEmberMakingRoomSwitch && SameHost(_key,_edit.Slot,target,slot),
                 "请暂停并选择同一关卡、同槽的其他房间");
             var route=(IEmberMakingRoomSwitch)_world;

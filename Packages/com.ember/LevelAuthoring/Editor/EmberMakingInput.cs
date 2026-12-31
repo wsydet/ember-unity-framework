@@ -19,7 +19,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
         private bool _dispatching;
         private bool FocusedPanel => _panel && _panel.Binding==_binding && _binding?.Active==true &&
             EditorApplication.isFocused && EditorWindow.focusedWindow==_panel;
-        private bool PanelWrite => !Independent || _dispatching && FocusedPanel && _view?.Bound==true;
+        private bool PanelWrite => !Independent || _dispatching && FocusedPanel && GameBound;
         #endregion
         // --------------------------------------------------------
         #region 内部方法
@@ -35,7 +35,8 @@ namespace Ember.LevelAuthoring.Editor.Editing
 
         internal string CommandDenied(EmberLevelWorkbench panel,EmberWorkspaceAction action)
         {
-            bool ready=Independent && !_disposed && !_busy && !_pendingFrame && _view?.Bound==true &&
+            if (IsAttached && action==EmberWorkspaceAction.Retry) return "由游戏负责重生与读档";
+            bool ready=Independent && !_disposed && !_busy && !_pendingFrame && GameBound &&
                 Owns(_request) && Live() && !_world.Busy && !EditorApplication.isPaused &&
                 Canvas.Workspace?.Room==Canvas;
             return Denied(action,Phase,ready,_edit.Version,ConfirmedVersion,ready && Editable(),
@@ -88,7 +89,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
         }
 
         private bool RoomAvailable(EmberLevelWorkbench panel) =>
-            Independent && !_busy && !_disposed && _view?.Bound==true && panel &&
+            Independent && !_busy && !_disposed && GameBound && panel &&
             panel.Role==EmberLevelPanelRole.Room && Canvas.Workbench==panel && panel.Binding?.Active==true &&
             Canvas.Workspace.Room==Canvas && Owns(_request) && Live();
 
@@ -148,7 +149,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
         // 只在同步绘制栈内借用主机。非焦点面板可绘制，不能通过副本提交。
         internal bool DrawPanel(EmberLevelWorkbench panel,Action draw)
         {
-            if (!Independent || !_entered || _disposed || _dispatching || _view?.Bound!=true || EditorApplication.isPaused ||
+            if (!Independent || !_entered || _disposed || _dispatching || !GameBound || EditorApplication.isPaused ||
                 !panel || panel.Binding?.Active!=true || panel.Role is not (EmberLevelPanelRole.Room or EmberLevelPanelRole.Tools) ||
                 panel.Role==EmberLevelPanelRole.Room && Canvas.Workbench!=panel ||
                 Canvas.Workspace.Room!=Canvas) return false;

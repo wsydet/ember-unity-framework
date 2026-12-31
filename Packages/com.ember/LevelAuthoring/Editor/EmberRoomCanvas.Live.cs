@@ -203,6 +203,9 @@ namespace Ember.LevelAuthoring.Editor.Editing
 
             internal void Layer(EmberRoomCanvas c,EmberWorkspaceContext view,Block block,Action fallback)
             {
+                // 附着白盒仍允许项目在 Background 补原房碰撞、在 Guides 绘制玩家。
+                // 框架自己的网格和标注由各自的回退绘制函数过滤。
+                if (c.GameWhite && block==Block.Foreground) return;
                 if (_poses.Count==0 || view==null || !view.Stamp.SameTarget(_sample) || _sample.Frame>view.Stamp.Frame)
                 {
                     fallback();

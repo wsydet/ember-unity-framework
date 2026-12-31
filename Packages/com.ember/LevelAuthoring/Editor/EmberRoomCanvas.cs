@@ -485,6 +485,8 @@ namespace Ember.LevelAuthoring.Editor.Editing
             _paint();
         }
 
+        internal bool AutoFit { get => _fit; set => _fit=value; }
+
         internal void RestoreTool(EmberCanvasMode mode) => Mode=mode;
 
         public void SelectTool(EmberCanvasMode mode,string id="")

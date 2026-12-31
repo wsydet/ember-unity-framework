@@ -11,6 +11,11 @@ namespace Ember.LevelAuthoring.Editor
     {
         #region 内部参数
         private const string RELOAD_KEY="Ember.LevelAuthoring.Workbench.Reload";
+        private const string PLAY_KEY=RELOAD_KEY+".Game";
+        private const string WHITE_KEY=PLAY_KEY+".White";
+        internal bool GameWhite => SessionState.GetBool(WHITE_KEY,false);
+        internal static bool PanelsHidden => EditorApplication.isPlayingOrWillChangePlaymode &&
+            !EmberLevelTrialSession.Active;
         private const string WAITING="正在等待编译、原窗或房间适配器就绪。";
         private ReloadRoom _reload;
         private string[] _disablingPanels;
@@ -28,7 +33,9 @@ namespace Ember.LevelAuthoring.Editor
             public RoomKey key;
             public string slot,page,template,scope,provider,source,stamp,error;
             public string[] panels;
-            public bool white,review;
+            public bool white,review,play,hasStart,autoFit,hideGuides;
+            public Vector2 start;
+            public EmberMakingTransfer.Room view;
             public string Path => EmberLevelDraftStore.DraftPath(key,slot);
         }
 
@@ -47,13 +54,14 @@ namespace Ember.LevelAuthoring.Editor
             _disablingReview=false;
         }
 
-        private bool ReloadIdle => !_restoring && !_rotationPending && !_closing && !_commandBusy &&
-            _drag==null && _preview==null && !EmberLevelEditSession.Playing &&
+        private bool ReloadIdle => !EmberLevelEditSession.Playing && CanSnapshot;
+        private bool CanSnapshot => !_restoring && !_rotationPending && !_closing && !_commandBusy &&
+            _drag==null && _preview==null &&
             !_rooms.Values.Any(c=>c.Making!=null || c.IsInteracting);
 
-        private ReloadRoom SnapshotRoom()
+        private ReloadRoom SnapshotRoom(bool play=false)
         {
-            if (_room==null || !ReloadIdle || !HasAccess ||
+            if (_room==null || !(play?CanSnapshot:ReloadIdle) || !HasAccess ||
                 _disablingPanels==null && !_windows.Keys.OfType<EmberLevelWorkbench>()
                     .Any(w=>w.Role==EmberLevelPanelRole.Room)) return null;
             var edit=_room.Session;
@@ -61,6 +69,15 @@ namespace Ember.LevelAuthoring.Editor
                 template=_template,scope=_scope,review=_disablingReview || NeedsReview};
             try
             {
+                if (play)
+                {
+                    saved.play=true;
+                    saved.autoFit=_room.AutoFit;
+                    saved.hideGuides=_room.HideGuides;
+                    saved.view=FreezeRooms().Last();
+                    saved.hasStart=_room.StartPoint.HasValue;
+                    saved.start=_room.StartPoint.GetValueOrDefault();
+                }
                 saved.panels=OriginalPanels(_disablingPanels!=null);
                 if (_disablingPanels!=null && !saved.panels.SequenceEqual(_disablingPanels))
                     throw new InvalidOperationException("原三窗在解绑时已变化。");
@@ -123,8 +140,45 @@ namespace Ember.LevelAuthoring.Editor
             catch (InvalidOperationException) { ClearDisablingPanels(); } // 缺窗、重复或未授权时不建立候选。
         }
 
+        internal void RecordGameDraft(EmberRoomCanvas canvas)
+        {
+            SessionState.SetBool(WHITE_KEY,canvas.White);
+            RefreshGamePanels();
+        }
+
+        private void RefreshGamePanels()
+        {
+            foreach (var panel in _windows.Keys.OfType<EmberLevelWorkbench>())
+            {
+                if (!panel || panel.Role==EmberLevelPanelRole.Legacy) continue;
+                panel.PrepareRoom();
+                panel.Repaint();
+            }
+        }
+
+        // 普通 Play 只移交编辑视图。游戏附着的隔离槽不能改变原稿核对值。
+        internal void OnPlayChanged(PlayModeStateChange state)
+        {
+            if (state==PlayModeStateChange.ExitingEditMode && !EmberLevelTrialSession.Active)
+            {
+                var saved=SnapshotRoom(true)??_reload;
+                SessionState.SetString(PLAY_KEY,saved==null?"":JsonUtility.ToJson(saved));
+                SessionState.SetBool(WHITE_KEY,saved?.white==true);
+                Close();
+                RefreshGamePanels();
+            }
+            if (state!=PlayModeStateChange.EnteredEditMode) return;
+            var json=SessionState.GetString(PLAY_KEY,"");
+            SessionState.EraseString(PLAY_KEY);
+            SessionState.EraseBool(WHITE_KEY);
+            if (!string.IsNullOrEmpty(json)) ScheduleReload(json);
+            Repaint();
+        }
+
         internal void BeforeReload()
         {
+            if (EmberLevelTrialSession.Making is {IsAttached:true} game)
+                EmberLevelTrialSession.Stop(game.RequestId);
             SessionState.EraseString(RELOAD_KEY);
             ReloadRoom saved;
             try { saved=SnapshotRoom(); }
@@ -137,6 +191,12 @@ namespace Ember.LevelAuthoring.Editor
             string json=SessionState.GetString(RELOAD_KEY,"");
             if (string.IsNullOrEmpty(json)) return;
             SessionState.EraseString(RELOAD_KEY);
+            ScheduleReload(json);
+        }
+
+        private void ScheduleReload(string json)
+        {
+            EditorApplication.delayCall-=ResumeReload;
             _reload=JsonUtility.FromJson<ReloadRoom>(json);
             _reloadAttempts=0;
             EditorApplication.delayCall+=ResumeReload;
@@ -216,6 +276,13 @@ namespace Ember.LevelAuthoring.Editor
                 Capture();
                 _rooms.Add(path,canvas);
                 PublishRoom(canvas,saved.page,page,false,saved.white);
+                if (saved.play)
+                {
+                    saved.view.Apply(canvas);
+                    canvas.StartPoint=saved.hasStart?saved.start:null;
+                    canvas.AutoFit=saved.autoFit;
+                    canvas.HideGuides=saved.hideGuides;
+                }
                 ForgetReload();
                 return true;
             }
