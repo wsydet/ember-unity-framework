@@ -14,6 +14,15 @@ namespace Ember.Core.Editor
     {
         internal static partial class ConsumerPlanService
         {
+            // 仅当前域可见。新程序集加载后自动清空，旧回执的序列化与摘要保持不变。
+            private static string _awaitingReload;
+
+            internal static void CheckCompilation(bool failed, bool awaitingReload)
+            {
+                if (failed) throw new InvalidOperationException("脚本编译失败，请先核对 Console 并修复编译错误。");
+                if (awaitingReload) throw new InvalidOperationException("请等待脚本编译及域重载完成后续办。");
+            }
+
             [Serializable]
             internal sealed class Receipt
             {
@@ -31,6 +40,7 @@ namespace Ember.Core.Editor
                 internal bool Pending => !string.IsNullOrWhiteSpace(cleanup) ||
                     (committed ? !Complete : state != "未提交" && state != "已回滚");
                 internal bool CanResume => committed && !Legacy && !running && !Complete && string.IsNullOrEmpty(cleanup);
+                internal bool WaitingForCompilation => schema == 3 && CanResume && step == 1;
                 internal string Progress => running ? "执行结果未知，禁止重试" :
                     !string.IsNullOrWhiteSpace(cleanup) ? "清理待核" : Complete ? "同步步骤完成" : Legacy && committed ? "旧回执进度不明，禁止重试" : state;
 
@@ -52,7 +62,9 @@ namespace Ember.Core.Editor
                     $"回执：{Path}\n" + (Pending && !CanResume ? "保留回执及恢复目录，核对部署记录、原稿和相关步骤的实际结果，禁止重新部署。\n" : "") + error;
             }
 
-            private static string[] Steps(bool patch) => patch
+            private static string[] Steps(bool patch, int schema) => schema == 3
+                ? new[] { "Refresh", "Build Settings", "场景映射", "场景处理" }
+                : patch
                 ? new[] { "Refresh", "Build Settings", "场景映射" }
                 : new[] { "Build Settings", "场景映射", "Refresh", "场景处理" };
 
@@ -68,11 +80,12 @@ namespace Ember.Core.Editor
             {
                 bool Digest(string text) => text?.Length == 64 && text.All(Uri.IsHexDigit);
                 if (r == null || !Guid.TryParseExact(r.id, "N", out _) || r.steps == null ||
-                    !Steps(r.patch).SequenceEqual(r.steps) || r.step < 0 || r.step > r.steps.Length ||
+                    !Steps(r.patch, r.schema).SequenceEqual(r.steps) || r.step < 0 || r.step > r.steps.Length ||
+                    r.schema == 3 && (r.patch || r.prune) ||
                     !Digest(r.expected) || !Digest(r.input) || string.IsNullOrWhiteSpace(r.templateId) ||
                     r.patch && (!r.prune || r.open) || r.running && (!r.committed || r.step == r.steps.Length) ||
                     !r.committed && r.step != 0 || r.committed && (!Digest(r.identity) || !Digest(r.baseline)) ||
-                    (!r.Legacy && (r.schema != 2 || r.seal != Seal(r))) || r.Legacy && !string.IsNullOrEmpty(r.seal))
+                    (!r.Legacy && (r.schema is not (2 or 3) || r.seal != Seal(r))) || r.Legacy && !string.IsNullOrEmpty(r.seal))
                     throw new IOException("回执格式、步骤或摘要不可信，保留现场并人工核对，禁止重放：" + path);
                 r.Path = path;
             }
@@ -156,10 +169,20 @@ namespace Ember.Core.Editor
                     throw new InvalidOperationException("请核对原操作回执与现场，禁止重放。");
                 var projection = p.Final();
                 bool patch = p.Patch != null;
+                int schema = p.Live && p.Action == Mode.First &&
+                    EmberSceneMigration.ClassifySource(p.Source, null, p.Target, false) == EmberSceneMigration.ActionKind.Install ? 3 : 2;
+                bool changesScripts = schema == 3 && projection.Paths.Any(path =>
+                {
+                    if (!path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) &&
+                        !path.EndsWith(".asmdef", StringComparison.OrdinalIgnoreCase) &&
+                        !path.EndsWith(".asmref", StringComparison.OrdinalIgnoreCase)) return false;
+                    string old = Path.Combine(p.Root, "Assets", path);
+                    return !File.Exists(old) || !File.ReadAllBytes(old).SequenceEqual(projection.Read(path));
+                });
                 var receipt = new Receipt { id = p.Id, title = p.Title, expected = projection.Digest,
                     input = p.Input, templateId = p.Target.id, patch = patch, prune = patch || p.Replace,
-                    schema = 2, simulated = !p.Live, skill = string.IsNullOrEmpty(p.Skills) ? "无差异" : "随文件事务提交",
-                    steps = Steps(patch) };
+                    schema = schema, simulated = !p.Live, skill = string.IsNullOrEmpty(p.Skills) ? "无差异" : "随文件事务提交",
+                    steps = Steps(patch, schema) };
                 // 全量部署已在最终确认框中列出并确认 Skill 影响。
                 var skills = patch ? null : p.Live && !p.Replace ? ConfirmLifecycleSkills(p.Root, p.Source, p.Target, false) : SkillsFor(p, p.Source);
                 Verify(p);
@@ -186,8 +209,9 @@ namespace Ember.Core.Editor
                     else if (p.Replace)
                         count = CommitConsumerTemplateReplacement(p.Root, p.Source, p.Target, skills, fault,
                             value => options = value, p.ReplacementScenes);
-                    else count = CommitTemplateDeployment(p.Root, p.Source, p.Target, false, skills, fault);
+                    else count = CommitTemplateDeployment(p.Root, p.Source, p.Target, false, skills, fault, firstReceipt: receipt);
                     receipt.committed = true;
+                    if (changesScripts) _awaitingReload = receipt.id;
                     // 全量部署已按原场景上下文恢复，不能用 Single 模式再关闭用户的其他场景。
                     receipt.open = !patch && !p.Replace && count > 0;
                     receipt.state = "文件已提交，后处理待办";
@@ -273,6 +297,15 @@ namespace Ember.Core.Editor
                     try
                     {
                         checkpoint?.Invoke("before:" + name);
+                        // 先严格复验，再进入不可重放的 running 状态。脚本尚未加载或校验失败均保留续办权。
+                        if (live && r.schema == 3 && r.step > 0)
+                        {
+                            CheckEditor();
+                            CheckCompilation(EditorUtility.scriptCompilationFailed, _awaitingReload == r.id);
+                            var mode = EmberSceneModeService.Resolve();
+                            mode.Check();
+                            if (mode.State != SceneModeState.Ready) throw new InvalidOperationException("首次部署的场景接入尚未就绪。");
+                        }
                         if (live && name == "场景处理" && r.open) CheckEditor();
                     }
                     catch (Exception ex)
@@ -284,6 +317,7 @@ namespace Ember.Core.Editor
 
                     // 写入成功后才允许副作用。没有完成证明时，重载或续办都不得再次调用。
                     r.running = true;
+                    if (r.schema == 3) r.state = "文件已提交，后处理待办";
                     r.error = "";
                     Save(root, r);
                     string runningSeal = r.seal;
@@ -297,8 +331,10 @@ namespace Ember.Core.Editor
                         RequireCurrent(root, r);
                         r.step++;
                         r.running = false;
+                        if (r.WaitingForCompilation) r.state = "文件已提交，等待编译后续办";
                         if (r.Complete) r.state = string.IsNullOrEmpty(r.cleanup) ? "同步步骤完成" : "文件已提交，清理待办";
                         Save(root, r, checkpoint);
+                        if (r.WaitingForCompilation) return r;
                     }
                     catch (Exception ex)
                     {

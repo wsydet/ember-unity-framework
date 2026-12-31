@@ -109,7 +109,7 @@ namespace Ember.Core.Editor
             }
         }
 
-        private void DrawTemplateRow(TemplateInfo template)
+        private System.Action DrawTemplateRow(TemplateInfo template)
         {
             bool embedded = EmberProjectSetup.IsEmbeddedPackage();
             var active = embedded ? null : EmberProjectSetup.GetActiveDeployedTemplate();
@@ -160,7 +160,7 @@ namespace Ember.Core.Editor
                 if (GUILayout.Button("前往模板开发：加载 / 保存 / 父级更新", GUILayout.MinHeight(28)))
                     EmberSetupWindow.ShowTemplateDevelopment();
                 EditorGUILayout.EndVertical();
-                return;
+                return null;
             }
 
             if (activeTemplate)
@@ -180,7 +180,7 @@ namespace Ember.Core.Editor
                 if (GUILayout.Button("预览恢复默认入口")) EmberBuildSceneRegistry.SelectBootstrap(null);
             }
             catch (System.Exception error) { EditorUtility.DisplayDialog("启动配置", error.Message, "关闭"); }
-            DrawConsumer(template, active, activeTemplate, replacingActiveTemplate, ambiguous);
+            var actions = DrawConsumer(template, active, activeTemplate, replacingActiveTemplate, ambiguous);
             if (activeTemplate)
             {
                 GUILayout.Space(2);
@@ -197,6 +197,7 @@ namespace Ember.Core.Editor
             }
 
             EditorGUILayout.EndVertical();
+            return actions;
         }
 
         private static void DrawUpgradeStatus(

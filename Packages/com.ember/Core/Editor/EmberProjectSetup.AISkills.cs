@@ -230,7 +230,8 @@ namespace Ember.Core.Editor
         /// <summary>部署/加载暂存与提交入口，也供隔离夹具验证；必须提供经过确认的技能计划。</summary>
         internal static int CommitTemplateDeployment(string projectRoot, string sourceAssets, TemplateInfo template,
             bool replace, EmberAISkillInstaller.TemplatePreview skills, Action<int> faultInjector = null, bool editing = false,
-            bool preserveDirectoriesForLoad = false, Action<EmberTemplateCommitOptions> configureLoadCommit = null)
+            bool preserveDirectoriesForLoad = false, Action<EmberTemplateCommitOptions> configureLoadCommit = null,
+            ConsumerPlanService.Receipt firstReceipt = null)
         {
             if (preserveDirectoriesForLoad && (!replace || !editing || skills == null
                 || !skills.IsEditing || skills.IsIndependentUpdate))
@@ -239,7 +240,7 @@ namespace Ember.Core.Editor
                 throw new ArgumentException("Load 提交配置必须显式 opt-in。", nameof(configureLoadCommit));
             return CommitTemplateDeploymentCore(projectRoot, sourceAssets, template, replace, skills,
                 faultInjector, editing, preserveDirectoriesForLoad ? TemplateDeploymentIntent.EditingLoad : TemplateDeploymentIntent.Default,
-                configureLoadCommit);
+                configureLoadCommit, firstReceipt: firstReceipt);
         }
 
         /// <summary>正式消费完整替换；消费身份与编辑 Load 的入口和生命周期互斥。</summary>
@@ -306,7 +307,7 @@ namespace Ember.Core.Editor
         private static int CommitTemplateDeploymentCore(string projectRoot, string sourceAssets, TemplateInfo template,
             bool replace, EmberAISkillInstaller.TemplatePreview skills, Action<int> faultInjector, bool editing,
             TemplateDeploymentIntent intent, Action<EmberTemplateCommitOptions> configureCommit,
-            EmberReplacementScenes replacementScenes = null)
+            EmberReplacementScenes replacementScenes = null, ConsumerPlanService.Receipt firstReceipt = null)
         {
             EmberAISkillInstaller.ValidateTemplateBinding(skills, projectRoot, sourceAssets,
                 template.id, template.version, template.contentHash);
@@ -419,7 +420,9 @@ namespace Ember.Core.Editor
                     try
                     {
                         replacementScenes?.VerifyParked();
-                        EmberSceneMigration.Install(journal,full);
+                        bool first = !replace && previous == null && firstReceipt is { schema: 3, simulated: false } &&
+                            firstReceipt.seal == ConsumerPlanService.Latest(projectRoot)?.seal && !string.IsNullOrEmpty(firstReceipt.seal);
+                        EmberSceneMigration.Install(journal, full, first ? sourceAssets : null, template);
                         if (!full) journal.Seal();
                     }
                     catch { journal.RestoreSettings(); throw; }

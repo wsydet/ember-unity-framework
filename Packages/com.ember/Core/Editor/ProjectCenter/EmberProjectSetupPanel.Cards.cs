@@ -63,7 +63,7 @@ namespace Ember.Core.Editor
                     _selectedTemplateId = id;
                     CancelPlan();
                     _patchChoices.Clear();
-                    _detailScroll = Vector2.zero;
+                    _detailScroll = _deploymentScroll = Vector2.zero;
                 }
             }
 
@@ -131,14 +131,24 @@ namespace Ember.Core.Editor
 
         private void Deployment(EmberProjectCenterReader model, TemplateInfo selected, System.Action<int> navigate)
         {
-            using var scroll = new EditorGUILayout.ScrollViewScope(_deploymentScroll);
-            _deploymentScroll = scroll.scrollPosition;
             using (new EditorGUILayout.HorizontalScope())
             {
                 if (GUILayout.Button("←   更换目标", GUILayout.Width(118))) navigate(0);
                 GUILayout.FlexibleSpace();
                 if (GUILayout.Button("模块装配   →", GUILayout.Width(118))) navigate(6);
             }
+            System.Action actions;
+            using (var scroll = new EditorGUILayout.ScrollViewScope(_deploymentScroll))
+            {
+                _deploymentScroll = scroll.scrollPosition;
+                actions = DrawDeploymentDetails(model, selected);
+                DrawLastResult();
+            }
+            actions?.Invoke();
+        }
+
+        private System.Action DrawDeploymentDetails(EmberProjectCenterReader model, TemplateInfo selected)
+        {
             GUILayout.Space(8);
             using (new EditorGUILayout.HorizontalScope())
             {
@@ -157,10 +167,10 @@ namespace Ember.Core.Editor
                     (selected.contentHash == selected.versionedContentHash && !string.IsNullOrEmpty(selected.contentHash) ? "封存记录一致" : "封存记录待核"));
                 if (model.Embedded) EditorGUILayout.HelpBox("当前为嵌入包。部署和三方升级预览仅在消费项目开放，源码仓可从模板开发核对父级更新。", MessageType.Info);
                 if (model.Error == null && model.Compatible.Contains(selected.id) && (!model.Embedded || model.Source))
-                    DrawTemplateRow(selected);
+                    return DrawTemplateRow(selected);
                 else EditorGUILayout.HelpBox(model.Error ?? (model.Embedded && !model.Source ? "仅源码工程可维护" : "已弃用或框架版本不兼容"), MessageType.Warning);
             }
-            if (!string.IsNullOrEmpty(_lastResult)) EditorGUILayout.HelpBox(_lastResult, MessageType.Info);
+            return null;
         }
         #endregion
 

@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [0.37.8] - 2026-12-31
+
+- 修复项目中心首次部署时启动场景依赖尚未导入导致的回滚，编译后可续办。固定部署操作区，折叠错误详情，提供回滚后重新预览入口。业务模板、公共技能和第三方依赖版本不变。
+- Starter 不再包含 Unity 禁止的 ProjectVersion.txt，内置 Git 忽略和 LFS 规则。正式发布后同步本机 Hub 模板和预览图。
+
 ## [0.37.7] - 2026-12-31
 
 - 新增 Ember Starter 自定义 Hub 模板，预置 Ember、Odin Inspector、DOTween 和 UniRx。UPM Manager 支持从 Starter 升级到正式 Git 标签。业务模板、公共技能和第三方依赖版本不变。

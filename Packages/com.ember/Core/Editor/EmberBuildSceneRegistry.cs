@@ -195,6 +195,10 @@ namespace Ember.Core.Editor
         }
 
         internal static void Inspect(string path,GameLauncher actual,Action<GameLauncher> inspect)
+            => InspectScene(path, actual, inspect, null);
+
+        internal static void InspectScene(string path, GameLauncher actual, Action<GameLauncher> inspect,
+            EmberSceneMigration.StartupImports imports)
         {
             var type = Expected();
             if (ReferenceEquals(actual, null) && type == null && path == DefaultPath && !RequiresBootstrap && inspect == null) return;
@@ -211,7 +215,9 @@ namespace Ember.Core.Editor
             if (preview) scene = EditorSceneManager.OpenPreviewScene(path);
             try
             {
-                var candidate = ValidateLauncher(scene, type, path);
+                var candidate = imports != null && preview
+                    ? ValidateSceneLauncher(scene, type, path, imports)
+                    : ValidateLauncher(scene, type, path);
                 if (inspect != null)
                 {
                     if (actual && SessionState.GetBool("Ember.SceneMode.Trace",false))
@@ -225,11 +231,21 @@ namespace Ember.Core.Editor
         }
 
         private static GameLauncher ValidateLauncher(UnityEngine.SceneManagement.Scene scene, Type type, string path)
+            => ValidateSceneLauncher(scene, type, path, null);
+
+        private static GameLauncher ValidateSceneLauncher(UnityEngine.SceneManagement.Scene scene, Type type, string path,
+            EmberSceneMigration.StartupImports imports)
         {
                 var scripts = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<MonoBehaviour>(true)).ToArray();
                 var launchers = scripts.OfType<GameLauncher>().ToArray();
                 var launcher = launchers.FirstOrDefault();
-                if (scripts.Any(s => !s) || launchers.Length != 1 || (type != null && launcher.GetType() != type)
+                int missing = scripts.Count(s => !s);
+                if (missing > 0)
+                {
+                    if (imports == null) throw new InvalidOperationException($"启动场景 {path} 有 {missing} 个脚本缺失或未编译。");
+                    imports.CheckMissing(scene, path, missing);
+                }
+                if (launchers.Length != 1 || (type != null && launcher.GetType() != type)
                     || !launcher.enabled || !launcher.UICamera || !launcher.MainCamera)
                     throw new InvalidOperationException($"启动场景 {path} 需要唯一有效的 {type ?? typeof(GameLauncher)} 和相机，实际 {launcher?.GetType()} × {launchers.Length}");
                 for (var node = launcher.transform; node; node = node.parent)
@@ -366,14 +382,16 @@ namespace Ember.Core.Editor
 
         static void CheckSyncTicket() => MaySynchronize(ActiveGuidTicket,true,false);
 
-        internal static void Synchronize(bool confirmed, EmberSceneMigrationJournal journal,bool replace=false, bool quick=false)
+        internal static void Synchronize(bool confirmed, EmberSceneMigrationJournal journal,bool replace=false, bool quick=false,
+            EmberSceneMigration.StartupImports imports = null)
         {
             if (!MaySynchronize(ActiveGuidTicket,confirmed || quick,journal!=null)) return;
             if (quick && !EmberSceneModeService.Declared) throw new InvalidOperationException("场景配置已变化");
+            EmberSceneModeService.Result ReadMode() => EmberSceneModeService.Read(null, null, false, journal == null ? null : imports);
             var path = ResolveBootstrap();
             if (EmberSceneModeService.Declared)
             {
-                var r = EmberSceneModeService.Resolve();
+                var r = ReadMode();
                 r.Check();
                 // 全局提交与独立 Profile 的执行校验分离。
                 var original = EditorBuildSettings.globalScenes;
@@ -384,7 +402,7 @@ namespace Ember.Core.Editor
                 EmberSceneModeService.CheckActivation(original,projected,confirmed,Store.origins);
                 if (!string.IsNullOrEmpty(Store.enrollmentBefore) && !EmberSceneModeService.MatchesEnrollment(Store.enrollmentRows,original))
                     throw new InvalidOperationException("接入后清单被外部修改，请先核对原件与当前清单");
-                if (context != EmberSceneModeService.Context() || r.Signature != EmberSceneModeService.Resolve().Signature)
+                if (context != EmberSceneModeService.Context() || r.Signature != ReadMode().Signature)
                     throw new InvalidOperationException("清单预览已变化");
                 CheckSyncTicket();
                 Commit(original,projected,()=>

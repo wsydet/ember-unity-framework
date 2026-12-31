@@ -12,6 +12,7 @@ namespace Ember.Core.Editor
         private Plans.Plan _consumer;
         private int _filter, _page;
 
+        private string _expandedReceipt, _expandedResult;
         private int _reviewRevision;
         private bool _reviewBusy;
 
@@ -67,6 +68,8 @@ namespace Ember.Core.Editor
         private void StartPreview(TemplateInfo template, bool replace)
         {
             CancelPlan();
+            _deploymentScroll = Vector2.zero;
+            _expandedReceipt = null;
             QueueReview(() =>
             {
                 _consumer = Plans.Preview(template.id, replace);
@@ -76,34 +79,38 @@ namespace Ember.Core.Editor
             GUIUtility.ExitGUI();
         }
 
-        private void DrawConsumer(TemplateInfo template, DeployedTemplateRecord active, bool same, bool change, bool ambiguous)
+        private System.Action DrawConsumer(TemplateInfo template, DeployedTemplateRecord active, bool same, bool change, bool ambiguous)
         {
             Plans.Receipt receipt;
             try { receipt = Plans.Latest(Directory.GetParent(Application.dataPath).FullName); }
-            catch (System.Exception ex) { EditorGUILayout.HelpBox(ex.Message, MessageType.Error); return; }
-            if (receipt != null)
+            catch (System.Exception ex)
             {
-                DrawReceipt(receipt);
-                if (receipt.Pending)
-                {
-                    if (receipt.CanResume && GUILayout.Button("核对现场并仅续办未完成步骤"))
-                        QueueReview(() => _lastResult = Plans.Resume(receipt.id).Summary, "续办失败");
-                    return;
-                }
+                DrawResult("读取回执失败：" + ex, MessageType.Error);
+                return null;
             }
-            if (ambiguous) return;
+            if (receipt != null) DrawReceipt(receipt);
+            if (receipt?.Pending == true)
+            {
+                return () =>
+                {
+                    if (!receipt.CanResume)
+                    {
+                        EditorGUILayout.HelpBox(receipt.Progress + "。保留回执及恢复目录，核对现场，禁止重新部署。", MessageType.Warning);
+                        return;
+                    }
+                    using var disabled = new EditorGUI.DisabledScope(_context.OperationsBlocked || _reviewBusy);
+                    string label = receipt.WaitingForCompilation
+                        ? "编译及域重载完成后继续" : "核对现场并仅续办未完成步骤";
+                    if (GUILayout.Button(label + "   ·   " + receipt.templateId, GUILayout.Height(32)))
+                        QueueReview(() => ResumeDeployment(receipt.id), "续办失败");
+                };
+            }
+            if (ambiguous) return null;
             bool patch = same && EmberProjectSetup.IsForwardTemplatePatch(active.version, template.version);
             using (new EditorGUI.DisabledScope(_context.OperationsBlocked || _reviewBusy))
             {
                 if (_consumer == null)
                 {
-                    using (new EditorGUILayout.HorizontalScope())
-                    {
-                        if (!same || patch || active.version == template.version && active.contentHash == template.contentHash)
-                            if (GUILayout.Button(change ? "预览更换模板" : patch ? "预览补丁增量更新" : same ? "预览补齐缺失" : "预览首次部署"))
-                                StartPreview(template, change);
-                        if (same && GUILayout.Button("预览全量部署")) StartPreview(template, true);
-                    }
                     if (patch)
                     {
                         if (GUILayout.Button("修复过期原稿清单") && EditorUtility.DisplayDialog("修复原稿清单",
@@ -127,26 +134,97 @@ namespace Ember.Core.Editor
                             }, "恢复基线失败");
                         }
                     }
-                    return;
+                    return () =>
+                    {
+                        using var disabled = new EditorGUI.DisabledScope(_context.OperationsBlocked || _reviewBusy);
+                        using var row = new EditorGUILayout.HorizontalScope();
+                        if (!same || patch || active.version == template.version && active.contentHash == template.contentHash)
+                        {
+                            string label = change ? "预览更换模板" : patch ? "预览补丁增量更新" : same ? "预览补齐缺失" :
+                                CanRetryDeployment(receipt, template.id) ? "重新部署（先预览）" : "预览首次部署";
+                            if (GUILayout.Button(label + "   ·   " + template.id, GUILayout.Height(32)))
+                                StartPreview(template, change);
+                        }
+                        if (same && GUILayout.Button("预览全量部署", GUILayout.Height(32))) StartPreview(template, true);
+                    };
                 }
                 DrawReview(template);
+                return DrawConfirmation;
             }
         }
 
-        internal static void DrawReceipt(Plans.Receipt receipt)
+        internal static bool CanRetryDeployment(Plans.Receipt receipt, string id) =>
+            receipt != null && !receipt.Pending && !receipt.committed && receipt.state == "已回滚" && receipt.templateId == id;
+
+        internal static string FirstLine(string text)
         {
-            EditorGUILayout.HelpBox(receipt.Summary, receipt.Pending ? MessageType.Warning : MessageType.Info);
-            using var row = new EditorGUILayout.HorizontalScope();
-            if (GUILayout.Button("复制回执及核对路径")) EditorGUIUtility.systemCopyBuffer = receipt.Summary;
-            if (GUILayout.Button("定位回执文件")) EditorUtility.RevealInFinder(receipt.Path);
+            string value = text?.Trim() ?? "";
+            int end = value.IndexOfAny(new[] { '\r', '\n' });
+            if (end >= 0) value = value.Substring(0, end);
+            return value.Length > 180 ? value.Substring(0, 179) + "…" : value;
         }
 
-        internal void DrawReview(TemplateInfo template)
+        private void DrawLastResult()
+        {
+            if (!string.IsNullOrEmpty(_lastResult))
+                DrawResult(_lastResult, _lastResult.StartsWith("❌") ? MessageType.Error : MessageType.Info);
+        }
+
+        private void DrawResult(string text, MessageType type)
+        {
+            string summary = FirstLine(text);
+            EditorGUILayout.HelpBox(summary, type);
+            if (summary == text) return;
+            bool expanded = EditorGUILayout.Foldout(_expandedResult == text, "完整操作信息", true);
+            _expandedResult = expanded ? text : null;
+            if (expanded) EditorGUILayout.HelpBox(text, MessageType.None);
+        }
+
+        private static void ResumeDeployment(string operationId)
+        {
+            var result = Plans.Resume(operationId);
+            if (!result.Complete || result.Pending || ModuleAssemblyReview.Pending == "") return;
+            // 首次部署的编译和域重载也会被模块待核记录捕获，已有证据时不重复触发。
+            var ticket = ModuleAssemblyReview.Load();
+            if (NeedsModuleCompilation(result, ticket, ModuleAssemblyReview.Status))
+                ModuleAssemblyReview.Request();
+        }
+
+        internal static bool NeedsModuleCompilation(Plans.Receipt result, ModuleAssemblyReview.Ticket ticket, string status) =>
+            result.Complete && !result.Pending && ticket.state == "部署待核" && ticket.id == result.id &&
+            ticket.projection == result.expected && status == "等待编译";
+
+        internal static string ReceiptMessage(Plans.Receipt receipt)
+        {
+            string message = $"最近操作   {FirstLine(receipt.title)}   ·   {receipt.Progress}";
+            if (!string.IsNullOrWhiteSpace(receipt.error)) message += "\n" + FirstLine(receipt.error);
+            return message;
+        }
+
+        private void DrawReceipt(Plans.Receipt receipt)
+        {
+            bool failed = !string.IsNullOrWhiteSpace(receipt.error);
+            string message = ReceiptMessage(receipt);
+            if (receipt.Complete && !receipt.Pending && ModuleAssemblyReview.Pending != "")
+                message += "\n模块仍有待办，请进入「模块装配」核对编译及结果。";
+            EditorGUILayout.HelpBox(message, failed ? MessageType.Error : receipt.Pending ? MessageType.Warning : MessageType.Info);
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                bool expanded = EditorGUILayout.Foldout(_expandedReceipt == receipt.id, "完整回执与错误详情", true);
+                _expandedReceipt = expanded ? receipt.id : null;
+                if (GUILayout.Button("复制回执及核对路径")) EditorGUIUtility.systemCopyBuffer = receipt.Summary;
+                if (GUILayout.Button("定位回执文件")) EditorUtility.RevealInFinder(receipt.Path);
+            }
+            if (_expandedReceipt == receipt.id) EditorGUILayout.HelpBox(receipt.Summary, MessageType.None);
+        }
+
+        private void DrawReview(TemplateInfo template)
         {
             var plan = _consumer;
+            string heading = FirstLine(plan.Title);
             using (new EditorGUILayout.HorizontalScope(EditorStyles.toolbar))
             {
-                GUILayout.Label(plan.Title, EditorStyles.boldLabel);
+                GUILayout.Label(heading, EditorStyles.boldLabel);
                 GUILayout.FlexibleSpace();
                 if (GUILayout.Button("返回", EditorStyles.toolbarButton) || GUILayout.Button("取消计划", EditorStyles.toolbarButton))
                 {
@@ -154,6 +232,9 @@ namespace Ember.Core.Editor
                     GUIUtility.ExitGUI();
                 }
             }
+            if (heading != plan.Title)
+                EditorGUILayout.HelpBox(plan.Title.StartsWith(heading, System.StringComparison.Ordinal)
+                    ? plan.Title.Substring(heading.Length).Trim() : plan.Title, MessageType.Warning);
             if (_patchPlan != null) DrawPatchUpdate(template);
             else if (GUILayout.Button("重新预览", GUILayout.Width(110))) StartPreview(template, plan.Replace);
             if (plan.Closed) return;
@@ -185,13 +266,19 @@ namespace Ember.Core.Editor
                 (string.IsNullOrEmpty(plan.Skills) ? "无差异" : plan.Skills), MessageType.Info);
             if (_moduleProjection != null && _moduleProjection != plan.Candidate) ClearModules();
             if (_moduleDelta.Count > 0) EditorGUILayout.HelpBox(ModuleChanges(), MessageType.Warning);
+        }
+
+        private void DrawConfirmation()
+        {
+            var plan = _consumer;
+            if (plan == null || plan.Closed || plan.Candidate == null) return;
             using (new EditorGUI.DisabledScope(_context.OperationsBlocked ||
                 _reviewBusy || !plan.Live || ModuleAssemblyReview.Pending != ""))
             {
                 if (GUILayout.Button(plan.Replace ? "全量部署" : "确认应用已审阅的变更", GUILayout.Height(32)) &&
                     (plan.Replace ? Plans.ConfirmReplacement(plan.Title, "\n" + plan.SceneReview + ModuleChanges() +
                         (string.IsNullOrEmpty(plan.Skills) ? "" : "\n同步模板 Skill 并备份旧副本：\n" + plan.Skills), EditorUtility.DisplayDialog)
-                    : EditorUtility.DisplayDialog(plan.Title,"将提交已审阅的文件及部署记录。" + ModuleChanges(), "确认应用", "取消")))
+                    : EditorUtility.DisplayDialog(FirstLine(plan.Title), plan.Title + "\n将提交已审阅的文件及部署记录。" + ModuleChanges(), "确认应用", "取消")))
                 {
                     QueueReview(() =>
                     {
@@ -204,10 +291,8 @@ namespace Ember.Core.Editor
                                 ModuleAssemblyReview.Prepare(_candidateModules, _moduleDelta, plan.Target, plan);
                             }
                             var result = Plans.Apply(plan);
-                            _lastResult = result.Summary;
                             if (customize && result.Complete && !result.Pending)
                             {
-                                _lastResult += "\n部署已提交，模块未应用。域重载后请进入模块待核。";
                                 ModuleAssemblyReview.Request();
                             }
                         }

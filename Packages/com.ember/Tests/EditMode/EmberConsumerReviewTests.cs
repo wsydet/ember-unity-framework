@@ -11,6 +11,58 @@ using Plans = Ember.Core.Editor.EmberProjectSetup.ConsumerPlanService;
 
 namespace Ember.UI.Tests
 {
+    public sealed class EmberConsumerDeploymentPanelTests
+    {
+        [Test]
+        public void RetryOnlyForMatchingRolledBackDeployment()
+        {
+            var receipt = new Plans.Receipt { templateId = "target", state = "已回滚", steps = new[] { "Refresh" } };
+            Assert.IsTrue(EmberProjectSetupPanel.CanRetryDeployment(receipt, "target"));
+            Assert.IsFalse(EmberProjectSetupPanel.CanRetryDeployment(receipt, "other"));
+            receipt.cleanup = "Recovery~";
+            Assert.IsFalse(EmberProjectSetupPanel.CanRetryDeployment(receipt, "target"));
+            receipt.cleanup = null;
+            receipt.committed = true;
+            Assert.IsFalse(EmberProjectSetupPanel.CanRetryDeployment(receipt, "target"));
+            receipt.committed = false;
+            receipt.state = "需要人工恢复";
+            Assert.IsFalse(EmberProjectSetupPanel.CanRetryDeployment(receipt, "target"));
+        }
+
+        [Test]
+        public void SummaryKeepsStackAndPathsInFullReceipt()
+        {
+            var receipt = new Plans.Receipt { steps = new[] { "Refresh" }, Path = "Library/receipt",
+                title = "首次部署\n场景迁移清单\n受影响路径",
+                error = "启动场景校验失败\r\n  at Scene.Check()" };
+            Assert.AreEqual("启动场景校验失败", EmberProjectSetupPanel.FirstLine(receipt.error));
+            string summary = EmberProjectSetupPanel.ReceiptMessage(receipt);
+            StringAssert.Contains("首次部署", summary);
+            StringAssert.Contains("启动场景校验失败", summary);
+            StringAssert.DoesNotContain("场景迁移清单", summary);
+            StringAssert.DoesNotContain("Scene.Check()", summary);
+            StringAssert.Contains(receipt.title, receipt.Summary);
+            StringAssert.Contains(receipt.error, receipt.Summary);
+            StringAssert.Contains(receipt.Path, receipt.Summary);
+            Assert.AreEqual(180, EmberProjectSetupPanel.FirstLine(new string('x', 500)).Length);
+        }
+
+        [Test]
+        public void ResumeRequestsOnlyMissingCompilationForMatchingModuleTicket()
+        {
+            var receipt = new Plans.Receipt { id = "op", expected = "digest", committed = true,
+                steps = new[] { "Refresh" }, step = 1 };
+            var ticket = new ModuleAssemblyReview.Ticket { id = "op", projection = "digest", state = "部署待核" };
+            Assert.IsTrue(EmberProjectSetupPanel.NeedsModuleCompilation(receipt, ticket, "等待编译"));
+            Assert.IsFalse(EmberProjectSetupPanel.NeedsModuleCompilation(receipt, ticket, "编译完成"));
+            ticket.id = "other";
+            Assert.IsFalse(EmberProjectSetupPanel.NeedsModuleCompilation(receipt, ticket, "等待编译"));
+            ticket.id = "op";
+            receipt.step = 0;
+            Assert.IsFalse(EmberProjectSetupPanel.NeedsModuleCompilation(receipt, ticket, "等待编译"));
+        }
+    }
+
     public sealed class EmberConsumerReviewTests
     {
         private string _root, _source, _project;

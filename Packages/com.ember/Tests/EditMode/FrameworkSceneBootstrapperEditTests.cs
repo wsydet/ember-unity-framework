@@ -1,5 +1,7 @@
 ﻿using System.Reflection;
 using System.Linq;
+using System.IO;
+using System.Collections.Generic;
 using UnityEngine;
 using Ember.Core;
 using UnityEditor;
@@ -11,6 +13,102 @@ using Plans = Ember.Core.Editor.EmberProjectSetup.ConsumerPlanService;
 
 namespace Ember.UI.Tests
 {
+    public sealed class EmberFirstDeploymentTests
+    {
+        [TestCase("topdown-2d")]
+        [TestCase("hidden-object")]
+        public void StartupGraphChecksDependencyOrderAndExactSlots(string template)
+        {
+            string root = "Packages/com.ember/Templates~/" + template + "/Assets";
+            string startup = JsonUtility.FromJson<EmberSceneMigration>(
+                File.ReadAllText(Path.Combine(root, EmberSceneMigration.Manifest))).startup;
+            var loaded = new HashSet<string>();
+            void CheckChildren(string relative)
+            {
+                foreach (var line in File.ReadLines(Path.Combine(root, relative)).Where(l => l.StartsWith("  m_SourcePrefab:")))
+                    Assert.IsTrue(loaded.Contains(line.Substring(line.IndexOf("guid: ", System.StringComparison.Ordinal) + 6, 32)), line);
+            }
+            var imports = EmberSceneMigration.StartupImports.Prepare(root, root, startup, (path, guid) =>
+            {
+                CheckChildren(path[7..]);
+                Assert.IsTrue(loaded.Add(guid), path);
+            }, _ => false);
+            CheckChildren(startup);
+            Assert.IsNotEmpty(loaded);
+            void CheckSlot(string relative, string script)
+            {
+                var lines = File.ReadAllLines(Path.Combine(root, relative));
+                int at = System.Array.FindIndex(lines, l => l.EndsWith("." + script, System.StringComparison.Ordinal));
+                Assert.Greater(at, 0);
+                string component = lines.Take(at).Last(l => l.StartsWith("--- ")).Split('&')[1];
+                string owner = lines.Take(at).Last(l => l.StartsWith("  m_GameObject:")).Split(' ')[^1].TrimEnd('}');
+                var ids = lines.SkipWhile(l => l != "--- !u!1 &" + owner).Skip(1).TakeWhile(l => !l.StartsWith("--- "))
+                    .Where(l => l.StartsWith("  - component:")).ToArray();
+                int slot = System.Array.IndexOf(ids, "  - component: {fileID: " + component + "}");
+                Assert.Greater(slot, 0);
+                ulong id = ulong.Parse(owner);
+                Assert.IsTrue(imports.Contains("Assets/" + relative, id, slot));
+                Assert.IsFalse(imports.Contains("Assets/" + relative, id, slot - 1));
+                Assert.IsFalse(imports.Contains("Assets/" + relative, id + 1, slot));
+                Assert.IsFalse(imports.Contains("Assets/Other.unity", id, slot));
+            }
+            CheckSlot(startup, "CustomBootSplash");
+            if (template == "hidden-object")
+                CheckSlot("GameResource/Resources/UI/Common/Prefabs/EUISettingPage.prefab", "UIFrameRateControls");
+        }
+
+        [Test]
+        public void FailedCompilationOrOldDomainBlocksResume()
+        {
+            Assert.Throws<System.InvalidOperationException>(() => Plans.CheckCompilation(true, false));
+            Assert.Throws<System.InvalidOperationException>(() => Plans.CheckCompilation(false, true));
+            Plans.CheckCompilation(false, false);
+        }
+
+        [TestCase(2)]
+        [TestCase(3)]
+        public void ResumeKeepsOldOrderAndWaitsBeforeStrictValidation(int schema)
+        {
+            const string empty = "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855";
+            string root = Path.GetFullPath("Library/EmberReceipt-" + System.Guid.NewGuid().ToString("N"));
+            var plan = new Plans.Plan { Root = root };
+            string[] steps = schema == 3 ? new[] { "Refresh", "Build Settings", "场景映射", "场景处理" }
+                : new[] { "Build Settings", "场景映射", "Refresh", "场景处理" };
+            var receipt = new Plans.Receipt { schema = schema, id = plan.Id, input = empty, expected = empty,
+                baseline = empty, identity = empty, title = "首次部署", templateId = "fixture", committed = true,
+                simulated = true, steps = steps, open = true, state = "文件已提交，后处理待办" };
+            var save = typeof(Plans).GetMethod("Save", BindingFlags.Static | BindingFlags.NonPublic);
+            try
+            {
+                save.Invoke(null, new object[] { root, receipt, null });
+                var calls = new List<string>();
+                var result = Plans.ResumeFixture(plan, calls.Add);
+                if (schema == 3)
+                {
+                    CollectionAssert.AreEqual(new[] { "Refresh" }, calls);
+                    Assert.IsTrue(Plans.Latest(root).WaitingForCompilation);
+                    result = Plans.ResumeFixture(plan, calls.Add, checkpoint =>
+                    {
+                        if (checkpoint == "before:Build Settings") throw new System.InvalidOperationException("尚未编译");
+                    });
+                    Assert.IsTrue(result.WaitingForCompilation);
+                    Assert.IsFalse(result.running);
+                    StringAssert.Contains("尚未编译", result.error);
+                    result = Plans.ResumeFixture(plan, calls.Add);
+                }
+                Assert.IsTrue(result.Complete, result.error);
+                CollectionAssert.AreEqual(steps, calls);
+                receipt.schema = schema == 2 ? 3 : 2;
+                Assert.IsInstanceOf<IOException>(Assert.Throws<TargetInvocationException>(() =>
+                    save.Invoke(null, new object[] { root, receipt, null })).InnerException);
+            }
+            finally
+            {
+                if (Directory.Exists(root)) Directory.Delete(root, true);
+            }
+        }
+    }
+
     /// <summary>
     /// 进入 Play Mode 前的场景保存确认由 Test Runner 触发时必须被识别，
     /// 否则无人值守运行会停在原生“保存场景”弹窗上。

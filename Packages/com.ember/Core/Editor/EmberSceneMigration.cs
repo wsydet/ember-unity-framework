@@ -556,7 +556,7 @@ namespace Ember.Core.Editor
             return part;
         }
 
-        private static string[] Owner(string[] lines,string[] part)
+        private static string[] Owner(string[] lines,string[] part, bool requireActive = true)
         {
             string value = Field(part,"m_GameObject");
             var id = System.Text.RegularExpressions.Regex.Match(value,@"^\{fileID: (-?[1-9]\d*)\}$");
@@ -565,7 +565,7 @@ namespace Ember.Core.Editor
             if (!id.Success || index < 0) throw new InvalidDataException("关卡组件缺少所属对象：" + value);
             var owner = lines.Skip(index+1).TakeWhile(l=>!l.StartsWith("--- ",StringComparison.Ordinal)).ToArray();
             if (lines[index]==key && (!owner.Contains("  - component: {fileID: "+part[0].Split('&')[1]+"}") ||
-                !owner.Contains("  m_IsActive: 1")))
+                requireActive && !owner.Contains("  m_IsActive: 1")))
                 throw new InvalidDataException("关卡组件未挂载或未激活：" + value);
             return owner;
         }
@@ -1162,7 +1162,122 @@ namespace Ember.Core.Editor
         internal static bool ManagedScene(string path) => !string.IsNullOrEmpty(path) &&
             EmberProjectSetup.BusinessDirectories.Any(dir=>path.StartsWith("Assets/"+dir+"/",StringComparison.Ordinal));
 
-        internal static void Install(EmberSceneMigrationJournal journal,bool replace=false)
+        // 首次部署的业务程序集尚未加载。只允许本次交付、能定位到具体组件槽的脚本等待编译。
+        internal sealed class StartupImports
+        {
+            private readonly HashSet<(string asset, ulong owner, int slot)> _pending = new();
+            private readonly string _startup;
+
+            private StartupImports(string startupPath) => _startup = startupPath;
+
+            internal bool Contains(string asset, ulong owner, int slot) => _pending.Contains((asset, owner, slot));
+
+            internal void CheckMissing(UnityEngine.SceneManagement.Scene scene, string path, int missing)
+            {
+                if (path != _startup || scene.path != path || !UnityEditor.SceneManagement.EditorSceneManager.IsPreviewScene(scene))
+                    throw new InvalidOperationException("待编译脚本仅限本次部署的启动预览：" + path);
+                foreach (var root in scene.GetRootGameObjects())
+                foreach (var node in root.GetComponentsInChildren<Transform>(true))
+                {
+                    var components = node.GetComponents<Component>();
+                    for (int i = 0; i < components.Length; ++i)
+                    {
+                        if (components[i]) continue;
+                        var source = PrefabUtility.GetCorrespondingObjectFromOriginalSource(node.gameObject);
+                        string asset = source ? AssetDatabase.GetAssetPath(source) : path;
+                        var id = GlobalObjectId.GetGlobalObjectIdSlow(source ? source : node.gameObject);
+                        if (!Contains(asset, id.targetObjectId, i))
+                            throw new InvalidOperationException($"启动脚本缺失：{asset} / {node.name} / 组件 {i}");
+                        missing--;
+                    }
+                }
+                if (missing != 0) throw new InvalidOperationException("无法定位缺失脚本：" + path);
+            }
+
+            internal static StartupImports Prepare(string source, string root, string startup,
+                Action<string, string> importPrefab, Func<string, bool> externalPrefab, TemplateInfo target = null)
+            {
+                var result = new StartupImports("Assets/" + startup);
+                var assets = new Dictionary<string, string>();
+                foreach (string folder in EmberProjectSetup.BusinessDirectories)
+                {
+                    string dir = Path.Combine(source, folder);
+                    if (!Directory.Exists(dir)) continue;
+                    EmberTemplateTransaction.ValidateDirectorySafety(dir);
+                    foreach (var meta in Directory.EnumerateFiles(dir, "*.meta", SearchOption.AllDirectories))
+                    {
+                        if (!meta.EndsWith(".cs.meta", StringComparison.Ordinal) &&
+                            !meta.EndsWith(".prefab.meta", StringComparison.Ordinal)) continue;
+                        string relative = Path.GetRelativePath(source, meta)[..^5].Replace('\\', '/');
+                        assets.Add(EmberProjectSetup.ReadAssetGuid(meta), relative);
+                    }
+                }
+
+                string Verify(string relative)
+                {
+                    string file = Path.Combine(root, relative);
+                    string original = Path.Combine(source, relative);
+                    var expected = target == null ? File.ReadAllBytes(original) :
+                        EmberProjectSetup.ReadDeploymentTemplateBytes(original, target.version, target.frameworkVersion);
+                    if (!File.ReadAllBytes(file).SequenceEqual(expected) ||
+                        EmberProjectSetup.ReadAssetGuid(file + ".meta") != EmberProjectSetup.ReadAssetGuid(original + ".meta"))
+                        throw new InvalidDataException("启动依赖与本次模板不符：" + file);
+                    return file;
+                }
+
+                var visiting = new HashSet<string>();
+                var done = new HashSet<string>();
+                void Visit(string relative, string guid)
+                {
+                    if (done.Contains(relative)) return;
+                    if (!visiting.Add(relative)) throw new InvalidDataException("启动预制体循环引用：" + relative);
+                    string[] lines = Lines(Verify(relative));
+                    for (int i = 0; i < lines.Length; ++i)
+                    {
+                        if (lines[i].StartsWith("  m_SourcePrefab:", StringComparison.Ordinal))
+                        {
+                            var match = System.Text.RegularExpressions.Regex.Match(lines[i],
+                                @"^  m_SourcePrefab: \{fileID: 100100000, guid: ([a-f0-9]{32}), type: 3\}$");
+                            string id = match.Groups[1].Value;
+                            if (match.Success && assets.TryGetValue(id, out string child) && child.EndsWith(".prefab", StringComparison.Ordinal))
+                                Visit(child, id);
+                            else if (!match.Success || !externalPrefab(id))
+                                throw new InvalidDataException("启动预制体缺失：" + relative + " / " + lines[i]);
+                        }
+                        if (!lines[i].StartsWith("  m_Script:", StringComparison.Ordinal)) continue;
+                        var script = System.Text.RegularExpressions.Regex.Match(lines[i],
+                            @"^  m_Script: \{fileID: 11500000, guid: ([a-f0-9]{32}), type: 3\}$");
+                        if (!script.Success || !assets.TryGetValue(script.Groups[1].Value, out string cs) ||
+                            !cs.EndsWith(".cs", StringComparison.Ordinal)) continue;
+                        string file = Verify(cs);
+                        int begin = Array.FindLastIndex(lines, i, l => l.StartsWith("--- ", StringComparison.Ordinal));
+                        if (begin < 0 || !lines[begin].StartsWith("--- !u!114 &", StringComparison.Ordinal))
+                            throw new InvalidDataException("启动脚本组件不明：" + cs);
+                        var part = lines.Skip(begin).Take(1).Concat(lines.Skip(begin + 1)
+                            .TakeWhile(l => !l.StartsWith("--- ", StringComparison.Ordinal))).ToArray();
+                        string name = Path.GetFileNameWithoutExtension(file);
+                        if (!Field(part, "m_EditorClassIdentifier").EndsWith("." + name, StringComparison.Ordinal) ||
+                            !System.Text.RegularExpressions.Regex.IsMatch(File.ReadAllText(file), @"\bclass\s+" +
+                                System.Text.RegularExpressions.Regex.Escape(name) + @"\b"))
+                            throw new InvalidDataException("启动脚本类型与来源不符：" + cs);
+                        var owner = Owner(lines, part, false);
+                        int slot = Array.IndexOf(owner.Where(l => l.StartsWith("  - component:", StringComparison.Ordinal)).ToArray(),
+                            "  - component: {fileID: " + part[0].Split('&')[1] + "}");
+                        if (slot < 0 || !ulong.TryParse(Field(part, "m_GameObject")[9..^1], out var objectId) ||
+                            !result._pending.Add(("Assets/" + relative, objectId, slot)))
+                            throw new InvalidDataException("启动脚本挂载位置不明：" + cs);
+                    }
+                    if (guid != null) importPrefab("Assets/" + relative, guid);
+                    visiting.Remove(relative);
+                    done.Add(relative);
+                }
+                Visit(startup, null);
+                return result;
+            }
+        }
+
+        internal static void Install(EmberSceneMigrationJournal journal,bool replace=false, string firstSource=null,
+            TemplateInfo target=null)
         {
             journal.VerifyBefore();
             EmberEditorMetadataCache.ValidateNow();
@@ -1180,6 +1295,17 @@ namespace Ember.Core.Editor
                 throw new InvalidOperationException("待迁移：部署身份不符");
             var path = "Assets/" + plan.config;
             if (replace) plan.ValidateReferences("Assets");
+            var imports = firstSource == null ? null : StartupImports.Prepare(firstSource, "Assets", plan.startup,
+                (asset, guid) =>
+                {
+                    AssetDatabase.ImportAsset(asset, ImportAssetOptions.ForceSynchronousImport);
+                    if (AssetDatabase.GUIDToAssetPath(guid) != asset || !AssetDatabase.LoadAssetAtPath<GameObject>(asset))
+                        throw new InvalidDataException("启动预制体导入失败：" + asset);
+                }, guid =>
+                {
+                    string asset = AssetDatabase.GUIDToAssetPath(guid);
+                    return !string.IsNullOrEmpty(asset) && AssetDatabase.LoadAssetAtPath<GameObject>(asset);
+                }, target);
             var rolePaths = plan.example.Concat(plan.production);
             if (replace) rolePaths = rolePaths.Concat(plan.sourceEntries.Skip(7).Select(x=>x.Path.Substring(7)));
             foreach (var asset in rolePaths.Append(plan.config).Append(plan.startup))
@@ -1195,12 +1321,12 @@ namespace Ember.Core.Editor
             plan.RegisterTarget(store,configGuid,startupGuid,replace);
 
             journal.RegistryChanged();
-            var r = EmberSceneModeService.Resolve();
+            var r = EmberSceneModeService.Read(null, null, false, imports);
             r.Check();
             if (!r.Proof.Entries.Skip(1).Take(6).Select(x=>x.Path).SequenceEqual(
                 plan.example.Concat(plan.production).Select(p=>"Assets/"+p)))
                 throw new InvalidOperationException("角色直引不符");
-            EmberBuildSceneRegistry.Synchronize(true,journal,replace);
+            EmberBuildSceneRegistry.Synchronize(true,journal,replace, imports: imports);
         }
     }
 }

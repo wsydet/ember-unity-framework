@@ -231,7 +231,8 @@ namespace Ember.Core.Editor
         public static string BuildSignature => Read(null,null,true).Signature;
         public static void ValidateRequest(string[] scenes,bool development) => Validate(Resolve(),scenes,development);
 
-        internal static Result Read(EmberSceneMode? preview, GameLauncher actual, bool building)
+        internal static Result Read(EmberSceneMode? preview, GameLauncher actual, bool building,
+            EmberSceneMigration.StartupImports imports = null)
         {
             var r = new Result { State = SceneModeState.Conflict, Preview = preview.HasValue };
             try
@@ -266,11 +267,11 @@ namespace Ember.Core.Editor
                     throw new InvalidOperationException("场景配置项目或版本冲突：" + asset);
                 EmberSceneMigration.CheckIdentity(deployment,c);
                 if (!building || actual)
-                    EmberBuildSceneRegistry.Inspect(path, actual, launcher =>
+                    EmberBuildSceneRegistry.InspectScene(path, actual, launcher =>
                     {
                         CheckLauncher(launcher, c);
                         if (actual && launcher != actual) throw new InvalidOperationException("启动对象不一致");
-                    });
+                    }, building || actual || preview.HasValue ? null : imports);
 
                 var proof = r.Proof = new EmberSceneProof
                 {
