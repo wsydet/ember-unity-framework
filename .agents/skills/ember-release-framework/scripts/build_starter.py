@@ -10,7 +10,7 @@ import subprocess
 import tarfile
 import tempfile
 
-from release_metadata import version as parse_release_version
+from release_metadata import REQUIRED_EDITOR, version as parse_release_version
 
 
 NAME = "com.ember.template.starter"
@@ -68,7 +68,13 @@ Thumbs.db
 /Packages/EmberPackages/com.ember-*.tgz filter=lfs diff=lfs merge=lfs -text
 """,
 }
-LOCAL = ("com.ember", "com.sirenix.odin-inspector", "com.demigiant.dotween", "com.neuecc.unirx")
+MCP = "com.coplaydev.unity-mcp"
+MCP_REPO = "https://github.com/CoplayDev/unity-mcp.git"
+MCP_VERSION = "10.3.0"
+MCP_COMMIT = "aa5fc638d623f56178d50329d9ad8c541a57fe66"
+THIRD_PARTY = ("com.sirenix.odin-inspector", "com.demigiant.dotween", "com.neuecc.unirx",
+               *(name for name in REQUIRED_EDITOR if name != MCP))
+LOCAL = ("com.ember", *THIRD_PARTY, MCP)
 VERSION = r"\d+\.\d+\.\d+(?:-[\w.-]+)?"
 OPENUPM = [{"name": "OpenUPM", "url": "https://package.openupm.com",
             "scopes": ["com.github-glitchenzo", "com.neuecc"]}]
@@ -90,6 +96,23 @@ def read_json(repo, tree, path):
     return json.loads(git(repo, "show", f"{tree}:{path}"))
 
 
+def mcp_source(repo, url):
+    if url != f"{MCP_REPO}?path=/MCPForUnity#v{MCP_VERSION}":
+        raise ValueError("Unexpected Unity MCP source; review tag and pinned commit")
+    # Bare object cache only. Never check out a Unity project or package mutable Library files.
+    cache = repo / "upm-stage" / "unity-mcp.git"
+    if not cache.exists():
+        subprocess.run(["git", "init", "--bare", "--quiet", cache], check=True)
+    if git(cache, "rev-parse", "--is-bare-repository") != "true":
+        raise ValueError("Expected bare Unity MCP object cache")
+    tag = f"refs/tags/v{MCP_VERSION}"
+    if subprocess.run(["git", "-C", cache, "show-ref", "--verify", "--quiet", tag]).returncode:
+        git(cache, "fetch", "--depth=1", "--no-tags", MCP_REPO, f"{tag}:{tag}")
+    if git(cache, "rev-parse", "--verify", tag + "^{commit}") != MCP_COMMIT:
+        raise ValueError("Unexpected Unity MCP commit")
+    return cache, MCP_COMMIT, "MCPForUnity", MCP_VERSION
+
+
 def collect(repo, third):
     commit = git(repo, "rev-parse", "HEAD")
     root = "Packages/com.ember"
@@ -108,7 +131,7 @@ def collect(repo, third):
     if deps["com.ember"] != f"https://github.com/wsydet/ember-unity-framework.git?path=/{root}#v{version}":
         raise ValueError("Unexpected framework source")
     sources = {"com.ember": (repo, commit, root, version)}
-    for name in LOCAL[1:]:
+    for name in THIRD_PARTY:
         item, = [p for p in release["thirdPartyPackages"] if p["name"] == name]
         tag = item["tag"]
         if (not re.fullmatch(r"[\w.-]+", tag) or item["path"] != name or
@@ -116,6 +139,7 @@ def collect(repo, third):
             raise ValueError(f"Unexpected source for {name}")
         sha = git(third, "rev-parse", "--verify", f"refs/tags/{tag}^{{commit}}")
         sources[name] = (third, sha, name, item["version"])
+    sources[MCP] = mcp_source(repo, deps[MCP])
     registry = {k: v for k, v in deps.items() if k.startswith("com.unity.")}
     if not registry or any(not re.fullmatch(VERSION, v) for v in registry.values()):
         raise ValueError("Expected Unity Registry versions")

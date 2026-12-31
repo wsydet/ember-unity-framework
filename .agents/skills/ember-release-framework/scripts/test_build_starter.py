@@ -30,6 +30,10 @@ def verify_package(stream, source):
 
 
 def verify(file, repo, third):
+    assert set(LOCAL) == {"com.ember", "com.sirenix.odin-inspector", "com.demigiant.dotween",
+                          "com.neuecc.unirx", "com.borodar.rainbow-folders",
+                          "com.borodar.rainbow-hierarchy", "com.flyingworm.consolepro",
+                          "com.coplaydev.unity-mcp"}
     sources, registry, unity = collect(repo, third)
     deps = registry.copy()
     packages = {}

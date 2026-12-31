@@ -6,6 +6,9 @@ from pathlib import Path
 import re
 import sys
 
+REQUIRED_EDITOR = ("com.borodar.rainbow-folders", "com.borodar.rainbow-hierarchy",
+                   "com.flyingworm.consolepro", "com.coplaydev.unity-mcp")
+
 FIELDS = ('id', 'version', 'frameworkVersion', 'channel', 'parentId',
           'parentVersion', 'parentContentHash', 'contentHash', 'versionedContentHash')
 
@@ -83,10 +86,18 @@ def generate(repo, baseline, target, coverage, validation, status):
     if not re.fullmatch('[0-9a-f]{40}', source_commit):
         raise ValueError('Invalid bundle sourceCommit')
     manifest['dependencies']['com.ember'] = prefix + '#v' + target
-    # Starter builds its registry list from this manifest. UI authoring needs
-    # Newtonsoft even when the optional Unity MCP package is absent.
+    # UI authoring must not rely on a transitive editor dependency.
     json_package = 'com.unity.nuget.newtonsoft-json'
     manifest['dependencies'][json_package] = package['dependencies'][json_package]
+    optional = release['optionalPackageInstallTargets']
+    required = release.setdefault('requiredEditorPackageInstallTargets', {})
+    for name in REQUIRED_EDITOR:
+        if name in optional:
+            required[name] = optional.pop(name)
+        if not required.get(name) or name not in manifest['dependencies']:
+            raise ValueError(f'Missing required editor package: {name}')
+    release['optionalDevelopmentPackages'] = [
+        name for name in release['optionalDevelopmentPackages'] if name not in REQUIRED_EDITOR]
     release.update(frameworkVersion=target, frameworkTag='v' + target,
                    manifest=f'manifest-{target}.json', coverage=coverage.strip(),
                    validation=validation.strip(), status=status.strip(),
