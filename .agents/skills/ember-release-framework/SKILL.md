@@ -1,11 +1,17 @@
 ---
 name: ember-release-framework
-description: 准备、检查并发布 Ember 框架的新版本，协调包版本、模板封存与父级同步、发布声明、验证、提交和远端 tag。用于发布新版框架、框架发版或 /release-framework；不用于消费项目升级、第三方插件发布或仅创建发布技能。
+description: 准备、检查并发布 Ember 框架的新版本，协调包版本、模板封存与父级同步、发布声明、验证、提交和远端 tag，正式发布默认同步本机 Unity Hub 的 Ember Starter。用于发布新版框架、框架发版或 /release-framework；不用于消费项目升级、第三方插件发布或仅创建发布技能。
 ---
 
 # Ember 框架发布
 
 仅用于 Ember 框架源码仓库。技能本身放在 `.agents/skills`，不加入面向消费项目的 `catalog.json`。
+
+## 正式发布默认同步本机 Ember Starter
+
+用户只说“发布框架”即包含同步本机 Unity Hub 的 Ember Starter，无需额外提醒或再次确认。开始发布时主动告知“发布成功后会同步更新本机 Ember Starter”。用户明确跳过同步，或只要求检查、准备、预览时，不执行安装。
+
+远端核验通过后执行“验证与发布”第 6 步。交付时分别报告框架发布结果与本机 Starter 版本、Hub 可用状态。若同步失败，明确告知“框架已发布，本机 Starter 同步未完成”，仅重试同步。已有消费项目由用户自行升级。
 
 ## 先确定范围
 
