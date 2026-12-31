@@ -15,6 +15,34 @@ namespace Ember.UI.Tests
 {
     public sealed class EmberFirstDeploymentTests
     {
+        [TestCase("base")]
+        [TestCase("topdown-2d")]
+        [TestCase("platformer-2d")]
+        public void FreshManifestImportsAllReferencedScenesBeforeConfiguration(string template)
+        {
+            string root = "Packages/com.ember/Templates~/" + template + "/Assets";
+            var plan = JsonUtility.FromJson<EmberSceneMigration>(
+                File.ReadAllText(Path.Combine(root, EmberSceneMigration.Manifest)));
+            var paths = plan.InstallAssetPaths(root, false);
+            Assert.AreEqual("Assets/" + plan.config, paths[^2]);
+            Assert.AreEqual("Assets/" + plan.startup, paths[^1]);
+            var scenes = paths.Take(paths.Length - 2).ToArray();
+            var references = File.ReadLines(Path.Combine(root, plan.config))
+                .Where(line => line.TrimStart().StartsWith("_sceneAsset:", System.StringComparison.Ordinal))
+                .Select(line => line.Substring(line.IndexOf("guid: ", System.StringComparison.Ordinal) + 6, 32)).ToArray();
+            CollectionAssert.AreEqual(references, scenes.Select(path =>
+                EmberProjectSetup.ReadAssetGuid(Path.Combine(root, path[7..]) + ".meta")).ToArray());
+            Assert.AreEqual(scenes.Length, scenes.Distinct().Count());
+            if (template != "topdown-2d") return;
+            const string arena = "Game/Scenes/TopdownArena.unity";
+            CollectionAssert.Contains(scenes, "Assets/" + arena);
+            var missing = Assert.Throws<InvalidDataException>(() => plan.ValidateSceneText(
+                File.ReadAllText(Path.Combine(root, plan.config)), File.ReadLines(Path.Combine(root, plan.startup)),
+                path => EmberProjectSetup.ReadAssetGuid(Path.Combine(root, path) + ".meta"),
+                scenes.Select(path => path[7..]).Where(path => path != arena)));
+            StringAssert.Contains("额外场景不在候选目录", missing.Message);
+        }
+
         [TestCase("topdown-2d")]
         [TestCase("hidden-object")]
         public void StartupGraphChecksDependencyOrderAndExactSlots(string template)

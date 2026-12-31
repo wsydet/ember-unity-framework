@@ -46,8 +46,7 @@ namespace Ember.UPMManager.Editor
                 RedirectStandardOutput = true, RedirectStandardError = true,
                 StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8
             };
-            info.EnvironmentVariables["GIT_TERMINAL_PROMPT"] = "0";
-            info.EnvironmentVariables["GCM_INTERACTIVE"] = "Never";
+            EmberUPMGitEnvironment.Prepare(info);
             info.EnvironmentVariables["GIT_LFS_SKIP_SMUDGE"] = "1";
             _process = new Process { StartInfo = info };
             if (!_process.Start()) throw new InvalidOperationException("无法启动 Git，请确认已安装并加入 PATH。");
@@ -100,7 +99,7 @@ namespace Ember.UPMManager.Editor
                 string output = _stdout.GetAwaiter().GetResult();
                 string error = _stderr.GetAwaiter().GetResult();
                 if (_process.ExitCode != 0) throw new InvalidOperationException(
-                    string.IsNullOrWhiteSpace(error) ? "Git 未能读取技能目录。" : error.Trim());
+                    Progress + "失败：" + (string.IsNullOrWhiteSpace(error) ? "Git 未能读取技能目录。" : error.Trim()));
                 ReleaseProcess();
                 string prefix = "-c core.autocrlf=false -c core.hooksPath=" + Quote(Path.Combine(_directory, ".git", "disabled-hooks"))
                     + " -C " + Quote(_directory) + " ";

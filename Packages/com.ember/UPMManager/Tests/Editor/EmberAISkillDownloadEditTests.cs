@@ -10,6 +10,52 @@ using UnityEngine.TestTools;
 
 namespace Ember.UPMManager.Editor.Tests
 {
+    public sealed class EmberUPMGitEnvironmentTests
+    {
+        [Test]
+        public void MissingValueDoesNotBlockGitAndValidPairsRetainOrder()
+        {
+            var info = new ProcessStartInfo("git", "config --get-all ember-test.skill-source")
+            {
+                UseShellExecute = false, CreateNoWindow = true,
+                RedirectStandardOutput = true, RedirectStandardError = true
+            };
+            var env = info.EnvironmentVariables;
+            env["GIT_CONFIG_COUNT"] = "4";
+            env["GIT_CONFIG_KEY_0"] = "ember-test.missing";
+            env.Remove("GIT_CONFIG_VALUE_0");
+            env["GIT_CONFIG_KEY_1"] = "ember-test.skill-source";
+            env["GIT_CONFIG_VALUE_1"] = "first";
+            env.Remove("GIT_CONFIG_KEY_2");
+            env["GIT_CONFIG_VALUE_2"] = "orphan";
+            env["GIT_CONFIG_KEY_3"] = "ember-test.skill-source";
+            env["GIT_CONFIG_VALUE_3"] = "last";
+            EmberUPMGitEnvironment.Prepare(info);
+            Assert.AreEqual("2", env["GIT_CONFIG_COUNT"]);
+            using var process = Process.Start(info);
+            var output = process.StandardOutput.ReadToEndAsync();
+            var error = process.StandardError.ReadToEndAsync();
+            if (!process.WaitForExit(10000)) { process.Kill(); Assert.Fail("Git config timeout"); }
+            Assert.AreEqual(0, process.ExitCode, error.GetAwaiter().GetResult());
+            Assert.AreEqual("first\nlast", output.GetAwaiter().GetResult().Replace("\r", "").Trim());
+        }
+
+        [Test]
+        public void ValidEmptyValueIsNotAMissingValue()
+        {
+            var info = new ProcessStartInfo("git");
+            var env = info.EnvironmentVariables;
+            env["GIT_CONFIG_COUNT"] = "1";
+            env["GIT_CONFIG_KEY_0"] = "ember-test.blank";
+            env["GIT_CONFIG_VALUE_0"] = "";
+            EmberUPMGitEnvironment.Prepare(info);
+            Assert.AreEqual("1", env["GIT_CONFIG_COUNT"]);
+            Assert.AreEqual("", env["GIT_CONFIG_VALUE_0"]);
+            Assert.AreEqual("0", env["GIT_TERMINAL_PROMPT"]);
+            Assert.AreEqual("Never", env["GCM_INTERACTIVE"]);
+        }
+    }
+
     public class EmberAISkillDownloadEditTests
     {
         private string _root;

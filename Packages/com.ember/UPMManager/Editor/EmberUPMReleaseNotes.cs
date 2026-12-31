@@ -46,8 +46,7 @@ namespace Ember.UPMManager.Editor
                 RedirectStandardOutput = true, RedirectStandardError = true,
                 StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8
             };
-            info.EnvironmentVariables["GIT_TERMINAL_PROMPT"] = "0";
-            info.EnvironmentVariables["GCM_INTERACTIVE"] = "Never";
+            EmberUPMGitEnvironment.Prepare(info);
             _process = new Process { StartInfo = info };
             if (!_process.Start()) throw new InvalidOperationException("无法启动 Git。");
             _stdout = _process.StandardOutput.ReadToEndAsync();

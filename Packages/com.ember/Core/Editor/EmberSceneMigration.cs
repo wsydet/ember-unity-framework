@@ -1276,6 +1276,18 @@ namespace Ember.Core.Editor
             }
         }
 
+        internal string[] InstallAssetPaths(string root, bool upgrade)
+        {
+            // 清单反序列化后没有预览期的 sourceEntries。按实际落盘的配置重建全部直引，
+            // 先导入两组角色和额外场景，最后才允许 Unity 解析配置与启动场景。
+            // 旧项目升级已改写为正式模式，保留其独立的旧关卡迁移校验。
+            if (!upgrade) ValidateReferences(root);
+            var roles = upgrade
+                ? example.Concat(production).Select(p => "Assets/" + p)
+                : sourceEntries.Skip(1).Select(entry => entry.Path);
+            return roles.Append("Assets/" + config).Append("Assets/" + startup).ToArray();
+        }
+
         internal static void Install(EmberSceneMigrationJournal journal,bool replace=false, string firstSource=null,
             TemplateInfo target=null)
         {
@@ -1294,7 +1306,7 @@ namespace Ember.Core.Editor
             if (plan.project != record.sceneProject || record.templateId != plan.template)
                 throw new InvalidOperationException("待迁移：部署身份不符");
             var path = "Assets/" + plan.config;
-            if (replace) plan.ValidateReferences("Assets");
+            var installPaths = plan.InstallAssetPaths("Assets", record.sceneUpgrade);
             var imports = firstSource == null ? null : StartupImports.Prepare(firstSource, "Assets", plan.startup,
                 (asset, guid) =>
                 {
@@ -1306,10 +1318,8 @@ namespace Ember.Core.Editor
                     string asset = AssetDatabase.GUIDToAssetPath(guid);
                     return !string.IsNullOrEmpty(asset) && AssetDatabase.LoadAssetAtPath<GameObject>(asset);
                 }, target);
-            var rolePaths = plan.example.Concat(plan.production);
-            if (replace) rolePaths = rolePaths.Concat(plan.sourceEntries.Skip(7).Select(x=>x.Path.Substring(7)));
-            foreach (var asset in rolePaths.Append(plan.config).Append(plan.startup))
-                AssetDatabase.ImportAsset("Assets/" + asset,ImportAssetOptions.ForceSynchronousImport);
+            foreach (var asset in installPaths)
+                AssetDatabase.ImportAsset(asset, ImportAssetOptions.ForceSynchronousImport);
             var config = AssetDatabase.LoadAssetAtPath<EmberSceneModeConfig>(path);
             plan.ValidateInstall(config,record.sceneUpgrade);
             CheckIdentity(record,config);
@@ -1323,6 +1333,8 @@ namespace Ember.Core.Editor
             journal.RegistryChanged();
             var r = EmberSceneModeService.Read(null, null, false, imports);
             r.Check();
+            if (!record.sceneUpgrade && !r.Proof.Entries.SequenceEqual(plan.sourceEntries))
+                throw new InvalidOperationException("已导入场景的角色、GUID 或路径与配置不符：" + path);
             if (!r.Proof.Entries.Skip(1).Take(6).Select(x=>x.Path).SequenceEqual(
                 plan.example.Concat(plan.production).Select(p=>"Assets/"+p)))
                 throw new InvalidOperationException("角色直引不符");

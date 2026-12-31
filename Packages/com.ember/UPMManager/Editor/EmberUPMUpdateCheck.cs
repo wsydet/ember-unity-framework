@@ -9,6 +9,47 @@ using System.Threading.Tasks;
 
 namespace Ember.UPMManager.Editor
 {
+    internal static class EmberUPMGitEnvironment
+    {
+        // 登录器或父进程留下不完整的编号配置时，Git 在解析任何命令前就会中止。
+        // 只处理子进程副本，保留配置顺序、重复键、有效空值及用户常规 Git 配置。
+        internal static void Prepare(ProcessStartInfo info)
+        {
+            var env = info.EnvironmentVariables;
+            env["GIT_TERMINAL_PROMPT"] = "0";
+            env["GCM_INTERACTIVE"] = "Never";
+            const string countKey = "GIT_CONFIG_COUNT";
+            if (string.IsNullOrEmpty(env[countKey])) return;
+            if (!int.TryParse(env[countKey], System.Globalization.NumberStyles.None,
+                    System.Globalization.CultureInfo.InvariantCulture, out int count))
+            {
+                env.Remove(countKey);
+                return;
+            }
+            const string key = "GIT_CONFIG_KEY_", value = "GIT_CONFIG_VALUE_";
+            int next = 0;
+            // 不按外部 COUNT 分配或迭代，允许编号中间有缺口。
+            var indices = new List<int>();
+            foreach (string name in env.Keys)
+                if (name.StartsWith(key, StringComparison.OrdinalIgnoreCase) &&
+                    int.TryParse(name.Substring(key.Length), out var i) && i >= 0 && i < count &&
+                    name.Equals(key + i, StringComparison.OrdinalIgnoreCase)) indices.Add(i);
+            indices.Sort();
+            foreach (int i in indices)
+            {
+                string option = env[key + i], setting = env[value + i];
+                if (string.IsNullOrWhiteSpace(option) || setting == null) continue;
+                if (i != next)
+                {
+                    env[key + next] = option;
+                    env[value + next] = setting;
+                }
+                next++;
+            }
+            env[countKey] = next.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        }
+    }
+
     /// <summary>非阻塞 Git 版本查询；由编辑器主线程轮询并持有生命周期。</summary>
     internal sealed class EmberUPMUpdateCheck : IDisposable
     {
@@ -42,8 +83,7 @@ namespace Ember.UPMManager.Editor
                 CreateNoWindow = true
             };
             // 后台检查不能挂在不可见的凭据输入上；已保存的凭据仍可使用。
-            info.EnvironmentVariables["GIT_TERMINAL_PROMPT"] = "0";
-            info.EnvironmentVariables["GCM_INTERACTIVE"] = "Never";
+            EmberUPMGitEnvironment.Prepare(info);
             return info;
         }
 
