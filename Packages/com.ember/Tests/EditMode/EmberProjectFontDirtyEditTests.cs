@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using Ember.Core.Editor;
+using Plans = Ember.Core.Editor.EmberProjectSetup.ConsumerPlanService;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -275,6 +276,20 @@ namespace Ember.UI.Tests
         }
 
         [Test]
+        public void OnlyCommittedFirstDeploymentAfterRefreshCanIgnoreTransientAtlas()
+        {
+            var r = new Plans.Receipt { schema = 3, steps = new[] { "Refresh", "Build Settings" }, step = 1 };
+            Assert.IsFalse(Plans.AfterRefresh(r));
+            r.committed = true;
+            Assert.IsTrue(Plans.AfterRefresh(r));
+            r.step = 0;
+            Assert.IsFalse(Plans.AfterRefresh(r));
+            r.step = 1;
+            r.schema = 2;
+            Assert.IsFalse(Plans.AfterRefresh(r));
+        }
+
+        [Test]
         public void SnapshotOnlyActionsKeepImportedFontTextureReadOnlyAndRejectAuthorAssets()
         {
             const string source = "Assets/GameResource/Resources/UI/Common/Fonts/DefaultLight/LiberationSans.ttf";
@@ -290,6 +305,8 @@ namespace Ember.UI.Tests
                 string bytes = Convert.ToBase64String(File.ReadAllBytes(path));
                 string meta = Convert.ToBase64String(File.ReadAllBytes(path + ".meta"));
                 EditorUtility.SetDirty(texture);
+                Assert.IsTrue(Plans.IsTransientFontAtlas(texture));
+                Assert.IsFalse(Plans.IsTransientFontAtlas(font));
                 var type = typeof(EmberProjectOperationService).Assembly.GetType("Ember.Core.Editor.EmberProjectDirtyAssets", true);
                 var readOnly = type.GetMethod("ReadOnlyFor", BindingFlags.Static | BindingFlags.NonPublic);
                 var describe = type.GetMethod("Describe", BindingFlags.Static | BindingFlags.NonPublic);
@@ -300,12 +317,18 @@ namespace Ember.UI.Tests
                 Assert.That(EditorUtility.IsDirty(texture), Is.True);
                 Assert.That(Convert.ToBase64String(File.ReadAllBytes(path)), Is.EqualTo(bytes));
                 Assert.That(Convert.ToBase64String(File.ReadAllBytes(path + ".meta")), Is.EqualTo(meta));
+                var importer = AssetImporter.GetAtPath(path);
+                EditorUtility.SetDirty(importer);
+                Assert.IsFalse(Plans.IsTransientFontAtlas(texture));
+                EditorUtility.ClearDirty(importer);
                 EditorUtility.SetDirty(font);
+                Assert.IsFalse(Plans.IsTransientFontAtlas(texture));
                 foreach (string action in new[] { "bump", "parent_sync" })
                     Assert.That(readOnly.Invoke(null, new object[] { texture, action, "base" }), Is.EqualTo(false), "Author font dirty: " + action);
                 var authorTexture = new Texture2D(2, 2);
                 try
                 {
+                    Assert.IsFalse(Plans.IsTransientFontAtlas(authorTexture));
                     foreach (string action in new[] { "bump", "parent_sync" })
                         Assert.That(readOnly.Invoke(null, new object[] { authorTexture, action, "base" }), Is.EqualTo(false), "Author texture: " + action);
                 }

@@ -2,7 +2,7 @@
 
 发布候选和证据复用按[发布耗时与影响矩阵](../../Packages/com.ember/Documentation~/maintenance/release-efficiency.md)执行。模板维护优先[项目中心无模态协议](../../Packages/com.ember/Documentation~/maintenance/project-operations.md)与公共`ember-template-version`，不固定七模板重封；先查已成功操作，分清文件提交、导入、编译和清理。此维护约定不改变下方各历史版本事实。
 
-Ember **0.37.9** 修复首次部署漏导入额外关卡引发的回滚，以及 Git 编号配置缺项导致的 AI Skill 更新检查失败。业务模板、技能内容与第三方依赖版本不变。 详见 [0.37.9 发布说明](release-0.37.9.md)。
+Ember **0.37.10** 首次部署刷新后续办时，允许干净动态字体的只读导入图集保留脏标记，继续保护未保存的字体、导入设置和场景。框架与 Starter 显式依赖 Newtonsoft JSON 3.2.2。 详见 [0.37.10 发布说明](release-0.37.10.md)。
 
 Ember **0.37.4** 修复 Windows 深路径下丢弃草稿时备份暂存失败的问题。关卡工作区支持跨窗素材拖放、替换 Tools 导航与正文，以及受控图层命令。模板、技能与第三方依赖不变。 详见 [0.37.4 发布说明](release-0.37.4.md)。
 

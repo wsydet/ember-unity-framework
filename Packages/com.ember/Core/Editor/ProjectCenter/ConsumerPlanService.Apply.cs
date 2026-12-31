@@ -260,9 +260,11 @@ namespace Ember.Core.Editor
                 return Continue(p.Root, p.Id, false, step, checkpoint);
             }
 
+            internal static bool AfterRefresh(Receipt r) => r.committed && r.schema == 3 && r.step > 0
+                && r.steps != null && r.step < r.steps.Length && r.steps[0] == "Refresh";
+
             internal static Receipt Resume(string id)
             {
-                CheckEditor();
                 using var operation = new Operation(id, true);
                 return Continue(Directory.GetParent(Application.dataPath).FullName, id, true, null, null);
             }
@@ -288,7 +290,7 @@ namespace Ember.Core.Editor
                 var r = Latest(root);
                 if (r == null || r.id != id || !r.CanResume || r.simulated == live || Gate.Owner != id)
                     throw new InvalidOperationException("回执不允许续办。请核对 " + Journal(root) + "\n" + r?.Summary);
-                if (live) CheckEditor();
+                if (live) CheckEditor(AfterRefresh(r));
                 VerifySite(root, r);
                 while (r.step < r.steps.Length)
                 {
@@ -300,13 +302,13 @@ namespace Ember.Core.Editor
                         // 先严格复验，再进入不可重放的 running 状态。脚本尚未加载或校验失败均保留续办权。
                         if (live && r.schema == 3 && r.step > 0)
                         {
-                            CheckEditor();
+                            CheckEditor(AfterRefresh(r));
                             CheckCompilation(EditorUtility.scriptCompilationFailed, _awaitingReload == r.id);
                             var mode = EmberSceneModeService.Resolve();
                             mode.Check();
                             if (mode.State != SceneModeState.Ready) throw new InvalidOperationException("首次部署的场景接入尚未就绪。");
                         }
-                        if (live && name == "场景处理" && r.open) CheckEditor();
+                        if (live && name == "场景处理" && r.open) CheckEditor(AfterRefresh(r));
                     }
                     catch (Exception ex)
                     {

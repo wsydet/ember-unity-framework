@@ -94,7 +94,22 @@ namespace Ember.Core.Editor
                 return Mode.Repair;
             }
 
-            internal static void CheckEditor()
+            // 仅刷新后的续办不再覆盖字体。动态字形纹理由导入器生成，保存项目也可能保持 dirty。
+            internal static bool IsTransientFontAtlas(UnityEngine.Object asset)
+            {
+                if (!(asset is Texture2D texture) || !AssetDatabase.IsSubAsset(texture)
+                    || texture.isReadable || texture.format != TextureFormat.Alpha8) return false;
+                string path = AssetDatabase.GetAssetPath(texture);
+                if (!path.EndsWith(".ttf", StringComparison.OrdinalIgnoreCase) ||
+                    !File.Exists(path) || !File.Exists(path + ".meta")) return false;
+                return AssetImporter.GetAtPath(path) is TrueTypeFontImporter importer && !EditorUtility.IsDirty(importer)
+                    && AssetDatabase.LoadMainAssetAtPath(path) is Font font && !EditorUtility.IsDirty(font)
+                    && font.dynamic && font.material && font.material.mainTexture == texture;
+            }
+
+            internal static void CheckEditor() => CheckEditor(false);
+
+            private static void CheckEditor(bool afterRefresh)
             {
                 Gate.EnsureAvailable();
                 if (IsEmbeddedPackage() || EditorApplication.isCompiling || EditorApplication.isUpdating ||
@@ -108,7 +123,11 @@ namespace Ember.Core.Editor
                 foreach (var asset in Resources.FindObjectsOfTypeAll<UnityEngine.Object>())
                     if (asset != null && EditorUtility.IsPersistent(asset) && EditorUtility.IsDirty(asset)
                         && AssetDatabase.GetAssetPath(asset).StartsWith("Assets/", StringComparison.Ordinal))
-                        throw new InvalidOperationException("请先处理未保存资源：" + AssetDatabase.GetAssetPath(asset));
+                    {
+                        if (afterRefresh && IsTransientFontAtlas(asset)) continue;
+                        throw new InvalidOperationException("请先处理未保存资源：" + AssetDatabase.GetAssetPath(asset)
+                            + "（" + asset.GetType().Name + "，" + asset.name + "）");
+                    }
             }
 
             private static string EditorInput(string id)
