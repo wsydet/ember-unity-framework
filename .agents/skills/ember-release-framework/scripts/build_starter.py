@@ -15,6 +15,59 @@ from release_metadata import version as parse_release_version
 
 NAME = "com.ember.template.starter"
 DATA = "package/ProjectData~/"
+GIT_FILES = {
+    ".gitignore": b"""# Unity-generated files and local settings
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Bb]uild/
+/[Bb]uilds/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+/.utmp/
+/.vs/
+/.idea/
+/.vscode/
+/*.csproj
+/*.sln
+/*.slnx
+/*.user
+/*.unityproj
+/*.pidb
+/*.booproj
+/*.suo
+/*.apk
+/*.aab
+/*.unitypackage
+/crashlytics-build.properties
+/sysinfo.txt
+/.env
+/.env.*
+!/.env.example
+.DS_Store
+Thumbs.db
+*.keystore
+*.jks
+*.pfx
+*.p12
+
+# Local UPM dependencies are required on every checkout.
+!/Packages/EmberPackages/*.tgz
+""",
+    ".gitattributes": b"""* text=auto
+*.cs text eol=lf
+*.meta text eol=lf
+*.json text eol=lf
+*.asmdef text eol=lf
+*.unity text=auto eol=lf
+*.prefab text=auto eol=lf
+*.asset text=auto eol=lf
+*.tgz binary
+/Packages/EmberPackages/com.ember-*.tgz filter=lfs diff=lfs merge=lfs -text
+""",
+}
 LOCAL = ("com.ember", "com.sirenix.odin-inspector", "com.demigiant.dotween", "com.neuecc.unirx")
 VERSION = r"\d+\.\d+\.\d+(?:-[\w.-]+)?"
 OPENUPM = [{"name": "OpenUPM", "url": "https://package.openupm.com",
@@ -133,7 +186,9 @@ def build(output, sources, registry, unity, scratch=None):
         assets.type = tarfile.DIRTYPE
         assets.mode = 0o755
         archive.addfile(assets)
-        put(archive, DATA + "ProjectSettings/ProjectVersion.txt", f"m_EditorVersion: {unity}\n".encode())
+        for filename, content in GIT_FILES.items():
+            put(archive, DATA + filename, content)
+        # Unity creates ProjectVersion.txt itself and rejects templates carrying it.
         put(archive, DATA + "ProjectSettings/ProjectSettings.asset", PLAYER)
         for name in LOCAL:
             repo, sha, path, number = sources[name]

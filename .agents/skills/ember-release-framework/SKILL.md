@@ -41,4 +41,5 @@ python .agents/skills/ember-release-framework/scripts/release_metadata.py --repo
 3. 提交后核对实际提交内容，按 [Ember Starter 交付](references/release-workflow.md#ember-starter-交付) 从候选 HEAD 生成并核验内部 Hub 模板，失败时停止发布。通过后创建 `v<版本>` annotated tag。已有 tag 先比较 peeled commit；相同则续做未完成步骤，不同则停止，禁止移动或强推旧 tag。
 4. 推送实际目标分支及这一个 tag，优先 `git push --atomic <remote> HEAD:refs/heads/<branch> refs/tags/v<版本>`。不用 `--force` 或 `--tags`。推送失败先查远端，保留现有提交/tag，再决定是否重试，不重新升版。
 5. 用 `git ls-remote` 确认目标分支和 tag 的 peeled commit 均为发布提交。UPM tag 发布不依赖 GitHub Release 页面或 gh 登录；用户额外要求页面时另行完成。
-6. 最终报告版本、提交、发布说明、Starter 本地产物路径、四包来源与 SHA256、实际验证结果和未验证事项。框架升级与消费项目模板迁移是两步；未经请求不要替用户升级消费项目。
+6. 正式发布在远端核验成功后，默认按[同步发布机 Starter](references/release-workflow.md#同步发布机-starter)执行 `scripts/sync_starter.py`，首次安装或更新本机 Unity Hub 并核验唯一可用入口。检查、准备、预览不安装。失败单独报告，保留已发布版本，只重试本机同步。
+7. 最终报告版本、提交、发布说明、Starter 本地产物路径、四包来源与 SHA256、Hub 同步状态、安装与备份路径、实际验证结果和未验证事项。框架升级与消费项目模板迁移是两步；未经请求不要替用户升级消费项目。

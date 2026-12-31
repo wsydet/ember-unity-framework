@@ -67,15 +67,30 @@ if ($LASTEXITCODE -ne 0) { throw "Starter 验证失败" }
 
 验证脚本逐项核对外层目录、版本、依赖清单和四个内包的 Git 文件内容。保存命令输出中的四个提交、版本、归档位置及 SHA256，核对框架提交与最终 tag 一致。发现同名不同内容时停止，保留原件并调查来源，必要时用 `--output-dir` 指定新的私有产物目录后重新核验。不要提交产物、上传公开附件或随 tag 推送。归档含授权插件，只交付给具备相应许可的内部成员，单独对外发送须获授权。
 
+### 同步发布机 Starter
+
+正式发布完成远端核验后必须执行下面的同步步骤。使用发布用户的真实 Hub 环境，沿用实际推送的远端、分支和同一次构建的归档。下例在仓库根运行，按本机情况替换参数。若 PATH 中没有 unity，给 `--cli` 传入 Hub 安装目录下的 `resources/unity.exe` 完整路径。自定义产物、镜像路径分别追加 `--archive` 和 `--third-party`。
+
+```powershell
+python -B .agents/skills/ember-release-framework/scripts/sync_starter.py --remote origin --branch main --cli unity
+if ($LASTEXITCODE -ne 0) { throw "框架已发布，发布机 Starter 同步未完成" }
+```
+
+脚本再次核对 HEAD、远端分支与注解标签的提交，复验四包字节，按 `unity templates location` 查找用户模板目录。只接管 `Ember Starter <版本>/com.ember.template.starter-<版本>.tgz` 且内部身份匹配的归档。同版同摘要只验证，不重复写。拒绝降级、多个受管版本、同版异内容和备份冲突。旧包保留为原目录中的 `.tgz.bak`，不进入 Hub 模板列表。仅在对应 Unity 版本下确认唯一 READY 的 CUSTOM Starter 且路径版本一致才算完成。安装或更新不修改已有项目。
+
+Hub 核验失败自动撤回本轮新包并恢复旧包。异常退出后先检查实际目录和 Hub 列表，若有多个版本，先核实归属和摘要并保留备份，禁止批量删除。发布账户读不到构建账户生成的归档时，用校验过的可读交付副本指定 `--archive`。同步失败不撤回远端，不重复提交、推送或升版。
+
 ### 成员安装和验收
 
-1. 用 Hub 配套 CLI 的 `unity templates location` 查看自定义模板目录。在该目录下为 Starter 版本建独立子目录，仅放入通过 SHA256 核验的一个 tgz，避免相邻 package.json 干扰模板识别。无需解包或修改编辑器安装目录。
+发布机同步时会把 `scripts/starter-preview.png`（运行蓝图离线页的 E 立方体）以归档同名 PNG 安装到 Hub，校验 previewImage。同版缺图时只补图，保留已有归档。遇到同名不同内容的 PNG 则停止并保留原图。
+
+1. 用 Hub 配套 CLI 的 `unity templates location` 查看自定义模板目录。在该目录下为 Starter 版本建独立子目录，复制发布机安装目录中通过 SHA256 核验的 tgz 和同名 png，避免相邻 package.json 干扰模板识别。无需解包或修改编辑器安装目录。仅复制 tgz 时 Hub 使用默认封面。
 2. 使用与发布声明完全相同的编辑器版本，运行 `unity templates list --editor 6000.5.4f1 --custom` 检查 Ember Starter，示例版本换成当版完整 `unityBaseline`。自定义模板包头的 `unity` 也填写完整版本，包含补丁和发行后缀。
-3. 成员在 Hub 新项目入口选 Ember Starter，等待依赖解析和编译完成。核对四个本地包、Unity Registry、Console 及项目中心的消费身份，再按需部署业务模板。已有项目按原升级入口操作，不用 Starter 覆盖项目。
+3. 成员在 Hub 新项目入口选 Ember Starter。仅在本地建项时，若源代码管理提供程序预选 GitHub，点击该行的 × 取消选择，无需填写令牌。创建后等待依赖解析和编译完成。核对四个本地包、Unity Registry、Console 及项目中心的消费身份，再按需部署业务模板。已有项目按原升级入口操作，不用 Starter 覆盖项目。
 4. 首次通过 Ember/UPM Manager 升级需要 Git、网络和框架私库读取权限。选择更新的稳定版本，确认框架切换到对应 Git tag，其余三个本地包和项目依赖保持原样。归档检查不能替代 Unity 编译或消费端验收。
 
 ## 恢复中断的发布
 
-检查 package/release 版本、当前 HEAD、工作区、local tag 与 remote branch/tag。已经创建的正确提交或 tag 直接复用；远端已一致则报告已完成。网络错误不意味着推送没成功，先 `git ls-remote`。tag 对比使用 peeled commit（`refs/tags/v<版本>^{}`），而非 annotated tag 对象 SHA。禁止 force，禁止批量推送所有本地 tag。
+检查 package/release 版本、当前 HEAD、工作区、local tag 与 remote branch/tag。已经创建的正确提交或 tag 直接复用。远端已一致时只续做发布机 Starter 同步与核验，缺少归档时从对应提交重建。网络错误不意味着推送没成功，先 `git ls-remote`。tag 对比使用 peeled commit（`refs/tags/v<版本>^{}`），而非 annotated tag 对象 SHA。禁止 force，禁止批量推送所有本地 tag。
 
 元数据脚本仅生成候选声明，不证明编译、真实模板 hash、bundle 字节、依赖兼容或远端发布成功。覆盖范围、验证证据、status 必须由当前工作填写，不能把历史通过结果沿用。

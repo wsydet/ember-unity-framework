@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import tarfile
 
-from build_starter import DATA, LOCAL, NAME, OPENUPM, collect, git
+from build_starter import DATA, GIT_FILES, LOCAL, NAME, OPENUPM, collect, git
 
 
 def verify_package(stream, source):
@@ -38,18 +38,22 @@ def verify(file, repo, third):
         deps[name] = "file:" + target
         packages[DATA + "Packages/" + target] = name
     expected = set(packages) | {"package/package.json", DATA + "Assets",
-                                DATA + "ProjectSettings/ProjectVersion.txt",
+                                DATA + ".gitignore", DATA + ".gitattributes",
                                 DATA + "ProjectSettings/ProjectSettings.asset",
                                 DATA + "Packages/manifest.json"}
     with gzip.open(file) as gz, tarfile.open(fileobj=gz, mode="r|", bufsize=262144) as archive:
         for entry in archive:
+            if entry.name.casefold() == (DATA + "ProjectSettings/ProjectVersion.txt").casefold():
+                raise ValueError("Unity requires ProjectSettings/ProjectVersion.txt to be omitted")
             expected.remove(entry.name)
             if entry.name == DATA + "Assets":
                 assert entry.isdir()
                 continue
             assert entry.isfile()
             stream = archive.extractfile(entry)
-            if entry.name in packages:
+            if entry.name in (DATA + ".gitignore", DATA + ".gitattributes"):
+                assert stream.read() == GIT_FILES[entry.name.removeprefix(DATA)]
+            elif entry.name in packages:
                 name = packages[entry.name]
                 verify_package(stream, sources[name])
                 print("OK", name, sources[name][3])
@@ -61,8 +65,6 @@ def verify(file, repo, third):
                 assert meta["dependencies"] == registry
             elif entry.name.endswith("/manifest.json"):
                 assert json.load(stream) == {"scopedRegistries": OPENUPM, "dependencies": deps}
-            elif entry.name.endswith("/ProjectVersion.txt"):
-                assert stream.read().decode().strip() == "m_EditorVersion: " + unity
             else:
                 player = stream.read()
                 assert b"activeInputHandler: 1" in player and b"productGUID" not in player
