@@ -306,6 +306,10 @@ namespace Ember.UI.Tests
                 string meta = Convert.ToBase64String(File.ReadAllBytes(path + ".meta"));
                 EditorUtility.SetDirty(texture);
                 Assert.IsTrue(Plans.IsTransientFontAtlas(texture));
+                Plans.CheckAssetChange(texture, Plans.AssetPhase.Preview);
+                Plans.CheckAssetChange(texture, Plans.AssetPhase.AfterRefresh);
+                Assert.Throws<InvalidOperationException>(() => Plans.CheckAssetChange(texture, Plans.AssetPhase.Write));
+                Assert.Throws<InvalidOperationException>(() => Plans.CheckAssetChange(texture, Plans.AssetPhase.Resume));
                 Assert.IsFalse(Plans.IsTransientFontAtlas(font));
                 var type = typeof(EmberProjectOperationService).Assembly.GetType("Ember.Core.Editor.EmberProjectDirtyAssets", true);
                 var readOnly = type.GetMethod("ReadOnlyFor", BindingFlags.Static | BindingFlags.NonPublic);
@@ -320,9 +324,13 @@ namespace Ember.UI.Tests
                 var importer = AssetImporter.GetAtPath(path);
                 EditorUtility.SetDirty(importer);
                 Assert.IsFalse(Plans.IsTransientFontAtlas(texture));
+                Assert.Throws<InvalidOperationException>(() => Plans.CheckAssetChange(texture, Plans.AssetPhase.Preview));
+                Assert.Throws<InvalidOperationException>(() => Plans.CheckAssetChange(texture, Plans.AssetPhase.AfterRefresh));
                 EditorUtility.ClearDirty(importer);
                 EditorUtility.SetDirty(font);
                 Assert.IsFalse(Plans.IsTransientFontAtlas(texture));
+                Assert.Throws<InvalidOperationException>(() => Plans.CheckAssetChange(texture, Plans.AssetPhase.Preview));
+                Assert.Throws<InvalidOperationException>(() => Plans.CheckAssetChange(texture, Plans.AssetPhase.AfterRefresh));
                 foreach (string action in new[] { "bump", "parent_sync" })
                     Assert.That(readOnly.Invoke(null, new object[] { texture, action, "base" }), Is.EqualTo(false), "Author font dirty: " + action);
                 var authorTexture = new Texture2D(2, 2);

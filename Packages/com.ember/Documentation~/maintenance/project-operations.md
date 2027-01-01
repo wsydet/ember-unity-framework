@@ -63,6 +63,15 @@ Load只接受封存目标，Skill计划绑定目标封存源及previous identity
 
 维护端Save/Load/Bump/父同步要求真实embedded源码工程及正式模板身份；消费端/PackageCache拒绝。消费项目升级继续使用UPM Manager与项目中心部署/Patch，不以本协议手改manifest/lock。
 
+## 消费端资源检查
+
+消费端 ConsumerPlanService 在预览、计划复核和写前检查、基线清单修复与恢复、已提交操作续办时重新检查现场。首次部署、全量替换、补丁升级和补齐使用同一规则。以下规则不改变维护端 Save、Load 或 Bump。
+
+1. 退出播放与 Prefab Stage，等待编译、导入结束，先保存需要保留的场景编辑。检查已加载的导入器 Inspector 是否有未应用设置。即使主对象干净，Assets 下的导入器 Dirty 仍会阻止操作。
+2. [Unity 的外部资源说明](https://docs.unity3d.com/ScriptReference/AssetDatabase.IsForeignAsset.html)解释了源文件与 Library 序列化表示的区别。只读 Shader 须为标志恰为 NotEditable 的外部主对象，.shader 和 .meta 存在，路径回读为同一对象，ShaderImporter 干净。预览、仅修复或恢复基线、文件提交后续办均不覆盖这些文件。写入 Assets 时，受管 Dirty Shader 还须在最终候选中以原路径逐字节保留源文件和 .meta，写前再次核对。删除、改名、字节变化或候选缺失均阻断。Git 状态与 Dirty 次数不作为放行依据，外部编辑器未落盘的文本无法检测。
+3. 只读预览和只操作基线时可保留 IsTransientFontAtlas 核实的动态 TrueType 字形纹理。须为实际绑定的不可读 Alpha8 子纹理，源文件和 meta 存在，主字体及导入器干净。写入 Assets 时仍阻断该 Dirty 纹理。续办仅限已提交且首步 Refresh 已完成的 schema 3 回执享有原字体例外。TMP 作者图集、其他导入产物和证据不足的对象仍按 Dirty 阻断。
+4. 遇到导入设置提示时，在 Inspector 核对并应用要保留的修改。作者资源请核实并保存。若仍受阻，记录路径、对象、导入器、Dirty 计数、最近操作及当前阶段，保留现场。已提交操作按原回执续办，不重放部署。不清脏、不自动保存、不强制重导入。
+
 ## dirty、并发与结果
 
 Load的场景预览绑定完整有序SceneSetup、loaded/active、native handle（仅当前Editor session）、scene/meta原字节与GUID、PrefabStage和scene事件世代。相同路径/不同GUID与内容会明确打开目标模板的新场景，不承诺恢复旧内存。默认恢复原路径时，目标投影缺失任一原scene则scene_target_required；不得自动挑场景或遗漏原路径。open_target_setup可在已有具名授权中明确新目标。

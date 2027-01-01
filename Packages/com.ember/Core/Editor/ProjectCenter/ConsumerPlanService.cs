@@ -33,6 +33,10 @@ namespace Ember.Core.Editor
                 internal string Digest { get; }
                 internal byte[] Read(string path) => (byte[])_files[path].Clone();
 
+                internal bool Preserves(string relativePath) =>
+                    _files.TryGetValue(relativePath, out var bytes)
+                    && bytes.SequenceEqual(File.ReadAllBytes(Path.Combine(Application.dataPath, relativePath)));
+
                 internal Projection(string assets, SortedDictionary<string, string> nodes)
                 {
                     foreach (var entry in nodes.Where(x => x.Value.StartsWith("F:")))
@@ -94,7 +98,7 @@ namespace Ember.Core.Editor
                 return Mode.Repair;
             }
 
-            // 仅刷新后的续办不再覆盖字体。动态字形纹理由导入器生成，保存项目也可能保持 dirty。
+            // 动态字形纹理由导入器生成，保存项目也可能保持 dirty。允许的阶段由调用方判定。
             internal static bool IsTransientFontAtlas(UnityEngine.Object asset)
             {
                 if (!(asset is Texture2D texture) || !AssetDatabase.IsSubAsset(texture)
@@ -107,9 +111,12 @@ namespace Ember.Core.Editor
                     && font.dynamic && font.material && font.material.mainTexture == texture;
             }
 
-            internal static void CheckEditor() => CheckEditor(false);
+            internal enum AssetPhase { Preview, Write, Resume, AfterRefresh }
 
-            private static void CheckEditor(bool afterRefresh)
+            // 清单修复和基线恢复只写部署记录，不改 Assets。
+            internal static void CheckEditor() => CheckEditor(AssetPhase.Preview);
+
+            private static void CheckEditor(AssetPhase phase, Projection candidate = null)
             {
                 Gate.EnsureAvailable();
                 if (IsEmbeddedPackage() || EditorApplication.isCompiling || EditorApplication.isUpdating ||
@@ -120,19 +127,67 @@ namespace Ember.Core.Editor
                     var scene = UnityEngine.SceneManagement.SceneManager.GetSceneAt(i);
                     if (scene.isDirty) throw new InvalidOperationException("请先保存场景：" + scene.path);
                 }
-                foreach (var asset in Resources.FindObjectsOfTypeAll<UnityEngine.Object>())
-                    if (asset != null && EditorUtility.IsPersistent(asset) && EditorUtility.IsDirty(asset)
-                        && AssetDatabase.GetAssetPath(asset).StartsWith("Assets/", StringComparison.Ordinal))
-                    {
-                        if (afterRefresh && IsTransientFontAtlas(asset)) continue;
-                        throw new InvalidOperationException("请先处理未保存资源：" + AssetDatabase.GetAssetPath(asset)
-                            + "（" + asset.GetType().Name + "，" + asset.name + "）");
-                    }
+                CheckAssetChanges(phase, candidate);
             }
 
-            private static string EditorInput(string id)
+            internal static void CheckAssetChanges(AssetPhase phase, Projection candidate = null)
             {
-                CheckEditor();
+                // Inspector 的 Apply 草稿可能还未写入导入器，不能只查主资源的 Dirty。
+                foreach (var editor in Resources.FindObjectsOfTypeAll<UnityEditor.AssetImporters.AssetImporterEditor>())
+                {
+                    if (!editor || !editor.target || !editor.HasModified()) continue;
+                    foreach (var target in editor.targets)
+                        if (target is AssetImporter importer && importer.assetPath.StartsWith("Assets/", StringComparison.Ordinal))
+                            throw ImportSettingsError(importer);
+                }
+                foreach (var asset in Resources.FindObjectsOfTypeAll<UnityEngine.Object>())
+                    CheckAssetChange(asset, phase, candidate);
+            }
+
+            private static InvalidOperationException ImportSettingsError(AssetImporter importer) =>
+                new InvalidOperationException($"导入设置有待确认的修改：{importer.assetPath}（{importer.GetType().Name}）。请在 Inspector 核对并应用需要保留的设置，等待导入结束后重试。");
+
+            internal static void CheckAssetChange(UnityEngine.Object asset, AssetPhase phase, Projection candidate = null)
+            {
+                if (!asset || !EditorUtility.IsPersistent(asset) || !EditorUtility.IsDirty(asset)) return;
+                if (asset is AssetImporter pending)
+                {
+                    if (pending.assetPath.StartsWith("Assets/", StringComparison.Ordinal)) throw ImportSettingsError(pending);
+                    return;
+                }
+                string path = AssetDatabase.GetAssetPath(asset);
+                if (!path.StartsWith("Assets/", StringComparison.Ordinal)) return;
+                if (IsTransientFontAtlas(asset))
+                {
+                    if (phase == AssetPhase.Preview || phase == AssetPhase.AfterRefresh) return;
+                    throw new InvalidOperationException($"动态字体图集仍为 Dirty：{path}。当前写入或续办阶段不能确认图集可安全保留，请核对字体和导入设置，保留现场并反馈操作阶段。");
+                }
+
+                // 预览和已提交的续办不覆盖 Shader。写入时受管文件与 meta 必须在最终候选中原样保留。
+                var importer = AssetImporter.GetAtPath(path);
+                if (importer && EditorUtility.IsDirty(importer)) throw ImportSettingsError(importer);
+                string relative = path.Substring("Assets/".Length);
+                bool managed = IsManagedTemplatePath(relative);
+                if (asset is Shader && importer is ShaderImporter && asset.hideFlags == HideFlags.NotEditable
+                    && AssetDatabase.IsMainAsset(asset) && AssetDatabase.IsForeignAsset(asset)
+                    && path.EndsWith(".shader", StringComparison.OrdinalIgnoreCase)
+                    && File.Exists(path) && File.Exists(path + ".meta")
+                    && AssetDatabase.LoadMainAssetAtPath(path) == asset)
+                {
+                    if (!managed || phase == AssetPhase.Preview || phase == AssetPhase.Resume || phase == AssetPhase.AfterRefresh ||
+                        (candidate != null && candidate.Preserves(relative) && candidate.Preserves(relative + ".meta"))) return;
+                    throw new InvalidOperationException($"受管 Shader 仍为 Dirty：{path}。写入前无法证明候选完整保留源文件和 .meta，请核对预览差异与导入设置后重新预览。");
+                }
+
+                throw new InvalidOperationException($"请先处理未保存资源：{path}（{asset.GetType().Name}，{asset.name}，"
+                    + $"Dirty 计数 {EditorUtility.GetDirtyCount(asset)}，导入器 {(importer ? importer.GetType().Name : "未知")}，"
+                    + $"{(managed ? "模板受管" : "模板范围外")}）。无法确认仅为临时状态。请核对并保存作者修改，检查 Inspector 导入设置。"
+                    + "若保存后仍被拦截，请保留现场并反馈此信息及最近的导入或编辑操作。");
+            }
+
+            private static string EditorInput(string id, AssetPhase phase, Projection candidate = null)
+            {
+                CheckEditor(phase, candidate);
                 EmberEditorMetadataCache.ValidateNow();
                 var reader = new EmberProjectCenterReader();
                 if (reader.Error != null || reader.Ambiguous || !reader.Compatible.Contains(id))
@@ -185,14 +240,14 @@ namespace Ember.Core.Editor
                 return p.Snapshot.SequenceEqual(current) ? null : DescribeFirstNodeChange(p.Snapshot, current);
             }
 
-            internal static void Verify(Plan p)
+            internal static void Verify(Plan p, AssetPhase phase = AssetPhase.Preview)
             {
                 if (p.Closed) throw new IOException(p.StaleReason ?? "计划已取消或已使用，请重新预览。");
                 try
                 {
                     string difference = FirstDifference(p);
                     if (difference != null) throw new IOException(difference);
-                    if (p.Live && EditorInput(p.Target.id) != p.Scene)
+                    if (p.Live && EditorInput(p.Target.id, phase, p.Candidate) != p.Scene)
                         throw new IOException("正式身份、目录代次、场景或 Build Settings 变化。");
                     p.ReplacementScenes?.Verify();
                     if (p.Patch != null) ValidatePatchPlan(p.Patch, p.Target);
@@ -206,7 +261,7 @@ namespace Ember.Core.Editor
 
             internal static Plan Preview(string id, bool replace)
             {
-                string scene = EditorInput(id);
+                string scene = EditorInput(id, AssetPhase.Preview);
                 return Build(Directory.GetParent(Application.dataPath).FullName, GetTemplateAssetsPath(id),
                     GetCompatibleTemplates().Single(t => t.id == id), replace, scene);
             }

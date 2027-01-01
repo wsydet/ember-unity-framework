@@ -6,6 +6,7 @@ using System.Linq;
 using System.Reflection;
 using Ember.Core.Editor;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 using Plans = Ember.Core.Editor.EmberProjectSetup.ConsumerPlanService;
 
@@ -13,6 +14,88 @@ namespace Ember.UI.Tests
 {
     public sealed class EmberConsumerDeploymentPanelTests
     {
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ReadOnlyImportKeepsDirtyButProtectsAuthorAndImporter(bool managed)
+        {
+            string parent = managed ? "Assets/Settings" : "Assets";
+            string root = parent + "/ConsumerDirty" + Guid.NewGuid().ToString("N");
+            Assert.IsNotEmpty(AssetDatabase.CreateFolder(parent, Path.GetFileName(root)));
+            try
+            {
+                string path = root + "/Example.shader";
+                File.WriteAllText(path, "Shader \"Hidden/" + root + "\" { SubShader { Pass {} } }");
+                AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
+                var shader = AssetDatabase.LoadAssetAtPath<Shader>(path);
+                Assert.IsNotNull(shader);
+                var importer = (ShaderImporter)AssetImporter.GetAtPath(path);
+                byte[] source = File.ReadAllBytes(path), meta = File.ReadAllBytes(path + ".meta");
+                EditorUtility.SetDirty(shader);
+                int count = EditorUtility.GetDirtyCount(shader);
+                Plans.CheckAssetChange(shader, Plans.AssetPhase.Preview);
+                Plans.CheckAssetChange(shader, Plans.AssetPhase.Preview);
+                Plans.CheckAssetChange(shader, Plans.AssetPhase.Resume);
+                Plans.CheckAssetChange(shader, Plans.AssetPhase.AfterRefresh);
+                if (managed)
+                {
+                    var relative = path.Substring("Assets/".Length);
+                    var nodes = new SortedDictionary<string, string>(StringComparer.Ordinal)
+                        { [relative] = "F:source", [relative + ".meta"] = "F:meta" };
+                    var same = new Plans.Projection(Application.dataPath, nodes);
+                    Plans.CheckAssetChange(shader, Plans.AssetPhase.Write, same);
+                    Assert.Throws<InvalidOperationException>(() => Plans.CheckAssetChange(shader, Plans.AssetPhase.Write));
+                    foreach (string key in nodes.Keys.ToArray())
+                    {
+                        var missing = new SortedDictionary<string, string>(nodes, StringComparer.Ordinal);
+                        missing.Remove(key);
+                        var deleted = new Plans.Projection(Application.dataPath, missing);
+                        Assert.Throws<InvalidOperationException>(() => Plans.CheckAssetChange(shader, Plans.AssetPhase.Write, deleted));
+                        var changed = EmberTemplateTemporaryDirectory.Run(Directory.GetParent(Application.dataPath).FullName,
+                            "EmberPatchPreview", stage =>
+                            {
+                                Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(stage, relative)));
+                                File.WriteAllBytes(Path.Combine(stage, relative), source);
+                                File.WriteAllBytes(Path.Combine(stage, relative + ".meta"), meta);
+                                File.AppendAllText(Path.Combine(stage, key), "\n");
+                                return new Plans.Projection(stage, nodes);
+                            });
+                        Assert.Throws<InvalidOperationException>(() => Plans.CheckAssetChange(shader, Plans.AssetPhase.Write, changed));
+                    }
+                }
+                else Plans.CheckAssetChange(shader, Plans.AssetPhase.Write);
+                Assert.IsTrue(EditorUtility.IsDirty(shader));
+                Assert.AreEqual(count, EditorUtility.GetDirtyCount(shader));
+
+                var material = new Material(shader);
+                AssetDatabase.CreateAsset(material, root + "/Author.mat");
+                material.renderQueue = 3012;
+                EditorUtility.SetDirty(material);
+                var textPath = root + "/Source.txt";
+                File.WriteAllText(textPath, "author");
+                AssetDatabase.ImportAsset(textPath, ImportAssetOptions.ForceSynchronousImport);
+                var text = AssetDatabase.LoadAssetAtPath<TextAsset>(textPath);
+                EditorUtility.SetDirty(text);
+                foreach (Plans.AssetPhase phase in Enum.GetValues(typeof(Plans.AssetPhase)))
+                {
+                    Assert.That(Assert.Throws<InvalidOperationException>(() => Plans.CheckAssetChange(material, phase))
+                        .Message, Does.Contain("Author.mat"));
+                    Assert.That(Assert.Throws<InvalidOperationException>(() => Plans.CheckAssetChange(text, phase))
+                        .Message, Does.Contain("Source.txt"));
+                }
+
+                importer.userData = "pending";
+                EditorUtility.SetDirty(importer);
+                foreach (Plans.AssetPhase phase in Enum.GetValues(typeof(Plans.AssetPhase)))
+                    foreach (var item in new UnityEngine.Object[] { shader, importer })
+                        Assert.That(Assert.Throws<InvalidOperationException>(() => Plans.CheckAssetChange(item, phase))
+                            .Message, Does.Contain("ShaderImporter").And.Contain(path));
+                Assert.AreEqual("pending", importer.userData);
+                CollectionAssert.AreEqual(source, File.ReadAllBytes(path));
+                CollectionAssert.AreEqual(meta, File.ReadAllBytes(path + ".meta"));
+            }
+            finally { AssetDatabase.DeleteAsset(root); }
+        }
+
         [Test]
         public void RetryOnlyForMatchingRolledBackDeployment()
         {

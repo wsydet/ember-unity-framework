@@ -185,7 +185,7 @@ namespace Ember.Core.Editor
                     steps = Steps(patch, schema) };
                 // 全量部署已在最终确认框中列出并确认 Skill 影响。
                 var skills = patch ? null : p.Live && !p.Replace ? ConfirmLifecycleSkills(p.Root, p.Source, p.Target, false) : SkillsFor(p, p.Source);
-                Verify(p);
+                Verify(p, AssetPhase.Write);
                 EmberTemplateCommitOptions options = null;
                 bool started = false;
                 try
@@ -194,7 +194,7 @@ namespace Ember.Core.Editor
                     VerifyStaging = path => staged = path;
                     Gate.ConfigureWriteGuard(() =>
                     {
-                        Verify(p);
+                        Verify(p, AssetPhase.Write);
                         if (Gate.Owner != p.Id || Latest(p.Root)?.id != p.Token) throw new IOException("操作占用或回执变化。");
                         if (staged == null || Hash(Managed(staged)) != projection.Digest)
                             throw new IOException("暂存文件与已审阅候选不符，请重新预览。");
@@ -290,7 +290,7 @@ namespace Ember.Core.Editor
                 var r = Latest(root);
                 if (r == null || r.id != id || !r.CanResume || r.simulated == live || Gate.Owner != id)
                     throw new InvalidOperationException("回执不允许续办。请核对 " + Journal(root) + "\n" + r?.Summary);
-                if (live) CheckEditor(AfterRefresh(r));
+                if (live) CheckEditor(AfterRefresh(r) ? AssetPhase.AfterRefresh : AssetPhase.Resume);
                 VerifySite(root, r);
                 while (r.step < r.steps.Length)
                 {
@@ -302,13 +302,14 @@ namespace Ember.Core.Editor
                         // 先严格复验，再进入不可重放的 running 状态。脚本尚未加载或校验失败均保留续办权。
                         if (live && r.schema == 3 && r.step > 0)
                         {
-                            CheckEditor(AfterRefresh(r));
+                            CheckEditor(AfterRefresh(r) ? AssetPhase.AfterRefresh : AssetPhase.Resume);
                             CheckCompilation(EditorUtility.scriptCompilationFailed, _awaitingReload == r.id);
                             var mode = EmberSceneModeService.Resolve();
                             mode.Check();
                             if (mode.State != SceneModeState.Ready) throw new InvalidOperationException("首次部署的场景接入尚未就绪。");
                         }
-                        if (live && name == "场景处理" && r.open) CheckEditor(AfterRefresh(r));
+                        if (live && name == "场景处理" && r.open)
+                            CheckEditor(AfterRefresh(r) ? AssetPhase.AfterRefresh : AssetPhase.Resume);
                     }
                     catch (Exception ex)
                     {
