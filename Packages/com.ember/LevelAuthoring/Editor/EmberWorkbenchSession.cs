@@ -209,8 +209,7 @@ namespace Ember.LevelAuthoring.Editor
             string id=EmberLevelDraftStore.DraftPath(key,slot);
             if (!_rooms.TryGetValue(id,out var target))
             {
-                if (!_restoring && System.IO.File.Exists(id) &&
-                    _windows.Keys.OfType<EmberLevelWorkbench>().Any(w=>w.ReviewReboundDrafts && Attached(w)))
+                if (RequiresDraftReview(id))
                 {
                     CheckReboundSlot(provider,key,slot);
                     string stamp=ApplyTransaction.Stamp(id);
@@ -231,6 +230,10 @@ namespace Ember.LevelAuthoring.Editor
                 Window?.Role==EmberLevelPanelRole.Room;
             PublishRoom(target,page,requested,routeGraph,_room?.White??target.White);
         }
+
+        // 只在 ShowRoom 首次接管未载入的磁盘稿时调用。域重载另行核对原房间快照。
+        internal bool RequiresDraftReview(string path) =>
+            !_restoring && !_rooms.ContainsKey(path) && System.IO.File.Exists(path) && NeedsReview;
 
         private static bool ConfirmDraft(RoomKey key,string slot) =>
             EditorUtility.DisplayDialog("核对重绑前的本地草稿",

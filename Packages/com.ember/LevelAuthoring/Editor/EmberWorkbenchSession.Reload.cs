@@ -16,13 +16,13 @@ namespace Ember.LevelAuthoring.Editor
         internal bool GameWhite => SessionState.GetBool(WHITE_KEY,false);
         internal static bool PanelsHidden => EditorApplication.isPlayingOrWillChangePlaymode &&
             !EmberLevelTrialSession.Active;
-        private const string WAITING="正在等待编译、原窗或房间适配器就绪。";
+        private const double READY_TIMEOUT=30;
         private ReloadRoom _reload;
         private string[] _disablingPanels;
         private bool _disablingReview;
         private string _reloadMessage;
         private bool _openingReload;
-        private int _reloadAttempts;
+        private double _readyDeadline;
         #endregion
         // --------------------------------------------------------
         #region 内部方法
@@ -33,7 +33,7 @@ namespace Ember.LevelAuthoring.Editor
             public RoomKey key;
             public string slot,page,template,scope,provider,source,stamp,error;
             public string[] panels;
-            public bool white,review,play,hasStart,autoFit,hideGuides;
+            public bool white,review,hasStart,autoFit,hideGuides;
             public Vector2 start;
             public EmberMakingTransfer.Room view;
             public string Path => EmberLevelDraftStore.DraftPath(key,slot);
@@ -69,15 +69,10 @@ namespace Ember.LevelAuthoring.Editor
                 template=_template,scope=_scope,review=_disablingReview || NeedsReview};
             try
             {
-                if (play)
-                {
-                    saved.play=true;
-                    saved.autoFit=_room.AutoFit;
-                    saved.hideGuides=_room.HideGuides;
-                    saved.view=FreezeRooms().Last();
-                    saved.hasStart=_room.StartPoint.HasValue;
-                    saved.start=_room.StartPoint.GetValueOrDefault();
-                }
+                saved.autoFit=_room.AutoFit;
+                saved.hideGuides=_room.HideGuides;
+                saved.hasStart=_room.StartPoint.HasValue;
+                saved.start=_room.StartPoint.GetValueOrDefault();
                 saved.panels=OriginalPanels(_disablingPanels!=null);
                 if (_disablingPanels!=null && !saved.panels.SequenceEqual(_disablingPanels))
                     throw new InvalidOperationException("原三窗在解绑时已变化。");
@@ -88,7 +83,8 @@ namespace Ember.LevelAuthoring.Editor
                 {
                     CheckReboundSlot(provider,saved.key,saved.slot);
                     saved.source=edit.MakingSource();
-                    saved.stamp=edit.MakingStamp();
+                    saved.view=FreezeRoom(_room);
+                    saved.stamp=saved.view.stamp;
                     return true;
                 });
             }
@@ -104,8 +100,10 @@ namespace Ember.LevelAuthoring.Editor
             EmberLevelEditSession.Serial(()=>
             {
                 CheckReboundSlot(provider,saved.key,saved.slot);
-                if (saved.source!=edit.MakingSource() || saved.stamp!=edit.MakingStamp())
-                    throw new InvalidOperationException("原房间来源、草稿版本或历史已变化。");
+                if (saved.source!=edit.MakingSource())
+                    throw new InvalidOperationException("原房间来源版本或依赖已变化。");
+                if (saved.stamp!=edit.MakingStamp())
+                    throw new InvalidOperationException("草稿版本或撤销历史已变化。");
                 return true;
             });
         }
@@ -113,13 +111,17 @@ namespace Ember.LevelAuthoring.Editor
         private void CheckReload(ReloadRoom saved,IEmberWorkbenchSource provider)
         {
             if (_reload!=saved || !ReloadIdle || _rooms.Count!=0 || _room!=null ||
-                EditorApplication.isUpdating || EditorApplication.isCompiling || EditorUtility.scriptCompilationFailed ||
-                saved.template!=(EmberFsmBlueprintAccess.CurrentTemplateId??"") ||
-                !EmberExtensionProject.AllowsScope(EmberExtensionProject.LevelAuthoring,saved.scope) ||
-                !saved.panels.SequenceEqual(OriginalPanels()) || saved.review!=NeedsReview ||
-                !ReferenceEquals(provider,EmberLevelAdapters.Get(saved.key.adapterId)) ||
+                EditorApplication.isUpdating || EditorApplication.isCompiling || EditorUtility.scriptCompilationFailed)
+                throw new InvalidOperationException("编译未成功完成或工作区已切换。");
+            if (saved.template!=(EmberFsmBlueprintAccess.CurrentTemplateId??""))
+                throw new InvalidOperationException("当前模板与重载前不同。");
+            if (!EmberExtensionProject.AllowsScope(EmberExtensionProject.LevelAuthoring,saved.scope))
+                throw new InvalidOperationException("关卡扩展签收已变化，请重新核对绑定。");
+            if (!saved.panels.SequenceEqual(OriginalPanels()) || saved.review!=NeedsReview)
+                throw new InvalidOperationException("原窗口或重绑身份已变化。");
+            if (!ReferenceEquals(provider,EmberLevelAdapters.Get(saved.key.adapterId)) ||
                 saved.provider!=provider.GetType().AssemblyQualifiedName)
-                throw new InvalidOperationException("原窗、模板、扩展、提供者或工作区状态已变化。");
+                throw new InvalidOperationException("原房间提供者已更换。");
         }
         #endregion
         // --------------------------------------------------------
@@ -181,7 +183,7 @@ namespace Ember.LevelAuthoring.Editor
                 EmberLevelTrialSession.Stop(game.RequestId);
             SessionState.EraseString(RELOAD_KEY);
             ReloadRoom saved;
-            try { saved=SnapshotRoom(); }
+            try { saved=_room==null?_reload:SnapshotRoom(); }
             finally { Close(); }
             if (saved!=null) SessionState.SetString(RELOAD_KEY,JsonUtility.ToJson(saved));
         }
@@ -196,74 +198,91 @@ namespace Ember.LevelAuthoring.Editor
 
         private void ScheduleReload(string json)
         {
-            EditorApplication.delayCall-=ResumeReload;
+            ForgetReload();
             _reload=JsonUtility.FromJson<ReloadRoom>(json);
-            _reloadAttempts=0;
-            EditorApplication.delayCall+=ResumeReload;
+            _readyDeadline=0;
+            EditorApplication.update+=ResumeReload;
         }
 
         internal void ResumeReload()
         {
-            EditorApplication.delayCall-=ResumeReload;
-            if (_reload==null) return;
+            if (_reload==null || _openingReload) return;
             if (EmberLevelEditSession.Playing || _room!=null) { ForgetReload(); return; }
-            if (!TryReload(null) && _reload!=null && _reloadAttempts++<8 && _reloadMessage==WAITING)
-                EditorApplication.delayCall+=ResumeReload;
+            TryReload();
         }
 
         internal void ForgetReload()
         {
             ClearDisablingPanels();
-            EditorApplication.delayCall-=ResumeReload;
+            EditorApplication.update-=ResumeReload;
             _reload=null;
             _reloadMessage=null;
         }
 
-        internal bool DrawReload()
+        internal bool DrawReload(EmberLevelWorkbench panel)
         {
             if (_reload==null) return false;
+            if (_reloadMessage==null)
+            {
+                EditorGUILayout.LabelField("正在恢复原房间…");
+                return true;
+            }
+            var host=Window??_windows.Keys.OfType<EmberLevelWorkbench>().FirstOrDefault(Attached);
+            if (panel!=host)
+            {
+                EditorGUILayout.LabelField($"请在{host?.titleContent.text}核对原房间。");
+                return true;
+            }
             EditorGUILayout.Space(36);
             bool canRetry=string.IsNullOrEmpty(_reload.error);
             EditorGUILayout.HelpBox($"重载前房间 {_reload.key.roomId} / 槽 {_reload.slot}。恢复操作不会覆盖磁盘草稿。\n"+
-                (canRetry?_reloadMessage??WAITING:_reload.error+" 请取消恢复后手动选房。"),MessageType.Info);
-            if (canRetry && GUILayout.Button("核对并恢复原房间")) { TryReload(ConfirmDraft); GUIUtility.ExitGUI(); }
+                (canRetry?_reloadMessage:_reload.error+" 请取消恢复后手动选房。"),MessageType.Info);
+            if (canRetry && GUILayout.Button("重新核对并恢复原房间"))
+            {
+                _reloadMessage=null;
+                _readyDeadline=0;
+                EditorApplication.update+=ResumeReload;
+                Repaint();
+                GUIUtility.ExitGUI();
+            }
             if (GUILayout.Button("取消恢复，手动选房")) { ForgetReload(); Repaint(); GUIUtility.ExitGUI(); }
             return true;
         }
 
-        internal bool TryReload(Func<RoomKey,string,bool> confirm)
+        internal bool TryReload()
         {
             var saved=_reload;
             if (saved==null || _openingReload) return false;
-            EditorApplication.delayCall-=ResumeReload;
             _openingReload=true;
             EmberLevelEditSession edit=null;
             EmberRoomCanvas canvas=null;
             try
             {
                 if (!string.IsNullOrEmpty(saved.error)) throw new InvalidOperationException(saved.error);
-                if (EditorApplication.isCompiling || EditorApplication.isUpdating ||
-                    _windows.Keys.OfType<EmberLevelWorkbench>().Count(Attached)<3)
-                    throw new InvalidOperationException(WAITING);
-                if (EmberLevelAdapters.Get(saved.key.adapterId) is not IEmberWorkbenchSource provider)
-                    throw new InvalidOperationException(_reloadAttempts<8?WAITING:
-                        $"请先登记原房间适配器 {saved.key.adapterId}，或取消恢复后手动选房。");
+                if (EditorApplication.isCompiling || EditorApplication.isUpdating)
+                {
+                    _readyDeadline=0;
+                    return false;
+                }
+                var provider=EmberLevelAdapters.Get(saved.key.adapterId) as IEmberWorkbenchSource;
+                if (_windows.Keys.OfType<EmberLevelWorkbench>().Count(w=>Attached(w) &&
+                    w.Role is EmberLevelPanelRole.Room or EmberLevelPanelRole.World or EmberLevelPanelRole.Tools)<3 ||
+                    provider==null)
+                {
+                    double now=EditorApplication.timeSinceStartup;
+                    if (_readyDeadline==0) _readyDeadline=now+READY_TIMEOUT;
+                    if (now<_readyDeadline) return false;
+                    throw new InvalidOperationException(provider==null?
+                        $"原房间适配器 {saved.key.adapterId} 尚未登记。":"原工作台三窗未全部绑定。");
+                }
                 CheckReload(saved,provider);
                 string path=saved.Path;
                 string raw=ApplyTransaction.Stamp(path);
                 if (!saved.stamp.StartsWith(raw+"|",StringComparison.Ordinal))
-                    throw new InvalidOperationException("原草稿已丢失或被替换，请核对磁盘原件。");
+                    throw new InvalidOperationException(raw==Codec.HashBytes(null)?
+                        "原草稿已丢失，请核对磁盘原件。":"磁盘草稿已新增、修改或替换，请核对原件。");
                 CheckReboundSlot(provider,saved.key,saved.slot);
-                if (saved.review && raw!=Codec.HashBytes(null))
-                {
-                    if (confirm==null) throw new InvalidOperationException("请主动核对重绑前的本地草稿。");
-                    using (var check=EmberLevelEditSession.OpenExclusive(saved.key,saved.slot))
-                        CheckSource(check,saved,provider);
-                    CheckReload(saved,provider);
-                    if (!confirm(saved.key.Clone(),saved.slot)) throw new InvalidOperationException("已取消沿用，可重新核对或手动选房。");
-                    CheckReload(saved,provider);
-                    CheckReboundSlot(provider,saved.key,saved.slot);
-                }
+                // 已打开的原槽由快照复核。重绑后首次接管其他磁盘稿仍由 ShowRoom 确认。
                 if (ApplyTransaction.Stamp(path)!=raw) throw new InvalidOperationException("核对期间原稿已变化。");
                 edit=EmberLevelEditSession.OpenExclusive(saved.key,saved.slot);
                 edit.SetScope(new Scope {linked=true});
@@ -276,7 +295,7 @@ namespace Ember.LevelAuthoring.Editor
                 Capture();
                 _rooms.Add(path,canvas);
                 PublishRoom(canvas,saved.page,page,false,saved.white);
-                if (saved.play)
+                if (!string.IsNullOrEmpty(saved.view?.stamp))
                 {
                     saved.view.Apply(canvas);
                     canvas.StartPoint=saved.hasStart?saved.start:null;
@@ -295,6 +314,7 @@ namespace Ember.LevelAuthoring.Editor
                     canvas.Close();
                 }
                 else edit?.Close();
+                EditorApplication.update-=ResumeReload;
                 _reloadMessage=error.GetBaseException().Message;
                 Repaint();
                 return false;

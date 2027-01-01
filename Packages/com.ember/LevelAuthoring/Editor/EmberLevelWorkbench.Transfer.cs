@@ -20,7 +20,9 @@ namespace Ember.LevelAuthoring.Editor
             t.workspaceScope=_scope;
             t.rooms=FreezeRooms();
         }
-        internal EmberMakingTransfer.Room[] FreezeRooms() => _rooms.Values.OrderBy(c=>c==_room).Select(c=>
+        internal EmberMakingTransfer.Room[] FreezeRooms() => _rooms.Values.OrderBy(c=>c==_room).Select(FreezeRoom).ToArray();
+
+        private static EmberMakingTransfer.Room FreezeRoom(EmberRoomCanvas c)
         {
             using var host=new EmberLevelEditSession.HostScope(c.Session);
             return new EmberMakingTransfer.Room
@@ -30,7 +32,7 @@ namespace Ember.LevelAuthoring.Editor
                 left=c.Left,right=c.Right,intent=c.ResizeCandidate,white=c.White,overlay=c.Overlay,
                 guides=c.Guides,snap=c.Snap
             };
-        }).ToArray();
+        }
 
         internal void RestoreSample(EmberMakingTransfer t)
         {

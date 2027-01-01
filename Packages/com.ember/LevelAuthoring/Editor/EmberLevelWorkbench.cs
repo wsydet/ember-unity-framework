@@ -78,7 +78,7 @@ namespace Ember.LevelAuthoring.Editor
                 return;
             }
             if (Role is EmberLevelPanelRole.World or EmberLevelPanelRole.Room or EmberLevelPanelRole.Tools &&
-                Workspace.DrawReload()) return;
+                Workspace.DrawReload(this)) return;
             if (Editing) { RoomGUI(); return; }
             Entry();
             if (Role!=EmberLevelPanelRole.Legacy)
