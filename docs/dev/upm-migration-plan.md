@@ -2,7 +2,7 @@
 
 发布候选和证据复用按[发布耗时与影响矩阵](../../Packages/com.ember/Documentation~/maintenance/release-efficiency.md)执行。模板维护优先[项目中心无模态协议](../../Packages/com.ember/Documentation~/maintenance/project-operations.md)与公共`ember-template-version`，不固定七模板重封；先查已成功操作，分清文件提交、导入、编译和清理。此维护约定不改变下方各历史版本事实。
 
-Ember **0.37.15** 修复 Unity Test Runner 从项目正式入口进入 Play 时缺少场景启动证明的问题。测试运行器继续管理场景布局，不触发框架保存弹窗。 模板、技能和第三方依赖不变。 详见 [0.37.15 发布说明](release-0.37.15.md)。
+Ember **0.37.16** 四窗关卡工作台在编译重载和普通 Play 返回时自动恢复已核验的当前草稿、画布视图与编辑历史。重绑后首次接管未载入的旧稿仍需确认，冲突时保留原件。 同步更新提交评审技能，模板和第三方依赖不变。 详见 [0.37.16 发布说明](release-0.37.16.md)。
 
 Ember **0.37.4** 修复 Windows 深路径下丢弃草稿时备份暂存失败的问题。关卡工作区支持跨窗素材拖放、替换 Tools 导航与正文，以及受控图层命令。模板、技能与第三方依赖不变。 详见 [0.37.4 发布说明](release-0.37.4.md)。
 
