@@ -67,12 +67,14 @@ namespace Ember.Core.Editor
             // 如果其他 Guard（如 PlayModePageDefGuard）已阻止进入 Play，跳过清理
             if (!EditorApplication.isPlayingOrWillChangePlaymode) return;
 
-            // 测试运行器自己管理场景；此时弹出“保存场景”确认会让无人值守的测试永久停住。
-            // 仅跳过测试运行期间的保存/清理，正常进入 Play 仍保留原生确认。
-            if (IsTestRunActive()) return;
-
             try
             {
+                if (IsTestRunActive())
+                {
+                    PrepareTestStartup();
+                    return;
+                }
+
                 if (!string.IsNullOrEmpty(SessionState.GetString(SavedScenesKey, "")))
                     throw new InvalidOperationException("尚有待恢复布局。");
                 if (EmberTemplateUnload.EmptySource) throw new InvalidOperationException("请先在项目中心加载模板再试玩。");
@@ -133,6 +135,23 @@ namespace Ember.Core.Editor
                 EditorApplication.isPlaying = false;
                 EmberDebug.LogError(TAG, error.ToString());
             }
+        }
+
+        // Test Runner 管理场景布局。只有使用正式入口的测试才需要本次 Play 的证明。
+        private static void PrepareTestStartup()
+        {
+            EmberScenePlayProof.Cancel();
+            if (!EmberSceneModeService.Declared || EmberTemplateUnload.EmptySource) return;
+            var start = EditorSceneManager.playModeStartScene;
+            var entry = start ? AssetDatabase.GetAssetPath(start) : EditorSceneManager.GetSceneAt(0).path;
+            if (string.IsNullOrEmpty(entry) ||
+                entry != AssetDatabase.GUIDToAssetPath(EmberBuildSceneDeclarations.instance.modeStartup)) return;
+
+            var mode = EmberSceneModeService.Resolve();
+            mode.Check();
+            if (mode.State != SceneModeState.Ready) return;
+            EmberBuildSceneRegistry.CheckContent(entry);
+            EmberScenePlayProof.Arm(mode.Signature);
         }
 
         [Serializable] private class Item { public string guid; public bool active, loaded; }
