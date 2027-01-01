@@ -90,11 +90,12 @@ namespace Ember.UI
         private static List<List<Vector2Int>> BuildDiamond(int columns, int rows, EUIBlockOrderConfig config)
         {
             var mode = ResolveDiamondMode(config.DiamondMode);
-            int cx = columns / 2, cy = rows / 2, maxSide = Mathf.Max(columns, rows);
+            int cx = columns / 2, cy = rows / 2;
+            int maxRadius = cx + cy;
             var result = new List<List<Vector2Int>>();
-            for (int layer = 0; layer < maxSide; layer++)
+            for (int layer = 0; layer <= maxRadius; layer++)
             {
-                int s = mode == EUIDiamondMode.Outward ? layer : maxSide - layer - 1;
+                int s = mode == EUIDiamondMode.Outward ? layer : maxRadius - layer;
                 var ring = MakeDiamondRing(s, cx, cy, columns, rows);
                 if (ring.Count > 0) result.Add(ring);
             }
@@ -109,9 +110,10 @@ namespace Ember.UI
             while (xo >= 0)
             {
                 TryAdd(g, cx + xo, cy + yo, cols, rows);
-                TryAdd(g, cx - xo, cy + yo, cols, rows);
-                TryAdd(g, cx - xo, cy - yo, cols, rows);
-                TryAdd(g, cx + xo, cy - yo, cols, rows);
+                // 菱形四个轴点的镜像与自身重合，每个网格只分配一个方块。
+                if (xo != 0) TryAdd(g, cx - xo, cy + yo, cols, rows);
+                if (xo != 0 && yo != 0) TryAdd(g, cx - xo, cy - yo, cols, rows);
+                if (yo != 0) TryAdd(g, cx + xo, cy - yo, cols, rows);
                 xo--; yo++;
             }
             return g;

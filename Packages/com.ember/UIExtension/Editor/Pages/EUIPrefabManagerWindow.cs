@@ -34,10 +34,11 @@ namespace Ember.UIExtension.Editor
             Maintenance,
             Library,
             Bui,
+            Transitions,
         }
 
         private static readonly string[] TabLabels =
-            { "创建 UI", "UI 总览", "模块模板", "清理与删除", "公共预制体库", "BUI 制作" };
+            { "创建 UI", "UI 总览", "模块模板", "清理与删除", "公共预制体库", "BUI 制作", "转场设置" };
 
         private static readonly PageType[] SupportedPageTypes =
         {
@@ -141,6 +142,9 @@ namespace Ember.UIExtension.Editor
                         case DevelopmentTab.Bui:
                             _buiPanel ??= new EmberBuiPanel();
                             _buiPanel.Draw();
+                            break;
+                        case DevelopmentTab.Transitions:
+                            EUITransitionSettingsEditor.DrawCenter();
                             break;
                         case DevelopmentTab.Library:
                             _libraryPanel ??= new EUILibraryPanel();

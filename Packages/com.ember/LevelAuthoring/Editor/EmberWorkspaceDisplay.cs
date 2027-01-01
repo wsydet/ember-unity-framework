@@ -50,12 +50,15 @@ namespace Ember.LevelAuthoring.Editor.Editing
 
     public sealed partial class EmberMakingSession
     {
-        internal bool DisplayCurrent => !_disposed && Canvas.Making==this && Owns(_request) && Live();
+        internal bool DisplayCurrent => !_disposed && Canvas.Making==this && Owns(_request) && (Following ? Isolated && _game.RoomValid : Live());
         internal long DisplayTarget => _world.Busy || _pendingFrame ||
             Phase is EmberMakingPhase.Publishing or EmberMakingPhase.Retrying ? 0 :
             (_world as IEmberMakingDisplayTarget)?.DisplayGeneration??1;
-        internal void DisplayWorld(bool white) =>
+        internal void DisplayWorld(bool white)
+        {
+            using var timing=EmberWorkspaceTiming.Measure("Game.Display",RequestId);
             _world.Display(Canvas.WorldScope(Independent,Phase),white);
+        }
     }
 
     public sealed partial class EmberRoomCanvas

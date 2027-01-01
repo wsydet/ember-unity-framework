@@ -2,7 +2,7 @@
 
 发布候选和证据复用按[发布耗时与影响矩阵](../../Packages/com.ember/Documentation~/maintenance/release-efficiency.md)执行。模板维护优先[项目中心无模态协议](../../Packages/com.ember/Documentation~/maintenance/project-operations.md)与公共`ember-template-version`，不固定七模板重封；先查已成功操作，分清文件提交、导入、编译和清理。此维护约定不改变下方各历史版本事实。
 
-Ember **0.37.18** 修复消费端项目中心预览被只读 Shader 和动态字体图集阻断的问题。写前复核受管 Shader 与 meta，保留导入设置保护。模板和第三方依赖不变。 详见 [0.37.18 发布说明](release-0.37.18.md)。
+Ember **0.38.0** 支持关卡编辑器附着于游戏会话，并按业务情况选择转场效果。升级后须在项目中心核对并重新签收扩展组合。模板内容和第三方依赖不变。 详见 [0.38.0 发布说明](release-0.38.0.md)。
 
 Ember **0.37.4** 修复 Windows 深路径下丢弃草稿时备份暂存失败的问题。关卡工作区支持跨窗素材拖放、替换 Tools 导航与正文，以及受控图层命令。模板、技能与第三方依赖不变。 详见 [0.37.4 发布说明](release-0.37.4.md)。
 

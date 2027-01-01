@@ -91,7 +91,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
         private bool RoomAvailable(EmberLevelWorkbench panel) =>
             Independent && !_busy && !_disposed && GameBound && panel &&
             panel.Role==EmberLevelPanelRole.Room && Canvas.Workbench==panel && panel.Binding?.Active==true &&
-            Canvas.Workspace.Room==Canvas && Owns(_request) && Live();
+            Canvas.Workspace.Room==Canvas && Owns(_request) && (Following || Live());
 
         // 未安装扩展时 ObservePanels 会撤销绑定。只给内部绘制复用窗口本地身份，不签发外部命令。
         private EmberWorkspaceContext RoomView(EmberLevelWorkbench panel,Rect area,Scope camera)

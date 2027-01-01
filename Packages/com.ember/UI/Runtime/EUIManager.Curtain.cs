@@ -13,6 +13,11 @@ namespace Ember.UI
         private EUICurtainSession _curtainSession;
         private EUIPage _curtainPage;
         private string _curtainPrefabPath;
+        private EUITransitionTable _transitions;
+        private bool _routingEnabled;
+
+        /// <summary>仅在已登记转场表且场景需要内置遮幕时查询。缺省使用 SceneChange。</summary>
+        public Func<SceneTransitionContext, TransitionSituation> SceneSituationSelector { get; set; }
         #endregion
 
         #region 内部方法
@@ -45,8 +50,9 @@ namespace Ember.UI
                 cancellation.ThrowIfCancellationRequested();
                 if (_curtainSession != session || page.GameObject == null || !page.IsOpened)
                     throw new OperationCanceledException("Curtain owner expired.");
+                session.Visual?.RequireCovered();
                 session.MarkCovered();
-                MonitorCurtainAsync(session, page).Forget();
+                if (session.Visual == null) MonitorCurtainAsync(session, page).Forget();
             }
             catch (Exception error) { session.Fail(error); }
         }
@@ -61,6 +67,8 @@ namespace Ember.UI
                     session.Fail(new OperationCanceledException("Curtain view was destroyed or externally closed."));
                     return;
                 }
+                try { session.Visual?.Monitor(session.Playback); }
+                catch (Exception error) { session.Fail(error); return; }
                 await UniTask.Yield();
             }
         }
@@ -71,9 +79,11 @@ namespace Ember.UI
             bool closed = false;
             var page = _curtainPage;
             if (page?.GameObject == null) throw new OperationCanceledException("Curtain view was destroyed.");
+            session.Visual?.RequireCovered();
             ClosePageCore(page, null, true, onPageClosed: () => closed = true);
             await UniTask.WaitUntil(() => closed || session.IsReleased || page.GameObject == null);
             if (!closed) throw new OperationCanceledException("Curtain reveal did not finish.");
+            if (session.Visual != null && session.AnimationError != null) throw session.AnimationError;
             EmberEventBus.OnNext(EUIEvents.LoadingFadeOutComplete);
         }
 
@@ -83,6 +93,9 @@ namespace Ember.UI
             var page = _curtainPage;
             try
             {
+                Exception cleanupError = null;
+                try { session.Visual?.Release(success); }
+                catch (Exception error) { cleanupError = error; }
                 if (!success && page != null)
                 {
                     _context.RemoveTopMost(page);
@@ -92,18 +105,20 @@ namespace Ember.UI
                         _closeRequestedPages.Remove(page);
                         return;
                     }
-                    Exception cleanupError = null;
-                    foreach (var effect in page.GameObject.GetComponentsInChildren<IEUITransitionEffect>(true))
+                    if (session.Visual == null)
                     {
-                        try { effect.HideAllImmediate(); }
-                        catch (Exception error) { cleanupError ??= error; }
+                        foreach (var effect in page.GameObject.GetComponentsInChildren<IEUITransitionEffect>(true))
+                        {
+                            try { effect.HideAllImmediate(); }
+                            catch (Exception error) { cleanupError ??= error; }
+                        }
                     }
                     page.GameObject.SetActive(false);
                     _context.RemoveTopMost(page);
                     try { _viewEngine.AbortCurtainPage(page); }
                     finally { _closeRequestedPages.Remove(page); }
-                    if (cleanupError != null) throw cleanupError;
                 }
+                if (cleanupError != null) throw cleanupError;
             }
             finally
             {
@@ -118,10 +133,39 @@ namespace Ember.UI
         #endregion
 
         #region 外部方法
+        /// <summary>校验并一次性发布。首次失败阻止映射请求，后续失败保留上一有效版本。</summary>
+        [HasGC]
+        public void ApplyTransitionSettings(EUITransitionSettings settings)
+        {
+            _routingEnabled = true;
+            _transitions = new EUITransitionTable(settings);
+        }
+
+        /// <summary>后续内置场景转场恢复旧页面策略，已开始的会话继续持有原效果。</summary>
+        public void ClearTransitionSettings()
+        {
+            _routingEnabled = false;
+            _transitions = null;
+        }
+
+        /// <summary>根据情况选择主效果，使用 DefaultLoadingPageDef 作为宿主。</summary>
+        internal EUICurtainSession BeginMappedCurtain(TransitionSituation situation, object args,
+            EUICurtainOptions options, CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (_transitions == null) throw new InvalidOperationException("尚未应用有效的转场设置。");
+            var definition = _transitions.Resolve(situation);
+            return BeginCurtainCore(DefaultLoadingPageDef, args, options, cancellationToken, situation, definition);
+        }
+
         /// <summary>取得唯一会话。可立即 SetPaused；等待 Covered 后才执行遮挡下业务。并发拒绝，不排队或抢占。</summary>
         [HasGC]
         public EUICurtainSession BeginCurtain(EUIPageDef pageDef, object args = null,
             EUICurtainOptions options = null, CancellationToken cancellationToken = default)
+            => BeginCurtainCore(pageDef, args, options, cancellationToken, default, null);
+
+        private EUICurtainSession BeginCurtainCore(EUIPageDef pageDef, object args, EUICurtainOptions options,
+            CancellationToken cancellationToken, TransitionSituation situation, EUITransitionDefinition definition)
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (!_initialized || _sessionStopped || pageDef == null) throw new InvalidOperationException("Curtain is unavailable.");
@@ -129,10 +173,13 @@ namespace Ember.UI
             if (_curtainSession != null || _context.FindOpenedPage(pageDef) != null ||
                 _presentations.Exists(p => p.Requests[0].EUIPageDef.PrefabPath == pageDef.PrefabPath))
                 throw new InvalidOperationException("A curtain is already active.");
-            var session = new EUICurtainSession(options, RevealCurtainAsync, ReleaseCurtain);
+            var visual = definition == null ? null : new EUITransitionLease(definition, _viewEngine.ResourceProvider);
+            var session = new EUICurtainSession(options, RevealCurtainAsync, ReleaseCurtain, situation, visual);
             session.PageAttached = page =>
             {
-                if (_curtainSession == session && !session.IsReleased) _curtainPage = page;
+                if (_curtainSession != session || session.IsReleased || _curtainPage == page) return;
+                _curtainPage = page;
+                if (visual != null) MonitorCurtainAsync(session, page).Forget();
             };
             _curtainSession = session;
             _curtainPrefabPath = pageDef.PrefabPath;

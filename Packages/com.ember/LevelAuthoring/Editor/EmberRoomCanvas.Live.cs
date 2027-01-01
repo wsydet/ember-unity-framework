@@ -99,7 +99,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 var making=canvas.Making;
                 if (_request!=making?.RequestId || _game!=(making?.GameBinding??0))
                 {
-                    _camera=null;
+                    if (making?.Following!=true || _request!=making.RequestId) _camera=null;
                     _request=making?.RequestId;
                     _game=making?.GameBinding??0;
                     Reset();
@@ -184,7 +184,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
                     catch (Exception error)
                     {
                         _poses.Clear();
-                        if (canvas.White) canvas.RestoreDisplay(false);
+                        if (canvas.White && canvas.Making?.Following!=true) canvas.RestoreDisplay(false);
                         SampleError="房间实时采样失败 · "+error.Message;
                         return true;
                     }
@@ -265,7 +265,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 catch (ExitGUIException) { throw; }
                 catch (Exception error)
                 {
-                    if (c.White) c.RestoreDisplay(false);
+                    if (c.White && c.Making?.Following!=true) c.RestoreDisplay(false);
                     c.Notice("实时绘制失败 · "+error.Message,MessageType.Error);
                 }
                 finally { GUI.EndClip(); Handles.color=color; c._drawing=null; }

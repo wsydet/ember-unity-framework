@@ -24,6 +24,13 @@ namespace Ember.UI
         internal readonly bool SkipFakeProgress, SkipCustomTransition;
         internal EUITransitionPlayback Playback { get; }
         internal Action<EUIPage> PageAttached;
+        internal EUITransitionLease Visual { get; }
+        /// <summary>调用时传入的情况。直接指定页面时为空键。</summary>
+        public TransitionSituation Situation { get; }
+        /// <summary>本次实际采用的效果，包含默认回退结果。旧页面模式为空键。</summary>
+        public TransitionEffectId EffectId => Visual?.Id ?? default;
+        /// <summary>会话失效时通知仍可撤销的工作。正常揭开不会取消此令牌。</summary>
+        public CancellationToken Aborted => Playback.Cancellation;
         internal event Action<bool> Released;
         internal Exception AnimationError { get; set; }
         public EUICurtainState State { get; private set; } = EUICurtainState.Covering;
@@ -39,14 +46,17 @@ namespace Ember.UI
 
         #region 内部方法
         internal EUICurtainSession(EUICurtainOptions options, Func<EUICurtainSession, UniTask> reveal,
-            Action<EUICurtainSession, bool> release)
+            Action<EUICurtainSession, bool> release, TransitionSituation situation = default,
+            EUITransitionLease visual = null)
         {
             options ??= new EUICurtainOptions();
             if (float.IsNaN(options.EnterDuration) || float.IsInfinity(options.EnterDuration)
                 || float.IsNaN(options.ExitDuration) || float.IsInfinity(options.ExitDuration))
                 throw new ArgumentOutOfRangeException(nameof(options), "Durations must be finite.");
-            EnterDuration = options.EnterDuration;
-            ExitDuration = options.ExitDuration;
+            Situation = situation;
+            Visual = visual;
+            EnterDuration = options.EnterDuration >= 0f || visual == null ? options.EnterDuration : visual.EnterDuration;
+            ExitDuration = options.ExitDuration >= 0f || visual == null ? options.ExitDuration : visual.ExitDuration;
             SkipFakeProgress = options.SkipFakeProgress;
             SkipCustomTransition = options.SkipCustomTransition;
             Playback = new EUITransitionPlayback(options.UseScaledTime, _abort.Token) { IsPaused = options.InitiallyPaused };

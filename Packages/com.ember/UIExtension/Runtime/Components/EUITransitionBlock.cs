@@ -23,7 +23,8 @@ namespace Ember.UIExtension
     /// 方块过渡动画组件，实现 <see cref="IEUITransitionEffect"/> 接口。
     /// 选中该子物体可在 Inspector 中配置所有参数并预览动画。
     /// </summary>
-    public class EUITransitionBlock : MonoBehaviour, IEUIControlledTransitionEffect, IEUITransitionHandler
+    public class EUITransitionBlock : MonoBehaviour, IEUIControlledTransitionEffect, IEUITransitionHandler,
+        IEUITransitionLifecycle
     {
         private const string GROUP = "L1: 方块过渡";
 
@@ -206,6 +207,10 @@ namespace Ember.UIExtension
         private readonly List<List<Vector2Int>> _singleBlockOrder = new() { new() { Vector2Int.zero } };
         private int _activeCount;
         private int _animationVersion;
+        private bool _routed;
+        private bool _covered;
+        private readonly Vector3[] _viewportCorners = new Vector3[4];
+        private bool[] _occupied = Array.Empty<bool>();
 
         private RectTransform _containerRect;
         private Vector2Int _gridSize;
@@ -279,6 +284,73 @@ namespace Ember.UIExtension
         public bool HasActiveBlocks => _activeCount > 0;
 
         [HasGC]
+        public void PrepareTransition(EUITransitionPlayback playback)
+        {
+            playback.Cancellation.ThrowIfCancellationRequested();
+            HideAllImmediate();
+            ValidateTransition();
+            _routed = true;
+        }
+
+        [HasGC]
+        public void ValidateTransition()
+        {
+            ResolveDuration(true, -1f);
+            ResolveDuration(false, -1f);
+            if (!float.IsFinite(_exitDuration) || !float.IsFinite(_staggerInterval) || _staggerInterval < 0f)
+                throw new InvalidOperationException("请检查退出时长或组间隔。");
+            if (transform is not RectTransform)
+                throw new InvalidOperationException("方块组件需要 RectTransform。");
+            if (!_singleBlockRotation && (_curveAnimation?.XScale == null || _curveAnimation.YScale == null ||
+                _curveAnimation.XPosition == null || _curveAnimation.YPosition == null ||
+                _curveAnimation.Rotation == null || _curveAnimation.Alpha == null))
+                throw new InvalidOperationException("请补齐方块动画曲线。");
+            if (!_useBlockTexture) return;
+            if (_blockTexture == null) throw new InvalidOperationException("方块贴图缺失。");
+            if (!UnityEngine.Experimental.Rendering.GraphicsFormatUtility.HasAlphaChannel(_blockTexture.graphicsFormat))
+                return;
+            if (!_blockTexture.isReadable || Array.Exists(_blockTexture.GetPixels32(), pixel => pixel.a != 255))
+                throw new InvalidOperationException("遮幕贴图必须完全不透明。请移除 Alpha 通道或启用可读以检查透明度。");
+        }
+
+        public bool IsCovered
+        {
+            get
+            {
+                if (!_covered || !isActiveAndEnabled || _activeCount == 0 ||
+                    _activeCount != _gridSize.x * _gridSize.y) return false;
+                var canvas = GetComponentInParent<Canvas>();
+                if (canvas == null || !canvas.isActiveAndEnabled) return false;
+                var viewport = (RectTransform)canvas.rootCanvas.transform;
+                viewport.GetWorldCorners(_viewportCorners);
+                Rect bounds = _containerRect.rect;
+                if (bounds.width <= 0f || bounds.height <= 0f || bounds.size != _gridContainerSize) return false;
+                foreach (var corner in _viewportCorners)
+                {
+                    var point = _containerRect.InverseTransformPoint(corner);
+                    if (point.x < bounds.xMin - .01f || point.x > bounds.xMax + .01f ||
+                        point.y < bounds.yMin - .01f || point.y > bounds.yMax + .01f) return false;
+                }
+                for (int i = 0; i < _activeCount; i++)
+                {
+                    var raw = _pool[i].Raw;
+                    if (raw == null || !raw.isActiveAndEnabled || raw.color.a != 1f ||
+                        raw.canvasRenderer.GetInheritedAlpha() < .9999f) return false;
+                }
+                return true;
+            }
+        }
+
+        [NoGC] public void TickCovered(EUITransitionPlayback playback) { }
+
+        [NoGC]
+        public void ResetTransition()
+        {
+            _routed = false;
+            HideAllImmediate();
+        }
+
+        [HasGC]
         public async UniTask PlayEnterAsync(float duration = -1f)
         {
             var groups = GetOrder(true);
@@ -305,6 +377,7 @@ namespace Ember.UIExtension
         [NoGC]
         public void HideAllImmediate()
         {
+            _covered = false;
             KillAllTweens();
             for (int i = 0; i < _activeCount; i++)
             {
@@ -404,6 +477,7 @@ namespace Ember.UIExtension
             float dur = ResolveDuration(isEnter, duration);
             int totalNeeded = 0;
             foreach (var group in groups) totalNeeded += group.Count;
+            if (_routed) ValidateGridCoverage(groups, totalNeeded);
             EnsurePoolSize(totalNeeded);
             _activeCount = totalNeeded;
             float stagger = groups.Count > 1 ? Mathf.Min(_staggerInterval, dur / groups.Count) : 0f;
@@ -416,27 +490,61 @@ namespace Ember.UIExtension
                     playback.Cancellation.ThrowIfCancellationRequested();
                     if (this == null || version != _animationVersion || !isActiveAndEnabled)
                         throw new OperationCanceledException("Transition animation owner expired.");
-                    int index = 0;
-                    for (int gi = 0; gi < groups.Count; gi++)
-                    foreach (var gridPos in groups[gi])
-                    {
-                        var entry = _pool[index++];
-                        entry.Raw.gameObject.SetActive(true);
-                        ApplyBlockVisual(entry, gridPos.x, gridPos.y);
-                        entry.Rect.sizeDelta = _singleBlockRotation ? GetSingleBlockCoverSize() : new Vector2(_blockSize, _blockSize);
-                        float t = perBlock <= 0f ? 1f : Mathf.Clamp01((elapsed - gi * stagger) / perBlock);
-                        ApplyCurves(entry.Rect, entry.Raw, GetBlockAnchoredPosition(gridPos.x, gridPos.y), isEnter ? t : 1f - t, isEnter);
-                    }
+                    SampleBlocks(groups, isEnter, elapsed, dur, stagger, perBlock);
                     if (elapsed >= dur) break;
                     await UniTask.Yield(PlayerLoopTiming.Update);
                     elapsed = Mathf.Min(dur, elapsed + playback.DeltaTime);
                 }
-                if (_singleBlockRotation && !isEnter) HideAllImmediate();
+                if (_routed && isEnter)
+                {
+                    // 零时长会在同一帧检查覆盖。先让 CanvasRenderer 同步刚激活的块和继承透明度。
+                    Canvas.ForceUpdateCanvases();
+                    playback.Cancellation.ThrowIfCancellationRequested();
+                    if (this == null || version != _animationVersion || !isActiveAndEnabled)
+                        throw new OperationCanceledException("Transition animation owner expired.");
+                    _covered = true;
+                }
+                if ((_routed || _singleBlockRotation) && !isEnter) HideAllImmediate();
             }
             catch
             {
                 if (this != null && version == _animationVersion) HideAllImmediate();
                 throw;
+            }
+        }
+
+        // 仅在映射动画开始时校验。数量相同也可能出现重复格和空洞。
+        private void ValidateGridCoverage(List<List<Vector2Int>> groups, int count)
+        {
+            if (count != _gridSize.x * _gridSize.y)
+                throw new InvalidOperationException($"转场网格 {_gridSize} 与动画格数 {count} 不匹配。");
+            if (_occupied.Length < count) _occupied = new bool[count];
+            else Array.Clear(_occupied, 0, count);
+            foreach (var group in groups)
+            foreach (var cell in group)
+            {
+                if ((uint)cell.x >= (uint)_gridSize.x || (uint)cell.y >= (uint)_gridSize.y)
+                    throw new InvalidOperationException($"转场网格 {_gridSize} 存在越界格 {cell}。");
+                int index = cell.y * _gridSize.x + cell.x;
+                if (_occupied[index])
+                    throw new InvalidOperationException($"转场网格 {_gridSize} 存在重复格 {cell}。");
+                _occupied[index] = true;
+            }
+        }
+
+        private void SampleBlocks(List<List<Vector2Int>> groups, bool isEnter, float elapsed, float duration,
+            float stagger, float perBlock)
+        {
+            int index = 0;
+            for (int gi = 0; gi < groups.Count; gi++)
+            foreach (var gridPos in groups[gi])
+            {
+                var entry = _pool[index++];
+                entry.Raw.gameObject.SetActive(true);
+                ApplyBlockVisual(entry, gridPos.x, gridPos.y);
+                entry.Rect.sizeDelta = _singleBlockRotation ? GetSingleBlockCoverSize() : new Vector2(_blockSize, _blockSize);
+                float t = elapsed >= duration || perBlock <= 0f ? 1f : Mathf.Clamp01((elapsed - gi * stagger) / perBlock);
+                ApplyCurves(entry.Rect, entry.Raw, GetBlockAnchoredPosition(gridPos.x, gridPos.y), isEnter ? t : 1f - t, isEnter);
             }
         }
 
@@ -480,6 +588,17 @@ namespace Ember.UIExtension
             if (_singleBlockRotation)
             {
                 ApplySingleBlockCurves(rect, raw, progress, isEnter);
+                return;
+            }
+            // 映射遮幕的两端必须精确隐藏或铺满；中间采样及旧页面保留原始曲线。
+            if (_routed && (progress <= 0f || progress >= 1f))
+            {
+                rect.localScale = progress <= 0f ? Vector3.zero : Vector3.one;
+                rect.anchoredPosition = position;
+                rect.localRotation = Quaternion.identity;
+                var endpoint = raw.color;
+                endpoint.a = progress <= 0f ? 0f : 1f;
+                raw.color = endpoint;
                 return;
             }
             var c = _curveAnimation;
@@ -965,6 +1084,23 @@ namespace Ember.UIExtension
             }
 
             ApplyDefaultAnimationParameters();
+        }
+
+        public float EditorPreviewDuration(bool enter, float duration) => ResolveDuration(enter, duration);
+
+        public void EditorSampleTransition(bool enter, float elapsed, float duration)
+        {
+            var groups = GetOrder(enter);
+            int count = 0;
+            foreach (var group in groups) count += group.Count;
+            if (count != _activeCount)
+            {
+                HideAllImmediate();
+                EnsurePoolSize(count);
+                _activeCount = count;
+            }
+            float stagger = groups.Count > 1 ? Mathf.Min(_staggerInterval, duration / groups.Count) : 0f;
+            SampleBlocks(groups, enter, elapsed, duration, stagger, Mathf.Max(0f, duration - stagger * (groups.Count - 1)));
         }
 
         public void EditorPlayEnterPreview()

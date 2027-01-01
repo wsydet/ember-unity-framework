@@ -52,7 +52,7 @@ namespace Ember.UIExtension
     [DisallowMultipleComponent]
     [RequireComponent(typeof(CanvasGroup))]
     [AddComponentMenu("EUI/EUIBinding")]
-    public class EUIBinding : MonoBehaviour, ISerializationCallbackReceiver
+    public class EUIBinding : MonoBehaviour, ISerializationCallbackReceiver, IEUITransitionHost
     {
         #region 嵌套类型
 
@@ -357,11 +357,23 @@ namespace Ember.UIExtension
 
         [PropertyOrder(-1f)]
         [FoldoutGroup("过渡动画")]
-        [SerializeField, LabelText("使用方块过渡")]
-        [Tooltip("方块过渡是 Loading 专用特殊通道，不参与普通 UI 过渡四选一。可按需保留方块前后的自定义阶段。")]
+        [SerializeField, LabelText("使用受控过渡")]
+        [Tooltip("直接指定页面持幕时使用方块或自定义受控组件。按情况播放时由映射指定主效果。普通页面动画需实现 IEUITransitionHandler。")]
         [ShowIf("@isPage && !noCodeGen && HasTransitionBlock")]
         [OnValueChanged("OnTransitionBlockChanged")]
         private bool useTransitionBlock;
+
+        [FoldoutGroup("转场宿主"), ShowIf("isPage")]
+        [SerializeField, LabelText("效果挂点"), Tooltip("留空时挂到页面根。挂点应全屏且独立于旧效果和背景。")]
+        private RectTransform _transitionRoot;
+
+        [FoldoutGroup("转场宿主"), ShowIf("isPage")]
+        [SerializeField, LabelText("背景节点"), Tooltip("仅登记受转场管理的独立背景，透明方案会暂时隐藏它。")]
+        private GameObject _transitionBackground;
+
+        [FoldoutGroup("转场宿主"), ShowIf("isPage")]
+        [SerializeField, LabelText("组件槽"), Tooltip("每个槽填写唯一标识及独立子节点上的受控组件。")]
+        private EUITransitionSlot[] _transitionSlots = Array.Empty<EUITransitionSlot>();
 
         [SerializeField, HideInInspector]
         private bool useAnimator;
@@ -408,7 +420,7 @@ namespace Ember.UIExtension
         [PropertyOrder(3)]
         [FoldoutGroup("过渡动画")]
         [ShowInInspector, LabelText("使用自定义阶段")]
-        [Tooltip("仅方块过渡使用：保留 Loading 现有的 OnCustomEnter / OnCustomExit 阶段，不改变方块扫入/扫出时序。")]
+        [Tooltip("在主效果遮入后、揭开前执行 Loading 现有的 OnCustomEnter / OnCustomExit 阶段。")]
         [ShowIf("@isPage && !noCodeGen && useTransitionBlock")]
         [OnValueChanged("CheckCustomTransitionMethods")]
         [InfoBox("已勾选自定义动画，但业务脚本中缺少 OnCustomEnter / OnCustomExit 方法。\n请点击下方的\"重新生成\"按钮添加。", InfoMessageType.Warning, "_needCustomTransitionMethods")]
@@ -540,6 +552,9 @@ namespace Ember.UIExtension
         public bool GenerateOnClickMaskOverride => generateOnClickMaskOverride;
         public bool UsePresetFade => usePresetFade;
         public bool UseTransitionBlock => useTransitionBlock;
+        public RectTransform TransitionRoot => _transitionRoot;
+        public GameObject TransitionBackground => _transitionBackground;
+        public EUITransitionSlot[] TransitionSlots => _transitionSlots;
         public bool UseAnimator => useAnimator;
         public bool UseCustomTransition => useCustomTransition;
         public float FadeInTime => fadeInTime;
@@ -603,8 +618,8 @@ namespace Ember.UIExtension
             CheckCustomTransitionMethods();
         }
 
-        /// <summary>页面下是否挂了方块过渡组件（EUITransitionBlock），决定「使用方块过渡」选项是否显示。</summary>
-        private bool HasTransitionBlock => GetComponentInChildren<EUITransitionBlock>(true) != null;
+        private bool HasTransitionBlock => useTransitionBlock ||
+            GetComponentInChildren<IEUIControlledTransitionEffect>(true) != null;
 
         private bool ValidateSelfWidgetType(WidgetTypes type)
         {

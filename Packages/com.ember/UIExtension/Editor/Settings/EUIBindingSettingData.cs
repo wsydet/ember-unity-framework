@@ -20,6 +20,9 @@ namespace Ember.UIExtension.Editor
         private const string TAG = LogTags.EmberUI;
         public const string k_SettingsPath = "Assets/Ember/Editor/SOs/EUIBindingSettings.asset";
 
+        [SerializeField] internal Ember.UI.EUITransitionSettings transitionSettings;
+        [SerializeField] internal EUIBinding transitionPreviewHost;
+
         [SerializeField]
         private LogicImplementationData[] logicImplementations;
 

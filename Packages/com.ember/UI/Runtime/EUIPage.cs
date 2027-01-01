@@ -133,12 +133,12 @@ namespace Ember.UI
         /// <summary>退出过渡时长（秒）。</summary>
         internal float TransitionOutTime => _transitionOutTime;
         /// <summary>打开时是否真的会播动画（预设渐入需时长 &gt; 0）。无动画的弹窗应与遮罩同帧硬切，不能单独淡入。</summary>
-        internal bool HasAnimatedOpen => _useTransitionBlock || _useAnimator || _useCustomTransition || (_usePresetFade && _transitionInTime > 0f);
+        internal bool HasAnimatedOpen => _curtainSession?.Visual != null || _useTransitionBlock || _useAnimator || _useCustomTransition || (_usePresetFade && _transitionInTime > 0f);
         /// <summary>关闭时是否真的会播动画。</summary>
-        internal bool HasAnimatedClose => _useTransitionBlock || _useAnimator || _useCustomTransition || (_usePresetFade && _transitionOutTime > 0f);
+        internal bool HasAnimatedClose => _curtainSession?.Visual != null || _useTransitionBlock || _useAnimator || _useCustomTransition || (_usePresetFade && _transitionOutTime > 0f);
 
         /// <summary>是否存在需要 await 的过渡阶段。</summary>
-        private bool HasTransition => _usePresetFade || _useTransitionBlock || _useAnimator || _useCustomTransition;
+        private bool HasTransition => _curtainSession?.Visual != null || _usePresetFade || _useTransitionBlock || _useAnimator || _useCustomTransition;
         private bool ShouldBlockRaycasts => _pageDef?.PageType != PageType.Background;
         private bool CanCompleteTransition => !_disposed && _gameObject != null && _canvasGroup != null;
         internal bool IsDisposed => _disposed;
@@ -970,11 +970,13 @@ namespace Ember.UI
             if (transitionGroup == null)
                 transitionGroup = _canvasGroup;
 
-            transitionGroup.alpha = _usePresetFade ? 0f : 1f;
+            transitionGroup.alpha = _usePresetFade && _curtainSession?.Visual == null ? 0f : 1f;
 
             // 根节点可能承载“统一可见性”控制，不应被 0 alpha 锁死内容。
             if (transitionGroup != _canvasGroup)
                 _canvasGroup.alpha = 1f;
+
+            if (_curtainSession?.Visual != null) _canvasGroup.alpha = 0f;
 
             // Showing 全阶段先拦住下层点击，但本页 Selectable 必须等动画完成后才开放。
             // Loading 的透明全屏 Background 位于 Animator 子树，因此父根和承载组都要同步。
@@ -1038,7 +1040,14 @@ namespace Ember.UI
             try
             {
                 if (_curtainSession?.IsReleased == true) return;
-                if (_useTransitionBlock)
+                if (_curtainSession?.Visual is { } visual)
+                {
+                    await visual.EnterAsync(this, _curtainSession);
+                    if (CanCompleteTransition && UseCustomTransition)
+                        await (_logic?.OnCustomEnter() ?? UniTask.CompletedTask);
+                    visual.RequireCovered();
+                }
+                else if (_useTransitionBlock)
                 {
                     // Loading 专用特殊链路：保持原时序（方块扫入 → Custom Enter）。
                     if (_curtainSession != null && _gameObject.GetComponentInChildren<IEUIControlledTransitionEffect>() is { } controlled)
@@ -1078,12 +1087,17 @@ namespace Ember.UI
 #if UNITY_EDITOR
                 attempt?.Finish(this, ex is OperationCanceledException ? "Cancelled" : "Failed");
 #endif
+                if (_curtainSession?.Visual != null)
+                {
+                    _curtainSession.Fail(ex);
+                    return;
+                }
                 if (_curtainSession != null) _curtainSession.AnimationError = ex;
                 EmberDebug.LogError(TAG, $"页面 '{Name}' 打开过渡异常，已强制完成: {ex}");
             }
             finally
             {
-                if (CanCompleteTransition)
+                if (CanCompleteTransition && !(_curtainSession?.Visual != null && _curtainSession.IsReleased))
 #if UNITY_EDITOR
                     CompleteObservedShow(attempt, shown);
                 else attempt?.Finish(this, "Invalidated");
@@ -1166,7 +1180,13 @@ namespace Ember.UI
             try
             {
                 if (_curtainSession?.IsReleased == true) return;
-                if (_useTransitionBlock)
+                if (_curtainSession?.Visual is { } visual)
+                {
+                    if (UseCustomTransition)
+                        await (_logic?.OnCustomExit() ?? UniTask.CompletedTask);
+                    if (CanCompleteTransition) await visual.ExitAsync(_curtainSession);
+                }
+                else if (_useTransitionBlock)
                 {
                     // Loading 专用特殊链路：保持原时序（Custom Exit → 方块扫出）。
                     if (UseCustomTransition)
@@ -1202,8 +1222,12 @@ namespace Ember.UI
             }
             finally
             {
-                if (CanCompleteTransition)
+                if (CanCompleteTransition && !(_curtainSession?.Visual != null && _curtainSession.IsReleased))
+                {
+                    try { _curtainSession?.Visual?.Dispose(); }
+                    catch (Exception error) { _curtainSession.AnimationError ??= error; }
                     CompleteHide();
+                }
             }
         }
 

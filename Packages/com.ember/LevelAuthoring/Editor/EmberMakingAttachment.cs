@@ -21,7 +21,10 @@ namespace Ember.LevelAuthoring.Editor.Editing
         #region 内部参数
         internal readonly IEmberAttachedGameWorld World;
         internal readonly IEmberMakingStore Store;
-        private readonly object _room,_player;
+        private readonly object _room;
+        private object _player;
+        internal bool Suspended { get; private set; }
+        internal bool RoomValid => !_disposed && EmberMakingSession.SameInstance(_room,World.RoomInstance);
         private bool _disposed;
         #endregion
         // --------------------------------------------------------
@@ -45,11 +48,24 @@ namespace Ember.LevelAuthoring.Editor.Editing
 
         internal bool Current()
         {
-            if (_disposed) return false;
+            if (Suspended || !RoomValid || !EmberMakingSession.SameInstance(_player,World.Player)) return false;
             var feet=World.PlayerFeet;
-            return EmberMakingSession.SameInstance(_room,World.RoomInstance) &&
-                EmberMakingSession.SameInstance(_player,World.Player) &&
-                float.IsFinite(feet.x) && float.IsFinite(feet.y);
+            return float.IsFinite(feet.x) && float.IsFinite(feet.y);
+        }
+
+        internal void Suspend()
+        {
+            Suspended=true;
+            _player=null;
+        }
+
+        internal void Resume(Document document)
+        {
+            if (!Suspended || !RoomValid) throw new InvalidOperationException("房间或玩家状态已变化");
+            _player=World.Player;
+            Suspended=false;
+            try { Verify(document); }
+            catch { Suspend(); throw; }
         }
 
         internal void Verify(Document document)
@@ -74,9 +90,14 @@ namespace Ember.LevelAuthoring.Editor.Editing
         #region 内部参数
         private readonly EmberGameAttachment _game;
         public bool IsAttached => _game!=null;
+        private EmberPreparedRoom _prepared;
+        internal bool Following => _prepared!=null;
+        public long PlayerGeneration { get; private set; }=1;
+        public bool PlayerAvailable => IsAttached && !_disposed && Live();
         public Vector2 PlayerFeet => IsAttached?_game.World.PlayerFeet:_start.feet;
-        internal bool GameBound => IsAttached ? !_disposed && Live() : _view?.Bound==true;
-        internal bool Changing => _busy || _disposed || _dispatching;
+        internal bool GameBound => Following ? !_disposed && _game.RoomValid :
+            IsAttached ? !_disposed && Live() : _view?.Bound==true;
+        internal bool Changing => _busy || _disposed || _dispatching || _pendingFrame;
         #endregion
         // --------------------------------------------------------
         #region 内部方法
@@ -102,15 +123,16 @@ namespace Ember.LevelAuthoring.Editor.Editing
             Require(Live() && !string.IsNullOrWhiteSpace(_storage),"实际游戏房间、玩家或编辑隔离无效");
         }
 
-        internal void Attach(string slot)
+        internal void Attach(string slot,EmberPreparedRoom prepared=null)
         {
-            ResolveSlot(_source,_key,slot);
-            _edit=EmberLevelEditSession.Resume(_key,slot,this);
+            _prepared=prepared;
+            if (prepared==null) ResolveSlot(_source,_key,slot);
+            _edit=prepared?.Open()??EmberLevelEditSession.Resume(_key,slot,this);
             using var host=Host();
-            _stamp=_edit.MakingStamp();
-            _sourceStamp=_edit.MakingSource();
-            _current=_edit.ResumeDocument();
-            _game.Verify(_current);
+            _stamp=prepared?.Stamp??_edit.MakingStamp();
+            _sourceStamp=prepared?.SourceStamp??_edit.MakingSource();
+            _current=prepared?.Document??_edit.ResumeDocument();
+            if (!Following) _game.Verify(_current);
             Require(Live(),"游戏在绑定期间已换房");
             var workspace=EmberWorkbenchSession.Shared;
             Canvas=workspace.AttachRoom(_edit,_source);
@@ -120,12 +142,53 @@ namespace Ember.LevelAuthoring.Editor.Editing
             GameBinding=EmberWorkspace.NextBinding();
             Canvas.Making=this;
             AssemblyReloadEvents.beforeAssemblyReload+=OnReload;
-            Check();
+            Check(prepared:Following);
+            if (Following) _nextCheck=EditorApplication.timeSinceStartup+.5;
             Phase=EmberMakingPhase.Running;
             Canvas.Status="游戏运行中 · 暂停后编辑";
             Canvas.RestoreDisplay(workspace.GameWhite);
             workspace.Signal(Canvas,EmberWorkspaceEvent.Started,"AttachGame");
             Canvas.Repaint();
+        }
+
+        internal bool TrackPlayer(bool resume)
+        {
+            if (!Following || Changing || _game.Suspended!=resume || _pendingFrame ||
+                Phase is not (EmberMakingPhase.Running or EmberMakingPhase.Editing)) return false;
+            using var host=Host();
+            _busy=true;
+            try
+            {
+                if (!resume)
+                {
+                    _game.Suspend();
+                    ReleasePanel(_panel);
+                    Canvas.DetachInput();
+                    _edit.AttachTrial(null,null);
+                    _world.ClearInput();
+                    _pause?.Dispose();
+                    _pause=null;
+                    Phase=EmberMakingPhase.Running;
+                    Canvas.Status="等待玩家恢复 · 只读";
+                }
+                else
+                {
+                    _prepared.CheckSource();
+                    Require(_edit.MakingStamp()==_stamp && Isolated && _world.Current(RequestId,_key.Clone()),
+                        "玩家恢复时隔离、版本或当前房间已变化");
+                    _game.Resume(_current);
+                    try { Check(); }
+                    catch { _game.Suspend(); throw; }
+                    Canvas.Status="游戏运行中 · 暂停后编辑";
+                }
+                PlayerGeneration++;
+                GameBinding=EmberWorkspace.NextBinding();
+                Canvas.Workspace.Signal(Canvas,EmberWorkspaceEvent.Phase,resume?"ResumePlayer":"SuspendPlayer");
+                if (resume) Canvas.RefreshDisplay(true);
+                Canvas.Repaint();
+                return true;
+            }
+            finally { _busy=false; }
         }
 
         internal void ReleaseGame()
@@ -203,7 +266,8 @@ namespace Ember.LevelAuthoring.Editor
                 if (!EditorApplication.isPlaying || !EditorApplication.isPlayingOrWillChangePlaymode ||
                     !EmberLevelAdapters.IsAvailable(owner.Canvas.Key.adapterId))
                 {
-                    DetachGame();
+                    if (Game!=null) Game.Dispose();
+                    else DetachGame();
                     return;
                 }
                 owner.Tick();
@@ -211,7 +275,8 @@ namespace Ember.LevelAuthoring.Editor
             catch (Exception e)
             {
                 ReportFailure(owner.RequestId,e.Message);
-                Stop(owner.RequestId);
+                if (Game!=null && owner==Making) ReleaseRoom(Game);
+                else Stop(owner.RequestId);
             }
         }
 
@@ -228,7 +293,7 @@ namespace Ember.LevelAuthoring.Editor
         public static EmberMakingSession AttachGame(RoomKey key,string slot,IEmberAttachedGameWorld world)
         {
             var game=new EmberGameAttachment(world,Making?.World);
-            if (_changingGame || _starting || _state!=null || Making?.Changing==true ||
+            if (Game!=null || _changingGame || _starting || _state!=null || Making?.Changing==true ||
                 !EditorApplication.isPlaying || !EditorApplication.isPlayingOrWillChangePlaymode ||
                 EditorApplication.isCompiling || EditorApplication.isUpdating || EditorUtility.scriptCompilationFailed)
             {

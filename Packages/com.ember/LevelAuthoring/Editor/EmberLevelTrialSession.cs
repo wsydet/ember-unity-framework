@@ -72,7 +72,7 @@ namespace Ember.LevelAuthoring.Editor
             }
         }
         public static EmberLevelTrialRequest Request => _state == null ? null : JsonUtility.FromJson<EmberLevelTrialRequest>(JsonUtility.ToJson(_state.request));
-        public static bool Active => _state != null || Making?.IsAttached==true;
+        public static bool Active => _state != null || Game!=null || Making?.IsAttached==true;
         public static string LastError { get; private set; }
         public static string Status => Making!=null ? "制作 · "+Making.Title : _state == null ? LastError ?? "编辑" : EmberLevelAdapters.GetForCleanup(_state.request.adapterId)?.TrialStatus ?? "缺少试玩适配器；可停止并恢复编辑现场。";
         #endregion
@@ -96,8 +96,11 @@ namespace Ember.LevelAuthoring.Editor
         {
             ++_playGeneration;
             if (state==PlayModeStateChange.EnteredEditMode) GameIds.Clear();
-            if (Making?.IsAttached==true && state is PlayModeStateChange.ExitingPlayMode or PlayModeStateChange.EnteredEditMode)
-                DetachGame();
+            if (state is PlayModeStateChange.ExitingPlayMode or PlayModeStateChange.EnteredEditMode)
+            {
+                if (Game!=null) Game.Dispose();
+                else if (Making?.IsAttached==true) DetachGame();
+            }
             Shutdown.Revoke();
             if (_state == null) return;
             if (_state.making)
@@ -119,6 +122,7 @@ namespace Ember.LevelAuthoring.Editor
         private static void Tick()
         {
             using var batch = EmberExtensionProject.BeginCheckBatch();
+            if (Game!=null && (!NormalPlay || !Game.Valid)) { Game.Dispose(); return; }
             if (Making?.IsAttached==true)
             {
                 TickGame();
@@ -302,6 +306,7 @@ namespace Ember.LevelAuthoring.Editor
         { SessionState.EraseString(KEY + ".Retry"); StopCurrent(); }
         private static void StopCurrent()
         {
+            if (Game!=null) { Game.Dispose(); return; }
             if (Making?.IsAttached==true) { DetachGame(); return; }
             if (_state == null || _state.making && _state.returning) return;
             if (_state.making)
@@ -356,7 +361,7 @@ namespace Ember.LevelAuthoring.Editor
         { if (Active && (_state?.request.requestId ?? Making?.RequestId)==requestId) ReportFailure(message); }
         /// <summary>仅停止该请求；旧窗口或迟到回调不影响新会话。</summary>
         public static void Stop(string requestId)
-        { if (Active && (_state?.request.requestId ?? Making?.RequestId)==requestId) Stop(); }
+        { if (requestId!=null && Active && (_state?.request.requestId ?? Making?.RequestId)==requestId) Stop(); }
         /// <summary>仅重试该请求；旧会话请求不能重启当前试玩。</summary>
         public static void Retry(string requestId)
         { if (_state != null && _state.request.requestId == requestId) Retry(); }

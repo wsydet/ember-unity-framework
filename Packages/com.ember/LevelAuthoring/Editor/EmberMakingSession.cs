@@ -167,7 +167,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 Codec.Equal(_request,request) && Codec.Equal(_request,EmberLevelTrialSession.Request)) &&
             (!EditorApplication.isPlaying || _entered && _leaving);
 
-        private void Check(bool disk=true,bool periodic=false)
+        private void Check(bool disk=true,bool periodic=false,bool prepared=false)
         {
             using var timing=EmberWorkspaceTiming.Measure("Making.Check",RequestId,periodic?"periodic":"immediate");
             using (EmberWorkspaceTiming.Measure("Making.Access"))
@@ -179,9 +179,12 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 EmberExtensionProject.AllowsScope(EmberExtensionProject.LevelAuthoring,_scope) &&
                 EmberExtensionProject.AllowsScope(EmberExtensionProject.LevelTrial,_trialScope),"制作授权、编辑器或存储已失效");
             Require(!disk || _stamp==_edit.MakingStamp(),"本次草稿版本已变化");
-            using (EmberWorkspaceTiming.Measure("ResolveSlot")) ResolveSlot(_source,_key,_edit.Slot);
-            Require(_sourceStamp==_edit.MakingSource(),
-                "房间目录或来源变化");
+            _prepared?.CheckSource();
+            if (!prepared)
+            {
+                using (EmberWorkspaceTiming.Measure("ResolveSlot")) ResolveSlot(_source,_key,_edit.Slot);
+                Require(_sourceStamp==_edit.MakingSource(),"房间目录或来源变化");
+            }
             if (IsAttached)
             {
                 Require(Canvas.Workspace.Room==Canvas && Live(),"当前游戏房间、玩家或工作区已变化");
@@ -203,9 +206,11 @@ namespace Ember.LevelAuthoring.Editor.Editing
             if (_world!=null) Require(Live(),"实际房间或运行副本已失效");
         }
 
-        private bool Live() => _world!=null && _world.Camera && _world.Camera.isActiveAndEnabled &&
-            ReferenceEquals(_store,_world.Store) && _store.IsIsolated && _store.Identity==_storage &&
-            _world.Current(RequestId,_key.Clone()) && (!IsAttached || _game.Current());
+        private bool Isolated => ReferenceEquals(_store,_world.Store) && _store.IsIsolated &&
+            _store.Identity==_storage && _store.RequestId==RequestId;
+        private bool Live() => _world!=null && (!Following || EmberLevelTrialSession.Game?.Current==_prepared) &&
+            (!IsAttached || _game.Current()) &&
+            _world.Camera && _world.Camera.isActiveAndEnabled && Isolated && _world.Current(RequestId,_key.Clone());
         private bool Editable() => _edit.HasHost && Phase==EmberMakingPhase.Editing && !_busy &&
             !EditorApplication.isPaused && !_pendingFrame && _edit.Version==ConfirmedVersion && Paused();
 
@@ -289,6 +294,13 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 Canvas.RefreshDisplay(true);
                 Canvas.Workspace.Signal(Canvas,EmberWorkspaceEvent.Started,"Acquire");
                 Canvas.Repaint();
+                return;
+            }
+            if (Following && !Live() && !_pendingFrame)
+            {
+                Require(Isolated && Canvas.Alive && Canvas.Workspace.Room==Canvas && Owns(_request),
+                    "游戏编辑隔离或工作区已失效");
+                if (!_game.Suspended) Require(TrackPlayer(false),"无法撤销玩家编辑授权");
                 return;
             }
             Require(Live(),"制作世界或隔离已丢失");

@@ -165,6 +165,8 @@ namespace Ember.UI
         {
             StopSessionPresentation();
             _lifetimeAbort?.Dispose();
+            ClearTransitionSettings();
+            SceneSituationSelector = null;
             Ember.Scene.SceneCoordinator.WrapTransitionAsync = null;
             InvalidateBackgroundRequest();
             _showQueue.Clear();
@@ -695,12 +697,14 @@ namespace Ember.UI
             Func<UniTask> operation, System.Threading.CancellationToken cancellationToken = default)
             => RunWithLoadingCoreAsync(loadingPageDef, args, operation, cancellationToken, null);
 
-        private async UniTask RunWithLoadingCoreAsync(EUIPageDef loadingPageDef, object args,
+        internal async UniTask RunWithLoadingCoreAsync(EUIPageDef loadingPageDef, object args,
             Func<UniTask> operation, System.Threading.CancellationToken cancellationToken, Func<bool> commitStarted,
-            EUICurtainOptions options = null)
+            EUICurtainOptions options = null, TransitionSituation? situation = null)
         {
             if (operation == null) throw new ArgumentNullException(nameof(operation));
-            var curtain = await CoverAsync(loadingPageDef, args, options, cancellationToken);
+            var curtain = situation.HasValue
+                ? await this.CoverAsync(situation.Value, args, options, cancellationToken)
+                : await CoverAsync(loadingPageDef, args, options, cancellationToken);
             try
             {
                 await operation();

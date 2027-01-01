@@ -20,11 +20,12 @@ namespace Ember.UI
                 EmberDiagnostics.Scene(request.Operation, "外部持幕 · 由外部所有者揭幕");
                 _curtainSession.ExternalOwner = true;
 #endif
+                _curtainSession.Visual?.RequireCovered();
                 BindLoadingRequest(request);
                 await operation();
                 return;
             }
-            if (DefaultLoadingPageDef == null || (request.Type != TransitionType.InPlace
+            if ((!_routingEnabled && DefaultLoadingPageDef == null) || (request.Type != TransitionType.InPlace
                 && (request.Type != TransitionType.TransitionTo || request.SkipSceneLoad)))
             {
                 await operation();
@@ -33,6 +34,9 @@ namespace Ember.UI
 #if UNITY_EDITOR
             EmberDiagnostics.Scene(request.Operation, "等待内置遮幕覆盖");
 #endif
+            TransitionSituation? situation = _routingEnabled
+                ? SceneSituationSelector?.Invoke(request) ?? TransitionSituation.SceneChange
+                : null;
             await RunWithLoadingCoreAsync(DefaultLoadingPageDef, null, async () =>
             {
                 BindLoadingRequest(request);
@@ -46,7 +50,7 @@ namespace Ember.UI
                 if (logic != null)
                     await UniTask.WaitUntil(() => !_initialized || _curtainSession != owner || logic.IsTransitionReady,
                         cancellationToken: request.CommitStarted ? default : request.Cancellation);
-            }, request.Cancellation, () => request.CommitStarted, new EUICurtainOptions { SkipFakeProgress = quick });
+            }, request.Cancellation, () => request.CommitStarted, new EUICurtainOptions { SkipFakeProgress = quick }, situation);
         }
 
         private void BindLoadingRequest(SceneTransitionContext request)
@@ -55,10 +59,19 @@ namespace Ember.UI
 #if UNITY_EDITOR
             _curtainSession.LastSceneRequest = request.Operation.RequestId;
 #endif
+            bool routed = _curtainSession.Visual != null;
             _curtainSession.Released += succeeded =>
             {
                 if (succeeded) presentation.Complete();
-                else presentation.Fail("Scene presentation owner released before successful reveal.");
+                else
+                {
+                    // 仅映射模式的视觉失效会主动取消仍可撤销的准备，提交后的收尾由场景所有者负责。
+                    try
+                    {
+                        if (routed && !request.CommitStarted) request.Operation.Cancel();
+                    }
+                    finally { presentation.Fail("Scene presentation owner released before successful reveal."); }
+                }
             };
             if (_curtainPage?.Logic != null)
                 _curtainPage.Logic.TransitionOperation = request.Operation;

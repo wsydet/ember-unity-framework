@@ -140,7 +140,7 @@ namespace Ember.LevelAuthoring.Editor
                 Focused=EditorApplication.isFocused && EditorWindow.focusedWindow==window,
                 Area=bounds, Clip=clip??bounds, LocalToScreen=projection??Matrix4x4.identity,
                 PixelsPerPoint=EditorGUIUtility.pixelsPerPoint, GameBound=making?.GameBound==true,
-                PlayerFeet=making?.IsAttached==true?making.PlayerFeet:null,
+                PlayerFeet=making?.PlayerAvailable==true?making.PlayerFeet:null,
                 Stamp=new EmberWorkspaceStamp
                 {
                     Binding=prior==null || rebound?EmberWorkspace.NextBinding():prior.Stamp.Binding,

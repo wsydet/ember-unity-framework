@@ -113,14 +113,23 @@ namespace Ember.LevelAuthoring.Editor.Editing
         private void FallbackArt()
         {
             _hold=false;
-            if (White) RestoreDisplay(false);
+            if (White && Making?.Following!=true) RestoreDisplay(false);
+        }
+
+        internal static Color FillColor(EmberCanvasRole role,Color tint,bool white)
+        {
+            var color=white && role==EmberCanvasRole.Hazard?tint:
+                role==EmberCanvasRole.Action?Lilac:role==EmberCanvasRole.Essential?Gold:
+                white?new Color(.9f,.96f,.93f):new Color(.24f,.57f,.42f);
+            color.a=tint.a;
+            return color;
         }
 
         private bool Visible(Ink ink)
         {
             if (GameWhite) return ink.style.role==EmberCanvasRole.Essential ||
                 !ink.shape.visual && !ink.shape.inactive && !EmberObjectContext.IsPlaceholder(ink.shape) &&
-                ink.style.role is EmberCanvasRole.Solid or EmberCanvasRole.Surface or EmberCanvasRole.Action;
+                ink.style.role is EmberCanvasRole.Solid or EmberCanvasRole.Surface or EmberCanvasRole.Action or EmberCanvasRole.Hazard;
             if (White && ink.style.role==EmberCanvasRole.Decoration) return false;
             if (!White && ink.style.role==EmberCanvasRole.Action && !Guide(EmberGuides.Actions) && !Overlay && !_hold)
                 return false;
@@ -476,8 +485,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
                 try { GUI.color=tint; GUI.DrawTextureWithTexCoords(Box(style.bounds),style.image,style.uv,true); }
                 finally { GUI.color=prior; }
             }
-            var color=action?Lilac:essential?Gold:White?new Color(.9f,.96f,.93f):new Color(.24f,.57f,.42f);
-            color.a=tint.a;
+            var color=FillColor(style.role,tint,White);
             if (!DrawArt && Preview!=null && Preview.Impact.members.Contains(h.ownerId))
                 Fill(h,new Color(.15f,1,.8f,.42f));
             if (DrawArt && !essential && !action && !h.inactive && style.role!=EmberCanvasRole.Boundary &&

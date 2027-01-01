@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace Ember.LevelAuthoring.Editor.Editing
 {
-    public enum EmberCanvasRole { Solid, Surface, Action, Decoration, Essential, Boundary, Diagnostic }
+    public enum EmberCanvasRole { Solid, Surface, Action, Decoration, Essential, Boundary, Diagnostic, Hazard }
     public enum EmberCanvasMode { Move, Visual, Gameplay, Measure }
     public enum EmberPanel { Page, Objects, Fragments, Properties, Tools, Trial, Graph }
     [Flags]

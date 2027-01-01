@@ -30,6 +30,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
 
         private static readonly Dictionary<string,EmberLevelEditSession> Sessions = new();
         private static bool _busy;
+        internal static bool InTransaction => _busy;
         private static Action _afterSerial;
         private readonly IEmberLevelEditProvider _provider;
         private readonly RoomKey _key;
@@ -658,6 +659,25 @@ namespace Ember.LevelAuthoring.Editor.Editing
         }
 
         internal Document ResumeDocument() { RequireHost(); return _draft.current.CloneSnapshot(); }
+
+        // 预读副本不进 Sessions，不暴露给面板。制作命令用新 Draft 替换旧稿，
+        // 每次挂接另建票据、输入和订阅，旧引用永远不能重新取得主机权限。
+        internal static EmberLevelEditSession Preload(RoomKey key,string slot)
+        {
+            ApplyTransaction.Ready();
+            return new EmberLevelEditSession(key,slot,EmberLevelDraftStore.DraftPath(key,slot));
+        }
+
+        internal EmberLevelEditSession OpenPrepared()
+        {
+            ApplyTransaction.Ready();
+            var edit=(EmberLevelEditSession)MemberwiseClone();
+            edit._pending=new();
+            edit._scope=new Scope();
+            edit.InvalidatePlans();
+            Sessions.Add(_path,edit);
+            return edit;
+        }
 
         internal string MakingSource()
         {
