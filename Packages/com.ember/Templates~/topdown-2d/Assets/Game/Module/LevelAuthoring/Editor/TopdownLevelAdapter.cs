@@ -14,7 +14,7 @@ using UnityEngine;
 namespace Game.LevelAuthoring.Editor
 {
     [InitializeOnLoad]
-    public sealed class TopdownLevelAdapter:IEmberLevelAdapter
+    public sealed class TopdownLevelAdapter:IEmberSceneLevelAdapter
     {
         #region 内部参数
         internal static readonly TopdownLevelAdapter Instance=new();
@@ -39,7 +39,7 @@ namespace Game.LevelAuthoring.Editor
         #endregion
         // --------------------------------------------------------
         #region 外部方法
-        public static void Open(){if(!Available)throw new InvalidOperationException("俯视关卡工作台不可用。");EmberLevelWorkbench.Open();}
+        public static void Open(){if(!Available)throw new InvalidOperationException("俯视关卡工作台不可用。");EmberLevelWorkbench.OpenFourPane();}
         public IEnumerable<EmberLevelDescriptor> Discover()
         {
             if(!Available)yield break;

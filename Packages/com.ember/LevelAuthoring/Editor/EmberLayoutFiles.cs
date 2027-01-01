@@ -127,9 +127,12 @@ namespace Ember.LevelAuthoring.Editor
             var package = UnityEditor.PackageManager.PackageInfo.FindForAssembly(typeof(EmberLayoutFiles).Assembly);
             if (string.IsNullOrEmpty(package?.resolvedPath)) throw new DirectoryNotFoundException("无法定位 Ember 包。");
             string folder = Path.Combine(package.resolvedPath, "LevelAuthoring", "Editor", "Layouts");
-            string optional = Path.Combine(folder, "DevelopmentMcp.wlt");
-            return (mcp && File.Exists(optional) ? optional : Path.Combine(folder, "Development.wlt"),
-                Path.Combine(folder, "Making.wlt"));
+            string Layout(string name)
+            {
+                string optional = Path.Combine(folder, name + "Mcp.wlt");
+                return mcp && File.Exists(optional) ? optional : Path.Combine(folder, name + ".wlt");
+            }
+            return (Layout("Development"), Layout("Making"));
         }
 
         internal static EmberLayoutFiles Read(string folder)

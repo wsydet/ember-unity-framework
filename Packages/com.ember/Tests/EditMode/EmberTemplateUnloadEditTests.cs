@@ -10,6 +10,56 @@ namespace Ember.UI.Tests
 {
     public class EmberTemplateUnloadEditTests
     {
+        [Test]
+        public void ModuleSkillsRequireMatchingLoadAndNewDomain()
+        {
+            var current = new EditingTemplateRecord { editingGeneration = "new" };
+            Assert.IsFalse(EmberExtensionDiscovery.MatchesLoad("new", "new", current));
+            Assert.IsFalse(EmberExtensionDiscovery.MatchesLoad("old", null, current));
+            Assert.IsFalse(EmberExtensionDiscovery.MatchesLoad("new", null, null));
+            Assert.IsFalse(EmberExtensionDiscovery.MatchesLoad("", null, current));
+            Assert.IsTrue(EmberExtensionDiscovery.MatchesLoad("new", null, current));
+        }
+
+        [Test]
+        public void EditingSwitchUsesIncomingGuidsAndDropsPreviousExtras()
+        {
+            UnityEditor.EditorBuildSettingsScene[] Rows(string id) =>
+                EmberSceneMigration.EditingTarget(EmberProjectSetup.GetTemplateAssetsPath(id), id)
+                    .EditingRows(Array.Empty<UnityEditor.EditorBuildSettingsScene>());
+            var novel = Rows("visual-novel");
+            var jump = Rows("platformer-2d");
+            Assert.AreEqual(3, novel.Length);
+            Assert.AreEqual(7, jump.Length);
+            for (int i = 1; i <= 2; i++)
+            {
+                Assert.AreEqual(novel[i].path, jump[i].path);
+                Assert.AreNotEqual(novel[i].guid, jump[i].guid);
+            }
+            foreach (var row in jump)
+            {
+                Assert.IsTrue(row.enabled);
+                Assert.AreEqual(EmberProjectSetup.ReadAssetGuid(Path.Combine(
+                    EmberProjectSetup.GetTemplateAssetsPath("platformer-2d"), row.path.Substring(7) + ".meta")),
+                    row.guid.ToString());
+            }
+        }
+
+        [Test]
+        public void EditingSwitchProtectsSharedScenesAndChecksTargetIdentity()
+        {
+            var root = EmberProjectSetup.GetTemplateAssetsPath("platformer-2d");
+            Assert.Throws<InvalidDataException>(() => EmberSceneMigration.EditingTarget(root, "visual-novel"));
+            var migration = EmberSceneMigration.EditingTarget(root, "platformer-2d");
+            var shared = new UnityEditor.EditorBuildSettingsScene("Assets/Editor/EmberEmpty.unity", false);
+            var rows = migration.EditingRows(new[] { shared });
+            Assert.AreSame(shared, rows[1]);
+            Assert.IsFalse(shared.enabled);
+            shared.enabled = true;
+            Assert.Throws<InvalidOperationException>(() => migration.EditingRows(new[] { shared }));
+            Assert.IsTrue(shared.enabled);
+        }
+
 #if UNITY_EDITOR_WIN
         [Test]
         public void FileProofReadsContentAndIdentityTogether()

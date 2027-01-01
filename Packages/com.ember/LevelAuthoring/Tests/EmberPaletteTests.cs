@@ -61,6 +61,29 @@ namespace Ember.LevelAuthoring.Tests
             _path=null;
         }
 
+        [Test]
+        public void FourPaneEntryReusesCurrentRoomAndNeverCreatesLegacy()
+        {
+            var games=EmberMakingView.Games();
+            var current=Canvas;
+            try
+            {
+                Assert.AreSame(_room,EmberLevelWorkbench.OpenFourPane());
+                Assert.AreSame(_room,EmberLevelWorkbench.OpenFourPane());
+                Assert.AreSame(current,_room.Current);
+                Assert.AreSame(current,_tools.Current);
+                Assert.AreEqual(3,EmberLevelWorkbench.ExistingPanels().Length);
+                Assert.AreEqual(3,Resources.FindObjectsOfTypeAll<EmberLevelWorkbench>().Length);
+                Assert.IsNotEmpty(EmberMakingView.Games());
+            }
+            finally
+            {
+                foreach (var world in Resources.FindObjectsOfTypeAll<EmberLevelWorldWindow>()) world.Close();
+                if (games.Length==0)
+                    foreach (var game in EmberMakingView.Games()) game.Close();
+            }
+        }
+
         private EmberWorkbenchSession.Transfer Issue(string key="block") =>
             EmberWorkbenchSession.Issue(Canvas,_tools,Host.Context(_tools),View,EmberWorkspace.For(_source).Single(),key);
 
@@ -152,15 +175,23 @@ namespace Ember.LevelAuthoring.Tests
 
         private sealed class PaletteProbe : IEmberWorkspacePalette,IEmberWorkspaceDrop
         {
-            internal int pointers,cancels;
-            internal bool fail;
+            internal int pointers,cancels,paints;
+            internal bool enabled,bound;
+            internal bool fail,partialOnly,decline;
             public bool ResetArtVisibility => false;
             public EmberWorkspaceItem Describe(EmberWorkspaceContext context,EmberWorkspaceBlock block) =>
-                new("",visible:block is EmberWorkspaceBlock.Pointer or EmberWorkspaceBlock.ToolsBody,replace:true);
+                new("",visible:block is EmberWorkspaceBlock.Pointer or EmberWorkspaceBlock.ToolsBody,replace:!partialOnly);
 
             public bool Draw(EmberWorkspaceContext context,EmberWorkspaceBlock block,EmberWorkspaceCommands commands)
             {
                 if (block==EmberWorkspaceBlock.ToolsBody && fail) throw new InvalidOperationException("draw");
+                if (block==EmberWorkspaceBlock.ToolsBody && decline) return false;
+                if (block==EmberWorkspaceBlock.ToolsBody && Event.current?.type==EventType.Repaint)
+                {
+                    paints++;
+                    enabled=GUI.enabled;
+                    bound=commands.dispatch!=null;
+                }
                 if (block==EmberWorkspaceBlock.Pointer)
                 {
                     pointers++;
@@ -178,6 +209,105 @@ namespace Ember.LevelAuthoring.Tests
             {
                 if (phase==EmberDropPhase.Cancel) cancels++;
             }
+        }
+
+        [UnityEngine.TestTools.UnityTest]
+        public System.Collections.IEnumerator DragKeepsPaletteUntilReleaseOrEscape()
+        {
+            _example.Dispose();
+            var probe=new PaletteProbe();
+            using var token=EmberWorkspace.Register(_source,"drag",probe);
+            _tools.position=new Rect(100,100,640,480);
+            _tools.ShowUtility();
+            System.Collections.IEnumerator Paint(bool enabled)
+            {
+                int before=probe.paints;
+                _tools.Repaint();
+                for (int i=0;i<20 && before==probe.paints;i++) yield return null;
+                Assert.Greater(probe.paints,before);
+                Assert.AreEqual(enabled,probe.enabled);
+                Assert.AreEqual(enabled,probe.bound);
+            }
+            yield return Paint(true);
+            Canvas.SelectTool(EmberCanvasMode.Move);
+            Canvas.SetViewport(_area);
+            foreach (var mode in new[]{"single","multiple","resize","escape"})
+            {
+                var scope=Canvas.Scope;
+                scope.selection=mode=="multiple"?new[]{"独立方块","台面"}:new[]{"独立方块"};
+                Canvas.SetScope(scope);
+                var doc=Canvas.Edit.Snapshot();
+                var part=doc.Get("独立方块");
+                var start=part.anchor+(mode=="resize"?part.size:Vector2.one);
+                Canvas.Down(new Event {mousePosition=Canvas.ToScreen(start)},start);
+                Assert.True(Canvas.DraggingCommand,mode);
+                yield return Paint(false);
+                for (int i=1;i<=2;i++)
+                {
+                    Canvas.Drag(new Event {type=EventType.MouseDrag},start+Vector2.right*i);
+                    Assert.NotNull(Canvas.Preview,mode);
+                    Assert.False(Canvas.HasPendingTransaction);
+                    Assert.Zero(Canvas.Edit.Cursor);
+                    yield return Paint(false);
+                }
+                if (mode=="escape")
+                    Assert.True(Canvas.KeyEvent(new Event {type=EventType.KeyDown,keyCode=KeyCode.Escape}));
+                else Canvas.Up(new Event(),start+Vector2.right*2);
+                Assert.Null(Canvas.Preview);
+                Assert.False(Canvas.IsInteracting);
+                yield return Paint(true);
+                Assert.AreEqual(mode=="escape"?0:1,Canvas.Edit.Cursor);
+                if (mode!="escape")
+                {
+                    var after=Canvas.Edit.Snapshot();
+                    foreach (var id in scope.selection)
+                        Assert.AreEqual(Vector2.right*2,mode=="resize"?after.Get(id).size-doc.Get(id).size:
+                            after.Get(id).anchor-doc.Get(id).anchor,mode);
+                    Canvas.History(false);
+                    Assert.AreEqual(part.anchor,Canvas.Edit.Snapshot().Get(part.id).anchor);
+                    Canvas.History(true);
+                    Assert.AreEqual(after.Get(part.id).size,Canvas.Edit.Snapshot().Get(part.id).size);
+                    Canvas.History(false);
+                }
+            }
+        }
+
+        [UnityEngine.TestTools.UnityTest]
+        public System.Collections.IEnumerator StandalonePreviewAndFieldKeepConfirmation()
+        {
+            _example.Dispose();
+            var probe=new PaletteProbe();
+            using var token=EmberWorkspace.Register(_source,"transaction",probe);
+            _tools.position=new Rect(100,100,640,480);
+            _tools.ShowUtility();
+            System.Collections.IEnumerator Check()
+            {
+                int before=probe.paints;
+                _tools.Repaint();
+                for (int i=0;i<20 && probe.paints==before;i++) yield return null;
+                Assert.Greater(probe.paints,before);
+                Assert.True(Canvas.HasPendingTransaction);
+                Assert.False(probe.enabled);
+                Assert.False(probe.bound);
+            }
+            yield return null;
+            var cmd=Canvas.Begin();
+            cmd.kind="replace";
+            cmd.candidate=Canvas.Edit.Snapshot();
+            cmd.candidate.Get("独立方块").anchor+=Vector2.left;
+            Canvas.Propose(cmd);
+            yield return Check();
+            Canvas.Cancel();
+            Canvas.ReviewPlan("审查",Canvas.Edit.Preview(cmd),Canvas.Edit.Snapshot());
+            yield return Check();
+            Canvas.Cancel();
+            var scope=Canvas.Scope;
+            scope.selection=new[]{"独立方块"};
+            Canvas.SetScope(scope);
+            Canvas.BeginNumber(false);
+            yield return Check();
+            Canvas.Cancel();
+            Assert.Zero(Canvas.Edit.Cursor);
         }
 
         [Test]
@@ -301,6 +431,15 @@ namespace Ember.LevelAuthoring.Tests
             Assert.False(File.Exists(_path));
         }
 
+        [Test]
+        public void PartialPanelDoesNotClaimToolsBody()
+        {
+            _example.Dispose();
+            using var token=EmberWorkspace.Register(_source,"partial",new PaletteProbe {partialOnly=true});
+            Assert.False(_tools.Palette(Canvas,_area));
+            Assert.False(_tools.UsesProjectTools(Canvas));
+        }
+
         private sealed class FailingPalette : IEmberWorkspacePalette
         {
             public bool ResetArtVisibility => false;
@@ -310,15 +449,27 @@ namespace Ember.LevelAuthoring.Tests
                 throw new InvalidOperationException("unreachable");
         }
 
-        [Test]
-        public void MissingAndFailedPaletteFallBack()
+        [UnityEngine.TestTools.UnityTest]
+        public System.Collections.IEnumerator FailedAndUnregisteredPaletteKeepProjectRoute()
         {
             _example.Dispose();
-            Assert.False(_tools.Palette(Canvas,_area));
+            Assert.False(_tools.UsesProjectTools(Canvas));
             using var registration=EmberWorkspace.Register(_source,"broken",new FailingPalette());
-            _tools.Palette(Canvas,_area);
+            _tools.ShowUtility();
+            for (int i=0;i<20 && registration.LastFailure.Stage==null;i++) yield return null;
             Assert.AreEqual("Describe.ToolsBody",registration.LastFailure.Stage);
-            Assert.False(_tools.Palette(Canvas,_area));
+            Assert.True(_tools.UsesProjectTools(Canvas));
+            registration.Dispose();
+            Assert.True(_tools.UsesProjectTools(Canvas));
+            var probe=new PaletteProbe();
+            using var replacement=EmberWorkspace.Register(_source,"broken",probe);
+            _tools.Repaint();
+            for (int i=0;i<20 && probe.paints==0;i++) yield return null;
+            Assert.Positive(probe.paints);
+            probe.decline=true;
+            _tools.Repaint();
+            yield return null;
+            Assert.True(_tools.UsesProjectTools(Canvas));
             Assert.Zero(Canvas.Edit.Cursor);
         }
 

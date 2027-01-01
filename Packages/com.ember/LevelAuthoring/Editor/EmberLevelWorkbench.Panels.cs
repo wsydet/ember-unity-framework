@@ -133,30 +133,62 @@ namespace Ember.LevelAuthoring.Editor
         internal sealed partial class Renderer
         {
             private int _tab=1;
+            private Vector2 _transactionScroll;
+
+            private void DrawTransaction(EmberRoomCanvas c,Rect area)
+            {
+                if (_displayPlan!=c.Preview && c.FieldName==null) _transactionScroll=Vector2.zero;
+                GUILayout.BeginArea(area);
+                try
+                {
+                    using (new EditorGUILayout.HorizontalScope())
+                    {
+                        GUILayout.Label(c.Review??c.FieldName??"待确认预览",EditorStyles.boldLabel);
+                        using (new EditorGUI.DisabledScope(c.Preview==null))
+                            if (GUILayout.Button("确认",GUILayout.Width(60))) Perform(c,c.Confirm);
+                        if (GUILayout.Button("取消",GUILayout.Width(60))) Perform(c,c.Cancel);
+                    }
+                    using var scroll=new EditorGUILayout.ScrollViewScope(_transactionScroll);
+                    _transactionScroll=scroll.scrollPosition;
+                    if (c.FieldName!=null)
+                    {
+                        EditorGUI.BeginChangeCheck();
+                        var value=EditorGUILayout.Vector2Field("",c.Value);
+                        if (EditorGUI.EndChangeCheck()) c.PreviewNumber(value);
+                    }
+                    SyncChanges(c);
+                    if (c.Preview!=null) DrawChanges(c,c.Before??c.Edit.Snapshot());
+                }
+                finally { GUILayout.EndArea(); }
+            }
 
             internal void DrawTools(EmberRoomCanvas c,EmberLevelWorkbench panel)
             {
+                using var dragging=new EditorGUI.DisabledScope(c.DraggingCommand);
                 var size=panel.position.size;
                 var edit=c.Edit;
-                var doc=edit.Snapshot();
-                var extensions=c.Extensions;
                 float w=size.x,h=Mathf.Max(1,size.y-54);
                 EmberWorkbenchGUI.Surface(new Rect(Vector2.zero,size));
-                using (new EditorGUI.DisabledScope(edit.Cursor==0))
+                using (new EditorGUI.DisabledScope(c.HasPendingTransaction || edit.Cursor==0))
                     if (EmberWorkbenchGUI.Button(new Rect(4,3,52,22),"撤销")) Perform(c,()=>c.History(false));
-                using (new EditorGUI.DisabledScope(edit.Cursor>=edit.HistoryCount))
+                using (new EditorGUI.DisabledScope(c.HasPendingTransaction || edit.Cursor>=edit.HistoryCount))
                     if (EmberWorkbenchGUI.Button(new Rect(60,3,52,22),"重做")) Perform(c,()=>c.History(true));
                 string identity=$"{c.DisplayTitle} · {edit.Key.roomId} · v{edit.Version} · {edit.Cursor}/{edit.HistoryCount}";
                 EmberWorkbenchGUI.Banner(new Rect(118,3,w-122,22),w<455?identity:identity+"  /  "+Short(edit.Slot),
                     icon:"SettingsIcon",tip:identity+" · "+edit.Slot);
                 var top=panel.ExtraToolbar(c,28);
                 h=Mathf.Max(1,h-(top-28));
-                float split=Mathf.Clamp(w*.4f,230,310);
-                if (panel.Palette(c,new Rect(3,top,Mathf.Max(1,w-6),h)))
+                float transaction=c.HasPendingTransaction && !Workspace.ExtensionOwnsPreview(c)?Mathf.Min(240,h*.5f):0;
+                if (panel.Palette(c,new Rect(3,top+transaction,Mathf.Max(1,w-6),h-transaction)))
                 {
+                    if (transaction>0) DrawTransaction(c,new Rect(3,top,Mathf.Max(1,w-6),transaction));
+                    else if (_displayPlan!=null && c.Preview==null) SyncChanges(c);
                     EmberWorkbenchGUI.Banner(new Rect(4,size.y-25,w-8,23),c.Status,c.StatusType);
                     return;
                 }
+                var doc=edit.Snapshot();
+                var extensions=c.Extensions;
+                float split=Mathf.Clamp(w*.4f,230,310);
                 if (w<555)
                 {
                     int tab=EmberWorkbenchGUI.Tabs(new Rect(4,top,w-8,22),_tab,new[]{"工具","属性"});
@@ -189,13 +221,31 @@ namespace Ember.LevelAuthoring.Editor
         internal static EmberLevelWorkbench OpenPanel(EmberLevelPanelRole role)
             => OpenPanel(role, true);
 
+        /// <summary>复用现有工作区并补齐缺少的窗口。保留个人布局、房间和草稿，返回房间画布。</summary>
+        public static EmberLevelWorkbench OpenFourPane()
+        {
+            EmberExtensionProject.Require(EmberExtensionProject.LevelAuthoring);
+            var panels=Resources.FindObjectsOfTypeAll<EmberLevelWorkbench>();
+            foreach (var group in panels.Where(w=>w && w.Role!=EmberLevelPanelRole.Legacy).GroupBy(w=>w.Role))
+                if (group.Count()!=1 || !Workspace.Attached(group.First()))
+                    throw new InvalidOperationException(PanelTitle(group.Key)+"存在重复或失效窗口，请核对布局并重新绑定。");
+            if (Workspace.Room?.IsInteracting==true)
+                throw new InvalidOperationException("请先完成或取消当前手势和预览。");
+            if (EmberMakingView.Games().Length==0)
+                GetWindow(typeof(EditorWindow).Assembly.GetType("UnityEditor.GameView"));
+            OpenPanel(EmberLevelPanelRole.World);
+            OpenPanel(EmberLevelPanelRole.Tools);
+            return OpenPanel(EmberLevelPanelRole.Room);
+        }
+
         internal static EmberLevelWorkbench OpenPanel(EmberLevelPanelRole role, bool show)
         {
             EmberExtensionProject.Require(EmberExtensionProject.LevelAuthoring);
             var type=PanelType(role);
-            var panel=Resources.FindObjectsOfTypeAll<EmberLevelWorkbench>()
-                .FirstOrDefault(w=>w.GetType()==type && Workspace.Attached(w))
-                ?? (EmberLevelWorkbench)CreateInstance(type);
+            var existing=Resources.FindObjectsOfTypeAll<EmberLevelWorkbench>().Where(w=>w && w.GetType()==type).ToArray();
+            if (existing.Length>1 || existing.Length==1 && !Workspace.Attached(existing[0]))
+                throw new InvalidOperationException(PanelTitle(role)+"存在重复或失效窗口，请核对原窗口。");
+            var panel=existing.FirstOrDefault() ?? (EmberLevelWorkbench)CreateInstance(type);
             if (show)
             {
                 panel.Show();

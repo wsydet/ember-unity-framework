@@ -48,7 +48,7 @@ namespace Game.State.Editor
         {
             EmberLevelAdapters.Register(Instance, "platformer-2d", () => Available);
             EmberLevelAdapters.Register(new PlatformerLevelObjectAdapter(), "platformer-2d", () => Available);
-            EmberConditionalMenu.Register("Ember/Level/2D 关卡制作工作台", () => Available, EmberLevelWorkbench.Open);
+            EmberConditionalMenu.Register("Ember/Level/2D 关卡制作工作台", () => Available, () => EmberLevelWorkbench.OpenFourPane());
             PlayerLabEditorBridge.PrepareLevelAuthoring = Instance.Prepare;
             PlayerLabEditorBridge.ReportDevelopmentFailure = message =>
             { if (EmberLevelTrialSession.Request?.adapterId == ADAPTER_ID) EmberLevelTrialSession.ReportFailure(message); };

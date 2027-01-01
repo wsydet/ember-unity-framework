@@ -2228,6 +2228,66 @@ namespace Ember.Core.Editor
             return shared;
         }
 
+        internal static string EditingLoadFingerprint() => EmberSceneModeService.Pack(
+            GlobalSceneFingerprint(), EmberSceneMigrationJournal.Digest(RegistryFile),
+            JsonUtility.ToJson(Store), EmberSceneModeService.Context(), EmberSceneMigrationJournal.Ticket,
+            EditorPrefs.GetString(GuidRepairKey, ""));
+
+        internal static Action PlanEditingLoad(string source, TemplateInfo target,
+            List<EmberOperationDifference> changes = null)
+        {
+            var previous = EmberProjectSetup.GetEditingTemplate()?.templateId;
+            if (previous == target.id) return null;
+            if (string.IsNullOrEmpty(Store.modeTemplate))
+            {
+                if (!string.IsNullOrEmpty(Store.modeProject + Store.modeStartup + Store.modeConfig + Store.enrollmentBefore) ||
+                    EditorBuildSettings.globalScenes.Any(row => EmberSceneMigration.ManagedScene(row.path)))
+                    throw new IOException("无法确认旧模板场景归属，请先核对场景登记及构建清单。");
+                return null;
+            }
+            if (string.IsNullOrEmpty(previous) || string.IsNullOrEmpty(Store.enrollmentBefore) ||
+                !string.IsNullOrEmpty(EmberSceneMigrationJournal.Ticket) || Store.entries.Count != 0 ||
+                RequiresBootstrap)
+                throw new IOException("请先核对旧模板的编辑接入、自定义场景和迁移票据。");
+
+            var fingerprint = EditingLoadFingerprint();
+            var shared = CheckUnload(previous);
+            PreviewGlobalScenes(out _);
+            var migration = EmberSceneMigration.Involved(source, target)
+                ? EmberSceneMigration.EditingTarget(source, target.id) : null;
+            var rows = migration?.EditingRows(shared) ?? shared;
+            var config = migration == null ? null : EmberProjectSetup.ReadAssetGuid(Path.Combine(source, migration.config) + ".meta");
+            changes?.Add(new EmberOperationDifference { path = RegistryFile, kind = "load_scene_registration" });
+            changes?.Add(new EmberOperationDifference { path = GlobalFile, kind = "load_build_scenes" });
+
+            // 文件事务最终校验阶段仍未刷新 AssetDatabase。使用预览时冻结的目标 GUID。
+            return () =>
+            {
+                if (fingerprint != EditingLoadFingerprint()) throw new IOException("场景登记或清单在加载期间变化。");
+                var journal = EmberSceneMigrationJournal.Capture(Array.Empty<TemplateTransactionTarget>(), fullDeployment: true);
+                journal.VerifyBefore();
+                try
+                {
+                    Commit(EditorBuildSettings.globalScenes, rows, () =>
+                    {
+                        if (migration == null)
+                        {
+                            ClearEnrollment();
+                            return;
+                        }
+                        migration.RegisterTarget(Store, config, rows[0].guid.ToString(), false);
+                        Store.origins = EmberSceneModeService.CaptureOrigins(shared);
+                        Store.enrollmentRows = EmberSceneModeService.Enrollment(rows);
+                    }, true, journal);
+                }
+                catch
+                {
+                    journal.RestoreSettings();
+                    throw;
+                }
+            };
+        }
+
         internal static EditorBuildSettingsScene[] CheckUnload(string id)
         {
             var rows = EditorBuildSettings.globalScenes;
@@ -2254,12 +2314,14 @@ namespace Ember.Core.Editor
         {
             var retained = CheckUnload(id);
             var rows = EditorBuildSettings.globalScenes;
-            Commit(rows, retained, () =>
-            {
-                Store.modeProject = Store.modeStartup = Store.modeConfig = Store.modeTemplate = "";
-                Store.enrollmentBefore = Store.enrollmentRows = "";
-                Store.origins.Clear();
-            }, true, journal);
+            Commit(rows, retained, ClearEnrollment, true, journal);
+        }
+
+        private static void ClearEnrollment()
+        {
+            Store.modeProject = Store.modeStartup = Store.modeConfig = Store.modeTemplate = "";
+            Store.enrollmentBefore = Store.enrollmentRows = "";
+            Store.origins.Clear();
         }
 
         private static void Commit(EditorBuildSettingsScene[] current, EditorBuildSettingsScene[] plan, Action change,bool persistGlobal=false,EmberSceneMigrationJournal journal=null,Action beforeChange=null)

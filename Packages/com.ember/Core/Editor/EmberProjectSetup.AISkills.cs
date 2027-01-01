@@ -334,6 +334,10 @@ namespace Ember.Core.Editor
             if (full && EmberSceneMigration.Live(projectRoot) && replacementScenes == null)
                 throw new InvalidOperationException("缺少完整替换的场景预览。");
             var sceneInstall = editing ? null : EmberSceneMigration.Preview(projectRoot,sourceAssets,template,false,full);
+            bool liveLoad = intent == TemplateDeploymentIntent.EditingLoad && EmberSceneMigration.Live(projectRoot);
+            string pendingGeneration = null;
+            var switchScenes = liveLoad
+                ? EmberBuildSceneRegistry.PlanEditingLoad(sourceAssets, template) : null;
             if (!editing && !replace && previous != null
                 && (previous.templateId != template.id || previous.version != template.version || previous.contentHash != template.contentHash))
                 throw new InvalidOperationException("补齐缺失不能升级模板；同 major.minor 请使用增量更新，跨 major.minor 请保护本地改动后完整部署。");
@@ -402,6 +406,8 @@ namespace Ember.Core.Editor
                         record.editingMetaHash = actual;
                     }
                     record.editingGeneration = Guid.NewGuid().ToString("N");
+                    if (liveLoad && GetEditingTemplate()?.templateId != template.id)
+                        pendingGeneration = record.editingGeneration;
                     EmberTemplateTransaction.WriteJson(stagedRecord, record);
                     targets.Add(new TemplateTransactionTarget(stagedRecord, Path.Combine(projectRoot, EditingRecordPath)));
                 }
@@ -453,6 +459,7 @@ namespace Ember.Core.Editor
                         commitOptions.ValidateOriginalData += (i,_)=>{ if (i==0) sceneInstall.Verify(); };
                         commitOptions.FinalValidation += InstallScenes;
                     }
+                    if (switchScenes != null) commitOptions.FinalValidation += switchScenes;
                     verifyRenderingLayers();
                     AssetDatabase.DisallowAutoRefresh();
                     try
@@ -482,6 +489,7 @@ namespace Ember.Core.Editor
                         throw;
                     }
                     finally { AssetDatabase.AllowAutoRefresh(); }
+                    if (pendingGeneration != null) EmberExtensionDiscovery.AfterEditingLoad(pendingGeneration);
                     if (replacementScenes != null)
                         RunReplacementPostprocess(() => replacementScenes.Restore(true), "恢复已打开的场景", template, commitOptions);
                 }

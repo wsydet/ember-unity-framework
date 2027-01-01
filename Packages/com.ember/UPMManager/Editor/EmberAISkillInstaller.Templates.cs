@@ -357,6 +357,24 @@ namespace Ember.UPMManager.Editor
             return preview;
         }
 
+        /// <summary>跨模板加载后仅补齐新域实际启用的模块技能，不接管本地副本或项目技能。</summary>
+        public static void LimitToMissingModuleSkills(TemplatePreview preview, string storedAssets)
+        {
+            if (!preview.IsEditing || preview.IsIndependentUpdate)
+                throw new InvalidOperationException("仅限编辑模板加载后补齐模块技能。");
+            var state = ReadState(preview.ProjectRoot);
+            preview.Entries = preview.Entries.Where(e => !e.Existed && !e.Preserve && e.Package != null &&
+                !IsProject(e.Package) && !string.IsNullOrEmpty(e.Package.Definition.requiredModuleScope) &&
+                !state.skills.Any(s => string.Equals(s.id, e.Id, StringComparison.OrdinalIgnoreCase))).ToList();
+            preview.HasChanges = preview.Entries.Count != 0;
+            if (!preview.HasChanges) return;
+            if (!SameBaseline(CreateBaseline(preview.Context, preview.SourceRoot),
+                CreateBaseline(preview.Context, Within(storedAssets, TemplateSourceDirectory))))
+                throw new IOException("加载后的技能源与模板不同，请在项目中心检查技能差异。");
+            preview.DesiredBaseline = state.templateBaseline;
+            preview.NeedsBackupConfirmation = false;
+        }
+
         /// <summary>只收回失效扩展技能的发现副本；不覆盖仍有效的本地副本和技能源。</summary>
         public static void LimitToUnavailableExtensions(TemplatePreview preview)
         {

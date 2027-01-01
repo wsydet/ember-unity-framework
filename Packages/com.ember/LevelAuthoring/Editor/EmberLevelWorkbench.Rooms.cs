@@ -37,7 +37,9 @@ namespace Ember.LevelAuthoring.Editor
 
         private void Update()
         {
-            if (Dormant || !VerifyAccess() || !Workspace.Attached(this)) return;
+            if (Dormant) return;
+            FollowEditingTemplate();
+            if (!VerifyAccess() || !Workspace.Attached(this)) return;
             Workspace.Tick();
             bool bound=_room?.Making?.GameBound==true;
             _renderer?.live.Prune(bound);
@@ -422,6 +424,19 @@ namespace Ember.LevelAuthoring.Editor
             private bool _expanded;
             private int _detailPage;
 
+            private void SyncChanges(EmberRoomCanvas c)
+            {
+                if (_displayPlan!=c.Preview || _displayRoom!=c)
+                {
+                    _displayPlan=c.Preview;
+                    _displayRoom=c;
+                    _summary=null;
+                    _details=null;
+                    _expanded=false;
+                    _detailPage=0;
+                }
+            }
+
             private void DrawChanges(EmberRoomCanvas c,Document before)
             {
                 var p=c.Preview;
@@ -453,6 +468,11 @@ namespace Ember.LevelAuthoring.Editor
                 }
                 _summary??=Differences(before,p.After,impact).ToArray();
                 foreach (var row in _summary) Line(row);
+                if (c.Review!=null && c.Source is IEmberRoomGeometry or IEmberEnvironmentSource)
+                {
+                    Line("定义引用");
+                    EmberRoomPanels.References(c.Source.Read(c.Key).references.Prepend(c.Key).GroupBy(k=>Codec.Hash(k)).Select(g=>g.First()));
+                }
             }
 
             private static void Perform(EmberRoomCanvas c,Action action)
@@ -715,12 +735,7 @@ namespace Ember.LevelAuthoring.Editor
                     {
                         if (c.Preview!=null && (_displayPlan==null || _displayRoom!=c || c.Review!=null) && c.FieldName==null)
                             c.RightScroll=Vector2.zero;
-                        _displayPlan=c.Preview;
-                        _displayRoom=c;
-                        _summary=null;
-                        _details=null;
-                        _expanded=false;
-                        _detailPage=0;
+                        SyncChanges(c);
                     }
                     using var scroll=new EditorGUILayout.ScrollViewScope(c.RightScroll);
                     c.RightScroll=scroll.scrollPosition;
@@ -738,11 +753,6 @@ namespace Ember.LevelAuthoring.Editor
                             Act("取消",c.Cancel);
                         }
                         DrawChanges(c,c.Before);
-                        if (c.Source is IEmberRoomGeometry or IEmberEnvironmentSource)
-                        {
-                            Text("定义引用");
-                            EmberRoomPanels.References(c.Source.Read(c.Key).references.Prepend(c.Key).GroupBy(k=>Codec.Hash(k)).Select(g=>g.First()));
-                        }
                         return;
                     }
                     if (c.Preview!=null && c.FieldName==null) DrawChanges(c,doc);

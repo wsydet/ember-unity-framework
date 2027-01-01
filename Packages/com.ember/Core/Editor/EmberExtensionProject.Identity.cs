@@ -125,13 +125,51 @@ namespace Ember.Core.Editor
         internal static EmberAISkillInstaller.ExtensionIdentity[] Identities(EmberExtensionResolution resolution) =>
             All.Where(d => resolution.IsEnabled(d.Id)).Select(d => new EmberAISkillInstaller.ExtensionIdentity
                 { id = d.Id, contractVersion = d.ContractVersion, contentHash = ContentHash(d) }).ToArray();
+        internal static string ReviewLoadBindings(TemplateInfo template)
+        {
+            string assets = EmberProjectSetup.GetTemplateAssetsPath(template.id);
+            string defaults = Path.Combine(assets, "Game/Config/EmberExtensionDefaults.json");
+            string project = "ProjectSettings/EmberExtensions." + template.id + ".json";
+            return ReviewLoadBindings(template,
+                File.Exists(defaults) ? Read(defaults) : null,
+                File.Exists(project) ? Read(project) : null);
+        }
+
+        internal static string ReviewLoadBindings(TemplateInfo template, Configuration defaults, Configuration project)
+        {
+            // 本机覆盖不能证明存储模板的默认组合仍适用于其他工程。
+            var issues = new List<string>();
+            void Check(Configuration value, string label)
+            {
+                if (value == null) return;
+                var review = ReviewSource(value, template.id, template.version);
+                var unavailable = value.enabled.Where(id => !review.IsEnabled(id)).ToArray();
+                if (unavailable.Length > 0)
+                    issues.Add(label + "待核对 " + string.Join(", ", unavailable) + "\n" +
+                        string.Join("\n", review.Problems.Values.Distinct()));
+            }
+            // 派生模板可保留祖先的默认文件，但不能继承其可选权限。项目覆盖必须精确归属。
+            if (project != null && project.ownerTemplateId != template.id)
+                throw new InvalidDataException($"本机项目组合归属与目标模板 {template.id} 不符。");
+            Check(defaults, "模板默认组合");
+            Check(project, "本机项目组合");
+            if (issues.Count == 0) return "";
+            return (project == null ? "加载后采用模板默认组合。" : "加载后采用本机项目组合。") +
+                "请在项目中心的扩展组合页核对绑定，加载不会自动签收。\n" + string.Join("\n", issues);
+        }
+
         internal static EmberAISkillInstaller.ExtensionIdentity[] SourceIdentities(string assets, string projectRoot, string id, string version)
         {
             string relative = EmberProjectSetup.IsEmbeddedPackage() ? "ProjectSettings/EmberExtensions." + id + ".json" : "ProjectSettings/EmberExtensions.json";
             string config = Path.Combine(projectRoot, relative);
             // A different consumer template never borrows the previous template's override.
             Configuration value = Ember.UPMManager.Editor.EmberTemplateFileSystem.File.Exists(config) ? Read(config) : null;
-            if (value != null && value.ownerTemplateId != id) value = null;
+            if (value != null && value.ownerTemplateId != id)
+            {
+                if (EmberProjectSetup.IsEmbeddedPackage())
+                    throw new InvalidDataException("目标模板的项目扩展配置归属不符：" + relative);
+                value = null;
+            }
             string defaults = Path.Combine(assets, "Game/Config/EmberExtensionDefaults.json");
             value ??= Ember.UPMManager.Editor.EmberTemplateFileSystem.File.Exists(defaults) ? Read(defaults) : new Configuration { ownerTemplateId = id, ownerTemplateVersion = version };
             return Identities(ResolveConfiguration(value, id, version));

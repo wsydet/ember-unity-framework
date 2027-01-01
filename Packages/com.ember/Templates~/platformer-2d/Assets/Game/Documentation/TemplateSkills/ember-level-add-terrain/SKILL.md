@@ -11,7 +11,7 @@ description: 为 platformer-2d 及派生项目新增或更新白盒尺寸、地�
 
 尺寸始终为世界单位。目标有缩放、镜像或平面旋转时，用 `EmberTerrainEditing.GetWorldCellSize(tilemap)` 测量两条格轴，再用 `GetCellCount` 预检；不要直接以样式的局部CellSize计算世界占格。保留原Transform和Tile Anchor，不把旋转后的世界AABB当作印章宽高。非整除、退化或剪切网格阻止并报告。
 
-人工入口：`Ember/Level/2D 关卡制作工作台` → 地形 → 制作尺寸预设。自动化使用同一公开服务：
+制作尺寸预设时使用以下公开服务。
 
 地形使用原生Grid碰撞；框架将源Sprite顶点归一化到语义格并保留UV，避免PPU缩放连带改变碰撞。不同图片Pivot或Tile Anchor也应核对实际视觉边界。更新图源/规则后显式Configure并刷新选定区域，不能只凭Inspector尺寸宣称一致。
 

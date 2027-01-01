@@ -4,6 +4,10 @@
 
 ## 入口与参数
 
+加载前分别核对目标模板的默认扩展组合与该模板的本机覆盖。存在未通过校验的显式项时，加载确认框与 `load` 预览的 `detailJson.review` 会提示受影响的扩展。项目覆盖按模板 ID 隔离。签收本机组合不会更新存储模板。修改扩展源码后，应在项目中心核对作者默认组合并普通保存涉及的模板，保留显式选择。加载不会放宽版本、依赖和内容哈希检查。
+
+源码工程跨模板加载时，已接入的场景登记随业务文件一起切换。预览中的 `load_scene_registration` 和 `load_build_scenes` 分别对应 ProjectSettings 下的 EmberBuildScenes.asset 和 EditorBuildSettings.asset。加载前按旧模板身份核对登记和清单，用目标模板的场景配置及 meta 生成启动场景、示例角色和适用的额外场景。目标没有场景模式时撤回原接入。保留原有禁用公共场景的相对顺序。未归类的启用场景、自定义登记、失效引用或待处理的修复票据会阻止切换，先核对现场再重新预览。同模板重载不重置接入。打开哪些场景仍由 scenePolicy 和 scene_restore 决定。
+
 原四个静态方法均返回 JSON：`GetCapabilities()`、`Preview(string requestJson)`、`Apply(string requestJson)`、`GetOperation(string operationId)`；`ProtocolVersion` 为 1。能力 `template-maintenance-v1` 同时检查这些真实签名及原维护 API。0.28.1 是公共模板版本技能的最低框架版本；仅版本号足够不代表具有 API。
 
 对于 load、unload 和 scene_restore，先查 GetCapabilities 的 incrementalPreviewActions。支持时，MCP 优先调用以下分帧接口，原同步 Preview 保持可用。

@@ -9,7 +9,7 @@ description: 为 platformer-2d 关卡新增或更新背景素材与图层，配�
 
 输入：Sprite/Prefab、位置、覆盖尺寸、色调/透明度、Sorting Layer/Order、单图或平铺、视差系数与已有相机归属。先检查现有背景是否已有驱动，避免同时驱动。缺素材时可用 `Assets/Game/Development/LevelAuthoring/BackgroundMaterial.asset` 白盒样例；不猜正式美术。
 
-用稳定ID查找并通过 `SaveMaterial` 原位新增/更新 Background 目录项，Sprite或Prefab需项目自有路径。人工入口为 `Ember/Level/2D 关卡制作工作台` → 背景，可登记 Project 中选中的素材；调用 `EmberLevelObjectEditing.Place` 放置实例，`ConfigureRenderer` 配置实际渲染排序和覆盖。平铺要求适合平铺的Full Rect图片；不能用拉伸整张正式图冒充平铺。
+用稳定ID查找并通过 `SaveMaterial` 原位新增/更新 Background 目录项，Sprite或Prefab需项目自有路径。在 Project 中选定素材，按以上服务登记背景；调用 `EmberLevelObjectEditing.Place` 放置实例，`ConfigureRenderer` 配置实际渲染排序和覆盖。平铺要求适合平铺的Full Rect图片；不能用拉伸整张正式图冒充平铺。
 
 需要视差时 `Undo.AddComponent<EmberParallaxLayer>`，`Undo.RecordObject` 后用 `Configure(camera,factor,baseline)`；默认零系数，0为世界固定、1为完全跟随。模板 `PlatformerLevelPresentation` 将其显式登记到SceneScope并通过 `BindRuntimeCamera` 绑定正式主相机，不另建相机驱动。视差始终按基准与相机偏移求值；预览只绘制计算结果，不写回Transform基准。
 

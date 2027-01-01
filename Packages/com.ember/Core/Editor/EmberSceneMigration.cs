@@ -490,9 +490,14 @@ namespace Ember.Core.Editor
                     Production = candidate.Production.Presentation, Entries = entries.ToArray(),
                     Token = "migration-preview", Fingerprint = "migration-preview"
                 };
-                if (!EmberSceneModeSnapshot.TryFreeze(candidate, proof, "Assets/" + startup, null, out _, out var reason))
+                if (!EmberSceneModeSnapshot.TryFreeze(candidate, proof, "Assets/" + startup, null, out var snapshot, out var reason))
                     throw new InvalidDataException(reason);
                 sourceEntries = proof.Entries;
+                // 与已冻结的示例模式共用额外场景的作用域判定。加载前 AssetDatabase 仍指向旧模板。
+                editingScenes = entries.Take(snapshot.Presentation == EmberSettingsPresentation.Additive ? 4 : 3)
+                    .Concat(entries.Skip(7).Where((entry, i) =>
+                        snapshot.TryResolveExtraIdentity(extras[i].Id, extras[i].Usage, out _)))
+                    .Select(e => (e.Path, e.Guid)).ToArray();
             }
             finally { UnityEngine.Object.DestroyImmediate(candidate); }
         }
@@ -1138,6 +1143,28 @@ namespace Ember.Core.Editor
                 config.Production.Presentation != EmberSettingsPresentation.Popup &&
                 config.Production.Presentation != EmberSettingsPresentation.Additive)
                 throw new InvalidOperationException("待迁移：配置来源、旧设置行为不一致");
+        }
+
+        [NonSerialized] private (string Path, string Guid)[] editingScenes;
+
+        internal static EmberSceneMigration EditingTarget(string source, string id)
+        {
+            var plan = JsonUtility.FromJson<EmberSceneMigration>(File.ReadAllText(Path.Combine(source, Manifest)));
+            if (plan == null || plan.template != id || plan.project != id || plan.example?.Length != 3 ||
+                plan.production?.Length != 3 || plan.states?.Length != 4)
+                throw new InvalidDataException("加载模板的场景身份或角色不一致：" + id);
+            plan.Check(source, null);
+            return plan;
+        }
+
+        internal EditorBuildSettingsScene[] EditingRows(EditorBuildSettingsScene[] shared)
+        {
+            if (shared.Any(row => row.enabled))
+                throw new InvalidOperationException("请先核对未归类的启用场景：" + shared.First(row => row.enabled).path);
+            var rows = editingScenes.Select(e => new EditorBuildSettingsScene(e.Path, true)
+                { guid = new GUID(e.Guid) }).ToList();
+            rows.InsertRange(1, shared);
+            return rows.ToArray();
         }
 
         internal void RegisterTarget(EmberBuildSceneDeclarations store,string configGuid,string startupGuid,bool replace)

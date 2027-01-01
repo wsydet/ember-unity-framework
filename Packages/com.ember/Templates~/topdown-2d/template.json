@@ -3,15 +3,15 @@
     "id": "topdown-2d",
     "displayName": "2D 俯视",
     "description": "直接继承 base 的二维俯视模板：平面移动与瞄准、可选近战与冲刺、生命与世界进度、正式场景准备及制作工具。实施中的 preview，验收范围见阶段记录。",
-    "version": "0.2.12",
+    "version": "0.2.13",
     "frameworkVersion": "0.37.1",
     "channel": "preview",
     "order": 99,
     "parentId": "base",
     "parentVersion": "0.13.11",
     "parentContentHash": "4ec62c2839be2bca4933ed0ba19bfb57",
-    "contentHash": "549ea428721f02a75ec74eea3297ef1f",
-    "versionedContentHash": "549ea428721f02a75ec74eea3297ef1f",
+    "contentHash": "6cc282aeb823c431a31b3036bbf832c9",
+    "versionedContentHash": "6cc282aeb823c431a31b3036bbf832c9",
     "migrations": [
         {
             "id": "Ember.Core.Editor.EmberSceneMigration",

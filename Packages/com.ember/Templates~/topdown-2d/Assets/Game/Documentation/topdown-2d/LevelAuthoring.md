@@ -1,6 +1,6 @@
 # 俯视关卡制作
 
-打开 `Ember/Level/俯视关卡工作台`。模板适配 `topdown.level` 复用公共工作台；实际场景、Prefab、Collider 和资源仍为权威。
+打开 `2D 俯视/俯视关卡工作台`。在世界窗口选择或创建关卡，在房间窗口检查与试玩，在制作工具窗口选素材和编辑属性。对象放置仍使用 Unity Scene 视图。模板适配 `topdown.level` 复用四窗工作台，实际场景、Prefab、Collider 和资源仍为权威。
 
 默认两个关卡定义位于 `Resources/Config/Level`：Starter 训练场，以及不同关卡 ID/GUID、出生和障碍布局的 TopdownArena。竞技场装配独立 Focus 示例方案。关卡包含唯一 PlayerController、启用的 GameSceneScope 与 TopdownLevelIdentity；Scope 显式接入相机和玩家准备参与者。
 

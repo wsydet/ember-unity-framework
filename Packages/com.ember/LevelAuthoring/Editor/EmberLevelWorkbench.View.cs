@@ -187,38 +187,67 @@ namespace Ember.LevelAuthoring.Editor
                 TextLine($"{port.label}  {port.start:F2} → {port.target}  {port.error}");
         }
 
+        // 同一来源短暂注销或绘制失败时保留项目面板的位置，避免切换控件树。
+        [NonSerialized] private IEmberWorkbenchSource _paletteSource;
+        internal bool UsesProjectTools(EmberRoomCanvas c) =>
+            _paletteSource!=null && ReferenceEquals(_paletteSource,c.Source);
+
         internal bool Palette(EmberRoomCanvas c,Rect area)
         {
-            if (!EmberWorkspace.Active || Role!=EmberLevelPanelRole.Tools ||
-                c.Preview!=null || c.FieldName!=null || c.Review!=null) return false;
+            if (Role!=EmberLevelPanelRole.Tools || c.Source==null) return false;
+            if (!UsesProjectTools(c))
+            {
+                _paletteSource=null;
+                if (!EmberWorkspace.Active) return false;
+            }
             var context=ViewContext(area);
-            if (context==null) return false;
+            string reason="项目工具暂不可用，请检查面板注册或重新绑定";
+            if (context!=null && DrawPalette(c,area,context,ref reason)) return true;
+            if (!UsesProjectTools(c)) return false;
+            EmberWorkbenchGUI.Banner(new Rect(area.x,area.y,area.width,24),reason,MessageType.Warning,tip:reason);
+            return true;
+        }
+
+        private bool DrawPalette(EmberRoomCanvas c,Rect area,EmberWorkspaceContext context,ref string reason)
+        {
             foreach (var entry in EmberWorkspace.For(c.Source))
             {
-                if (entry.PaletteFailed) continue;
+                if (entry.PaletteFailed)
+                {
+                    _paletteSource=c.Source;
+                    reason=entry.Id+" · "+entry.LastFailure.Reason;
+                    continue;
+                }
                 int before=entry.InvocationFailures;
                 EmberWorkspaceItem item=default;
                 if (!entry.Invoke<IEmberWorkspacePalette>("Describe.ToolsBody",x=>
-                    (item=x.Describe(context,Block.ToolsBody)).Visible && item.Replace &&
-                    string.IsNullOrEmpty(item.DisabledReason)))
+                    (item=x.Describe(context,Block.ToolsBody)).Visible && item.Replace))
                 {
                     if (entry.InvocationFailures!=before)
                     {
                         entry.PaletteFailed=true;
+                        _paletteSource=c.Source;
                         Workspace.ReleaseCommands(entry);
                         Repaint();
-                        if (Event.current!=null && Event.current.type!=EventType.Layout) return true;
+                        reason=entry.Id+" · "+entry.LastFailure.Reason;
                     }
                     continue;
                 }
+                _paletteSource=c.Source;
+                if (!string.IsNullOrEmpty(item.DisabledReason))
+                {
+                    reason=item.DisabledReason;
+                    continue;
+                }
+                using var disabled=new EditorGUI.DisabledScope(c.DraggingCommand ||
+                    (c.HasPendingTransaction && !Workspace.ExtensionOwnsPreview(c)));
                 GUI.BeginClip(area,-area.position,Vector2.zero,false);
                 try { if (DrawItem(context,entry,Block.ToolsBody,item)) return true; }
                 finally { GUI.EndClip(); }
                 if (entry.InvocationFailures!=before)
                 {
                     Repaint();
-                    // 旧控件树只包含固定矩形正文，等下一次 Layout 再进入内置 GUILayout。
-                    if (Event.current.type!=EventType.Layout) return true;
+                    reason=entry.Id+" · "+entry.LastFailure.Reason;
                 }
             }
             return false;

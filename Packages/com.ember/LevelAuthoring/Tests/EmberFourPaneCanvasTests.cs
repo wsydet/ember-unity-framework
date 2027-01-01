@@ -73,6 +73,48 @@ namespace Ember.LevelAuthoring.Tests
             Assert.AreEqual(2,session.HistoryCount);
         }
 
+        [TestCase(1)]
+        [TestCase(3)]
+        public void CellDragUsesTransientPreview(int count)
+        {
+            var canvas=Canvas();
+            EmberWorkbenchSession.ChangeLayer(canvas,EmberLayerAction.Single,"body",true,null);
+            var scope=canvas.Scope;
+            scope.linked=false;
+            scope.zoom=24;
+            scope.selection=new[]{"body"};
+            canvas.SetScope(scope);
+            var start=new Vector2(10.5f,4.5f);
+            // 样例来源没有为 body 声明拾取轮廓，由项目工具指定格子子集。
+            _brush.Tool.pointer=(c,type,point)=>
+            {
+                if (type!=EventType.MouseDrag) return;
+                var cmd=c.Gesture;
+                cmd.ids=new[]{"body"};
+                cmd.cellIds=Enumerable.Range(10,count).Select(x=>"c"+x).ToArray();
+                cmd.from=start;
+                cmd.to=point;
+                c.Propose(cmd);
+            };
+            canvas.SelectTool(EmberCanvasMode.Move,_brush.Tool.id);
+            canvas.Down(new Event(),start);
+            Assert.True(canvas.DraggingCommand);
+            for (int i=1;i<=2;i++)
+            {
+                canvas.Drag(new Event {type=EventType.MouseDrag},start+Vector2.up*i);
+                Assert.NotNull(canvas.Preview);
+                Assert.False(canvas.HasPendingTransaction);
+                Assert.Zero(session.Cursor);
+            }
+            canvas.Up(new Event(),start+Vector2.up*2);
+            int Moved()=>session.Snapshot().Get("body").cells.Count(c=>c.position.y==6);
+            Assert.AreEqual(count,Moved());
+            canvas.History(false);
+            Assert.Zero(Moved());
+            canvas.History(true);
+            Assert.AreEqual(count,Moved());
+        }
+
         [Test]
         public void OutsideReleaseDiscardsStroke()
         {

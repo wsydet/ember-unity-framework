@@ -39,6 +39,9 @@ namespace Ember.LevelAuthoring.Editor
         public Vector2 position;
     }
 
+    /// <summary>使用 Unity Scene 视图进行放置，四窗分别承载关卡列表、试玩和素材属性。</summary>
+    public interface IEmberSceneLevelAdapter : IEmberLevelAdapter { }
+
     /// <summary>项目提供关卡事实、身份与合法初始化；通用包不解释产品进度。</summary>
     public interface IEmberLevelAdapter
     {

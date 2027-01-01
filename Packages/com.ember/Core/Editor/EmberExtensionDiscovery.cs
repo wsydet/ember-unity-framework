@@ -12,12 +12,47 @@ namespace Ember.Core.Editor
     {
         #region 内部参数
         private static string _signature;
+        private const string PendingLoad = "Ember.ExtensionDiscovery.EditingLoad";
+        private static string _loadingGeneration;
         private static double _nextCheck;
         internal static string Error { get; private set; }
         #endregion
         // --------------------------------------------------------
         #region 内部方法
         static EmberExtensionDiscovery() { EditorApplication.update += Tick; }
+        // 旧域没有目标模块的注册回调。仅允许成功提交的这一次加载在新域补齐发现副本。
+        internal static void AfterEditingLoad(string generation)
+        {
+            _loadingGeneration = generation;
+            SessionState.SetString(PendingLoad, generation);
+        }
+
+        internal static bool MatchesLoad(string pending, string loading, EditingTemplateRecord current) =>
+            !string.IsNullOrEmpty(pending) && pending != loading && pending == current?.editingGeneration;
+
+        private static bool FinishEditingLoad()
+        {
+            string pending = SessionState.GetString(PendingLoad, "");
+            if (string.IsNullOrEmpty(pending)) return true;
+            if (pending == _loadingGeneration || EditorUtility.scriptCompilationFailed) return true;
+            try { EmberProjectOperationGate.EnsureAvailable(); }
+            catch (InvalidOperationException) { return false; }
+            SessionState.EraseString(PendingLoad);
+            var current = EmberProjectSetup.GetEditingTemplate();
+            if (!MatchesLoad(pending, _loadingGeneration, current)) return true;
+            try
+            {
+                var preview = EmberProjectSetup.PreviewCurrentTemplateSkills();
+                EmberAISkillInstaller.LimitToMissingModuleSkills(preview, EmberProjectSetup.GetTemplateAssetsPath(current.templateId));
+                if (preview.HasChanges) EmberProjectSetup.CommitTemplateSkillUpdate(preview, false);
+            }
+            catch (Exception error)
+            {
+                EmberDebug.LogWarning("EmberExtension", $"模板 {current.templateId} 加载后未能补齐模块技能，请在项目中心核对。{error.Message}");
+            }
+            return true;
+        }
+
         private static void Tick()
         {
             if (EditorApplication.timeSinceStartup < _nextCheck || EditorApplication.isCompiling || EditorApplication.isUpdating
@@ -26,6 +61,7 @@ namespace Ember.Core.Editor
             if (!string.IsNullOrEmpty(EmberProjectOperationGate.Owner)) return;
             try
             {
+                if (!FinishEditingLoad()) return;
                 string path = EmberExtensionProject.ConfigurationPath;
                 string root = Directory.GetParent(UnityEngine.Application.dataPath).FullName;
                 string signature = path + ":" + File.GetLastWriteTimeUtc(path).Ticks + ":"

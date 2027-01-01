@@ -1,15 +1,15 @@
 {
     "formatVersion": 1,
     "templateId": "platformer-2d",
-    "templateVersion": "0.14.13",
-    "frameworkVersion": "0.36.0",
+    "templateVersion": "0.14.14",
+    "frameworkVersion": "0.37.1",
     "hashVersion": 1,
-    "treeHash": "09918b40b503fd5be15e88f0d4d5d206",
+    "treeHash": "5a653bfb41fcfe06a1a9d821b29b11eb",
     "source": {
-        "packageVersion": "0.37.1",
-        "packageContentHash": "09918b40b503fd5be15e88f0d4d5d206"
+        "packageVersion": "0.37.17",
+        "packageContentHash": "5a653bfb41fcfe06a1a9d821b29b11eb"
     },
-    "createdAt": "2026-12-28T20:54:28.2359063Z",
+    "createdAt": "2027-01-01T12:11:22.3716825Z",
     "directories": [
         "Ember",
         "Ember/Editor",
@@ -380,7 +380,7 @@
         },
         {
             "path": "Game/Config/EmberExtensionDefaults.json",
-            "hash": "90055af2446d2f77c54feeeb4fb23abf",
+            "hash": "affcf4120dd15a641d4207d45e84af92",
             "guid": "0e4852913e5a1724689cf5d465c77e05",
             "size": 1374
         },
@@ -1322,9 +1322,9 @@
         },
         {
             "path": "Game/Documentation/TemplateSkills/ember-level-add-background/SKILL.md",
-            "hash": "4aa40301ea146ab1986f1e3fa3c2d7f4",
+            "hash": "fa3d421e7e4a27ac2b696864e13225fc",
             "guid": "497fe32c98c94b64faf155e3690aa77c",
-            "size": 2387
+            "size": 2340
         },
         {
             "path": "Game/Documentation/TemplateSkills/ember-level-add-background/SKILL.md.meta",
@@ -1340,9 +1340,9 @@
         },
         {
             "path": "Game/Documentation/TemplateSkills/ember-level-add-decoration/SKILL.md",
-            "hash": "c7f6d8ac65cc7b308a9c788cea1c4dd4",
+            "hash": "923405160949149d614fd01695f3ff0a",
             "guid": "e6fd67681108b1a479b6ece43c16025a",
-            "size": 2068
+            "size": 2046
         },
         {
             "path": "Game/Documentation/TemplateSkills/ember-level-add-decoration/SKILL.md.meta",
@@ -1358,9 +1358,9 @@
         },
         {
             "path": "Game/Documentation/TemplateSkills/ember-level-add-mechanism/SKILL.md",
-            "hash": "c951c01ba39c42e9cf7218f5cdb929f5",
+            "hash": "407d5066be6134de694d408fff3e52ca",
             "guid": "a7cd6e452bbf0bc4594dc2cbcdb4dd01",
-            "size": 2806
+            "size": 2732
         },
         {
             "path": "Game/Documentation/TemplateSkills/ember-level-add-mechanism/SKILL.md.meta",
@@ -1376,9 +1376,9 @@
         },
         {
             "path": "Game/Documentation/TemplateSkills/ember-level-add-terrain/SKILL.md",
-            "hash": "b700671527fc6aea238205da28eb9ce3",
+            "hash": "39b89f671de2fcc53aece0ee1b6c3641",
             "guid": "f37787138092c634887537d0e48453a3",
-            "size": 3830
+            "size": 3752
         },
         {
             "path": "Game/Documentation/TemplateSkills/ember-level-add-terrain/SKILL.md.meta",
@@ -1694,9 +1694,9 @@
         },
         {
             "path": "Game/Documentation/platformer-2d/LevelAuthoring.md",
-            "hash": "0ce98cb47d417c9ea2310be23048c6ad",
+            "hash": "73af4659091b07cb2c1cca3c3c30985d",
             "guid": "63891ca8b530eac4983af772bf4cad07",
-            "size": 11489
+            "size": 12166
         },
         {
             "path": "Game/Documentation/platformer-2d/LevelAuthoring.md.meta",
@@ -7694,9 +7694,9 @@
         },
         {
             "path": "Game/State/Editor/PlatformerLevelAuthoringAdapter.cs",
-            "hash": "284d925468d1e37f4f801cba8c242489",
+            "hash": "e90315e1d8136de3651fcd3e52e016ae",
             "guid": "1242232858801fe4e9c9cdad0b563915",
-            "size": 21584
+            "size": 21600
         },
         {
             "path": "Game/State/Editor/PlatformerLevelAuthoringAdapter.cs.meta",

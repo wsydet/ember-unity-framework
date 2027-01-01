@@ -226,6 +226,7 @@ namespace Ember.Core.Editor
             if (request.action == "load" || request.action == "scene_restore")
                 text.Append(EmberProjectLoadSceneLifecycle.Intent(result)).Append(result.sceneSession).Append(result.sceneEpoch);
             if (request.action == "scene_restore") text.Append(result.loadedBusinessFingerprint);
+            if (request.action == "load") text.Append(EmberBuildSceneRegistry.EditingLoadFingerprint());
             foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies().Where(a => !a.IsDynamic
                 && (a.GetName().Name.StartsWith("Ember", StringComparison.Ordinal) || a.GetName().Name.StartsWith("Game", StringComparison.Ordinal)))
                 .OrderBy(a => a.FullName, StringComparer.Ordinal))
@@ -460,6 +461,10 @@ namespace Ember.Core.Editor
                     {
                         yield return "检查模板 Skill 与所有权";
                         plan.Skills = EmberProjectSetup.PreviewLoadSkills(id);
+                        string review = EmberExtensionProject.ReviewLoadBindings(template);
+                        if (review.Length != 0) result.detailJson = JsonUtility.ToJson(new DefaultsDetail { review = review });
+                        try { EmberBuildSceneRegistry.PlanEditingLoad(EmberProjectSetup.GetTemplateAssetsPath(id), template, changes); }
+                        catch (Exception error) { blockers.Add("load_scene_registration:" + error.Message); }
                         EmberTemplateLoadProgress.Report("核对共享字体目录与 GUID");
                         EmberTemplateUnload.CheckLoadFolder(Root, EmberProjectSetup.GetTemplateAssetsPath(id));
                         yield return "比对项目与模板文件";

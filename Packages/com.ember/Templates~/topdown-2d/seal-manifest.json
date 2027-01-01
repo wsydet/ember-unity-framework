@@ -1,15 +1,15 @@
 {
     "formatVersion": 1,
     "templateId": "topdown-2d",
-    "templateVersion": "0.2.12",
-    "frameworkVersion": "0.35.0",
+    "templateVersion": "0.2.13",
+    "frameworkVersion": "0.37.1",
     "hashVersion": 1,
-    "treeHash": "549ea428721f02a75ec74eea3297ef1f",
+    "treeHash": "6cc282aeb823c431a31b3036bbf832c9",
     "source": {
-        "packageVersion": "0.35.2",
-        "packageContentHash": "549ea428721f02a75ec74eea3297ef1f"
+        "packageVersion": "0.37.17",
+        "packageContentHash": "6cc282aeb823c431a31b3036bbf832c9"
     },
-    "createdAt": "2026-12-26T13:44:06.9959273Z",
+    "createdAt": "2027-01-01T12:14:41.8499303Z",
     "directories": [
         "Ember",
         "Ember/Editor",
@@ -356,7 +356,7 @@
         },
         {
             "path": "Game/Config/EmberExtensionDefaults.json",
-            "hash": "3c4bcefa1a8852f51acc23b94aecc407",
+            "hash": "6e8664d970456b7372b33c0783bf6af5",
             "guid": "0e4852913e5a1724689cf5d465c77e05",
             "size": 1370
         },
@@ -578,9 +578,9 @@
         },
         {
             "path": "Game/Documentation/topdown-2d/LevelAuthoring.md",
-            "hash": "4013a6e38fe41eb40a74cb07ec744bf8",
+            "hash": "5bded5790b80479b013fe8c651d7824f",
             "guid": "a3db6b214863ad543875ba467c2082df",
-            "size": 2371
+            "size": 2532
         },
         {
             "path": "Game/Documentation/topdown-2d/LevelAuthoring.md.meta",
@@ -1568,9 +1568,9 @@
         },
         {
             "path": "Game/Module/LevelAuthoring/Editor/TopdownLevelAdapter.cs",
-            "hash": "fc004271d407d73c84c6c9a1e912f54b",
+            "hash": "29c76f4f9895dbdd19f07a1c3f5f5c65",
             "guid": "6bb6087c4d7226a4890cf3f5df4a615f",
-            "size": 9346
+            "size": 9359
         },
         {
             "path": "Game/Module/LevelAuthoring/Editor/TopdownLevelAdapter.cs.meta",

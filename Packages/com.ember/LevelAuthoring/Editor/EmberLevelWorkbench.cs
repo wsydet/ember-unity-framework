@@ -42,6 +42,7 @@ namespace Ember.LevelAuthoring.Editor
         private Vector2 _cameraPreview;
         [NonSerialized] private TerrainStroke _stroke;
         private UnityEditor.Editor _inspector;
+        [NonSerialized] private bool _sceneToolsReady;
         private EmberLevelDescriptor Level => _levels.Length > 0 ? _levels[Mathf.Clamp(_levelIndex, 0, _levels.Length - 1)] : null;
         #endregion
         // --------------------------------------------------------
@@ -80,6 +81,21 @@ namespace Ember.LevelAuthoring.Editor
             if (Role is EmberLevelPanelRole.World or EmberLevelPanelRole.Room or EmberLevelPanelRole.Tools &&
                 Workspace.DrawReload(this)) return;
             if (Editing) { RoomGUI(); return; }
+            if (Role != EmberLevelPanelRole.Legacy && UsesSceneTools())
+            {
+                var tools = Role == EmberLevelPanelRole.Tools ? this :
+                    Resources.FindObjectsOfTypeAll<EmberLevelToolsWindow>().FirstOrDefault(w => Workspace.Attached(w));
+                if (!tools) { EditorGUILayout.HelpBox("请先打开并核对制作工具与属性窗口。", MessageType.Info); return; }
+                if (!tools._sceneToolsReady)
+                {
+                    tools.Reload();
+                    SceneView.duringSceneGui -= tools.SceneGUI;
+                    SceneView.duringSceneGui += tools.SceneGUI;
+                    tools._sceneToolsReady = true;
+                }
+                tools.DrawScenePanel(Role);
+                return;
+            }
             Entry();
             if (Role!=EmberLevelPanelRole.Legacy)
             {
@@ -88,6 +104,25 @@ namespace Ember.LevelAuthoring.Editor
             }
             if (!EmberLevelAdapters.All.Any(a => string.IsNullOrEmpty(a.UnavailableReason)))
             { EditorGUILayout.HelpBox("缺少当前模板和模块允许的关卡适配器。请登记项目接线。", MessageType.Warning); return; }
+            DrawScenePanel(Role);
+        }
+
+        private static bool UsesSceneTools()
+        {
+            var adapters = EmberLevelAdapters.All.ToArray();
+            return adapters.Length > 0 && adapters.All(a => a is IEmberSceneLevelAdapter);
+        }
+
+        private void DrawScenePanel(EmberLevelPanelRole role)
+        {
+            if (role == EmberLevelPanelRole.Tools) { DrawSceneMaterials(); return; }
+            if (role == EmberLevelPanelRole.Room)
+            {
+                EditorGUILayout.LabelField(Level?.displayName ?? "请在世界窗口选择关卡", EditorStyles.boldLabel);
+                DrawSceneTrial();
+                DrawSceneDiagnostics();
+                return;
+            }
             using (new EditorGUILayout.HorizontalScope(EditorStyles.toolbar))
             {
                 if (GUILayout.Button("刷新", EditorStyles.toolbarButton)) Reload();
@@ -96,6 +131,19 @@ namespace Ember.LevelAuthoring.Editor
                 if (GUILayout.Button("保存", EditorStyles.toolbarButton)) Run(() => { EditorSceneManager.SaveOpenScenes(); AssetDatabase.SaveAssets(); });
                 if (GUILayout.Button("检查", EditorStyles.toolbarButton)) Run(Validate);
             }
+            if (role == EmberLevelPanelRole.World)
+            {
+                using (new EditorGUI.DisabledScope(EditorApplication.isPlayingOrWillChangePlaymode))
+                    DrawSceneCreation();
+                EditorGUILayout.HelpBox("在 Scene 视图放置对象，在房间窗口检查与试玩。", MessageType.Info);
+                return;
+            }
+            DrawSceneTrial();
+            DrawSceneMaterials();
+        }
+
+        private void DrawSceneTrial()
+        {
             EditorGUILayout.LabelField(EmberLevelTrialSession.Status, EditorStyles.wordWrappedLabel);
             using (new EditorGUILayout.HorizontalScope())
             {
@@ -112,15 +160,24 @@ namespace Ember.LevelAuthoring.Editor
             _checkpoint = EditorGUILayout.TextField("已登记检查点ID", _checkpoint);
             if (!string.IsNullOrEmpty(_objectError)) EditorGUILayout.HelpBox(_objectError, MessageType.Error);
             if (!string.IsNullOrEmpty(_message)) EditorGUILayout.HelpBox(_message, _messageError ? MessageType.Error : MessageType.Info);
+        }
+
+        private void DrawSceneCreation()
+        {
+            _newName = EditorGUILayout.TextField("新关名称", _newName);
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                if (GUILayout.Button("从模板新建")) Create(false);
+                if (GUILayout.Button("复制当前关")) Create(true);
+            }
+        }
+
+        private void DrawSceneMaterials()
+        {
             _scroll = EditorGUILayout.BeginScrollView(_scroll);
             using (new EditorGUI.DisabledScope(EditorApplication.isPlayingOrWillChangePlaymode))
             {
-                _newName = EditorGUILayout.TextField("新关名称", _newName);
-                using (new EditorGUILayout.HorizontalScope())
-                {
-                    if (GUILayout.Button("从模板新建")) Create(false);
-                    if (GUILayout.Button("复制当前关")) Create(true);
-                }
+                if (Role == EmberLevelPanelRole.Legacy) DrawSceneCreation();
                 _category = GUILayout.Toolbar(_category, new[] { "地形", "机关", "背景", "装饰" });
                 if (_category > 0)
                 {
@@ -174,9 +231,14 @@ namespace Ember.LevelAuthoring.Editor
                 }
                 DrawSelection();
             }
+            if (Role == EmberLevelPanelRole.Legacy) DrawSceneDiagnostics();
+            EditorGUILayout.EndScrollView();
+        }
+
+        private void DrawSceneDiagnostics()
+        {
             foreach (var diagnostic in _diagnostics)
                 if (GUILayout.Button(diagnostic.RuleId + " · " + diagnostic.Message, EditorStyles.helpBox)) { Selection.activeObject = diagnostic.Target; EditorGUIUtility.PingObject(diagnostic.Target); }
-            EditorGUILayout.EndScrollView();
         }
         #endregion
         // --------------------------------------------------------
@@ -388,6 +450,7 @@ namespace Ember.LevelAuthoring.Editor
             if (!this || !HasAccess) throw new InvalidOperationException("工作台授权不可用");
             Workspace.Attach(this);
             SceneView.duringSceneGui-=SceneGUI;
+            _sceneToolsReady = false;
             _blocked=null;
             if (Role!=EmberLevelPanelRole.Legacy) return;
             SceneView.duringSceneGui+=SceneGUI;
@@ -396,7 +459,9 @@ namespace Ember.LevelAuthoring.Editor
 
         private void SceneGUI(SceneView view)
         {
-            if (!VerifyAccess() || !Workspace.Attached(this) || Editing) { CancelStroke(); return; }
+            if (!VerifyAccess() || !Workspace.Attached(this) || Editing ||
+                Role != EmberLevelPanelRole.Legacy && !UsesSceneTools())
+            { CancelStroke(); return; }
             if (Selection.activeGameObject != null)
             {
                 var selected = Selection.activeGameObject;

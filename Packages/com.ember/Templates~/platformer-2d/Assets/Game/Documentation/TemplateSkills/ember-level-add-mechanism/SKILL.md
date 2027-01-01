@@ -9,7 +9,7 @@ description: 为 platformer-2d 关卡工作台登记或更新已实现机关的P
 
 输入应包含已有组件/明确行为规格、Prefab、允许的变换、实际配置字段、身份/引用与复位语义。缺运行能力时指出具体缺口，不凭图片补造玩法。通用样例为 `Assets/Game/Development/LevelAuthoring/LaunchPad.prefab`，使用现有 `LaunchZone2D`，不依赖消费端新玩法。
 
-使用项目自有路径及稳定素材ID。先 `EmberLevelAssetService.Find<EmberLevelMaterial>()` 查找已有ID；新增/更新均调用 `SaveMaterial(path,id,configure)`，`Configure` 指定 Mechanism、Prefab、adapterId、hasPhysics。保留Prefab源与用户覆写。人工操作从 `Ember/Level/2D 关卡制作工作台` → 机关进入；源参数通过Inspector和真实Collider手柄编辑。
+使用项目自有路径及稳定素材ID。先 `EmberLevelAssetService.Find<EmberLevelMaterial>()` 查找已有ID；新增/更新均调用 `SaveMaterial(path,id,configure)`，`Configure` 指定 Mechanism、Prefab、adapterId、hasPhysics。保留Prefab源与用户覆写。源参数通过Inspector和真实Collider手柄编辑。
 
 项目编辑适配器实现并登记 `IEmberLevelObjectAdapter`：`ValidatePlacement` 预检，`OnCreated` 分配应变实例ID和维护关联，`BeforeDelete` 在同一Undo组更新引用表，`Validate` 返回只读诊断，`DrawScene` 读取真实几何。不得扫描时自动修全部ID，不引用Windward类型到框架。模板默认适配器仅覆盖样例弹射和检查点，不把它当成任意产品机关的适配器。
 

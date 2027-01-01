@@ -64,7 +64,13 @@ namespace Ember.LevelAuthoring.Tests
         {
             var (development, making) = EmberLayoutFiles.Defaults(mcp);
             EmberLevelWorkspace.Validate(development, 12);
-            EmberLevelWorkspace.Validate(making, 5);
+            EmberLevelWorkspace.Validate(making, mcp ? 6 : 5);
+            var layout = File.ReadAllText(making);
+            Assert.AreEqual(mcp, layout.Contains("MCPForUnityEditorWindow"));
+            StringAssert.Contains("m_SelectedSizes: 01000000", layout);
+            foreach (var pane in new[] { "EmberLevelWorldWindow", "GameView", "EmberLevelRoomWindow", "EmberLevelToolsWindow" })
+                StringAssert.Contains("m_Name: " + pane, layout);
+            StringAssert.DoesNotContain("::Ember.LevelAuthoring.Editor.EmberLevelWorkbench", layout);
             Assert.AreEqual(mcp, File.ReadAllText(development).Contains("MCPForUnityEditorWindow"));
             foreach (string path in new[] { development, making })
             {
@@ -85,7 +91,9 @@ namespace Ember.LevelAuthoring.Tests
             try
             {
                 Next();
-                Assert.AreEqual(EmberLayoutFiles.Defaults(false).making, target);
+                var defaults = new[] { EmberLayoutFiles.Defaults(true).making, EmberLayoutFiles.Defaults(false).making };
+                CollectionAssert.Contains(defaults, target);
+                string first = target;
                 StringAssert.DoesNotContain(".wlt", File.ReadAllText(EmberLayoutFiles.Location(folder)));
                 Next();
                 CollectionAssert.Contains(new[] { EmberLayoutFiles.Defaults(true).development,
@@ -98,7 +106,7 @@ namespace Ember.LevelAuthoring.Tests
                 Assert.AreEqual(make, target);
                 EmberLayoutFiles.Clear(folder);
                 Next();
-                Assert.AreEqual(EmberLayoutFiles.Defaults(false).making, target);
+                Assert.AreEqual(first, target);
             }
             finally { if (Directory.Exists(folder)) Directory.Delete(folder, true); }
         }

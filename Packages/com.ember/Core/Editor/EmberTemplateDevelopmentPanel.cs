@@ -1157,9 +1157,17 @@ namespace Ember.Core.Editor
         private void LoadTemplateIntoProject(TemplateInfo template)
         {
             if (_context.OperationsBlocked) return;
+            string review;
+            try { review = EmberExtensionProject.ReviewLoadBindings(template); }
+            catch (Exception error)
+            {
+                EditorUtility.DisplayDialog("加载模板失败", error.Message, "关闭");
+                return;
+            }
             if (!EditorUtility.DisplayDialog(
                     "加载模板",
-                    $"将用模板 [{template.displayName}] 完整替换项目业务层目录。\n\n这些目录中未提交的改动会丢失。继续？",
+                    $"将用模板 [{template.displayName}] 完整替换项目业务层目录。\n\n" +
+                    (review.Length == 0 ? "" : review + "\n\n") + "这些目录中未提交的改动会丢失。继续？",
                     "加载并替换",
                     "取消"))
                 return;

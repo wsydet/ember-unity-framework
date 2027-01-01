@@ -52,6 +52,7 @@ namespace Ember.LevelAuthoring.Editor
                 EmberLevelEditSession.Playing && (making==null || making!=EmberLevelTrialSession.Making))
                 return "绑定、请求、来源或版本已过期";
             if (action is Op.View or Op.Repaint) return null;
+            if (c.DraggingCommand) return "请先结束当前手势";
             if (making?.IsAttached==true && action is (Op.Retry or Op.Jump))
                 return "附着期间由游戏负责重试和换房";
             if (!context.Visible || !context.Focused || !EditorApplication.isFocused ||

@@ -11,6 +11,42 @@ namespace Ember.LevelAuthoring.Editor
     public partial class EmberLevelWorkbench
     {
         #region 内部方法
+        // 仅让空闲的停靠面板跟随正式加载。原房间、待恢复记录和同模板版本变化仍走人工复核。
+        private void FollowEditingTemplate()
+        {
+            if (Role == EmberLevelPanelRole.Legacy || Binding != null ||
+                EditorApplication.isCompiling || EditorApplication.isUpdating || EditorUtility.scriptCompilationFailed ||
+                EmberLevelTrialSession.Active || !Workspace.CanFollowTemplate || !EmberProjectSetup.IsEmbeddedPackage()) return;
+            var record = EmberProjectSetup.GetEditingTemplate();
+            if (record == null || string.IsNullOrEmpty(record.editingGeneration) ||
+                record.templateId == _templateScope || record.templateId != EmberFsmBlueprintAccess.CurrentTemplateId ||
+                !EmberLevelAccess.Available) return;
+            var scope = EmberExtensionProject.CaptureScope(EmberExtensionProject.LevelAuthoring);
+            if (!EmberExtensionProject.AllowsScope(EmberExtensionProject.LevelAuthoring, scope)) return;
+            _templateScope = record.templateId;
+            _extensionScope = scope;
+            _reviewReboundDrafts = true;
+            _graphId = null;
+            _levels = Array.Empty<EmberLevelDescriptor>();
+            _materials = Array.Empty<EmberLevelMaterial>();
+            _diagnostics = Array.Empty<EmberLevelDiagnostic>();
+            _sceneToolsReady = false;
+            _entryIndex = _levelIndex = _category = 0;
+            _material = null;
+            _map = null;
+            _style = null;
+            _sizePreset = null;
+            _placing = _erase = _rectangle = _messageError = false;
+            _checkpoint = _message = _objectError = _objectAdapter = _search = "";
+            _newName = "Level";
+            _scroll = _cameraPreview = Vector2.zero;
+            _rotation = 0;
+            _placementScale = Vector3.one;
+            _testPosition = Vector2.zero;
+            Reenter();
+            Repaint();
+        }
+
         private void DrawRebind()
         {
             bool sameTemplate=_templateScope==(EmberFsmBlueprintAccess.CurrentTemplateId??"");

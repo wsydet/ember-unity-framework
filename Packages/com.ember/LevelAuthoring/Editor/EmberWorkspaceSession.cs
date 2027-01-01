@@ -16,6 +16,8 @@ namespace Ember.LevelAuthoring.Editor
         private long _version;
         private EmberWorkspace.Registration _owner;
         private Plan _preview;
+        internal bool ExtensionOwnsPreview(EmberRoomCanvas c) =>
+            _owner!=null && _preview!=null && _preview==c.Preview;
         private long _previewBinding;
         #endregion
         // --------------------------------------------------------

@@ -33,6 +33,20 @@ namespace Ember.UI.Tests
             if (Directory.Exists(_root)) Directory.Delete(_root, true);
         }
 
+        [Test] public void LoadReviewsDefaultsEvenWithLocalOverrideAndRejectsForeignOwner()
+        {
+            var template = new TemplateInfo { id = "fixture", version = "1.0.0" };
+            var local = new EmberExtensionProject.Configuration { ownerTemplateId = template.id, ownerTemplateVersion = template.version };
+            var stale = new EmberExtensionProject.Configuration { ownerTemplateId = template.id, ownerTemplateVersion = "0.9.0",
+                enabled = new[] { EmberExtensionProject.LevelAuthoring } };
+            StringAssert.Contains("模板默认组合待核对", EmberExtensionProject.ReviewLoadBindings(template, stale, local));
+            StringAssert.Contains("本机项目组合待核对", EmberExtensionProject.ReviewLoadBindings(template, local, stale));
+            Assert.IsEmpty(EmberExtensionProject.ReviewLoadBindings(template, local, null));
+            local.ownerTemplateId = "other";
+            Assert.IsEmpty(EmberExtensionProject.ReviewLoadBindings(template, local, null));
+            Assert.Throws<InvalidDataException>(() => EmberExtensionProject.ReviewLoadBindings(template, stale, local));
+        }
+
         [Test] public void WarmChecksReuseMetadataAndBindingsWhileReturningIndependentCopies()
         {
             EmberExtensionProject.Resolve();

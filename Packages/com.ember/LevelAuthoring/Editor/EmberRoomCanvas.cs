@@ -321,8 +321,9 @@ namespace Ember.LevelAuthoring.Editor.Editing
             if (_gesture!="box") _command=StartCommand();
         }
 
-        private void Drag(Event e)
+        internal void Drag(Event e,Vector2 local)
         {
+            Pointer=local;
             if (_gesture=="pan")
             {
                 if (Project!=null) return;
@@ -373,15 +374,15 @@ namespace Ember.LevelAuthoring.Editor.Editing
                     Status="释放位置与预览不同，已取消";
                     return;
                 }
-                if (_last!=Pointer) Drag(e);
+                if (_last!=Pointer) Drag(e,Pointer);
                 ToolEvent(EventType.MouseUp);
             }
-            else if (_gesture!="pan" && _last!=Pointer) Drag(e);
+            else if (_gesture!="pan" && _last!=Pointer) Drag(e,Pointer);
             if (Preview!=null) Confirm();
             Release();
         }
 
-        private bool KeyEvent(Event e)
+        internal bool KeyEvent(Event e)
         {
             bool down=e.type==EventType.KeyDown;
             if (!down && e.type!=EventType.KeyUp) return false;
@@ -500,6 +501,9 @@ namespace Ember.LevelAuthoring.Editor.Editing
         }
 
         public Command Gesture => _command;
+        // 数值编辑也会创建命令，只有画布按下后由 Up 收尾的命令才属于拖动。
+        internal bool DraggingCommand => _gesture!=null && Gesture!=null;
+        internal bool HasPendingTransaction => FieldName!=null || Review!=null || (Preview!=null && !DraggingCommand);
         public Command Begin() => new(Edit) {operationId=Guid.NewGuid().ToString("N"),ids=Scope.selection};
 
         public void Propose(Command command)
@@ -668,7 +672,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
                     else Down(e,Pointer);
                     if (_gesture!=null) { GUIUtility.hotControl=_control=id; }
                 }
-                else if (_control!=0 && e.type==EventType.MouseDrag) Drag(e);
+                else if (_control!=0 && e.type==EventType.MouseDrag) Drag(e,Pointer);
                 else if (_control!=0 && e.type==EventType.MouseUp) Up(e,Pointer);
                 else if (inside && e.type==EventType.ScrollWheel && _control==0 && Project==null)
                 {

@@ -174,7 +174,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
         bool Draw(EmberWorkspaceContext context,EmberWorkspaceBlock block,EmberWorkspaceCommands commands);
     }
 
-    /// <summary>按来源接管 ToolsBody。使用固定矩形 GUI，自行管理滚动。返回 false 回退内置正文。</summary>
+    /// <summary>按来源接管 ToolsBody。使用固定矩形 GUI，自行管理滚动。返回 false 时尝试下一项目面板，均不可用时显示提示。</summary>
     public interface IEmberWorkspacePalette : IEmberWorkspacePanel
     {
         /// <summary>切回美术时重置显隐、独看与淡显，保留锁和编辑范围。</summary>

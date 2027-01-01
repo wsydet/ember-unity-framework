@@ -55,6 +55,8 @@ namespace Ember.LevelAuthoring.Editor
         }
 
         private bool ReloadIdle => !EmberLevelEditSession.Playing && CanSnapshot;
+        internal bool CanFollowTemplate => ReloadIdle && _reload == null && _scope == null &&
+            _rooms.Count == 0 && _room == null && string.IsNullOrEmpty(SessionState.GetString(RELOAD_KEY, ""));
         private bool CanSnapshot => !_restoring && !_rotationPending && !_closing && !_commandBusy &&
             _drag==null && _preview==null &&
             !_rooms.Values.Any(c=>c.Making!=null || c.IsInteracting);

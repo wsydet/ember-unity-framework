@@ -61,7 +61,7 @@ read 先核当前来源、请求、房间、放置、槽和实际世界。没有
 
 C 提供 Role、Visible、Focused、Area、Clip、PixelsPerPoint、Phase、Status、White、GameBound、Start、Key、Scope、Size、DraftVersion、Cursor、HistoryCount。Scope 是选区、层状态等副本。仅按确认版本变化请求 Snapshot()。S 的 SameTarget 比较 Binding、GameBinding、Source、Request、Room、Placement、Slot 和 ConfirmedVersion，Matches 还比较 Frame。不得用新 Stamp 包装旧姿态。世界到 GUI 用 LocalToScreen × LocalToWorld.inverse，网格同理换 LocalToGrid.inverse。按 GUI 点和 Clip 绘制。独立 Room 滚轮缩放、中键平移、双击中键复位。没有独立视差或 Game 后处理合成，项目在相应层提供材质、光效与视差。Game 只用原生输出和游戏输入。
 
-IMGUI 保持 Layout 到 Repaint 的控件树稳定，成对结束布局。可选 Odin 由项目持有 PropertyTree，按 Binding 缓存，在 Unbound、Destroyed 释放，失败回退到原生正文。拒绝或异常前避免绘制半个替换面板。自定义按钮可参照示例在鼠标释放、Use 之前发命令。失焦取消手势。不要为了绘制可用状态把 Repaint 时 Query 的拒绝永久缓存。
+IMGUI 保持 Layout 到 Repaint 的控件树稳定，成对结束布局。可选 Odin 由项目持有 PropertyTree，按 Binding 缓存，在 Unbound、Destroyed 释放。ToolsBody 失败时保留项目面板位置并显示提示。拒绝或异常前避免绘制半个替换面板。自定义按钮可参照示例在鼠标释放、Use 之前发命令。失焦取消手势。不要为了绘制可用状态把 Repaint 时 Query 的拒绝永久缓存。
 
 ## 权限与命令
 
@@ -99,7 +99,17 @@ IMGUI 保持 Layout 到 Repaint 的控件树稳定，成对结束布局。可选
 
 ### 工具窗与画布
 
+默认制作布局左右平分。左上为世界地图，左下为 Game，右上为房间画布，右下为制作工具与属性。Console 与制作工具共用右下停靠区。检测到 MCP for Unity 时使用 `MakingMcp.wlt`，按制作工具、Console、MCP 的顺序停靠，默认选中制作工具。未检测到插件时使用 `Making.wlt`。左下与右上按 16∶9 显示区域预留空间，实际可见尺寸受分辨率和工具栏换行影响。用户指定的布局文件仍按个人配置加载。
+
+四窗工具页由来源决定。项目在 ToolsBody 声明 Visible 和 Replace 后，同一窗口对该来源保持整窗接管。面板暂时隐藏、禁用、返回 false、报错或注销时，宿主尝试下一项目面板，均不可用则在原区域提示。失败的扩展需重新注册。仅替换 Layers 或 Properties 的来源仍使用默认布局。切换来源或域重载后重新判定接管状态。
+
+四窗入口统一调用 `EmberLevelWorkbench.OpenFourPane()`，返回房间画布窗口。该方法复用已有的世界、房间、工具面板及 Game，只补齐缺失的窗口，保留个人布局和当前草稿。遇到重复或失效面板、未结束的手势或预览时先处理原窗口。需要切换停靠布局时使用工作区菜单。新入口不要调用 `EmberLevelWorkbench.Open()` 或 `OpenRoom()`，这两个兼容 API 会显式打开旧版单窗。
+
+源码工程切换模板后，已启用关卡制作的目标可以复用空闲面板。存在活动房间、待恢复记录或未完成事务时保留原绑定。同模板扩展版本变化仍需核对并重新绑定。全部可用适配器都实现 `IEmberSceneLevelAdapter` 时，世界窗口负责选关与创建，房间窗口负责试玩与诊断，工具窗口负责素材与属性，放置仍在 Unity Scene 视图完成。
+
 实现 IEmberWorkspacePalette，在 ToolsBody 中按固定区域组织面板。把多个 IEmberWorkspaceContent 交给 `context.Collect(sources, EmberWorkspaceContent.Material, layer: layerId, search: text)`。Layer、Material、Object、Fragment、Property 分别提供图层、素材、对象、片段、属性行。属性用 target 指定目标。每类可见行的 Key 须唯一，空 Layer 跨层显示，调用方处理 Item.DisabledReason。行描述只供显示，修改仍走命令。
+
+画布移动、缩放对象或使用拖动工具时，宿主继续绘制接管的 ToolsBody，按已提交草稿只读显示，暂停派发面板命令。扩展应保持 Describe 的接管声明和 Draw 的返回值稳定，在 `GUI.enabled` 为 false 时跳过自定义输入处理，保留页签、滚动和素材选择。松手后读取提交结果，Esc 取消预览。宿主持有的独立预览、字段编辑和风险审查在同窗上方显示确认区，下方继续只读绘制项目面板。扩展签发的预览仍由原扩展在原窗口确认或取消。
 
 在来源中持有稳定的 [EmberCanvasBrush](../Editor/EmberRoomCanvas.Brush.cs)，从 Extensions 返回其 Tool。举例用 `new EmberCanvasBrush("tiles", "地块", key => new EmberCanvasBrush.Settings(layerId, 1, Paint), allowInMaking: true)`。Paint 接收 Document 副本、本笔全部去重格和右键擦除标志。每次都从起笔稿重算，回调不可改外部状态。宽度 1–256，单段跨度最多 4096 格，跨度乘宽度及总格数各不超过 65536。房内框选范围见 SelectionBox，实际命中看 Scope.selection。选择、笔刷、拖放和叠加都使用房内坐标，同一视口下用 LocalToScreen 和 LocalToGrid 换算。
 
