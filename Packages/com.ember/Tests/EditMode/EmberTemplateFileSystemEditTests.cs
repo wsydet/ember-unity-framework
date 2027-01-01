@@ -187,7 +187,16 @@ namespace Ember.UI.Tests
             {
                 // 在 Assert.Throws 外探测权限；不可用场景真实记为 skipped。
                 string probe = Path.Combine(_root, "probe"); MakeLink(probe, kind == "file" ? targetFile : outside, kind != "file");
-                if (kind == "file") System.IO.File.Delete(probe); else System.IO.Directory.Delete(probe);
+                try
+                {
+                    string checkedPath = kind == "file" ? probe : Path.Combine(probe, "keep.txt");
+                    Assert.Throws<IOException>(() => EmberTemplateTransaction.ValidatePathLinks(checkedPath));
+                    Assert.Throws<IOException>(() => EmberOperationInputScan.InputValue(checkedPath));
+                }
+                finally
+                {
+                    if (kind == "file") System.IO.File.Delete(probe); else System.IO.Directory.Delete(probe);
+                }
                 if (kind == "parent")
                 {
                     link = Path.Combine(_root, "Temp"); MakeLink(link, outside, true);

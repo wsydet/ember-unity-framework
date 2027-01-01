@@ -79,6 +79,9 @@ namespace Ember.Core
             RequestId = id;
             _cancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
             Cancellation = _cancellation.Token;
+#if UNITY_EDITOR
+                if (EmberDiagnostics.Enabled) EmberDiagnostics.Scene(this, "创建", true);
+#endif
         }
 
         internal EmberTransitionPresentation HoldPresentation()
@@ -87,6 +90,9 @@ namespace Ember.Core
             {
                 if (_finished || CommitStarted || IsPrepared || _presentation != null)
                     throw new InvalidOperationException("过渡拥有者必须在准备完成前唯一登记。");
+#if UNITY_EDITOR
+                if (EmberDiagnostics.Enabled) EmberDiagnostics.Scene(this, "登记遮幕所有者");
+#endif
                 return _presentation = new EmberTransitionPresentation(this);
             }
         }
@@ -98,13 +104,27 @@ namespace Ember.Core
                 if (_presentationEnded) return;
                 _presentationEnded = true;
                 _presentationError = error;
+
+#if UNITY_EDITOR
+                if (EmberDiagnostics.Enabled) EmberDiagnostics.Scene(this, error == null ? "揭幕完成" : "揭幕失败 " + error);
+#endif
                 TryCompleteInteraction();
+#if UNITY_EDITOR
+                if (CanInteract) EmberDiagnostics.Scene(this, "可交互");
+#endif
             }
         }
 
         internal void MarkPrepared()
         {
-            lock (_gate) { if (!_finished) _prepared.TrySetResult(Result(EmberTransitionStatus.Completed)); }
+            lock (_gate)
+            {
+                if (_finished) return;
+                _prepared.TrySetResult(Result(EmberTransitionStatus.Completed));
+#if UNITY_EDITOR
+                EmberDiagnostics.Scene(this, "Prepared · 等待提交");
+#endif
+            }
         }
 
         internal void MarkRunning()
@@ -113,6 +133,9 @@ namespace Ember.Core
             {
                 if (_finished) return;
                 _entryValid = true;
+#if UNITY_EDITOR
+                if (EmberDiagnostics.Enabled) EmberDiagnostics.Scene(this, "Running · 等待清理与展示结束");
+#endif
                 _running.TrySetResult(Result(EmberTransitionStatus.Completed));
             }
         }
@@ -123,6 +146,9 @@ namespace Ember.Core
             {
                 _entryValid = false;
                 _interactive.TrySetResult(Result(EmberTransitionStatus.Cancelled, "进入已失效，不能交还本请求操作权。"));
+#if UNITY_EDITOR
+                if (EmberDiagnostics.Enabled) EmberDiagnostics.Scene(this, "进入失效");
+#endif
             }
         }
 
@@ -141,6 +167,9 @@ namespace Ember.Core
             {
                 if (_finished || CommitStarted || Cancellation.IsCancellationRequested) return false;
                 CommitStarted = true;
+#if UNITY_EDITOR
+                if (EmberDiagnostics.Enabled) EmberDiagnostics.Scene(this, "提交开始");
+#endif
                 return true;
             }
         }
@@ -152,6 +181,9 @@ namespace Ember.Core
                 if (_finished) return;
                 _finished = true;
                 _result = Result(status, error);
+#if UNITY_EDITOR
+                if (EmberDiagnostics.Enabled) EmberDiagnostics.Scene(this, $"清理结束 · Completion {status} {error}");
+#endif
                 if (status != EmberTransitionStatus.Completed)
                 {
                     _entryValid = false;
@@ -160,6 +192,9 @@ namespace Ember.Core
                 }
                 TryCompleteInteraction();
                 _completion.TrySetResult(_result);
+#if UNITY_EDITOR
+                if (EmberDiagnostics.Enabled) EmberDiagnostics.Scene(this, CanInteract ? "可交互" : _interactive.Task.IsCompleted ? "不可交互" : "等待展示所有者揭幕");
+#endif
                 _cancellation.Dispose();
             }
         }

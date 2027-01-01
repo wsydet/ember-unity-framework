@@ -46,6 +46,26 @@ namespace Ember.RuntimeBlueprint
 
     public sealed partial class EmberSession
     {
+        private sealed class PauseSnapshot
+        {
+            internal long Generation;
+            internal IReadOnlyList<EmberPauseReason> Rows;
+        }
+        private static readonly ConditionalWeakTable<EmberLifetime, PauseSnapshot> Published = new();
+
+        /// <summary>业务 Editor 适配器在暂停原因变化时发布完整值快照。空数组表示无暂停，null 表示未知。</summary>
+        public static void PublishPauseReasons(EmberLifetime life, params EmberPauseReason[] reasons)
+        {
+            if (life == null) throw new ArgumentNullException(nameof(life));
+            Published.Remove(life);
+            if (reasons == null || life.State is not (EmberLifetimeState.Ready or EmberLifetimeState.Starting)) return;
+            Published.Add(life, new PauseSnapshot
+            {
+                Generation = EmberDiagnostics.Generation,
+                Rows = Array.AsReadOnly((EmberPauseReason[])reasons.Clone())
+            });
+        }
+
         private sealed class Identity { internal long Number; }
         private ConditionalWeakTable<object, Identity> _ids;
         private long _next;
@@ -102,6 +122,8 @@ namespace Ember.RuntimeBlueprint
                 var reasons = _pause();
                 if (reasons != null) snapshot.Reasons = new List<EmberPauseReason>(reasons).AsReadOnly();
             }
+            else if (Published.TryGetValue(_life, out var paused) && paused.Generation == EmberDiagnostics.Generation)
+                snapshot.Reasons = paused.Rows;
             if (_managers != null)
             {
                 snapshot.BatchInitialized = _managers.BatchInitialized;

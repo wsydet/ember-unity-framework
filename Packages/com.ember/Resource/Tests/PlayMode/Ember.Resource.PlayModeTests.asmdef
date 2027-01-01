@@ -1,0 +1,14 @@
+{
+    "name": "Ember.Resource.PlayModeTests",
+    "references": [
+        "Ember.Resource.Runtime",
+        "Ember.Core.Runtime"
+    ],
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ]
+}

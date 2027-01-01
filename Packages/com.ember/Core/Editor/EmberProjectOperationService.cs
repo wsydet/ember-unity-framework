@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Threading.Tasks;
 using Ember.UPMManager.Editor;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -17,6 +18,7 @@ namespace Ember.Core.Editor
     {
         #region 内部参数
         private static readonly string _domain = Guid.NewGuid().ToString("N");
+        private static EmberOperationResult _preview;
         private static readonly HashSet<string> _scheduled = new HashSet<string>();
         private static readonly string[] ACTIONS = { "save", "load", "bump", "derived_adapt", "parent_sync", "template_skills", "general_skills_check", "general_skill_install", "scene_restore", "unload" };
         private static EmberOperationResult _unloadPreview;
@@ -25,6 +27,7 @@ namespace Ember.Core.Editor
         internal static Func<EmberOperationRequest, EmberOperationResult> PreviewForTest;
         internal static Action<EmberOperationRequest> CommitForTest;
         internal static Action AfterCommitForTest;
+        internal static (DateTime start, DateTime finish, DateTime reload)? CompileForTest;
         private static string Root => TestRoot ?? Path.GetFullPath(Directory.GetParent(Application.dataPath).FullName);
         private static string Package => TestRoot == null ? Path.GetFullPath(EmberEditorMetadataCache.Package.resolvedPath) : Path.Combine(TestRoot, "Package");
         public static int ProtocolVersion => 1;
@@ -45,7 +48,7 @@ namespace Ember.Core.Editor
             public string capability = "template-maintenance-v1", projectRoot, packagePath, frameworkVersion;
             public bool sourceProject;
             public string[] actions;
-            public string[] incrementalPreviewActions = { "unload" };
+            public string[] incrementalPreviewActions = { "load", "scene_restore", "unload" };
         }
         #endregion
 
@@ -178,20 +181,8 @@ namespace Ember.Core.Editor
         }
         private static string Raw(string path)
             => string.Join("\n", EmberTemplateRawTree.Capture(path).Nodes.Select(p => p.Key + "\t" + p.Value));
-        private static string Fingerprint(EmberOperationRequest request, EmberOperationResult result)
+        private static SortedSet<string> InputPaths(EmberOperationRequest request, EmberOperationResult result)
         {
-            var text = new StringBuilder();
-            text.Append(Root).Append('\n').Append(Package).Append('\n').Append(EmberProjectSetup.GetFrameworkVersion())
-                .Append('\n').Append(typeof(EmberProjectOperationService).Module.ModuleVersionId).Append('\n');
-            text.Append(request.action).Append(JsonUtility.ToJson(request.parameters));
-            if (request.action == "load" || request.action == "scene_restore")
-                text.Append(EmberProjectLoadSceneLifecycle.Intent(result)).Append(result.sceneSession).Append(result.sceneEpoch);
-            if (request.action == "scene_restore") text.Append(EmberProjectLoadSceneLifecycle.BusinessState(Root));
-            foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies().Where(a => !a.IsDynamic
-                && (a.GetName().Name.StartsWith("Ember", StringComparison.Ordinal) || a.GetName().Name.StartsWith("Game", StringComparison.Ordinal)))
-                .OrderBy(a => a.FullName, StringComparer.Ordinal))
-                text.Append(assembly.FullName).Append(assembly.ManifestModule.ModuleVersionId);
-            text.Append(string.Join("\n", EmberExtensionDocuments.EnabledScopes.OrderBy(x => x, StringComparer.Ordinal)));
             var paths = new SortedSet<string>(StringComparer.Ordinal)
             {
                 Path.Combine(Root, "Assets/Editor/EmberEditingTemplate.json"),
@@ -222,19 +213,47 @@ namespace Ember.Core.Editor
                         foreach (var ancestor in EmberProjectSetup.MaintenanceChain(template).Skip(1))
                             paths.Add(Path.GetDirectoryName(EmberProjectSetup.GetTemplateAssetsPath(ancestor.id)));
                 }
-            foreach (string path in paths) text.Append('\n').Append(path).Append('\n').Append(Raw(path));
+            return paths;
+        }
+
+        private static string Fingerprint(EmberOperationRequest request, EmberOperationResult result,
+            Dictionary<string, string> snapshot = null)
+        {
+            var text = new StringBuilder();
+            text.Append(Root).Append('\n').Append(Package).Append('\n').Append(EmberProjectSetup.GetFrameworkVersion())
+                .Append('\n').Append(typeof(EmberProjectOperationService).Module.ModuleVersionId).Append('\n');
+            text.Append(request.action).Append(JsonUtility.ToJson(request.parameters));
+            if (request.action == "load" || request.action == "scene_restore")
+                text.Append(EmberProjectLoadSceneLifecycle.Intent(result)).Append(result.sceneSession).Append(result.sceneEpoch);
+            if (request.action == "scene_restore") text.Append(result.loadedBusinessFingerprint);
+            foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies().Where(a => !a.IsDynamic
+                && (a.GetName().Name.StartsWith("Ember", StringComparison.Ordinal) || a.GetName().Name.StartsWith("Game", StringComparison.Ordinal)))
+                .OrderBy(a => a.FullName, StringComparer.Ordinal))
+                text.Append(assembly.FullName).Append(assembly.ManifestModule.ModuleVersionId);
+            text.Append(string.Join("\n", EmberExtensionDocuments.EnabledScopes.OrderBy(x => x, StringComparer.Ordinal)));
+            var paths = InputPaths(request, result);
+            if (request.action == "load" && snapshot == null) snapshot = new EmberOperationInputScan(paths).Read();
+            int completed = 0;
+            if (request.action == "load") EmberTemplateLoadProgress.Report("核对输入路径", completed, paths.Count);
+            foreach (string path in paths)
+            {
+                text.Append('\n').Append(path).Append('\n').Append(snapshot == null ? Raw(path) : snapshot[path]);
+                if (request.action == "load") EmberTemplateLoadProgress.Report("核对输入路径", ++completed, paths.Count);
+            }
             text.Append('\n').Append(string.Join("\n", result.dirtyObjects ?? Array.Empty<string>())).Append(result.detailJson);
             if (request.action == "derived_adapt")
                 text.Append("\nreadOnly\n").Append(string.Join("\n", result.readOnlyDirtyObjects ?? Array.Empty<string>()));
             return EmberProjectOperationJournal.Digest(text.ToString());
         }
-        private static string[] Recoveries()
+        private static string[] Recoveries() => ScanRecoveries(Root, Package);
+
+        private static string[] ScanRecoveries(string project, string package)
         {
             var found = new List<string>();
-            found.AddRange(EmberUnloadJournal.Unresolved(Root));
-            foreach (string root in new[] { Path.Combine(Root, "Temp"), Path.Combine(Package, "Templates~"),
-                Path.Combine(Root, "ProjectSettings"), Path.Combine(Root, ".agents"), Path.Combine(Root, "Assets/Editor") }
-                .Concat(ROOTS.Select(p => Path.Combine(Root, "Assets", p))))
+            found.AddRange(EmberUnloadJournal.Unresolved(project));
+            foreach (string root in new[] { Path.Combine(project, "Temp"), Path.Combine(package, "Templates~"),
+                Path.Combine(project, "ProjectSettings"), Path.Combine(project, ".agents"), Path.Combine(project, "Assets/Editor") }
+                .Concat(ROOTS.Select(p => Path.Combine(project, "Assets", p))))
             {
                 if (!Directory.Exists(root)) continue;
                 EmberTemplateTransaction.ValidateDirectorySafety(root);
@@ -243,15 +262,41 @@ namespace Ember.Core.Editor
             }
             return found.OrderBy(x => x, StringComparer.Ordinal).ToArray();
         }
-        private static IEnumerable<string> PreviewUnload(EmberOperationRequest request, Plan plan, bool incremental)
+        private static Plan Build(EmberOperationRequest request)
         {
+            var plan = new Plan();
+            foreach (string stage in BuildSteps(request, plan)) EmberTemplateLoadProgress.Report(stage);
+            return plan;
+        }
+
+        private static IEnumerable<string> BuildSteps(EmberOperationRequest request, Plan plan, bool incremental = false)
+        {
+            bool restore = request.action == "scene_restore";
+            if (request.action == "load" || restore) yield return "复核工程与未保存内容";
+            Dictionary<string, string> snapshot = null;
+            if (PreviewForTest != null) { plan.Result = PreviewForTest(request); yield break; }
             EmberEditorMetadataCache.ValidateNow();
+            bool background = incremental && (restore || request.action == "load" || request.action == "unload");
+            string[] recoveries = null;
+            if (background)
+            {
+                yield return "检查包来源及恢复资料";
+                string project = Root, package = Package;
+                var check = Task.Run(() =>
+                {
+                    EmberTemplateTransaction.ValidateDirectorySafety(package);
+                    return ScanRecoveries(project, package);
+                });
+                while (!check.IsCompleted) yield return null;
+                recoveries = check.GetAwaiter().GetResult();
+            }
+            else if (restore) yield return "检查包来源及恢复资料";
             var result = new EmberOperationResult
             {
                 action = request.action, projectRoot = Root, packagePath = Package,
-                frameworkVersion = EmberProjectSetup.GetFrameworkVersion(), sourceProject = IsSource(),
+                frameworkVersion = EmberProjectSetup.GetFrameworkVersion(), sourceProject = IsSource(!background),
                 status = "preview", targetIds = request.targetIds ?? Array.Empty<string>(), dirtyObjects = Dirty(request, out var readOnly),
-                backupSkillIds = Array.Empty<string>(), recoveryPaths = Recoveries()
+                backupSkillIds = Array.Empty<string>(), recoveryPaths = recoveries ?? Recoveries()
             };
             result.readOnlyDirtyObjects = readOnly;
             plan.Result = result;
@@ -260,41 +305,19 @@ namespace Ember.Core.Editor
                 blockers.Add("editor_busy");
             if (result.dirtyObjects.Except(result.readOnlyDirtyObjects).Any()) blockers.Add("dirty_content:先具名保存作者内容，再重新预览；服务不全局保存。");
             if (result.recoveryPaths.Length > 0) blockers.Add("recovery_required");
-            EmberProjectOperationGate.EnsureAvailable();
-            if (!result.sourceProject) throw new InvalidOperationException("卸载仅限源码工程。");
-            blockers.AddRange(result.dirtyObjects.Except(result.readOnlyDirtyObjects));
-            plan.Unload = new EmberTemplateUnload(result);
-            foreach (var step in plan.Unload.Preview(blockers, changes, incremental)) yield return step;
-            result.differences = changes.ToArray();
-            result.blockers = blockers.ToArray();
-            result.status = blockers.Count > 0 ? "needs_decision" : changes.Count == 0 ? "no_change" : "preview";
-            result.inputFingerprint = EmberProjectOperationJournal.Digest(JsonUtility.ToJson(result));
-        }
-
-        private static Plan Build(EmberOperationRequest request)
-        {
             if (request.action == "unload")
             {
-                var unload = new Plan();
-                foreach (var _ in PreviewUnload(request, unload, false)) { }
-                return unload;
+                EmberProjectOperationGate.EnsureAvailable();
+                if (!result.sourceProject) throw new InvalidOperationException("卸载仅限源码工程。");
+                blockers.AddRange(result.dirtyObjects.Except(result.readOnlyDirtyObjects));
+                plan.Unload = new EmberTemplateUnload(result);
+                foreach (var step in plan.Unload.Preview(blockers, changes, incremental)) yield return step;
+                result.differences = changes.ToArray();
+                result.blockers = blockers.ToArray();
+                result.status = blockers.Count > 0 ? "needs_decision" : changes.Count == 0 ? "no_change" : "preview";
+                result.inputFingerprint = EmberProjectOperationJournal.Digest(JsonUtility.ToJson(result));
+                yield break;
             }
-            if (PreviewForTest != null) return new Plan { Result = PreviewForTest(request) };
-            EmberEditorMetadataCache.ValidateNow();
-            var result = new EmberOperationResult
-            {
-                action = request.action, projectRoot = Root, packagePath = Package,
-                frameworkVersion = EmberProjectSetup.GetFrameworkVersion(), sourceProject = IsSource(),
-                status = "preview", targetIds = request.targetIds ?? Array.Empty<string>(), dirtyObjects = Dirty(request, out var readOnly),
-                backupSkillIds = Array.Empty<string>(), recoveryPaths = Recoveries()
-            };
-            result.readOnlyDirtyObjects = readOnly;
-            var plan = new Plan { Result = result };
-            var blockers = new List<string>(); var changes = new List<EmberOperationDifference>();
-            if (EditorApplication.isCompiling || EditorApplication.isUpdating || EditorApplication.isPlayingOrWillChangePlaymode)
-                blockers.Add("editor_busy");
-            if (result.dirtyObjects.Except(result.readOnlyDirtyObjects).Any()) blockers.Add("dirty_content:先具名保存作者内容，再重新预览；服务不全局保存。");
-            if (result.recoveryPaths.Length > 0) blockers.Add("recovery_required");
             if (request.action == "general_skills_check") changes.Add(new EmberOperationDifference { path = "catalog", kind = "download:" + request.parameters.revision });
             else if (request.action == "general_skill_install")
             {
@@ -308,13 +331,38 @@ namespace Ember.Core.Editor
             }
             else if (request.action == "scene_restore")
             {
+                yield return "核对原加载记录和模板身份";
                 var parent = EmberProjectOperationJournal.Read(Root, request.parameters.parentOperationId)
                     ?? throw new InvalidOperationException("scene_restore缺少真实父Load操作。");
                 if (parent.action != "load" || !parent.targetIds.SequenceEqual(request.targetIds))
                     throw new InvalidOperationException("scene_restore目标与父Load不匹配。");
                 plan.ParentOperation = parent;
                 result.identities = parent.identities;
-                EmberProjectLoadSceneLifecycle.PlanRestore(parent, result, blockers, changes, request.parameters.sceneRestorePolicy);
+                var scan = new EmberOperationInputScan(InputPaths(request, result).Concat(EmberProjectLoadSceneLifecycle.BusinessPaths(Root)),
+                    incremental ? () => ScanRecoveries(result.projectRoot, result.packagePath) : (Func<string[]>)null);
+                while (incremental && !scan.Completed)
+                {
+                    scan.ShowProgress();
+                    yield return null;
+                }
+                snapshot = scan.Read();
+                if (incremental)
+                {
+                    var latestParent = EmberProjectOperationJournal.Read(Root, request.parameters.parentOperationId);
+                    if (latestParent == null || JsonUtility.ToJson(parent) != JsonUtility.ToJson(latestParent))
+                        throw new IOException("stale_preview:场景复核期间父操作发生变化。");
+                }
+                EmberTemplateLoadProgress.Report("核对场景、业务指纹与停车归属");
+                // 最后一次让出后再读 Unity 状态，直到恢复完成不再跨帧。
+                if (EditorApplication.isCompiling || EditorApplication.isUpdating || EditorApplication.isPlayingOrWillChangePlaymode)
+                    blockers.Add("editor_busy");
+                if (!Dirty(request, out var latest).SequenceEqual(result.dirtyObjects)
+                    || !latest.SequenceEqual(result.readOnlyDirtyObjects))
+                    blockers.Add("dirty_content_changed");
+                if (incremental && scan.RecoveryPaths.Length > 0) blockers.Add("recovery_required");
+                result.loadedBusinessFingerprint = EmberProjectLoadSceneLifecycle.BusinessState(Root, snapshot);
+                EmberProjectLoadSceneLifecycle.PlanRestore(parent, result, blockers, changes,
+                    request.parameters.sceneRestorePolicy, result.loadedBusinessFingerprint);
             }
             else
             {
@@ -322,6 +370,7 @@ namespace Ember.Core.Editor
                 plan.Template = EmberProjectSetup.GetTemplates().Find(t => t.id == id)
                     ?? throw new InvalidOperationException("未知模板 ID。");
                 var template = plan.Template;
+                if (request.action == "load") yield return "校验目标模板与继承关系";
                 if (!EmberTemplateInheritanceEngine.TryValidateTemplateAssets(EmberProjectSetup.GetTemplateAssetsPath(id), out var storedHash, out var storedError)
                     || storedHash != template.contentHash) blockers.Add("stored_content_mismatch:" + storedError);
                 var graphIssue = EmberProjectSetup.ValidateTemplateGraph().Find(i => i.TemplateId == id);
@@ -409,8 +458,11 @@ namespace Ember.Core.Editor
                 {
                     if (request.action == "load")
                     {
+                        yield return "检查模板 Skill 与所有权";
                         plan.Skills = EmberProjectSetup.PreviewLoadSkills(id);
+                        EmberTemplateLoadProgress.Report("核对共享字体目录与 GUID");
                         EmberTemplateUnload.CheckLoadFolder(Root, EmberProjectSetup.GetTemplateAssetsPath(id));
+                        yield return "比对项目与模板文件";
                         var report = new EmberProjectValidationReport();
                         EmberProjectValidationService.CompareFiles(Application.dataPath, EmberProjectSetup.GetTemplateAssetsPath(id), report, false);
                         changes.AddRange(report.Issues.Where(i => i.Severity == EmberValidationSeverity.Difference)
@@ -418,6 +470,14 @@ namespace Ember.Core.Editor
                         changes.Add(new EmberOperationDifference { path = "Assets/Editor/EmberEditingTemplate.json", kind = "load_identity" });
                         if (!File.Exists(EmberProjectSetup.EditingRecordPath + ".meta"))
                             changes.Add(new EmberOperationDifference { path = EmberProjectSetup.EditingRecordPath + ".meta", kind = "create_identity_meta" });
+                        yield return "核对场景与输入指纹";
+                        var inputs = new EmberOperationInputScan(InputPaths(request, result));
+                        while (incremental && !inputs.Completed)
+                        {
+                            inputs.ShowProgress();
+                            yield return null;
+                        }
+                        snapshot = inputs.Read();
                         EmberProjectLoadSceneLifecycle.PlanLoad(request, result, blockers, changes);
                     }
                     else
@@ -437,8 +497,7 @@ namespace Ember.Core.Editor
                     blockers.Add("protected_path:" + protect);
             result.differences = changes.ToArray(); result.blockers = blockers.ToArray();
             result.status = blockers.Count > 0 ? "needs_decision" : changes.Count == 0 ? "no_change" : "preview";
-            result.inputFingerprint = Fingerprint(request, result);
-            return plan;
+            result.inputFingerprint = Fingerprint(request, result, snapshot);
         }
         private static TemplateConflictChoice Choice(EmberOperationRequest request, TemplateChange change)
         {
@@ -459,17 +518,62 @@ namespace Ember.Core.Editor
                 .Except(auth.paths ?? Array.Empty<string>()).Any())
                 throw new InvalidOperationException("needs_decision:预览中的具名增改删路径尚未包含在授权范围。");
         }
-        private static void Execute(EmberOperationRequest request, EmberOperationResult result)
+        private static void Schedule(Action action)
         {
-            if (!_scheduled.Remove(request.operationId)) return;
+            EditorApplication.CallbackFunction pending = null;
+            pending = () => { EditorApplication.update -= pending; action(); };
+            EditorApplication.update += pending;
+            EditorApplication.QueuePlayerLoopUpdate();
+        }
+
+        private static void Execute(EmberOperationRequest request, EmberOperationResult result, bool incremental = true)
+        {
+            if (!_scheduled.Contains(request.operationId)) return;
             var durable = EmberProjectOperationJournal.Read(request.projectRoot, request.operationId);
             if (durable == null || durable.status != "accepted" || durable.domainId != _domain) return;
-            bool entered = false;
-            try
+            var plan = new Plan();
+            var steps = BuildSteps(request, plan, incremental).GetEnumerator();
+            EmberTemplateLoadProgress progress = null;
+            Advance();
+
+            void Advance()
             {
-                EmberProjectOperationGate.Enter(request.operationId); entered = true;
-                EmberProjectOperationJournal.Phase(result, "validating");
-                var plan = Build(request);
+                bool entered = false, queued = false;
+                try
+                {
+                    EmberProjectOperationGate.Enter(request.operationId); entered = true;
+                    if (result.status == "accepted")
+                    {
+                        if (request.action == "load" || request.action == "scene_restore" || request.action == "unload")
+                            progress = EmberTemplateLoadProgress.Begin(request.targetIds[0], result, request.action == "scene_restore");
+                        EmberProjectOperationJournal.Phase(result, "validating");
+                    }
+                    while (steps.MoveNext())
+                    {
+                        if (steps.Current != null) EmberTemplateLoadProgress.Report(steps.Current);
+                        if (!incremental) continue;
+                        Schedule(Advance);
+                        queued = true;
+                        return;
+                    }
+                    Run();
+                }
+                catch (Exception error) { Fail(error); }
+                finally
+                {
+                    if (entered) EmberProjectOperationGate.Exit();
+                    // 跨帧只保留 Reserve，其他 GUI / Apply 不能借用当前执行者的写权限。
+                    if (!queued)
+                    {
+                        progress?.Dispose();
+                        steps.Dispose();
+                        Finish();
+                    }
+                }
+            }
+
+            void Run()
+            {
                 if (plan.Result.inputFingerprint != result.inputFingerprint)
                 { EmberProjectOperationJournal.Phase(result, "stale_preview"); return; }
                 CheckAuthorization(request, plan);
@@ -478,6 +582,9 @@ namespace Ember.Core.Editor
                 EmberProjectOperationJournal.Phase(result, "preparing");
                 if (request.action == "scene_restore" && CommitForTest == null)
                 {
+                    if (plan.ParentOperation.sceneRestoreOperationId != request.operationId)
+                        throw new IOException("stale_preview:父操作的场景恢复请求已变化。");
+                    EmberTemplateLoadProgress.Report("校验通过，准备恢复场景 · 打开场景时 MCP 可能暂停");
                     if (request.parameters.sceneRestorePolicy == "confirm_existing_targets") EmberProjectLoadSceneLifecycle.ConfirmExistingTargets(plan.ParentOperation);
                     else EmberProjectLoadSceneLifecycle.Restore(plan.ParentOperation);
                     result.sceneStatus = plan.ParentOperation.sceneStatus; result.actualScenes = plan.ParentOperation.actualScenes;
@@ -497,12 +604,18 @@ namespace Ember.Core.Editor
                 }
                 if (request.action == "load" && CommitForTest == null)
                 {
+                    if (EditorApplication.isCompiling || EditorApplication.isUpdating || EditorApplication.isPlayingOrWillChangePlaymode
+                        || !Dirty(request, out var readOnly).SequenceEqual(plan.Result.dirtyObjects)
+                        || !readOnly.SequenceEqual(plan.Result.readOnlyDirtyObjects))
+                        throw new IOException("stale_preview:准备期间编辑器或未保存内容变化。");
+                    EmberTemplateLoadProgress.Report("记录业务现场并停放场景 · 同步提交期间 MCP 可能暂停");
                     result.loadedBusinessFingerprint = EmberProjectLoadSceneLifecycle.BusinessState(Root);
                     EmberProjectLoadSceneLifecycle.Park(result);
                 }
                 EmberProjectOperationJournal.Phase(result, "committing");
                 EmberProjectOperationGate.ConfigureWriteGuard(() =>
                 {
+                    EmberTemplateLoadProgress.Report("写入前复核输入与场景 · MCP 可能暂停");
                     var current = JsonUtility.FromJson<EmberOperationResult>(JsonUtility.ToJson(plan.Result));
                     current.dirtyObjects = Dirty(request, out current.readOnlyDirtyObjects);
                     if (request.action == "load") EmberProjectLoadSceneLifecycle.ValidateParked(result);
@@ -530,12 +643,16 @@ namespace Ember.Core.Editor
                     case "unload":
                         plan.Unload.Commit(result, () => Dirty(request, out _));
                         break;
-                    case "load": EmberProjectSetup.CommitLoadOperation(plan.Template.id, plan.Skills); break;
+                    case "load":
+                        EmberTemplateLoadProgress.Report("准备模板部署");
+                        EmberProjectSetup.CommitLoadOperation(plan.Template.id, plan.Skills);
+                        break;
                     case "template_skills": EmberProjectSetup.CommitSkillOperation(plan.Skills, true); break;
                     case "general_skill_install": result.detailJson = EmberAISkillOperationService.Install(request.parameters.catalogTicket,
                         request.targetIds[0], plan.Result.detailJson, result.frameworkVersion,
                         request.authorization.backupSkillIds?.Contains(request.targetIds[0]) == true); break;
                 }
+                EmberTemplateLoadProgress.Report("文件已提交，核对业务身份");
                 result.filesCommitted = true;
                 if (request.action != "unload") result.cleanupStatus = "completed";
                 if (CommitForTest == null && plan.Template != null)
@@ -557,14 +674,16 @@ namespace Ember.Core.Editor
                 AfterCommitForTest?.Invoke();
                 if (request.action == "load" || request.action == "unload" || request.action == "template_skills")
                 {
+                    EmberTemplateLoadProgress.Report("等待 Unity 导入与域重载 · MCP 可能暂停");
                     EmberProjectOperationJournal.Phase(result, "importing");
                     AssetDatabase.Refresh();
                     result.importStatus = "requested";
+                    EmberTemplateLoadProgress.Report(request.action == "unload" ? "等待卸载编译验证" : "等待客户端编译验证，之后需恢复场景");
                     EmberProjectOperationJournal.Phase(result, result.compileStatus == "not_required" ? "awaiting_import" : "awaiting_compile");
                 }
                 else EmberProjectOperationJournal.Phase(result, result.cleanupStatus == "pending" ? "committed_cleanup_pending" : "completed");
             }
-            catch (Exception error)
+            void Fail(Exception error)
             {
                 EmberProjectOperationJournal.CaptureError(result, error); result.message = error.Message;
                 result.recoveryPaths = Recoveries();
@@ -591,10 +710,8 @@ namespace Ember.Core.Editor
                 }
                 EmberProjectOperationJournal.Phase(result, status);
             }
-            finally
+            void Finish()
             {
-                if (entered) EmberProjectOperationGate.ConfigureWriteGuard(null);
-                if (entered) EmberProjectOperationGate.Exit();
                 _scheduled.Remove(request.operationId);
                 if (result.status != "downloading" && result.status != "recovery_required" && result.status != "interrupted_unknown"
                     && !EmberProjectLoadSceneLifecycle.Pending(result) && !EmberUnloadJournal.Pending(result))
@@ -631,9 +748,8 @@ namespace Ember.Core.Editor
             string directory = Path.Combine(Root, ".utmp/ember-project-operations/operations");
             if (!Directory.Exists(directory)) return;
             EmberTemplateTransaction.ValidateDirectorySafety(directory);
-            foreach (string path in Directory.GetFiles(directory, "*.json"))
+            foreach (var value in EmberProjectOperationJournal.ReadForGate(Root, directory))
             {
-                var value = EmberProjectOperationJournal.Read(Root, Path.GetFileNameWithoutExtension(path));
                 if (value.operationId == sceneParent) continue;
                 if (EmberUnloadJournal.Pending(value))
                     throw new InvalidOperationException("卸载后处理尚未完成，查询原号 " + value.operationId);
@@ -648,9 +764,8 @@ namespace Ember.Core.Editor
             string directory = Path.Combine(Root, ".utmp/ember-project-operations/operations");
             if (!Directory.Exists(directory)) return null;
             EmberTemplateTransaction.ValidateDirectorySafety(directory);
-            foreach (string path in Directory.GetFiles(directory, "*.json"))
+            foreach (var value in EmberProjectOperationJournal.ReadForGate(Root, directory))
             {
-                var value = EmberProjectOperationJournal.Read(Root, Path.GetFileNameWithoutExtension(path));
                 if (new[] { "accepted", "validating", "preparing", "committing", "recovery_required", "interrupted_unknown", "downloading" }.Contains(value.status)
                     || EmberProjectLoadSceneLifecycle.Pending(value) || EmberUnloadJournal.Pending(value)) return value.operationId;
             }
@@ -662,45 +777,61 @@ namespace Ember.Core.Editor
         internal static void ExecutePendingForTest(string id)
         {
             var result = EmberProjectOperationJournal.Read(Root, id);
-            Execute(Parse(result.requestJson), result);
+            Execute(Parse(result.requestJson), result, false);
         }
         public static string GetCapabilities() => JsonUtility.ToJson(new Capabilities { projectRoot = Root, packagePath = Package,
             frameworkVersion = EmberProjectSetup.GetFrameworkVersion(), sourceProject = IsSource(), actions = ACTIONS });
-        private static EmberOperationResult _preview;
-
+        /// <summary>可选分帧预览。返回后按 previewToken 只读查询，完成时生成与同步预览相同的凭据。</summary>
         public static string BeginPreview(string requestJson)
         {
+            EmberTemplateLoadProgress progress = null;
             try
             {
                 var request = Parse(requestJson);
-                if (request.action != "unload") throw new ArgumentException("此入口只用于卸载预览。");
+                bool unload = request.action == "unload";
+                if (!unload && request.action != "load" && request.action != "scene_restore")
+                    throw new ArgumentException("分帧预览只支持 load、unload 和 scene_restore。");
                 if (_scheduled.Contains(EmberProjectOperationGate.Owner) || _preview != null) throw new InvalidOperationException("已有操作或预览在执行。");
                 var pending = new EmberOperationResult { projectRoot = Root, action = request.action, targetIds = request.targetIds,
                     previewToken = Guid.NewGuid().ToString("N"), status = "preview_pending" };
                 var plan = new Plan();
-                var steps = PreviewUnload(request, plan, true).GetEnumerator();
-                _unloadPreview = null;
+                var steps = BuildSteps(request, plan, true).GetEnumerator();
+                var previewClock = System.Diagnostics.Stopwatch.StartNew();
+                if (unload) _unloadPreview = null;
+                else progress = EmberTemplateLoadProgress.Begin(request.targetIds[0], pending, request.action == "scene_restore");
                 _preview = pending;
-                EditorApplication.update += Advance;
-                EditorApplication.QueuePlayerLoopUpdate();
+                Schedule(Advance);
                 return JsonUtility.ToJson(pending);
 
                 void Advance()
                 {
-                    bool finished = true;
+                    bool queued = false;
                     try
                     {
                         if (!ReferenceEquals(_preview, pending)) return;
                         if (steps.MoveNext())
                         {
-                            EditorApplication.QueuePlayerLoopUpdate();
-                            finished = false;
+                            if (!ReferenceEquals(_preview, pending)) return;
+                            if (steps.Current != null) EmberTemplateLoadProgress.Report(steps.Current);
+                            Schedule(Advance);
+                            queued = true;
                             return;
                         }
                         if (!ReferenceEquals(_preview, pending)) return;
                         plan.Result.previewToken = pending.previewToken;
                         plan.Result.requestJson = JsonUtility.ToJson(request);
-                        _unloadPreview = plan.Result;
+                        progress?.FinishPreview();
+                        plan.Result.progress = unload
+                            ? new EmberTemplateLoadSnapshot
+                            {
+                                target = request.targetIds[0], stage = "卸载预览完成", elapsedMs = previewClock.ElapsedMilliseconds,
+                                unloadScanMs = plan.Unload?.ScanMs ?? 0, unloadDependenciesMs = plan.Unload?.DependenciesMs ?? 0,
+                                unloadGuidMs = plan.Unload?.GuidMs ?? 0,
+                                unloadUnityDependenciesMs = plan.Unload?.UnityDependenciesMs ?? 0
+                            }
+                            : pending.progress;
+                        if (unload) _unloadPreview = plan.Result;
+                        else EmberProjectOperationJournal.Write(pending.projectRoot, plan.Result, true);
                     }
                     catch (Exception error)
                     {
@@ -709,20 +840,25 @@ namespace Ember.Core.Editor
                         pending.message = error.Message;
                         pending.blockers = new[] { error.Message };
                         EmberProjectOperationJournal.CaptureError(pending, error);
-                        _unloadPreview = pending;
+                        if (unload) _unloadPreview = pending;
+                        else EmberProjectOperationJournal.Write(pending.projectRoot, pending, true);
                     }
                     finally
                     {
-                        if (finished)
+                        if (!queued)
                         {
-                            EditorApplication.update -= Advance;
-                            if (ReferenceEquals(_preview, pending)) _preview = null;
+                            progress?.Dispose();
                             steps.Dispose();
+                            if (ReferenceEquals(_preview, pending)) _preview = null;
                         }
                     }
                 }
             }
-            catch (Exception error) { return Failure(error); }
+            catch (Exception error)
+            {
+                if (progress != null) { progress.Dispose(); _preview = null; }
+                return Failure(error);
+            }
         }
 
         public static void CancelUnloadPreview(string previewToken)
@@ -749,6 +885,8 @@ namespace Ember.Core.Editor
             {
                 var request = Parse(requestJson);
                 if (request.action == "unload") throw new InvalidOperationException("请通过 BeginPreview 预览卸载。");
+                using var progress = request.action == "load" || request.action == "scene_restore"
+                    ? EmberTemplateLoadProgress.Begin(request.targetIds[0], restore: request.action == "scene_restore") : null;
                 var result = Build(request).Result;
                 result.previewToken = Guid.NewGuid().ToString("N"); result.requestJson = JsonUtility.ToJson(request);
                 EmberProjectOperationJournal.Write(Root, result, true);
@@ -760,6 +898,7 @@ namespace Ember.Core.Editor
         {
             try
             {
+                string requested = DateTime.UtcNow.ToString("o");
                 var request = Parse(requestJson);
                 if (!Guid.TryParseExact(request.operationId, "N", out _)) throw new ArgumentException("operationId 必须为 N 格式 GUID。");
                 var existing = EmberProjectOperationJournal.Read(Root, request.operationId);
@@ -770,6 +909,9 @@ namespace Ember.Core.Editor
                     return GetOperation(request.operationId);
                 }
                 if (_preview != null) throw new InvalidOperationException("请等待分帧预览结束。");
+                bool restore = request.action == "scene_restore";
+                using var progress = restore ? EmberTemplateLoadProgress.Begin(request.targetIds[0], restore: true) : null;
+                if (restore) EmberTemplateLoadProgress.Report("核对恢复预览与授权");
                 bool unload = request.action == "unload";
                 var preview = (unload ? _unloadPreview : EmberProjectOperationJournal.Read(Root, request.previewToken, true))
                     ?? throw new InvalidOperationException("预览不存在，请重新预览。");
@@ -782,17 +924,26 @@ namespace Ember.Core.Editor
                 var original = Parse(preview.requestJson);
                 original.authorization = request.authorization;
                 if (RequestKey(original) != key) throw new InvalidOperationException("预览参数不匹配。");
-                var plan = unload ? new Plan { Result = preview } : Build(request);
+                // 受理时只绑定已授权的预览，耗时复核由排队任务在操作场景前完成。
+                bool deferred = request.action == "load" || restore || unload;
+                var plan = deferred ? new Plan { Result = preview } : Build(request);
                 var result = plan.Result;
+                if (deferred)
+                    result.events = new[] { new EmberOperationEvent { phase = "requested", atUTC = requested } };
                 result.operationId = request.operationId; result.previewToken = request.previewToken;
                 result.requestFingerprint = key; result.domainId = _domain; result.requestJson = JsonUtility.ToJson(request);
-                if (result.inputFingerprint != preview.inputFingerprint) { result.status = "stale_preview"; EmberProjectOperationJournal.Write(Root, result); return JsonUtility.ToJson(result); }
+                if (!deferred && result.inputFingerprint != preview.inputFingerprint) { result.status = "stale_preview"; EmberProjectOperationJournal.Write(Root, result); return JsonUtility.ToJson(result); }
                 CheckAuthorization(request, plan);
                 if (result.blockers.Length > 0 || result.status == "no_change") { EmberProjectOperationJournal.Write(Root, result); return JsonUtility.ToJson(result); }
-                EnsureNoInterruptedWrites(request.action == "scene_restore" ? request.parameters.parentOperationId : null);
+                if (restore) EmberTemplateLoadProgress.Report("检查项目操作占用");
+                EnsureNoInterruptedWrites(restore ? request.parameters.parentOperationId : null);
                 if (request.action == "scene_restore")
                 {
-                    var parent = plan.ParentOperation;
+                    var parent = EmberProjectOperationJournal.Read(Root, request.parameters.parentOperationId);
+                    if (parent == null || parent.action != "load" || !parent.targetIds.SequenceEqual(request.targetIds)
+                        || !EmberProjectLoadSceneLifecycle.Pending(parent)
+                        || parent.status == "recovery_required" || parent.status == "interrupted_unknown")
+                        throw new InvalidOperationException("原加载操作无法恢复场景，请重新预览。");
                     if (!string.IsNullOrEmpty(parent.sceneRestoreOperationId))
                     {
                         var child = EmberProjectOperationJournal.Read(Root, parent.sceneRestoreOperationId);
@@ -803,14 +954,10 @@ namespace Ember.Core.Editor
                     EmberProjectOperationGate.TransferToSceneRestore(parent.operationId, request.operationId);
                 }
                 else EmberProjectOperationGate.Reserve(request.operationId);
-                EmberProjectOperationJournal.Phase(result, "accepted");
+                try { EmberProjectOperationJournal.Phase(result, "accepted"); }
+                catch { EmberProjectOperationGate.Release(request.operationId); throw; }
                 _scheduled.Add(request.operationId);
-                // MCP可在无Inspector重绘时持续收到update；delayCall在该现场会保留却不执行。
-                // 使用一次性主线程update，移除回调后才执行；同ID仍由_scheduled与journal双重约束。
-                EditorApplication.CallbackFunction pending = null;
-                pending = () => { EditorApplication.update -= pending; Execute(request, result); };
-                EditorApplication.update += pending;
-                EditorApplication.QueuePlayerLoopUpdate();
+                Schedule(() => Execute(request, result));
                 return JsonUtility.ToJson(result);
             }
             catch (Exception error) { return Failure(error); }
@@ -821,10 +968,29 @@ namespace Ember.Core.Editor
             {
                 var result = EmberProjectOperationJournal.Read(Root, operationId);
                 if (result == null) return JsonUtility.ToJson(new EmberOperationResult { operationId = operationId, status = "not_found" });
+                EmberTemplateLoadProgress.Observe(result);
                 if (new[] { "accepted", "validating", "preparing", "committing", "downloading" }.Contains(result.status)
                     && (result.domainId != _domain || result.status != "downloading" && !_scheduled.Contains(operationId)))
                 {
                     result.recoveryPaths = Recoveries();
+                    // preparing 的持久化早于任何停车、恢复场景或文件写入。
+                    bool restore = result.action == "scene_restore" && result.sceneStatus == "restore_planned";
+                    if ((restore || result.action == "load" && result.sceneStatus == "planned")
+                        && result.status == "validating" && result.domainId != _domain
+                        && !result.filesCommitted && string.IsNullOrEmpty(result.parkingHandle)
+                        && result.recoveryPaths.Length == 0 && result.events.Select(e => e.phase)
+                            .SequenceEqual(new[] { "requested", "accepted", "validating" }))
+                    {
+                        var parent = restore ? EmberProjectOperationJournal.Read(Root, result.parentOperationId) : null;
+                        if (restore && (parent?.sceneRestoreOperationId != operationId || !EmberProjectLoadSceneLifecycle.Pending(parent)))
+                            throw new InvalidOperationException("恢复场景的父子操作归属无法确认。");
+                        result.message = "复核期间脚本重载，尚未执行本次操作。请重新预览。";
+                        EmberProjectOperationJournal.Phase(result, "stale_preview");
+                        _scheduled.Remove(operationId);
+                        EmberProjectOperationGate.Release(operationId);
+                        if (restore) EmberProjectOperationGate.Reserve(parent.operationId);
+                        return JsonUtility.ToJson(result);
+                    }
                     EmberProjectOperationJournal.Phase(result, "interrupted_unknown");
                     _scheduled.Remove(operationId);
                     // 未知写入不能释放占用、自动恢复或重新执行。
@@ -846,19 +1012,30 @@ namespace Ember.Core.Editor
                     ObserveUnloadRecovery(result);
                     return JsonUtility.ToJson(result);
                 }
-                if (result.status == "awaiting_compile" || result.status == "importing"
-                    || result.filesCommitted && EmberProjectLoadSceneLifecycle.Pending(result) && result.compileStatus == "pending_verification")
+                bool retryImport = result.status == "committed_postprocess_failed" && result.filesCommitted
+                    && result.action == "load" && !string.IsNullOrEmpty(result.parkingHandle)
+                    && (result.sceneStatus == "awaiting_import_compile" || result.sceneStatus == "blocked_by_compile")
+                    && result.events.Any(e => e.phase == "committed");
+                // 仅允许已有停车现场的 Load 继续观察失败之后的新一轮编译，保留原异常和场景门禁。
+                if (result.status == "awaiting_compile" || result.status == "importing" || retryImport)
                 {
-                    result.message = "等待客户端主动编译并核 start/finish/reload/MVID/Console；查询不宣称验证通过。";
-                    if (!EditorApplication.isUpdating) result.importStatus = "idle_observed";
+                    if (!retryImport)
+                    {
+                        result.message = "等待客户端主动编译并核 start/finish/reload/MVID/Console；查询不宣称验证通过。";
+                        if (!EditorApplication.isUpdating) result.importStatus = "idle_observed";
+                    }
+                    var evidence = TestRoot == null ? null : CompileForTest;
+                    DateTime.TryParse(SessionState.GetString("Ember.Operations.CompileStart", ""), out var start);
+                    DateTime.TryParse(SessionState.GetString("Ember.Operations.CompileFinish", ""), out var finish);
+                    DateTime.TryParse(SessionState.GetString("Ember.Operations.BeforeReload", ""), out var reload);
+                    if (evidence.HasValue) (start, finish, reload) = evidence.Value;
                     if (result.domainId != _domain && !EditorApplication.isCompiling && !EditorApplication.isUpdating
-                        && DateTime.TryParse(SessionState.GetString("Ember.Operations.CompileStart", ""), out var start)
-                        && DateTime.TryParse(SessionState.GetString("Ember.Operations.CompileFinish", ""), out var finish)
-                        && DateTime.TryParse(SessionState.GetString("Ember.Operations.BeforeReload", ""), out var reload)
-                        && DateTime.TryParse(result.events.Last(e => e.phase == "committed").atUTC, out var committed)
+                        && start != default
+                        && DateTime.TryParse(result.events.Last(e => e.phase == (retryImport ? "committed_postprocess_failed" : "committed")).atUTC, out var committed)
                         && start >= committed && finish >= start && reload >= finish)
                     {
-                        result.compileStatus = SessionState.GetBool("Ember.Operations.CompileError", false) ? "failed" : "completed_observed";
+                        result.importStatus = "idle_observed";
+                        result.compileStatus = !evidence.HasValue && SessionState.GetBool("Ember.Operations.CompileError", false) ? "failed" : "completed_observed";
                         result.message = "编译事件及新 domain 已观察；客户端仍须按项目规范核本轮 MVID 与 Console。";
                         if (EmberProjectLoadSceneLifecycle.Pending(result)) result.sceneStatus = result.compileStatus == "failed" ? "blocked_by_compile" : "awaiting_scene_restore";
                         EmberProjectOperationJournal.Phase(result, result.compileStatus == "failed" ? "committed_postprocess_failed"

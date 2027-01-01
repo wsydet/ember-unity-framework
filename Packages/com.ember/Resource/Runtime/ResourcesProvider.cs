@@ -1,5 +1,5 @@
 ﻿using System;
-using System.Collections;
+using System.Collections.Generic;
 using Ember.Core;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -27,15 +27,92 @@ namespace Ember.Resource
     ///
     /// 注意：
     /// - Resources 目录会全部打进包体，不支持热更新
-    /// - 同步 Load 在主线程执行，不会卡顿（Resources 本身是同步的）
+    /// - 无参构造保持同步加载。传入 useAsync: true 启用 Resources.LoadAsync
     /// - 大项目建议换成 AddressablesProvider 或 YooAssetProvider
     /// </summary>
     public class ResourcesProvider : IResourceProvider
     {
         private const string TAG = LogTags.ResourceProvider;
-        #region 参数
+        #region 内部参数
 
-        private MonoBehaviour _coroutineRunner;
+        private readonly Dictionary<(string path, Type type), Request> _pending;
+
+        #endregion
+
+        // --------------------------------------------------------
+        #region 内部方法
+
+        private sealed class Request
+        {
+            internal readonly List<Action<Object>> Listeners = new();
+        }
+
+        private Action Enqueue<T>(string path, Action<Object> listener, object handle = null) where T : Object
+        {
+            var key = (path, typeof(T));
+            bool start = !_pending.TryGetValue(key, out var request);
+            if (start) _pending.Add(key, request = new Request());
+            request.Listeners.Add(listener);
+#if UNITY_EDITOR
+            if (start && EmberDiagnostics.Enabled)
+                EmberDiagnostics.Resource(request, path, "异步后端 " + typeof(T).Name, begin: true);
+            EmberDiagnostics.Resource(handle, path, start ? "关联" : "合并", request);
+#endif
+            if (start)
+            {
+                try
+                {
+                    StartedRequestCount++;
+                    var operation = Resources.LoadAsync<T>(path);
+                    operation.completed += _ =>
+                    {
+                        T asset = null;
+                        try { asset = operation.asset as T; }
+                        catch (Exception error) { EmberDebug.LogException(TAG, error); }
+                        Finish(key, request, asset);
+                    };
+                }
+                catch (Exception error)
+                {
+                    EmberDebug.LogException(TAG, error);
+                    Finish(key, request, null);
+                }
+            }
+
+            return () =>
+            {
+                if (!IsCurrent(key, request)) return;
+                request.Listeners.Remove(listener);
+                // ResourceRequest 没有原生取消。最后一个订阅者离开后允许新请求立即重试。
+                if (request.Listeners.Count == 0)
+                {
+                    _pending.Remove(key);
+#if UNITY_EDITOR
+                    EmberDiagnostics.Resource(request, path, "无订阅者 · 原生操作仍可继续");
+#endif
+                }
+            };
+        }
+
+        private bool IsCurrent((string path, Type type) key, Request request)
+            => _pending.TryGetValue(key, out var current) && ReferenceEquals(current, request);
+
+        private void Finish((string path, Type type) key, Request request, Object asset)
+        {
+#if UNITY_EDITOR
+            EmberDiagnostics.Resource(request, key.path, !IsCurrent(key, request) ? "迟到" : asset ? "后端完成" : "后端失败");
+#endif
+            if (!IsCurrent(key, request)) return;
+            _pending.Remove(key);
+            foreach (var listener in request.Listeners)
+            {
+                try { listener(asset); }
+                catch (Exception error)
+                {
+                    EmberDebug.LogWarning(TAG, $"资源回调异常，继续通知其他请求 | Path={key.path} | Type={key.type} | {error}");
+                }
+            }
+        }
 
         #endregion
 
@@ -43,19 +120,28 @@ namespace Ember.Resource
 
         #region 外部方法
 
-        /// <summary>
-        /// Resources 后端无需真正的初始化（没有下载/版本检查），直接回调成功。
-        /// 如果传入的 runner 不为 null，异步加载会用协程执行（模拟异步行为）；
-        /// 否则直接用同步 Resources.Load。
-        /// </summary>
+        public ResourcesProvider() : this(false) { }
+
+        /// <summary>启用后在本实例内合并同路径同类型的进行中请求。限主线程。</summary>
+        public ResourcesProvider(bool useAsync)
+        {
+            if (useAsync) _pending = new Dictionary<(string, Type), Request>();
+        }
+
+        public bool UseAsync => _pending != null;
+        /// <summary>仍有订阅者的后端请求数，不含已全部取消但引擎尚未完成的请求。</summary>
+        public int PendingRequestCount => _pending?.Count ?? 0;
+        /// <summary>本实例累计发起的 Resources.LoadAsync 调用次数。</summary>
+        public int StartedRequestCount { get; private set; }
+
+        /// <summary>后端初始化仍同步完成。</summary>
         public void Initialize(Action<bool> onComplete)
         {
             onComplete?.Invoke(true);
         }
 
         /// <summary>
-        /// 异步加载资源。底层走 Resources.Load（同步），
-        /// 包装成异步回调是为了保持接口统一。
+        /// 默认同步交付。异步模式下需要取消时，请使用句柄。
         /// </summary>
         public void LoadAssetAsync<T>(string path, Action<T> onComplete) where T : Object
         {
@@ -65,8 +151,11 @@ namespace Ember.Resource
                 return;
             }
 
-            // Resources.Load 本身就是同步的，直接回调
-            // 如果未来需要真正的异步（避免主线程卡顿），可以走协程
+            if (UseAsync)
+            {
+                Enqueue<T>(path, value => onComplete?.Invoke(value as T));
+                return;
+            }
             T asset = Resources.Load<T>(path);
             onComplete?.Invoke(asset);
         }
@@ -98,12 +187,12 @@ namespace Ember.Resource
         }
 
         /// <summary>
-        /// Resources 模式下 UnloadAsset 不释放单个资源（Resources 没有此 API）。
+        /// Resources 模式下不强制卸载共享资源。
         /// 调用 Resources.UnloadUnusedAssets 统一释放。
         /// </summary>
         public void UnloadAsset(string path)
         {
-            // Resources 不支持单个资源卸载，由 UnloadUnusedAssets 统一处理
+            // 由 UnloadUnusedAssets 统一处理
         }
 
         /// <summary>
@@ -117,7 +206,7 @@ namespace Ember.Resource
         // ======== Handle API ========
 
         /// <summary>
-        /// Resources 模式下同步返回已完成句柄（底层 Resources.Load 是同步的）。
+        /// 每次返回独立句柄，异步模式下仅复用后端加载。
         /// </summary>
         public EmberAssetHandle<T> LoadAssetHandle<T>(string path) where T : Object
         {
@@ -129,6 +218,17 @@ namespace Ember.Resource
                 return handle;
             }
 
+            if (UseAsync)
+            {
+                handle.SetCancellation(Enqueue<T>(path, value =>
+                    handle.TryComplete(value as T, value != null,
+                        value == null ? $"Resource not found at path: {path}" : null), handle));
+                return handle;
+            }
+
+#if UNITY_EDITOR
+            EmberDiagnostics.Resource(handle, path, "同步后端 Resources.Load");
+#endif
             T asset = Resources.Load<T>(path);
             if (asset != null)
                 handle.Complete(asset, true, null);
@@ -150,6 +250,32 @@ namespace Ember.Resource
                 return handle;
             }
 
+            if (UseAsync)
+            {
+                handle.SetCancellation(Enqueue<TextAsset>(path, value =>
+                {
+                    if (handle.IsDone) return;
+                    if (value == null)
+                    {
+                        handle.Complete(null, null, false, $"File not found at path: {path}");
+                        return;
+                    }
+
+                    byte[] bytes;
+                    try { bytes = ((TextAsset)value).bytes; }
+                    catch (Exception error)
+                    {
+                        handle.Complete(null, null, false, error.Message);
+                        return;
+                    }
+                    handle.Complete(bytes, null, true, null);
+                }, handle));
+                return handle;
+            }
+
+#if UNITY_EDITOR
+            EmberDiagnostics.Resource(handle, path, "同步后端 Resources.Load");
+#endif
             var asset = Resources.Load<TextAsset>(path);
             if (asset != null)
                 handle.Complete(asset.bytes, null, true, null);

@@ -7,11 +7,11 @@ Ember 是以单个 UPM 包交付的 Unity 游戏框架，包含事件、资源�
 
 ## 安装
 
-Ember **0.37.13** 关卡工作区新增 AttachGame，支持在正常 Play 中绑定和更换游戏已有的房间与玩家，沿用原三窗、暂停编辑和独立草稿。解绑后游戏继续运行。 模板、技能和第三方依赖不变。
+Ember **0.37.14** 优化启动类型发现和项目中心文件扫描，修复计时器、事件分发、资源回收与场景切换的生命周期问题，补充运行蓝图诊断。视觉小说 0.23.16 调整自动阅读计时和倍率显示。 技能和第三方依赖不变。
 
 ```json
 {
-  "com.ember": "https://github.com/wsydet/ember-unity-framework.git?path=/Packages/com.ember#v0.37.13"
+  "com.ember": "https://github.com/wsydet/ember-unity-framework.git?path=/Packages/com.ember#v0.37.14"
 }
 ```
 
@@ -24,7 +24,7 @@ UniRx 从 OpenUPM 解析，消费项目需配置 `com.neuecc` scope。Unity Regi
 
 Rainbow 两包、Console Pro、InputDeviceDetector、Feel 也已确定纳入团队第三方交付，统一存放于私有 `ember-thirdparty-upm`，不内嵌到本包。新版 Ember Starter 将 Unity MCP、Rainbow Folders、Rainbow Hierarchy 和 Console Pro 作为必装编辑器工具预装，InputDeviceDetector 和 Feel 仍按需安装；升级本包不会自动同步所有第三方依赖，详见开发仓库的包清单与交付维护文档。
 
-完整工程的依赖见随包 [消费端依赖声明](Dependencies~/README.md) 与 [0.37.13 manifest](Dependencies~/manifest-0.37.13.json)。本版第三方依赖保持不变；已有项目通过 UPM Manager 升级。
+完整工程的依赖见随包 [消费端依赖声明](Dependencies~/README.md) 与 [0.37.14 manifest](Dependencies~/manifest-0.37.14.json)。本版第三方依赖保持不变；已有项目通过 UPM Manager 升级。
 
 框架升级不会自动改写已部署的模板源码。需要同步模板改动时，请在项目中心预览三方补丁并核对本地定制。旧版迁移示例见 [Ember 0.21.5 的 platformer-2d 0.11.1 → 0.11.2 说明](../../docs/dev/release-0.21.5.md)。
 

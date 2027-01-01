@@ -278,7 +278,7 @@ namespace Ember.RuntimeBlueprint
             string scenes=$"框架常驻  {SceneName(_data.FrameworkScene)}      活动  {SceneName(_data.ActiveScene)}      加载  {Loaded()}";
             string state=$"FSM 承载  {_data.BackingScene ?? "未知"}      业务发布  {_data.BusinessScene ?? "未知"}      队列缺口  {_gap}";
             if (ActionRect(new Rect(w-99,51,87,26),_motion ? "动效开" : "动效关",_motion)) _motion=!_motion;
-            float infoWidth = Mathf.Max(0, w - 340);
+            float infoWidth = Mathf.Max(0, w - 430);
             Text(new Rect(14,41,infoWidth,22),scenes,WHITE,12,false,true);
             Text(new Rect(14,62,infoWidth,22),state,AMBER,12,false,true);
             GUI.Label(new Rect(14,42,infoWidth,46),new GUIContent("",scenes+"\n"+state),GUIStyle.none);

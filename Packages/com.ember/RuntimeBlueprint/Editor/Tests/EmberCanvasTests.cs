@@ -148,6 +148,39 @@ namespace Ember.RuntimeBlueprint.Tests
         }
 
         [Test]
+        public void CancelledEntryRechecksScopeWithoutRebindingDuringTransition()
+        {
+            var window = ScriptableObject.CreateInstance<EmberBlueprintWindow>();
+            try
+            {
+                Call(window, "OnBecameVisible");
+                Call(window, "Refresh");
+                bool authorized = Get<EmberSession>(window, "_session") != null;
+                Call(window, "Boundary", UnityEditor.PlayModeStateChange.ExitingEditMode);
+                Call(window, "RecoverCancelledEntry", true);
+                Assert.IsTrue(Get<bool>(window, "_switching"));
+                Assert.IsNull(Get<EmberSession>(window, "_session"));
+                Call(window, "Update");
+                Assert.IsFalse(Get<bool>(window, "_switching"));
+                Assert.AreEqual(authorized, Get<EmberSession>(window, "_session") != null);
+
+                Call(window, "Boundary", UnityEditor.PlayModeStateChange.ExitingEditMode);
+                Call(window, "RecoverCancelledEntry", false);
+                Call(window, "ApplyScope", new object[] { null });
+                Assert.IsNull(Get<EmberSession>(window, "_session"));
+                Assert.IsNull(Get<object>(window, "_canvas"));
+
+                Call(window, "Boundary", UnityEditor.PlayModeStateChange.ExitingPlayMode);
+                Call(window, "Update");
+                Assert.IsTrue(Get<bool>(window, "_switching"));
+                Assert.IsNull(Get<EmberSession>(window, "_session"));
+                Call(window, "Boundary", UnityEditor.PlayModeStateChange.EnteredEditMode);
+                Assert.IsFalse(Get<bool>(window, "_switching"));
+            }
+            finally { UnityEngine.Object.DestroyImmediate(window); }
+        }
+
+        [Test]
         public void LostScopeAndHiddenWindowDisposeAndReacquire()
         {
             var window=ScriptableObject.CreateInstance<EmberBlueprintWindow>();

@@ -1090,14 +1090,16 @@ namespace Ember.Core.Editor
                 allPaths.Add(relativePath);
             }
 
-            foreach (var file in Directory.GetFiles(root, "*", SearchOption.AllDirectories))
+            var paths = Directory.GetFiles(root, "*", SearchOption.AllDirectories);
+            var entries = EmberTemplateTransaction.ReadOrdered(paths.Length, index =>
             {
+                string file = paths[index];
                 var relativePath = ToRelativePath(root, file);
                 string guid = null;
                 bool isFolderMetadata = false;
                 byte[] bytes = File.ReadAllBytes(file);
                 if (relativePath.EndsWith(".meta", StringComparison.Ordinal))
-                    ReadMetaProperties(file, out guid, out isFolderMetadata);
+                    ReadMetaProperties(bytes, out guid, out isFolderMetadata);
                 var fingerprint = new TemplateFileFingerprint(
                     relativePath,
                     ComputeTemplateFileContentHash(relativePath, bytes),
@@ -1107,6 +1109,10 @@ namespace Ember.Core.Editor
                         : null,
                     guid,
                     isFolderMetadata);
+                return (relativePath, fingerprint);
+            });
+            foreach (var (relativePath, fingerprint) in entries)
+            {
                 files.Add(relativePath, fingerprint);
                 allPaths.Add(relativePath);
             }
@@ -1151,13 +1157,14 @@ namespace Ember.Core.Editor
             => Regex.IsMatch(line, @"^folderAsset:\s*yes\s*$");
 
         private static void ReadMetaProperties(
-            string metaPath,
+            byte[] bytes,
             out string guid,
             out bool isFolderMetadata)
         {
             guid = null;
             isFolderMetadata = false;
-            foreach (var line in File.ReadLines(metaPath))
+            using var reader = new StreamReader(new MemoryStream(bytes), System.Text.Encoding.UTF8, true);
+            while (reader.ReadLine() is string line)
             {
                 var match = Regex.Match(line, @"^guid:\s*(\S+)\s*$");
                 if (match.Success)

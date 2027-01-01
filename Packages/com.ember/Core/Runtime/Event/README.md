@@ -36,6 +36,17 @@ OnNext 广播事件。支持 0～4 个泛型参数，派发中安全增删。
 | `ClearSubscribers(int eventKey)` | 清除指定事件所有订阅者 |
 | `ClearAllSubscribers()` | 清除所有事件订阅（仅退出/重置时使用） |
 
+### 延迟派发
+
+`PostNext` 保留调用时声明的 0～4 个参数类型。订阅和发布应使用相同的泛型签名。
+例如，向 `Subscribe<string>` 发布空值时用 `PostNext<string>(key, null)`。
+引用参数传递的是原引用，队列不会复制对象内容。
+
+`FlushPostQueue()` 按入队顺序处理本轮开始时已有的事件。回调中再次调用
+`PostNext` 的事件留到下一轮。每条事件在派发时查找订阅者。同键嵌套
+`OnNext` 期间的订阅和退订等最外层同键派发返回后生效，因此退订可以影响队列中
+下一条同键事件。
+
 ### 使用示例
 
 ```csharp

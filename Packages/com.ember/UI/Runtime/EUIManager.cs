@@ -100,6 +100,23 @@ namespace Ember.UI
             public EUIPage PopupOwner;
         }
 
+#if UNITY_EDITOR
+        internal IEnumerable<string> ObserveRequests()
+        {
+            foreach (var pair in _preloads)
+                yield return $"预加载 {(pair.Value.Ready ? "就绪" : "等待")}  {pair.Key}";
+            foreach (var req in _showQueue) yield return "排队  " + req.EUIPageDef?.PrefabPath;
+            foreach (var group in _presentations)
+                foreach (var req in group.Requests)
+                    yield return $"{(group.Page == null ? "等待加载" : "等待展示")}  {req.EUIPageDef?.PrefabPath}";
+            if (_backgroundRequest != null) yield return "背景请求  " + _backgroundRequest.PrefabPath;
+            yield return _curtainSession == null ? "无持幕会话" :
+                $"持幕  {_curtainPrefabPath} · {_curtainSession.State} · 暂停 {_curtainSession.IsPaused} · " +
+                (_curtainSession.LastSceneRequest is long id
+                    ? $"{(_curtainSession.ExternalOwner ? "外部" : "内置")} · 最近请求 #{id}"
+                    : "尚未关联场景请求");
+        }
+#endif
         private sealed class PreloadRequest
         {
             public string Path;

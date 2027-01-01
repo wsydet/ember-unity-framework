@@ -22,7 +22,12 @@ namespace Ember.Resource
 
         // --------------------------------------------------------
         #region 内部方法
-        internal EmberAssetHandle(string path) { _assetPath = path; }
+        internal EmberAssetHandle(string path) {
+            _assetPath = path;
+#if UNITY_EDITOR
+            Ember.Core.EmberDiagnostics.Resource(this, path, "资源句柄 · 持有者未知", begin: true);
+#endif
+        }
         internal void SetCancellation(Action cancel) { if (!_isDone) _cancelAction = cancel; }
         internal void Complete(T asset, bool succeeded, string error) { TryComplete(asset, succeeded, error); }
 
@@ -75,6 +80,9 @@ namespace Ember.Resource
             _succeeded = succeeded && asset != null;
             _asset = _succeeded ? asset : null;
             _error = _succeeded ? null : error ?? "Asset load failed.";
+#if UNITY_EDITOR
+            Ember.Core.EmberDiagnostics.Resource(this, _assetPath, _succeeded ? "完成" : _error ?? "失败");
+#endif
             _cancelAction = null;
             var callbacks = _completed;
             _completed = null;
@@ -91,6 +99,9 @@ namespace Ember.Resource
             _succeeded = false;
             _asset = null;
             _error = "Cancelled";
+#if UNITY_EDITOR
+            Ember.Core.EmberDiagnostics.Resource(this, _assetPath, "取消");
+#endif
             var cancel = _cancelAction;
             var callbacks = _completed;
             _cancelAction = null;
@@ -107,6 +118,9 @@ namespace Ember.Resource
             var release = _releaseAction;
             _releaseAction = null;
             Cancel();
+#if UNITY_EDITOR
+            Ember.Core.EmberDiagnostics.Resource(this, _assetPath, "释放句柄");
+#endif
             _asset = null;
             _succeeded = false;
             _completed = null;

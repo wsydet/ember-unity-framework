@@ -1,4 +1,5 @@
 ﻿using System;
+using Ember.Core;
 using Ember.Core.Editor;
 using UnityEditor;
 using UnityEngine;
@@ -10,10 +11,12 @@ namespace Ember.RuntimeBlueprint
     {
         #region 内部参数
         [NonSerialized] private EmberSession _session;
+        [NonSerialized] private EmberDiagnosticPanel _panel;
+        private static string _playScope;
         [NonSerialized] private EmberCanvas _canvas;
         private readonly EmberSceneModeControls _modes = new();
         [NonSerialized] private string _scope, _error;
-        [NonSerialized] private bool _visible, _switching;
+        [NonSerialized] private bool _visible, _switching, _enteringPlay;
         [NonSerialized] private double _due;
         #endregion
 
@@ -21,6 +24,15 @@ namespace Ember.RuntimeBlueprint
         #region 内部方法
         static EmberBlueprintWindow()
         {
+            EditorApplication.playModeStateChanged += state =>
+            {
+                if (state == PlayModeStateChange.EnteredPlayMode) _playScope = Scope();
+                if (state == PlayModeStateChange.EnteredEditMode)
+                {
+                    EmberDiagnostics.Reset(false);
+                    _playScope = null;
+                }
+            };
             EmberConditionalMenu.Register("Ember/运行蓝图", () => Scope() != null, Open, priority: 80);
         }
 
@@ -58,6 +70,7 @@ namespace Ember.RuntimeBlueprint
 
         private void Boundary(PlayModeStateChange state)
         {
+            _enteringPlay = state == PlayModeStateChange.ExitingEditMode;
             _switching = state is PlayModeStateChange.ExitingPlayMode or PlayModeStateChange.ExitingEditMode;
             Release();
             Repaint();
@@ -77,6 +90,8 @@ namespace Ember.RuntimeBlueprint
 
         private void Release()
         {
+            _panel?.Dispose();
+            _panel = null;
             _session?.Dispose();
             _session = null;
             _canvas = null;
@@ -91,8 +106,20 @@ namespace Ember.RuntimeBlueprint
             Repaint();
         }
 
+        private void RecoverCancelledEntry(bool busy)
+        {
+            // 入口门禁可能取消 Play，Unity 此时不一定再发 EnteredEditMode。
+            // 只解除等待，后续 Refresh 仍按当前身份决定是否重连。
+            if (!_enteringPlay || busy) return;
+            _enteringPlay = _switching = false;
+            Repaint();
+        }
+
         private void Update()
         {
+            if (_switching)
+                RecoverCancelledEntry(EditorApplication.isPlayingOrWillChangePlaymode ||
+                    EditorApplication.isPlaying || EditorApplication.isCompiling || EditorApplication.isUpdating);
             if (!_visible || _switching || _error != null) return;
             // 编辑器时钟独立于游戏暂停和慢放。
             double now = EditorApplication.timeSinceStartup;
@@ -116,13 +143,21 @@ namespace Ember.RuntimeBlueprint
 
         private bool ApplyScope(string scope)
         {
+            if (EditorApplication.isPlaying && scope != _playScope)
+            {
+                EmberDiagnostics.Reset(false);
+                _playScope = scope;
+            }
             bool changed = _scope != scope;
             if (changed) Release();
             if (scope == null) return changed;
             _scope = scope;
             _session ??= new EmberSession();
             _canvas ??= new EmberCanvas(Repaint);
-            return _canvas.Read(_session) || changed;
+            bool redraw = _canvas.Read(_session) || changed;
+            if (_panel == null) return redraw;
+            _panel.Read(_session.Capture());
+            return true;
         }
 
         private void OnGUI()
@@ -135,7 +170,23 @@ namespace Ember.RuntimeBlueprint
                      _canvas.Invalid)) Refresh();
                 if (_canvas != null)
                 {
+                    if (_panel != null)
+                    {
+                        if (_panel.Draw(position.size))
+                        {
+                            _panel.Dispose();
+                            _panel = null;
+                        }
+                        return;
+                    }
                     _canvas.Draw(position.size);
+                    if (GUI.Button(new Rect(position.width - 413, 51, 86, 26), "运行诊断"))
+                    {
+                        _panel = new EmberDiagnosticPanel();
+                        _due = 0;
+                        Repaint();
+                        return;
+                    }
                     _modes.DrawQuickSwitch(new Rect(position.width - 320, 51, 212, 26));
                 }
                 else

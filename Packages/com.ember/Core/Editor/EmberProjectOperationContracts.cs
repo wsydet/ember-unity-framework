@@ -53,6 +53,7 @@ namespace Ember.Core.Editor
         public int schemaVersion = 1;
         public string operationId, action, status, message, projectRoot, packagePath, frameworkVersion;
         public string previewToken, inputFingerprint, requestFingerprint, domainId;
+        public EmberTemplateLoadSnapshot progress;
         public string requestJson, importStatus = "not_required", compileStatus = "not_required", cleanupStatus = "not_started";
         public bool filesCommitted, reloadSessionRequired, sourceProject;
         public string[] targetIds, identities, beforeIdentities, dirtyObjects, blockers, backupSkillIds, backupPaths, recoveryPaths;

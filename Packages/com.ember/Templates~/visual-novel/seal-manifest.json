@@ -1,15 +1,15 @@
 {
     "formatVersion": 1,
     "templateId": "visual-novel",
-    "templateVersion": "0.23.15",
-    "frameworkVersion": "0.36.0",
+    "templateVersion": "0.23.16",
+    "frameworkVersion": "0.37.1",
     "hashVersion": 1,
-    "treeHash": "e6c389f50a22b5545018bc80ec6d3902",
+    "treeHash": "33b555f7bf8f4a08ba6d6a1a0e95be87",
     "source": {
-        "packageVersion": "0.36.0",
-        "packageContentHash": "e6c389f50a22b5545018bc80ec6d3902"
+        "packageVersion": "0.37.13",
+        "packageContentHash": "33b555f7bf8f4a08ba6d6a1a0e95be87"
     },
-    "createdAt": "2026-12-27T04:37:55.9019077Z",
+    "createdAt": "2027-01-01T05:52:50.5790968Z",
     "directories": [
         "Ember",
         "Ember/Editor",
@@ -3189,9 +3189,9 @@
         },
         {
             "path": "Game/Module/Narrative/NovelSession.Reading.cs",
-            "hash": "93c90515027f24ee1daceca38b4a620f",
+            "hash": "f5a1e8f330051e06a6a1a4cd597b512e",
             "guid": "203d9995753729d47aee90a785ad70bf",
-            "size": 12987
+            "size": 13187
         },
         {
             "path": "Game/Module/Narrative/NovelSession.Reading.cs.meta",
@@ -3225,9 +3225,9 @@
         },
         {
             "path": "Game/Module/Narrative/NovelSession.Text.cs",
-            "hash": "64c15d73bb9186cac5d512a510edb72e",
+            "hash": "a2b8a84c7c289c4c5b1b3986538def90",
             "guid": "d33c0982631e49ca9c6efdd5deaaf384",
-            "size": 6548
+            "size": 6377
         },
         {
             "path": "Game/Module/Narrative/NovelSession.Text.cs.meta",
@@ -4155,9 +4155,9 @@
         },
         {
             "path": "Game/Module/Narrative/Tests/NovelReadingGameplayTests.cs",
-            "hash": "f3a79f0224c5537b25b4fc41c273f2f4",
+            "hash": "e515dd6c4d8e6887132cc3e2577d8444",
             "guid": "71c9868f9a44480597af06c7011f37e4",
-            "size": 15436
+            "size": 16450
         },
         {
             "path": "Game/Module/Narrative/Tests/NovelReadingGameplayTests.cs.meta",
@@ -4167,9 +4167,9 @@
         },
         {
             "path": "Game/Module/Narrative/Tests/NovelReadingTests.cs",
-            "hash": "058f68313587fc0f618199e4d0196bd7",
+            "hash": "b0b89acafc746fa3ac915fbbc6fa4e59",
             "guid": "39afe90eba2a4f72831d2c69f459f211",
-            "size": 14801
+            "size": 15712
         },
         {
             "path": "Game/Module/Narrative/Tests/NovelReadingTests.cs.meta",
@@ -4203,9 +4203,9 @@
         },
         {
             "path": "Game/Module/Narrative/Tests/NovelSessionTests.cs",
-            "hash": "74c8f2106e10b11a2780a3ad52d84bd2",
+            "hash": "09e893706abfb163a2b8c447c3f09930",
             "guid": "d00e1299f7b24d245bac7327d9bd9973",
-            "size": 17986
+            "size": 18160
         },
         {
             "path": "Game/Module/Narrative/Tests/NovelSessionTests.cs.meta",
@@ -6633,9 +6633,9 @@
         },
         {
             "path": "Game/UI/Runtime/Module/Narrative/EUINovelReaderPage.cs",
-            "hash": "bb07bc8b4b315f6f0971a9b84ac68a40",
+            "hash": "b52c0d529e8886e810a2ee1e23631854",
             "guid": "ee69e489d81b0fd499c89f1dfb66ec64",
-            "size": 15912
+            "size": 15846
         },
         {
             "path": "Game/UI/Runtime/Module/Narrative/EUINovelReaderPage.cs.meta",

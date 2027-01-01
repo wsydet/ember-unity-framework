@@ -20,3 +20,22 @@ jobs:
           python-version: '3.12'
       - run: python scripts/check-shared-binaries.py --revision HEAD --checkout
       - run: python scripts/check-shared-font-config.py --revision HEAD
+
+  framework:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+          sparse-checkout: |
+            scripts
+            Packages/com.ember
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/check-template-git-delivery.py HEAD
+      - run: python scripts/tests/test-framework-quality.py
+      - shell: pwsh
+        run: |
+          ./scripts/check-runtime.ps1 -SelfTest
+          ./scripts/check-runtime.ps1

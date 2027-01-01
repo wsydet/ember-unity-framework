@@ -118,14 +118,20 @@ namespace Ember.Core.Editor
         internal static string Context(string root) => JsonUtility.ToJson(new Scenes { scenes = Capture(root), prefab = PrefabPath });
         internal static string Intent(EmberOperationResult result) => JsonUtility.ToJson(new Scenes { scenes = result.scenePlan, prefab = result.prefabPath })
             + JsonUtility.ToJson(new Scenes { scenes = result.targetScenes });
-        internal static string BusinessState(string root)
+        internal static string[] BusinessPaths(string root)
         {
-            var paths = EmberProjectSetup.BusinessDirectories.Select(p => Path.Combine(root, "Assets", p))
+            return EmberProjectSetup.BusinessDirectories.Select(p => Path.Combine(root, "Assets", p))
                 .Concat(EmberProjectSetup.BusinessDirectories.Select(p => Path.Combine(root, "Assets", p) + ".meta"))
                 .Concat(new[] { Path.Combine(root, "Assets/Ember.meta"), Path.Combine(root, "Assets/Editor/EmberEditingTemplate.json"),
                     Path.Combine(root, "Assets/Editor/EmberDeployedTemplates.json"), Path.Combine(root, ".agents/ember-ai-skills.json"),
-                    Path.Combine(root, ".agents/skills"), Path.Combine(root, EmberExtensionProject.ConfigurationPath) });
-            return EmberProjectOperationJournal.Digest(string.Join("\n", paths.Select(p => p + "\n" + Raw(p))));
+                    Path.Combine(root, ".agents/skills"), Path.Combine(root, EmberExtensionProject.ConfigurationPath) }).ToArray();
+        }
+
+        internal static string BusinessState(string root, Dictionary<string, string> snapshot = null)
+        {
+            var paths = BusinessPaths(root);
+            snapshot ??= new EmberOperationInputScan(paths).Read();
+            return EmberProjectOperationJournal.Digest(string.Join("\n", paths.Select(p => p + "\n" + snapshot[p])));
         }
         internal static void PlanLoad(EmberOperationRequest request, EmberOperationResult result, List<string> blockers, List<EmberOperationDifference> changes)
         {
@@ -229,7 +235,7 @@ namespace Ember.Core.Editor
             ValidateParked(parent);
         }
 
-        internal static void PlanRestore(EmberOperationResult parent, EmberOperationResult result, List<string> blockers, List<EmberOperationDifference> changes, string policy = "restore_parked")
+        internal static void PlanRestore(EmberOperationResult parent, EmberOperationResult result, List<string> blockers, List<EmberOperationDifference> changes, string policy = "restore_parked", string businessState = null)
         {
             result.parentOperationId = parent.operationId; result.scenePlan = Capture(result.projectRoot); result.prefabPath = PrefabPath;
             result.sceneEpoch = Epoch;
@@ -241,7 +247,7 @@ namespace Ember.Core.Editor
             if (EmberProjectDirtyAssets.BlockingForSceneOnly()) blockers.Add("scene_author_content_dirty");
             try
             {
-                if (policy == "confirm_existing_targets") ValidateExistingTargets(parent);
+                if (policy == "confirm_existing_targets") ValidateExistingTargets(parent, false);
                 else if (policy != "restore_parked") throw new InvalidOperationException("unknown_scene_restore_policy");
                 else if (ReturningEmpty(parent)) VerifyEmptyReturn(parent);
                 else if (parent.sceneStatus == "restore_failed" || parent.sceneStatus == "scene_prepare_failed")
@@ -253,7 +259,7 @@ namespace Ember.Core.Editor
                         throw new InvalidOperationException("scene_new_content:恢复不得关闭后来增加的scene。");
                 }
                 else ValidateParked(parent);
-                if (BusinessState(result.projectRoot) != parent.loadedBusinessFingerprint) blockers.Add("scene_business_changed");
+                if ((businessState ?? BusinessState(result.projectRoot)) != parent.loadedBusinessFingerprint) blockers.Add("scene_business_changed");
                 if (!ReturningEmpty(parent)) foreach (var scene in parent.targetScenes ?? Array.Empty<EmberOperationScene>())
                 {
                     string path = ProjectPath(result.projectRoot, scene.path);
@@ -266,7 +272,7 @@ namespace Ember.Core.Editor
                 ? "confirm_unchanged_empty_scene" : policy == "confirm_existing_targets" ? "scene_confirm_existing_targets_only" : "scene_restore_only" });
         }
 
-        private static void ValidateExistingTargets(EmberOperationResult parent)
+        private static void ValidateExistingTargets(EmberOperationResult parent, bool verifyBusiness = true)
         {
             if (parent.action != "load" || !parent.filesCommitted || parent.compileStatus != "completed_observed"
                 || new[] { "interrupted_unknown", "recovery_required", "failed_rolled_back", "blocked_by_compile" }.Contains(parent.status))
@@ -280,12 +286,13 @@ namespace Ember.Core.Editor
             if (!SameSetup(parent.targetScenes, current)) throw new InvalidOperationException("scene_confirm_setup_mismatch");
             if (current.Where((s, i) => s.raw != parent.targetScenes[i].raw || s.meta != parent.targetScenes[i].meta || s.guid != parent.targetScenes[i].guid).Any())
                 throw new InvalidOperationException("scene_confirm_target_bytes_or_guid_changed");
-            if (BusinessState(parent.projectRoot) != parent.loadedBusinessFingerprint) throw new InvalidOperationException("scene_business_changed");
+            if (verifyBusiness && BusinessState(parent.projectRoot) != parent.loadedBusinessFingerprint) throw new InvalidOperationException("scene_business_changed");
         }
 
         /// <summary>显式确认精确目标已被外部恢复；不调用任何场景打开、关闭、排序、激活或保存API。</summary>
         internal static void ConfirmExistingTargets(EmberOperationResult parent)
         {
+            EmberTemplateLoadProgress.Report("确认已恢复的场景与业务文件");
             ValidateExistingTargets(parent);
             parent.actualScenes = Capture(parent.projectRoot);
             parent.dirtyAfterOpen = Array.Empty<string>();
@@ -295,6 +302,11 @@ namespace Ember.Core.Editor
         }
         internal static void Restore(EmberOperationResult parent)
         {
+            // 后台快照和本次 update 之间可能发生同长度、同时间戳的外部改写。
+            // 保持停车状态，先同步复读所有原始业务字节，直到开场景都不再让出。
+            EmberTemplateLoadProgress.Report("打开场景前同步复核业务原件 · MCP 可能暂停");
+            if (BusinessState(parent.projectRoot) != parent.loadedBusinessFingerprint)
+                throw new InvalidOperationException("scene_business_changed");
             if (ReturningEmpty(parent))
             {
                 VerifyEmptyReturn(parent);
@@ -310,6 +322,8 @@ namespace Ember.Core.Editor
             {
                 CheckTargetSetup(parent.targetScenes);
                 BeforeRestoreForTest?.Invoke();
+                int opened = 0;
+                EmberTemplateLoadProgress.Report("恢复目标场景", opened, parent.targetScenes.Length);
                 foreach (var target in parent.targetScenes.OrderByDescending(s => s.loaded))
                 {
                     if (Capture(parent.projectRoot).Any(s => s.handle != parent.parkingHandle && !parent.targetScenes.Any(t => t.path == s.path)))
@@ -328,7 +342,9 @@ namespace Ember.Core.Editor
                         }
                         else EditorSceneManager.OpenScene(target.path, target.loaded ? OpenSceneMode.Additive : OpenSceneMode.AdditiveWithoutLoading);
                     }
+                    EmberTemplateLoadProgress.Report("恢复目标场景", ++opened, parent.targetScenes.Length);
                 }
+                EmberTemplateLoadProgress.Report("核对场景顺序、活动场景和停车现场");
                 for (int i = parent.targetScenes.Length - 2; i >= 0; i--)
                     EditorSceneManager.MoveSceneBefore(SceneManager.GetSceneByPath(parent.targetScenes[i].path), SceneManager.GetSceneByPath(parent.targetScenes[i + 1].path));
                 SceneManager.SetActiveScene(SceneManager.GetSceneByPath(parent.targetScenes.Single(s => s.active).path));

@@ -63,6 +63,7 @@ namespace Ember.Core.Editor
             if (!editing && IsEmbeddedPackage() && preview.Differences.Count > 0)
                 throw new InvalidOperationException("框架开发项目请通过加载模板建立编辑身份，不通过消费端部署启用模板技能。");
             EmberAISkillInstaller.ValidateTemplatePreview(preview);
+            if (editing && (preview.HasChanges || preview.HasUnsyncedSkills)) EmberTemplateLoadProgress.Hide();
             if ((preview.HasChanges || preview.HasUnsyncedSkills) && !EditorUtility.DisplayDialog("模板 Skill 同步预览",
                     string.Join("\n", preview.Differences) + "\n\n旧副本备份到 .utmp/ember-ai-skills。"
                     + "\nAI 客户端可能需要重新加载会话；已载入的内容不能即时撤回。",
@@ -309,6 +310,7 @@ namespace Ember.Core.Editor
             TemplateDeploymentIntent intent, Action<EmberTemplateCommitOptions> configureCommit,
             EmberReplacementScenes replacementScenes = null, ConsumerPlanService.Receipt firstReceipt = null)
         {
+            if (editing) EmberTemplateLoadProgress.Report("核对目录安全与 GUID · 同步提交期间 MCP 可能暂停");
             EmberAISkillInstaller.ValidateTemplateBinding(skills, projectRoot, sourceAssets,
                 template.id, template.version, template.contentHash);
             if (skills.IsIndependentUpdate || skills.IsEditing != editing) throw new InvalidOperationException("模板编辑/部署计划模式不一致。");
@@ -356,7 +358,9 @@ namespace Ember.Core.Editor
                     // 容器存在即可；五个缺失业务根仍保持真正缺失。
                     Directory.CreateDirectory(Path.Combine(stageRoot, "Assets"));
                 }
+                if (editing) EmberTemplateLoadProgress.Report("准备模板文件");
                 count = StageDeployment(projectRoot, sourceAssets, template, replace, editing, stageRoot, targets);
+                if (editing) EmberTemplateLoadProgress.Report("验证模板副本与 Skill");
                 if (!editing) ConsumerPlanService.VerifyStaging?.Invoke(Path.Combine(stageRoot, "Assets"));
                 EnsureStoredContentMatchesMetadata(template, sourceAssets, "部署");
                 Action verifyRenderingLayers = editing ? () => { }
@@ -386,12 +390,12 @@ namespace Ember.Core.Editor
                         File.WriteAllText(stagedMeta, "fileFormatVersion: 2\nguid: " + guid +
                             "\nTextScriptImporter:\n  externalObjects: {}\n  userData: \n  assetBundleName: \n  assetBundleVariant: \n",
                             new System.Text.UTF8Encoding(false));
-                        record.editingMetaHash = EmberUnloadShared.FileValue(stagedMeta);
+                        record.editingMetaHash = EmberTemplateRawTree.FileValue(stagedMeta);
                         targets.Add(new TemplateTransactionTarget(stagedMeta, meta));
                     }
                     else
                     {
-                        string actual = EmberUnloadShared.FileValue(meta);
+                        string actual = EmberTemplateRawTree.FileValue(meta);
                         if (!File.Exists(Path.Combine(projectRoot, EditingRecordPath)) ||
                             !EmberTemplateUnload.HasMetaProof(record, actual))
                             throw new IOException("编辑记录 meta 与加载证据不符 " + meta);

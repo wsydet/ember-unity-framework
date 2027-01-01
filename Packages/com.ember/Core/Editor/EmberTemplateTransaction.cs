@@ -177,7 +177,10 @@ namespace Ember.Core.Editor
             }
 
             int count = 0;
-            foreach (var file in Directory.GetFiles(source, "*", SearchOption.AllDirectories))
+            var files = Directory.GetFiles(source, "*", SearchOption.AllDirectories);
+            string stage = EmberTemplateLoadProgress.IsActive ? "暂存 " + Path.GetFileName(source) : null;
+            EmberTemplateLoadProgress.Report(stage, 0, files.Length);
+            foreach (var file in files)
             {
                 var relativePath = file.Substring(source.Length)
                     .TrimStart(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
@@ -186,6 +189,7 @@ namespace Ember.Core.Editor
                 if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
                 File.Copy(file, target, true);
                 count++;
+                EmberTemplateLoadProgress.Report(stage, count, files.Length);
                 copiedForTest?.Invoke(file, target);
             }
 
@@ -224,6 +228,7 @@ namespace Ember.Core.Editor
         {
             if (targets == null || targets.Count == 0)
                 throw new ArgumentException("事务目标不能为空。", nameof(targets));
+            EmberTemplateLoadProgress.Report("核对事务路径 · MCP 可能暂停");
             ValidateTargets(targets);
             EmberTemplateCommitPlanner plan;
             try { plan = options == null ? null : EmberTemplateCommitPlanner.Build(targets, options); }
@@ -246,7 +251,10 @@ namespace Ember.Core.Editor
             {
                 try
                 {
+                    EmberTemplateLoadProgress.Report("核对恢复路径");
                     plan?.PrepareRecovery();
+                    int done = 0;
+                    EmberTemplateLoadProgress.Report("备份原内容", done, states.Count);
                     foreach (var state in states)
                     {
                         var target = state.Target;
@@ -270,6 +278,7 @@ namespace Ember.Core.Editor
                                 if (state.Node != null) state.Node.BackupCreated = true;
                                 state.Node?.OldTree.Verify(state.BackupPath);
                             }
+                            EmberTemplateLoadProgress.Report("备份原内容", ++done, states.Count);
                             plan?.Hit(TemplateCommitPhase.AfterBackup, state.LogicalIndex, state.PhysicalIndex, target.DestinationPath);
                         }
                         catch (Exception error)
@@ -279,6 +288,8 @@ namespace Ember.Core.Editor
                         }
                     }
                     // 数据逻辑组在 metadata/editing 之前完成验证；所有组仍共用全部旧备份。
+                    done = 0;
+                    EmberTemplateLoadProgress.Report("写入新内容", done, states.Count);
                     for (int logical = 0; logical < targets.Count; logical++)
                     {
                         foreach (var state in states.Where(s => s.LogicalIndex == logical))
@@ -293,6 +304,7 @@ namespace Ember.Core.Editor
                                     state.NewContentPlaced = true;
                                     if (state.Node != null) state.Node.NewContentPlaced = true;
                                 }
+                                EmberTemplateLoadProgress.Report("写入新内容", ++done, states.Count);
                                 plan?.Hit(TemplateCommitPhase.AfterPlace, logical, state.PhysicalIndex, state.Target.DestinationPath);
                             }
                             catch (Exception error)
@@ -304,6 +316,7 @@ namespace Ember.Core.Editor
                         plan?.VerifyGroup(logical);
                         faultInjector?.Invoke(logical);
                     }
+                    EmberTemplateLoadProgress.Report("校验最终文件与身份");
                     plan?.VerifyAll(false);
                     try { options?.FinalValidation?.Invoke(); }
                     catch (Exception error)
@@ -319,6 +332,7 @@ namespace Ember.Core.Editor
                     if (options != null) options.RollbackAttempted = true;
                     try
                     {
+                        EmberTemplateLoadProgress.Report("提交失败，正在回滚");
                         Rollback(states, plan);
                         commitError.Data["EmberRollbackCompleted"] = true;
                         if (options != null) { options.RollbackCompleted = true; options.CleanupStatus = "pending"; }
@@ -335,6 +349,7 @@ namespace Ember.Core.Editor
                     throw;
                 }
 
+                EmberTemplateLoadProgress.Report("文件已提交，清理备份");
                 foreach (var state in states)
                 {
                     if (!state.BackupCreated) continue;
@@ -795,9 +810,31 @@ namespace Ember.Core.Editor
             }
         }
 
+        // 只并行相互独立的只读工作。按原顺序合并，保持首个异常的类型和堆栈。
+        internal static IEnumerable<T> ReadOrdered<T>(int count, Func<int, T> read)
+        {
+            var results = new T[count];
+            var errors = new Exception[count];
+            System.Threading.Tasks.Parallel.For(0, count,
+                new System.Threading.Tasks.ParallelOptions { MaxDegreeOfParallelism = 4 }, i =>
+                {
+                    try { results[i] = read(i); }
+                    catch (Exception error) { errors[i] = error; }
+                });
+            for (int i = 0; i < count; i++)
+            {
+                if (errors[i] != null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(errors[i]).Throw();
+                yield return results[i];
+            }
+        }
+
         internal static void ValidatePathLinks(string path)
         {
-            for (string current = Path.GetFullPath(path); !string.IsNullOrEmpty(current); current = Path.GetDirectoryName(current))
+            string full = Path.GetFullPath(path);
+#if UNITY_EDITOR_WIN
+            if (File.TryValidateLocalLinks(full)) return;
+#endif
+            for (string current = full; !string.IsNullOrEmpty(current); current = Path.GetDirectoryName(current))
             {
                 FileAttributes attributes;
                 try { attributes = File.GetAttributes(current); }
@@ -817,11 +854,11 @@ namespace Ember.Core.Editor
         private static void ValidateTreeLinks(string path)
         {
             if (!Directory.Exists(path)) return;
-            foreach (string entry in Directory.GetFileSystemEntries(path))
+            foreach (var entry in Directory.InspectEntries(path))
             {
-                if ((File.GetAttributes(entry) & FileAttributes.ReparsePoint) != 0)
-                    throw new IOException("模板内容不能含符号链接/junction：" + entry);
-                if (Directory.Exists(entry)) ValidateTreeLinks(entry);
+                if ((entry.attributes & FileAttributes.ReparsePoint) != 0)
+                    throw new IOException("模板内容不能含符号链接/junction：" + entry.path);
+                if ((entry.attributes & FileAttributes.Directory) != 0) ValidateTreeLinks(entry.path);
             }
         }
 

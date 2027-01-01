@@ -108,7 +108,12 @@ namespace Game.Narrative.Tests
                 Assert.IsTrue(session.TextTransitionActive, "章节卡应先渐隐");
                 yield return Wait(() => session.Snapshot.CommandId != title && session.Snapshot.State == NarrativeState.Revealing,
                     "章节卡渐隐后未进入正文");
-                session.Advance(Time.frameCount); session.SetReadMode(NarrativeReadMode.Auto);
+                session.Advance(Time.frameCount);
+                var speed = Button(reader, "Speed");
+                Assert.IsFalse(speed.gameObject.activeSelf);
+                Button(reader, "Auto").onClick.Invoke();
+                Assert.IsTrue(speed.gameObject.activeSelf);
+                Assert.AreEqual("1x", speed.GetComponentInChildren<TMPro.TMP_Text>().text);
                 var position=session.Snapshot.CommandId;
                 Button(reader,"History").onClick.Invoke(); yield return Wait(()=>Page("EUINovelHistoryPage"),"历史页未打开");
                 StringAssert.Contains(session.History.Last().Text,Page("EUINovelHistoryPage").transform.Find("Animator/EUISafeArea/Center/HistoryPanel/Viewport/Content").GetComponent<TMPro.TMP_Text>().text);
@@ -133,7 +138,17 @@ namespace Game.Narrative.Tests
                 yield return null; ScreenCapture.CaptureScreenshot(".utmp/visual-novel-m5/reading-ui/font.png"); yield return null;
                 Button(Page("EUINovelFontPage"),"Close").onClick.Invoke(); yield return Wait(()=>session.Snapshot.PauseReasons.Count==0,"字号关闭未恢复");
                 Button(reader,"Speed").onClick.Invoke(); Assert.AreEqual(2,session.ReadingMultiplier);
+                Assert.AreEqual("2x", speed.GetComponentInChildren<TMPro.TMP_Text>().text);
                 Button(reader,"Speed").onClick.Invoke(); Assert.AreEqual(3,session.ReadingMultiplier);
+                Assert.AreEqual("3x", speed.GetComponentInChildren<TMPro.TMP_Text>().text);
+                Button(reader, "Auto").onClick.Invoke();
+                Assert.IsFalse(speed.gameObject.activeSelf);
+                Assert.AreEqual(1f, session.ReadingSpeed);
+                session.ConfigureReading(null, 32, 1, 1, 1, 1);
+                Button(reader, "Auto").onClick.Invoke();
+                Assert.AreEqual(1.8f, session.ReadingSpeed);
+                yield return Wait(() => session.Snapshot.CommandId != position, "开启自动后未推进正文");
+                session.SetReadMode(NarrativeReadMode.Manual);
                 yield return null; ScreenCapture.CaptureScreenshot(".utmp/visual-novel-m5/reading-ui/reader.png"); yield return null;
                 Button(reader,"Menu").onClick.Invoke(); yield return Wait(()=>Page("EUINovelReadingMenuPage"),"阅读菜单未打开");
                 Assert.IsTrue(session.Snapshot.PauseReasons.Count > 0);

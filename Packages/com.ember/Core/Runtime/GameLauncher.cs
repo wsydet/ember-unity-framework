@@ -122,6 +122,8 @@ namespace Ember.Core
         /// <inheritdoc />
         private static Type _expected;
         private bool _booted;
+        private EmberStartupDiscovery _discovery;
+        internal int LastDiscoveryScanCount { get; private set; }
         [SerializeField] private bool _modeRequired;
         [SerializeField] private int _modeSchema;
         [SerializeField] private string _modeProject;
@@ -189,6 +191,10 @@ namespace Ember.Core
         {
             Active = this;
             Lifetime = new EmberLifetime();
+#if UNITY_EDITOR
+            EmberDiagnostics.Reset(true);
+            EmberDiagnostics.Startup.Add("Launcher · Starting");
+#endif
             _shutdownTask = null;
             if (UsesModes)
             {
@@ -212,7 +218,9 @@ namespace Ember.Core
 
             // 创建状态机并注册所有游戏状态
             Fsm = new EmberStateMachine();
-            ConfigureStateMachine(Fsm);
+            _discovery = new EmberStartupDiscovery();
+            using (_discovery.Enter())
+                ConfigureStateMachine(Fsm);
             _factories = null;
             if (_session != null)
             {
@@ -229,12 +237,25 @@ namespace Ember.Core
         {
             if (!_booted || Active != this || Lifetime == null || Lifetime.Cancellation.IsCancellationRequested) return;
             // InitState.OnEnter → InitializeAll → CoreReady → TransitionTo<MainState>
-            try { _session?.Validate(); Fsm.Start<InitState>(args: Fsm); }
+            try
+            {
+                _session?.Validate();
+                using (_discovery.Enter())
+                    Fsm.Start<InitState>(args: Fsm);
+            }
             catch (Exception failure)
             {
                 EmberDebug.LogError(TAG, failure.ToString());
                 ShutdownFramework(EmberStopReason.InitializationFailed);
                 return;
+            }
+            finally
+            {
+                if (_discovery != null) LastDiscoveryScanCount = _discovery.ScanCount;
+#if UNITY_EDITOR
+                EmberDiagnostics.Startup.Add($"发现 GetTypes ×{LastDiscoveryScanCount}");
+#endif
+                _discovery = null;
             }
             EmberDebug.LogInit(TAG, "GameLauncher: InitState complete, ticking...");
         }
@@ -253,11 +274,20 @@ namespace Ember.Core
             if (!_booted || Active != this || Lifetime == null || Lifetime.Cancellation.IsCancellationRequested) return;
             if (!IsInitialized) return;
 
-            EmberEventBus.FlushPostQueue();  // 消费上一帧 PostNext 的延迟事件
+#if UNITY_EDITOR
+            using (new EmberDiagnostics.Measure("EmberEventBus.FlushPostQueue()"))
+#endif
+                EmberEventBus.FlushPostQueue();  // 消费上一帧 PostNext 的延迟事件
             if (!IsInitialized) return;
-            EmberUpdateManager.Instance.DoUpdate();
+#if UNITY_EDITOR
+            using (new EmberDiagnostics.Measure("EmberUpdateManager.Instance.DoUpdate()"))
+#endif
+                EmberUpdateManager.Instance.DoUpdate();
             if (!IsInitialized) return;
-            Fsm.Current?.OnUpdate();
+#if UNITY_EDITOR
+            using (new EmberDiagnostics.Measure("Fsm.Current?.OnUpdate()"))
+#endif
+                Fsm.Current?.OnUpdate();
         }
 
         /// <inheritdoc />
@@ -376,6 +406,8 @@ namespace Ember.Core
 
         private void ReleaseMode()
         {
+            if (_discovery != null) LastDiscoveryScanCount = _discovery.ScanCount;
+            _discovery = null;
             if (_session == null) return;
             EmberSceneModeBootstrap.Close(_session, Fsm?.StopTransitionsAsync());
             _session = null;
@@ -506,11 +538,7 @@ namespace Ember.Core
             var candidates = new System.Collections.Generic.List<Type>();
             foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
             {
-                Type[] types;
-                try { types = asm.GetTypes(); }
-                catch { continue; }  // 跳过因缺失引用导致 GetTypes() 失败的程序集
-
-                foreach (var t in types)
+                foreach (var t in EmberStartupDiscovery.Types(asm, states: true))
                 {
                     if (t != null && t.IsSubclassOf(baseType) && !t.IsAbstract && !t.IsDefined(typeof(ExplicitBootstrapAttribute), false))
                         candidates.Add(t);

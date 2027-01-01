@@ -50,6 +50,8 @@ namespace Ember.Resource
 
         /// <summary>加载是否已完成。</summary>
         public bool IsDone => _isDone;
+        public bool IsCancelled { get; private set; }
+        public bool IsDisposed { get; private set; }
 
         /// <summary>加载是否成功。</summary>
         public bool Succeeded => _succeeded;
@@ -65,9 +67,10 @@ namespace Ember.Resource
         {
             add
             {
+                if (IsDisposed) return;
                 if (_isDone)
                 {
-                    value?.Invoke(this);
+                    Notify(value);
                 }
                 else
                 {
@@ -86,7 +89,7 @@ namespace Ember.Resource
         public void Cancel()
         {
             if (_isDone) return;
-            _cancelAction?.Invoke();
+            IsCancelled = true;
             Complete(null, null, false, "Cancelled");
         }
 
@@ -131,7 +134,14 @@ namespace Ember.Resource
         /// </summary>
         public void Dispose()
         {
+            if (IsDisposed) return;
+            IsDisposed = true;
             Cancel();
+#if UNITY_EDITOR
+            Ember.Core.EmberDiagnostics.Resource(this, _assetPath, "释放句柄");
+#endif
+            _succeeded = false;
+            _filePath = null;
             _bytes = null;
             _text = null;
             _completed = null;
@@ -147,12 +157,15 @@ namespace Ember.Resource
         internal EmberFileHandle(string path)
         {
             _assetPath = path;
+#if UNITY_EDITOR
+            Ember.Core.EmberDiagnostics.Resource(this, path, "文件句柄 · 持有者未知", begin: true);
+#endif
         }
 
         /// <summary>Provider 注入取消委托。</summary>
         internal void SetCancellation(Action cancel)
         {
-            _cancelAction = cancel;
+            if (!_isDone) _cancelAction = cancel;
         }
 
         /// <summary>Provider 在加载完成时调用此方法通知 Handle。</summary>
@@ -164,7 +177,28 @@ namespace Ember.Resource
             _bytes = bytes;
             _filePath = filePath;
             _error = error;
-            _completed?.Invoke(this);
+#if UNITY_EDITOR
+            Ember.Core.EmberDiagnostics.Resource(this, _assetPath, _succeeded ? "完成" : _error ?? "失败");
+#endif
+            var callbacks = _completed;
+            var cancel = _cancelAction;
+            _completed = null;
+            _cancelAction = null;
+            if (IsCancelled) cancel?.Invoke();
+            Notify(callbacks);
+        }
+
+        private void Notify(Action<EmberFileHandle> callbacks)
+        {
+            if (callbacks == null) return;
+            foreach (Action<EmberFileHandle> callback in callbacks.GetInvocationList())
+            {
+                try { callback(this); }
+                catch (Exception error)
+                {
+                    EmberDebug.LogWarning(LogTags.ResourceProvider, $"文件回调异常，继续通知其他订阅者 | Path={_assetPath} | {error}");
+                }
+            }
         }
 
         /// <summary>创建已失败的句柄（工厂方法，供 Provider 内部使用）。</summary>

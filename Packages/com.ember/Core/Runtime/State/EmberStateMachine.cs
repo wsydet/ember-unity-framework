@@ -201,6 +201,9 @@ namespace Ember.Core
                 Operation.MarkPrepared();
                 return;
             }
+#if UNITY_EDITOR
+            if (EmberDiagnostics.Enabled) EmberDiagnostics.Scene(Operation, $"等待准备 {ToState?.GetType().Name}");
+#endif
             if (PreparationStarted) throw new InvalidOperationException("准备仍在执行，不能重复进入。");
             PreparationStarted = true;
             _preparationOwner = ToState;

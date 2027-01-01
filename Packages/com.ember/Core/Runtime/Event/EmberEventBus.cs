@@ -66,7 +66,30 @@ namespace Ember.Core
         /// <summary>
         /// 延迟播报队列（PostNext 使用）。每帧开头由 GameLauncher 调用 FlushPostQueue 消费。
         /// </summary>
-        private static readonly List<PostEntry> _postQueue = new List<PostEntry>();
+        private static List<PostEntry> _postQueue = new();
+        private static List<PostEntry> _dispatching = new();
+#if UNITY_EDITOR
+        internal static Dictionary<int, (int Subscribers, int Pending)> Observe()
+        {
+            var rows = new Dictionary<int, (int, int)>();
+            void Count(int key, Delegate callback)
+            {
+                rows.TryGetValue(key, out var value);
+                rows[key] = (value.Item1 + (callback?.GetInvocationList().Length ?? 0), value.Item2);
+            }
+            foreach (var pair in _events0) Count(pair.Key, pair.Value);
+            foreach (var pair in _events1) Count(pair.Key, pair.Value);
+            foreach (var pair in _events2) Count(pair.Key, pair.Value);
+            foreach (var pair in _events3) Count(pair.Key, pair.Value);
+            foreach (var pair in _events4) Count(pair.Key, pair.Value);
+            foreach (var entry in _postQueue)
+            {
+                rows.TryGetValue(entry.EventKey, out var value);
+                rows[entry.EventKey] = (value.Item1, value.Item2 + 1);
+            }
+            return rows;
+        }
+#endif
 
         #endregion
 
@@ -259,11 +282,22 @@ namespace Ember.Core
             if (!_events0.TryGetValue(eventKey, out var handler) || handler == null) return;
             EmberDebug.LogEvent(TAG, $"Dispatch: key={eventKey}");
 
+#if UNITY_EDITOR
+            var counts = EmberDiagnostics.Enabled ? EmberDiagnostics.Event(eventKey) : null;
+            if (counts != null) counts.Sent++;
+#endif
             EnterDispatch(eventKey);
             try
             {
                 handler.Invoke();
             }
+#if UNITY_EDITOR
+            catch (Exception error)
+            {
+                EmberDiagnostics.Failure(eventKey, counts, error);
+                throw;
+            }
+#endif
             finally
             {
                 ExitDispatch(eventKey);
@@ -278,11 +312,22 @@ namespace Ember.Core
             if (!_events1.TryGetValue(eventKey, out var del)) return;
             if (del is not Action<T> handler) return;
 
+#if UNITY_EDITOR
+            var counts = EmberDiagnostics.Enabled ? EmberDiagnostics.Event(eventKey) : null;
+            if (counts != null) counts.Sent++;
+#endif
             EnterDispatch(eventKey);
             try
             {
                 handler.Invoke(arg);
             }
+#if UNITY_EDITOR
+            catch (Exception error)
+            {
+                EmberDiagnostics.Failure(eventKey, counts, error);
+                throw;
+            }
+#endif
             finally
             {
                 ExitDispatch(eventKey);
@@ -297,11 +342,22 @@ namespace Ember.Core
             if (!_events2.TryGetValue(eventKey, out var del)) return;
             if (del is not Action<T1, T2> handler) return;
 
+#if UNITY_EDITOR
+            var counts = EmberDiagnostics.Enabled ? EmberDiagnostics.Event(eventKey) : null;
+            if (counts != null) counts.Sent++;
+#endif
             EnterDispatch(eventKey);
             try
             {
                 handler.Invoke(arg1, arg2);
             }
+#if UNITY_EDITOR
+            catch (Exception error)
+            {
+                EmberDiagnostics.Failure(eventKey, counts, error);
+                throw;
+            }
+#endif
             finally
             {
                 ExitDispatch(eventKey);
@@ -316,11 +372,22 @@ namespace Ember.Core
             if (!_events3.TryGetValue(eventKey, out var del)) return;
             if (del is not Action<T1, T2, T3> handler) return;
 
+#if UNITY_EDITOR
+            var counts = EmberDiagnostics.Enabled ? EmberDiagnostics.Event(eventKey) : null;
+            if (counts != null) counts.Sent++;
+#endif
             EnterDispatch(eventKey);
             try
             {
                 handler.Invoke(arg1, arg2, arg3);
             }
+#if UNITY_EDITOR
+            catch (Exception error)
+            {
+                EmberDiagnostics.Failure(eventKey, counts, error);
+                throw;
+            }
+#endif
             finally
             {
                 ExitDispatch(eventKey);
@@ -335,11 +402,22 @@ namespace Ember.Core
             if (!_events4.TryGetValue(eventKey, out var del)) return;
             if (del is not Action<T1, T2, T3, T4> handler) return;
 
+#if UNITY_EDITOR
+            var counts = EmberDiagnostics.Enabled ? EmberDiagnostics.Event(eventKey) : null;
+            if (counts != null) counts.Sent++;
+#endif
             EnterDispatch(eventKey);
             try
             {
                 handler.Invoke(arg1, arg2, arg3, arg4);
             }
+#if UNITY_EDITOR
+            catch (Exception error)
+            {
+                EmberDiagnostics.Failure(eventKey, counts, error);
+                throw;
+            }
+#endif
             finally
             {
                 ExitDispatch(eventKey);
@@ -410,7 +488,14 @@ namespace Ember.Core
         /// </summary>
         public static void PostNext(int eventKey)
         {
-            _postQueue.Add(new PostEntry { EventKey = eventKey, ArgCount = 0 });
+#if UNITY_EDITOR
+            if (EmberDiagnostics.Enabled && EmberDiagnostics.Event(eventKey) is { } counts) counts.Posted++;
+#endif
+            _postQueue.Add(new PostEntry
+            {
+                EventKey = eventKey,
+                Dispatch = static e => OnNext(e.EventKey)
+            });
         }
 
         /// <summary>
@@ -418,7 +503,14 @@ namespace Ember.Core
         /// </summary>
         public static void PostNext<T>(int eventKey, T arg)
         {
-            _postQueue.Add(new PostEntry { EventKey = eventKey, Arg1 = arg, ArgCount = 1 });
+#if UNITY_EDITOR
+            if (EmberDiagnostics.Enabled && EmberDiagnostics.Event(eventKey) is { } counts) counts.Posted++;
+#endif
+            _postQueue.Add(new PostEntry
+            {
+                EventKey = eventKey, Arg1 = arg,
+                Dispatch = static e => OnNext(e.EventKey, (T)e.Arg1)
+            });
         }
 
         /// <summary>
@@ -426,7 +518,14 @@ namespace Ember.Core
         /// </summary>
         public static void PostNext<T1, T2>(int eventKey, T1 arg1, T2 arg2)
         {
-            _postQueue.Add(new PostEntry { EventKey = eventKey, Arg1 = arg1, Arg2 = arg2, ArgCount = 2 });
+#if UNITY_EDITOR
+            if (EmberDiagnostics.Enabled && EmberDiagnostics.Event(eventKey) is { } counts) counts.Posted++;
+#endif
+            _postQueue.Add(new PostEntry
+            {
+                EventKey = eventKey, Arg1 = arg1, Arg2 = arg2,
+                Dispatch = static e => OnNext(e.EventKey, (T1)e.Arg1, (T2)e.Arg2)
+            });
         }
 
         /// <summary>
@@ -434,7 +533,14 @@ namespace Ember.Core
         /// </summary>
         public static void PostNext<T1, T2, T3>(int eventKey, T1 arg1, T2 arg2, T3 arg3)
         {
-            _postQueue.Add(new PostEntry { EventKey = eventKey, Arg1 = arg1, Arg2 = arg2, Arg3 = arg3, ArgCount = 3 });
+#if UNITY_EDITOR
+            if (EmberDiagnostics.Enabled && EmberDiagnostics.Event(eventKey) is { } counts) counts.Posted++;
+#endif
+            _postQueue.Add(new PostEntry
+            {
+                EventKey = eventKey, Arg1 = arg1, Arg2 = arg2, Arg3 = arg3,
+                Dispatch = static e => OnNext(e.EventKey, (T1)e.Arg1, (T2)e.Arg2, (T3)e.Arg3)
+            });
         }
 
         /// <summary>
@@ -442,7 +548,14 @@ namespace Ember.Core
         /// </summary>
         public static void PostNext<T1, T2, T3, T4>(int eventKey, T1 arg1, T2 arg2, T3 arg3, T4 arg4)
         {
-            _postQueue.Add(new PostEntry { EventKey = eventKey, Arg1 = arg1, Arg2 = arg2, Arg3 = arg3, Arg4 = arg4, ArgCount = 4 });
+#if UNITY_EDITOR
+            if (EmberDiagnostics.Enabled && EmberDiagnostics.Event(eventKey) is { } counts) counts.Posted++;
+#endif
+            _postQueue.Add(new PostEntry
+            {
+                EventKey = eventKey, Arg1 = arg1, Arg2 = arg2, Arg3 = arg3, Arg4 = arg4,
+                Dispatch = static e => OnNext(e.EventKey, (T1)e.Arg1, (T2)e.Arg2, (T3)e.Arg3, (T4)e.Arg4)
+            });
         }
 
         /// <summary>
@@ -451,32 +564,30 @@ namespace Ember.Core
         /// </summary>
         public static void FlushPostQueue()
         {
-            if (_postQueue.Count == 0) return;
+            if (_postQueue.Count == 0 || _dispatching.Count != 0) return;
 
-            // 取出并清空（避免递归 PostNext 导致无限循环）
-            var entries = new List<PostEntry>(_postQueue);
-            _postQueue.Clear();
-
-            foreach (var entry in entries)
+            // 交换两个可复用缓冲区。回调中发布的事件只进入下一轮。
+            (_postQueue, _dispatching) = (_dispatching, _postQueue);
+#if UNITY_EDITOR
+            int interval = EmberDiagnostics.Interval, remaining = _dispatching.Count;
+#endif
+            try
             {
-                switch (entry.ArgCount)
+                foreach (var entry in _dispatching)
                 {
-                    case 0:
-                        OnNext(entry.EventKey);
-                        break;
-                    case 1:
-                        OnNext(entry.EventKey, entry.Arg1);
-                        break;
-                    case 2:
-                        OnNext(entry.EventKey, entry.Arg1, entry.Arg2);
-                        break;
-                    case 3:
-                        OnNext(entry.EventKey, entry.Arg1, entry.Arg2, entry.Arg3);
-                        break;
-                    case 4:
-                        OnNext(entry.EventKey, entry.Arg1, entry.Arg2, entry.Arg3, entry.Arg4);
-                        break;
+#if UNITY_EDITOR
+                    remaining--;
+                    if (EmberDiagnostics.Enabled && EmberDiagnostics.Event(entry.EventKey) is { } counts) counts.Consumed++;
+#endif
+                    entry.Dispatch(entry);
                 }
+            }
+            finally
+            {
+#if UNITY_EDITOR
+                if (remaining > 0) EmberDiagnostics.Discard(interval, remaining);
+#endif
+                _dispatching.Clear();
             }
         }
 
@@ -522,16 +633,21 @@ namespace Ember.Core
         }
 
         /// <summary>
-        /// 执行延迟操作队列中的所有操作（取出后清空，避免嵌套派发重复执行）。
+        /// 仅消费本轮开始时已有的操作，保留再次延迟的操作。
         /// </summary>
         private static void ExecutePendingOps()
         {
-            var ops = new List<Action>(_pendingOps);
-            _pendingOps.Clear();
-
-            foreach (var op in ops)
+            int count = _pendingOps.Count;
+            if (count == 0) return;
+            try
             {
-                op?.Invoke();
+                // 外层键尚在派发时，对应操作会重新追加到队尾。
+                for (int i = 0; i < count; i++)
+                    _pendingOps[i]();
+            }
+            finally
+            {
+                _pendingOps.RemoveRange(0, count);
             }
         }
 
@@ -592,8 +708,8 @@ namespace Ember.Core
         private struct PostEntry
         {
             public int EventKey;
-            /// <summary>参数个数（0~4）。</summary>
-            public int ArgCount;
+            /// <summary>按发布时声明的类型还原参数，保留 null 和基类签名。</summary>
+            public Action<PostEntry> Dispatch;
             /// <summary>第 1 个参数。</summary>
             public object Arg1;
             /// <summary>第 2 个参数。</summary>

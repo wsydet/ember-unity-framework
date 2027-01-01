@@ -95,14 +95,14 @@ namespace Ember.Core.Editor
                 if (change.kind == "restore_registration" || change.kind == "update_skills" || change.kind == "restore_shared")
                 {
                     if (step.phase != (change.kind == "restore_registration" ? "registration_written" : "replaced") ||
-                        EmberUnloadShared.FileValue(full) != step.after) throw new IOException("卸载后设置变化 " + path);
+                        EmberTemplateRawTree.FileValue(full) != step.after) throw new IOException("卸载后设置变化 " + path);
                     continue;
                 }
                 if (step.phase != (change.kind == "remove_file" ? "moved" : "directory_removed") ||
                     step.after != "absent" || F.Exists(full) || D.Exists(full) || imported.Contains(path))
                     throw new IOException("卸载目标仍存在或导入尚未完成 " + path);
                 if (change.kind == "remove_file" &&
-                    EmberUnloadShared.FileValue(EmberTemplateRawTree.At(stage, path)) != change.oldHash)
+                    EmberTemplateRawTree.FileValue(EmberTemplateRawTree.At(stage, path)) != change.oldHash)
                     throw new IOException("卸载备份变化 " + path);
             }
         }

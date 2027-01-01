@@ -19,6 +19,41 @@ namespace Ember.RuntimeBlueprint.Tests
         #endregion
 
         #region 外部方法
+        [TestCase(true)]
+        [TestCase(false)]
+        public void WizardSerializesOnlyDraftAndOriginalScope(bool manager)
+        {
+            var request = Module("Draft");
+            request.Manager = request.Shared = manager;
+            request.Enabled = !manager;
+            request.Order = manager ? 650 : 3;
+            var window = ScriptableObject.CreateInstance<EmberCreationWizard>();
+            var restored = ScriptableObject.CreateInstance<EmberCreationWizard>();
+            try
+            {
+                const System.Reflection.BindingFlags FLAGS =
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+                var type = typeof(EmberCreationWizard);
+                var input = type.GetField("_input", FLAGS);
+                var scope = type.GetField("_scope", FLAGS);
+                input.SetValue(window, request);
+                scope.SetValue(window, "original-scope");
+                type.GetField("_message", FLAGS).SetValue(window, "stale");
+                var json = EditorJsonUtility.ToJson(window);
+                StringAssert.DoesNotContain("\"_plan\"", json);
+                StringAssert.DoesNotContain("\"_message\"", json);
+                StringAssert.DoesNotContain("\"_scroll\"", json);
+                EditorJsonUtility.FromJsonOverwrite(json, restored);
+                Assert.AreEqual(request, input.GetValue(restored));
+                Assert.AreEqual("original-scope", scope.GetValue(restored));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(window);
+                UnityEngine.Object.DestroyImmediate(restored);
+            }
+        }
+
         [Test]
         public void CompiledSourcesAndPartial()
         {

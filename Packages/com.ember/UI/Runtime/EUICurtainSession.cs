@@ -31,6 +31,10 @@ namespace Ember.UI
         public UniTask RevealFinished => _revealed.Task;
         public bool IsPaused => Playback.IsPaused;
         internal bool IsReleased => _released;
+#if UNITY_EDITOR
+        internal long? LastSceneRequest;
+        internal bool ExternalOwner;
+#endif
         #endregion
 
         #region 内部方法

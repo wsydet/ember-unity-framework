@@ -10,12 +10,6 @@ namespace Ember.Core.Editor
 {
     internal static class EmberUnloadShared
     {
-        internal static string FileValue(string path)
-        {
-            if (!System.IO.File.Exists(path)) throw new System.IO.FileNotFoundException("卸载校验缺少文件", path);
-            return EmberTemplateRawTree.Capture(path).Nodes[string.Empty];
-        }
-
         internal const string PIPELINE = "Assets/Settings/PC_RPAsset.asset";
         internal const string FONT_ROOT = "Assets/GameResource/Resources/UI/Common/Fonts";
         internal const string FONT_META = FONT_ROOT + ".meta";
@@ -43,8 +37,7 @@ namespace Ember.Core.Editor
         private static string Raw(string root, string path)
         {
             string full = EmberTemplateRawTree.At(root, path);
-            EmberTemplateTransaction.ValidatePathLinks(full);
-            return EmberUnloadShared.FileValue(full);
+            return EmberTemplateRawTree.FileValue(full);
         }
 
         internal static bool HasLiberationSet(bool font, bool fontMeta, bool license, bool licenseMeta)

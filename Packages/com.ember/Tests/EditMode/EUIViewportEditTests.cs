@@ -361,14 +361,14 @@ namespace Ember.UI.Tests
             var old = instance.GetValue(null);
             var resource = new EmberResourceManager();
             var provider = new EUIViewportTestResourceProvider();
-            typeof(EmberResourceManager).GetField("_provider", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(resource, provider);
-            typeof(EmberResourceManager).GetField("_initialized", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(resource, true);
-            instance.SetValue(null, resource);
+            Assert.IsFalse(EmberServiceLocator.IsRegistered<IResourceProvider>());
             var root = new GameObject("Async", typeof(RectTransform), typeof(EUIBinding));
             var texture = new Texture2D(2, 2);
             var sprite = Sprite.Create(texture, new Rect(0, 0, 2, 2), Vector2.one * .5f);
             try
             {
+                instance.SetValue(null, resource);
+                resource.Initialize(provider);
                 var settings = EUIViewportSettings.Opaque(Color.blue);
                 settings.Fullscreen = new EUIViewportFill { Mode = EUIViewportFillMode.Image, ImagePath = "__viewport_preview/A", Color = Color.white };
                 var surface = EUIViewportEditorUtility.Apply(root, settings);
@@ -411,7 +411,8 @@ namespace Ember.UI.Tests
             finally
             {
                 UnityEngine.Object.DestroyImmediate(root); UnityEngine.Object.DestroyImmediate(sprite); UnityEngine.Object.DestroyImmediate(texture);
-                instance.SetValue(null, old);
+                try { ((IEmberManager)resource).Destroy(); }
+                finally { instance.SetValue(null, old); }
             }
         }
 

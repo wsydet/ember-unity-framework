@@ -44,6 +44,7 @@ namespace Ember.Core
 
         /// <summary>活跃定时器列表，用于每帧顺序遍历</summary>
         private readonly List<TimerEntry> _list = new();
+        private int _clearVersion;
 
         #endregion
 
@@ -54,8 +55,7 @@ namespace Ember.Core
         void IEmberManager.Init()
         {
             _nextId = 0;
-            _map.Clear();
-            _list.Clear();
+            ClearAll();
             EmberDebug.LogInit(TAG, "EmberTimerManager initialized.");
         }
 
@@ -79,6 +79,7 @@ namespace Ember.Core
             float unscaledDelta = EmberTimeManager.Instance.UnscaledDeltaTime;
 
             // 快照本轮计数：回调中新增的定时器留到下一帧，避免同帧递归/死循环
+            int version = _clearVersion;
             int count = _list.Count;
             for (int i = 0; i < count; i++)
             {
@@ -91,6 +92,7 @@ namespace Ember.Core
                 // 到点：先复位下一段间隔，再触发回调（每帧至多触发一次，对齐 burner）
                 e.Remaining = e.Interval;
                 InvokeSafe(e);
+                if (version != _clearVersion) return; // 清空后只剩本帧新增项
 
                 if (!e.IsValid) continue;       // 回调中自我取消
                 if (e.RepeatCount > 0)
@@ -104,12 +106,15 @@ namespace Ember.Core
                 }
             }
 
-            // 反向压缩：清除已失效（被取消 / 已结束）的条目
-            for (int i = _list.Count - 1; i >= 0; i--)
+            // 一次稳定压缩，包含回调中新建或取消的条目。
+            int write = 0;
+            for (int read = 0; read < _list.Count; read++)
             {
-                if (!_list[i].IsValid)
-                    _list.RemoveAt(i);
+                if (!_list[read].IsValid) continue;
+                if (write != read) _list[write] = _list[read];
+                write++;
             }
+            _list.RemoveRange(write, _list.Count - write);
         }
 
         /// <summary>安全触发回调：异常不打断遍历，只记日志</summary>
@@ -236,6 +241,7 @@ namespace Ember.Core
         [NoGC]
         public void ClearAll()
         {
+            _clearVersion++;
             _map.Clear();
             _list.Clear();
         }

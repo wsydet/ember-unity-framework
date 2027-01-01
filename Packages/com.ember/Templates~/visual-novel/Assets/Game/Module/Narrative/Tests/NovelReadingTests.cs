@@ -65,6 +65,28 @@ namespace Game.Narrative.Tests
         private AudioClip ReadingClip()
         { var clip = AudioClip.Create("M4 test", 22050, 1, 22050, false); _assets.Add(clip); return clip; }
 
+        [Test]
+        public void AutoLevelStacksOnTextSpeedAndAdvancesAfterManualReveal()
+        {
+            using var s = ReadingSession(out _, out _);
+            s.SetReadingLevel(3);
+            s.Tick(.6f, 1);
+            Assert.AreEqual(NarrativeState.Revealing, s.Snapshot.State);
+            s.SetReadMode(NarrativeReadMode.Auto);
+            s.Tick(.24f, 2);
+            Assert.AreEqual(NarrativeState.AwaitingAdvance, s.Snapshot.State);
+            s.SetReadMode(NarrativeReadMode.Manual);
+            Assert.AreEqual(1f, s.ReadingSpeed);
+            s.Tick(2, 3);
+            Assert.AreEqual("say1", s.Snapshot.CommandId);
+            for (int frame = 4; frame <= 54; ++frame)
+            {
+                s.SetReadMode(NarrativeReadMode.Auto);
+                s.Tick(1f / 60, frame);
+            }
+            Assert.AreNotEqual("say1", s.Snapshot.CommandId);
+        }
+
         [TestCase(1)]
         [TestCase(2)]
         [TestCase(3)]

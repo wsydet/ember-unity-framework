@@ -56,6 +56,9 @@ namespace Ember.Scene
                     }
                     else
                     {
+#if UNITY_EDITOR
+                        if (EmberDiagnostics.Enabled) EmberDiagnostics.Scene(request.Operation, "等待加载 " + target);
+#endif
                         var loaded = await _scenes.LoadForTransitionAsync(target, request.Cancellation);
                         acquired = loaded.Acquired;
                         if (request.RequiresAcquisition && !acquired)
@@ -73,7 +76,12 @@ namespace Ember.Scene
                     _scenes.SetCurrentScene(target);
                 if (request.IsCommitted)
                     foreach (var scene in previous)
+                    {
+#if UNITY_EDITOR
+                        if (EmberDiagnostics.Enabled) EmberDiagnostics.Scene(request.Operation, "等待卸载 " + scene);
+#endif
                         await _scenes.UnloadForTransitionAsync(scene);
+                    }
             }
             finally
             {
@@ -82,6 +90,9 @@ namespace Ember.Scene
                     if (!request.CommitStarted)
                     {
                         // Candidate disposal may refer to components: do it before unloading its scene.
+#if UNITY_EDITOR
+                        EmberDiagnostics.Scene(request.Operation, "回滚准备与候选场景");
+#endif
                         try { await request.AbortPreparationAsync(); }
                         finally
                         {

@@ -25,7 +25,12 @@ namespace Ember.Scene.Tests
             public UniTaskCompletionSource Background;
             public override string ScenePath => Path;
             protected override void OnMainEnter(object args) => Entries++;
+#if UNITY_EDITOR
+            // Editor 诊断测试可见 Core 的 internal 成员，保持基类的可见性。
+            protected internal override UniTask LoadBackgroundAsync()
+#else
             protected override UniTask LoadBackgroundAsync()
+#endif
             {
                 Backgrounds++;
                 return Background?.Task ?? UniTask.CompletedTask;
@@ -423,6 +428,43 @@ namespace Ember.Scene.Tests
             finally { UnityEngine.SceneManagement.SceneManager.UnloadSceneAsync(scene); }
             for (int frame = 0; frame < 60 && scene.isLoaded; frame++) yield return null;
         }
+
+#if UNITY_EDITOR
+        [UnityTest]
+        public IEnumerator DiagnosticsAfterLauncherStart() => WithMain(rig =>
+        {
+            var startup = string.Join("\n", EmberDiagnostics.Startup.Rows);
+            StringAssert.Contains("Launcher · Starting", startup);
+            StringAssert.Contains("发现 GetTypes", startup);
+            bool hadUpdater = EmberUpdateManager.IsValid;
+            EmberDiagnostics.Collect(true);
+            try
+            {
+                var tick = typeof(GameLauncher).GetMethod("OnBootUpdate", BindingFlags.Instance | BindingFlags.NonPublic);
+                tick.Invoke(rig.Launcher, null);
+                tick.Invoke(rig.Launcher, null);
+                Assert.AreEqual(3, EmberDiagnostics.Samples.Count);
+                foreach (var pair in EmberDiagnostics.Samples)
+                {
+                    var sample = pair.Value;
+                    Assert.AreEqual(2, sample.Count);
+                    Assert.GreaterOrEqual(sample.Peak, sample.Total / 2);
+                    Assert.GreaterOrEqual(sample.MaxAllocations, sample.Allocations / 2d);
+                    TestContext.WriteLine($"{pair.Key} ×2 peak={sample.Peak:F5} ms GC.Alloc={sample.MaxAllocations}");
+                }
+                rig.Game.Fail = true;
+                var op = rig.Machine.RequestTransitionTo<GameplayState>();
+                Assert.AreEqual(EmberTransitionStatus.PreparationFailed, op.Completion.Result.Status);
+                StringAssert.Contains("PreparationFailed", string.Join("\n", EmberDiagnostics.Scenes.Rows));
+                TestContext.WriteLine(startup + "\n" + string.Join("\n", EmberDiagnostics.Scenes.Rows));
+            }
+            finally
+            {
+                EmberDiagnostics.Collect(false);
+                if (!hadUpdater) EmberUpdateManager.Destroy();
+            }
+        });
+#endif
 
         [UnityTest]
         public IEnumerator ModePrepareAndAbortCannotRedirectRelease() => WithMain(rig =>
@@ -910,7 +952,30 @@ namespace Ember.Scene.Tests
         public IEnumerator OuterCurtain_OuterFailureDoesNotGrantInteraction()
             => OuterCurtain(false, true);
 
-        private IEnumerator OuterCurtain(bool skipSceneLoad, bool failOuter)
+#if UNITY_EDITOR
+        [UnityTest]
+        public IEnumerator DiagnoseOuterCurtain()
+        {
+            EmberDiagnostics.Reset(true);
+            EmberDiagnostics.Collect(true);
+            try
+            {
+                yield return OuterCurtain(false, false, true);
+                var rows = string.Join("\n", EmberDiagnostics.Scenes.Rows);
+                TestContext.WriteLine(rows);
+                StringAssert.Contains("外部持幕", rows);
+                StringAssert.Contains("等待展示所有者揭幕", rows);
+                StringAssert.Contains("揭幕完成", rows);
+                StringAssert.Contains("可交互", rows);
+                StringAssert.Contains("无持幕会话", CurtainRows());
+            }
+            finally { EmberDiagnostics.Reset(false); }
+        }
+
+        private string CurtainRows() => string.Join("\n", (System.Collections.Generic.IEnumerable<string>)
+            typeof(EUIManager).GetMethod("ObserveRequests", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(_ui, null));
+#endif
+        private IEnumerator OuterCurtain(bool skipSceneLoad, bool failOuter, bool diagnose = false)
         {
             var scenes = new Scenes { NewLoaded = skipSceneLoad };
             var fsm = Build(scenes, context => UniTask.CompletedTask);
@@ -930,6 +995,16 @@ namespace Ember.Scene.Tests
             Assert.That(operation.IsRunning, Is.True);
             Assert.That(operation.WhenInteractive.IsCompleted, Is.False);
             Assert.That(_page.IsOpened, Is.True);
+#if UNITY_EDITOR
+            if (diagnose)
+            {
+                var rows = CurtainRows();
+                TestContext.WriteLine(rows);
+                StringAssert.Contains("持幕  test/curtain", rows);
+                StringAssert.Contains("Covered", rows);
+                StringAssert.Contains($"外部 · 最近请求 #{operation.RequestId}", rows);
+            }
+#endif
             release.TrySetResult();
             yield return PumpUntil(outer);
             Assert.That(_page.IsOpened, Is.False);

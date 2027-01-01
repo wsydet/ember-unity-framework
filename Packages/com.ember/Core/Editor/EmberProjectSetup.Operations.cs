@@ -11,12 +11,16 @@ namespace Ember.Core.Editor
         #region 外部方法
         internal static EmberAISkillInstaller.TemplatePreview PreviewLoadSkills(string id)
         {
+            EmberTemplateLoadProgress.Report("核对模板开发权限与包路径");
             EnsureTemplateDevelopmentAllowed();
+            EmberTemplateLoadProgress.Report("读取模板与封存状态");
             var template = GetTemplates().Find(t => t.id == id) ?? throw new InvalidOperationException("模板不存在。");
             if (template.contentHash != template.versionedContentHash && GuardDerivedStored(template) == null)
                 throw new InvalidOperationException("Load 需要已封存模板。");
             string assets = GetTemplateAssetsPath(id);
+            EmberTemplateLoadProgress.Report("核对模板封存内容");
             EnsureStoredContentMatchesMetadata(template, assets, "加载预览");
+            EmberTemplateLoadProgress.Report("预览 Skill 与扩展身份");
             return PreviewSkills(Directory.GetParent(Application.dataPath).FullName,
                 assets, template, GetEditingTemplate()?.templateId, true);
         }

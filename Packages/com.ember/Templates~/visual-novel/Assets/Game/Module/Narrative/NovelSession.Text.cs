@@ -69,12 +69,8 @@ namespace Game.Narrative
             { _autoElapsed = 0; _runner.CompleteReveal(s.SessionGeneration, s.PositionVersion); return; }
             if (!wasComplete) { Notify(); return; }
             // Intermediate pages don't wait for the full-line voice; the final page retains the existing voice gate.
-            if (wasComplete && _readMode == NarrativeReadMode.Auto)
-            {
-                _autoElapsed += delta;
-                if (_autoElapsed >= (Mathf.Max(.5f, (_pageEnd - _pageStart) / 20f) + _autoInterval) / ReadingSpeed)
-                    AdvanceTextPage(frame);
-            }
+            if (_readMode == NarrativeReadMode.Auto && AutoDelayComplete(delta, false))
+                AdvanceTextPage(frame);
         }
         private void RenderTextEffects()
         {

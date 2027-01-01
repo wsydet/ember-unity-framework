@@ -86,15 +86,18 @@ namespace Game.Narrative.Tests
             session.SetReadingLevel(3);
             session.AttachView(view);
             session.Tick(0, 0);
-            Assert.AreEqual(1.8f, session.ReadingSpeed);
+            Assert.AreEqual(1f, session.ReadingSpeed);
             session.Advance(1);
             session.Advance(2);
+            session.SetReadMode(NarrativeReadMode.Auto);
+            Assert.AreEqual(1.8f, session.ReadingSpeed);
             session.Tick(.25f, 3);
             Assert.AreEqual(.45f, view.Progress, .001f);
             session.SetReadingLevel(2);
             Assert.AreEqual(1.5f, session.ReadingSpeed);
             session.SetReadingLevel(1);
             Assert.AreEqual(1f, session.ReadingSpeed);
+            session.SetReadMode(NarrativeReadMode.Manual);
             session.SetReadingMultiplier(3);
             Assert.AreEqual(3f, session.ReadingSpeed);
         }

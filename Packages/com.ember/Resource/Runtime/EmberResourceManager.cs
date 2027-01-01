@@ -33,24 +33,27 @@ namespace Ember.Resource
         private const string TAG = LogTags.ResourceManager;
         #region 参数
 
-        private IResourceProvider _provider;
+        private Initialization _active;
+        private Initialization _pending;
+        private bool _destroying;
+
+        private sealed class Initialization
+        {
+            internal IResourceProvider Provider;
+            internal Action<bool> Complete;
+        }
 
 
         /// <summary>
         /// 资源系统是否已完成初始化。
         /// </summary>
-        private bool _initialized;
-
-        /// <summary>
-        /// 资源系统是否已完成初始化。
-        /// </summary>
-        public bool IsInitialized => _initialized;
+        public bool IsInitialized => _active != null && EmberServiceLocator.IsOwner<IResourceProvider>(_active);
 
         /// <summary>
         /// 当前加载/下载进度（0.0 ~ 1.0）。
-        /// 未初始化时返回 0，未设置 Provider 时返回 -1。
+        /// 初始化中读取候选后端进度，无后端时返回 0。
         /// </summary>
-        public float Progress => _provider?.Progress ?? 0f;
+        public float Progress => IsInitialized ? _active.Provider.Progress : _pending?.Provider.Progress ?? 0f;
 
         #endregion
 
@@ -65,13 +68,13 @@ namespace Ember.Resource
         ///
         /// 初始化过程中会：
         /// 1. 调用 Provider 的 Initialize 方法（可能耗时，涉及版本检查/下载）
-        /// 2. 派发 <see cref="EmberBroadcastEvent.ResourceReady"/> 事件
+        /// 2. 成功注册服务后派发 <see cref="EmberBroadcastEvent.ResourceReady"/> 事件
         /// </summary>
         /// <param name="provider">资源后端实现</param>
         /// <param name="onComplete">初始化完成回调，true 表示成功</param>
         public void Initialize(IResourceProvider provider, Action<bool> onComplete = null)
         {
-            if (_initialized)
+            if (IsInitialized)
             {
                 EmberDebug.LogWarning(TAG, "EmberResourceManager is already initialized.");
                 onComplete?.Invoke(true);
@@ -85,24 +88,52 @@ namespace Ember.Resource
                 return;
             }
 
-            _provider = provider;
-            EmberServiceLocator.TryRegister<IResourceProvider>(provider);
-
-            _provider.Initialize(success =>
+            // 失去注册后需先关闭旧生命周期，不能在原轮次上重新宣告就绪。
+            if (_active != null || _pending != null || _destroying || EmberServiceLocator.IsRegistered<IResourceProvider>())
             {
-                if (success)
-                {
-                    _initialized = true;
-                    EmberEventBus.OnNext(EmberBroadcastEvent.ResourceReady);
-                    EmberDebug.LogInit(TAG, "Resource system initialized successfully.");
-                }
-                else
-                {
-                    EmberDebug.LogError(TAG, "Resource system initialization failed.");
-                }
+                onComplete?.Invoke(false);
+                return;
+            }
 
-                onComplete?.Invoke(success);
-            });
+            var attempt = new Initialization { Provider = provider, Complete = onComplete };
+            _pending = attempt;
+            try
+            {
+                provider.Initialize(success => FinishInitialization(attempt, success));
+            }
+            catch (Exception error) when (ReferenceEquals(_pending, attempt))
+            {
+                _pending = null;
+                EmberDebug.LogError(TAG, $"Resource provider {provider.GetType().Name} threw during initialization: {error}");
+                onComplete?.Invoke(false);
+            }
+        }
+
+        private void FinishInitialization(Initialization attempt, bool success)
+        {
+            if (!ReferenceEquals(_pending, attempt)) return;
+            _pending = null;
+            if (!success || !EmberServiceLocator.TryRegisterOwned(attempt.Provider, attempt))
+            {
+                if (!success)
+                    EmberDebug.LogError(TAG, $"Resource system initialization failed: {attempt.Provider.GetType().Name}");
+                attempt.Complete?.Invoke(false);
+                return;
+            }
+
+            var complete = attempt.Complete;
+            attempt.Complete = null;
+            _active = attempt;
+            try
+            {
+                EmberEventBus.OnNext(EmberBroadcastEvent.ResourceReady);
+                if (ReferenceEquals(_active, attempt) && IsInitialized)
+                    EmberDebug.LogInit(TAG, "Resource system initialized successfully.");
+            }
+            finally
+            {
+                complete?.Invoke(ReferenceEquals(_active, attempt) && IsInitialized);
+            }
         }
 
         // ======== 资源加载 ========
@@ -118,7 +149,7 @@ namespace Ember.Resource
         {
             if (!IsProviderReady(onComplete)) return;
 
-            _provider.LoadAssetAsync(path, onComplete);
+            _active.Provider.LoadAssetAsync(path, onComplete);
         }
 
         /// <summary>
@@ -129,13 +160,13 @@ namespace Ember.Resource
         /// <param name="mode">加载模式（默认 Additive）</param>
         public AsyncOperation LoadSceneAsync(string sceneName, LoadSceneMode mode = LoadSceneMode.Additive)
         {
-            if (!_initialized || _provider == null)
+            if (!IsInitialized)
             {
                 EmberDebug.LogWarning(TAG, "EmberResourceManager is not initialized. Call Initialize() first.");
                 return null;
             }
 
-            return _provider.LoadSceneAsync(sceneName, mode);
+            return _active.Provider.LoadSceneAsync(sceneName, mode);
         }
 
         // ======== 资源卸载 ========
@@ -145,8 +176,8 @@ namespace Ember.Resource
         /// </summary>
         public void UnloadAsset(string path)
         {
-            if (_provider == null) return;
-            _provider.UnloadAsset(path);
+            if (!IsInitialized) return;
+            _active.Provider.UnloadAsset(path);
         }
 
         /// <summary>
@@ -154,7 +185,7 @@ namespace Ember.Resource
         /// </summary>
         public void UnloadUnusedAssets()
         {
-            _provider?.UnloadUnusedAssets();
+            if (IsInitialized) _active.Provider.UnloadUnusedAssets();
         }
 
         // ======== Handle API ========
@@ -169,7 +200,7 @@ namespace Ember.Resource
         /// </summary>
         public EmberAssetHandle<T> LoadAssetHandle<T>(string path) where T : UnityEngine.Object
         {
-            if (!_initialized || _provider == null)
+            if (!IsInitialized)
             {
                 EmberDebug.LogWarning(TAG, "EmberResourceManager is not initialized. Call Initialize() first.");
                 var failedHandle = new EmberAssetHandle<T>(path);
@@ -177,7 +208,7 @@ namespace Ember.Resource
                 return failedHandle;
             }
 
-            return _provider.LoadAssetHandle<T>(path);
+            return _active.Provider.LoadAssetHandle<T>(path);
         }
 
         /// <summary>
@@ -190,13 +221,13 @@ namespace Ember.Resource
         /// </summary>
         public EmberFileHandle LoadFileAsync(string path)
         {
-            if (!_initialized || _provider == null)
+            if (!IsInitialized)
             {
                 EmberDebug.LogWarning(TAG, "EmberResourceManager is not initialized. Call Initialize() first.");
                 return EmberFileHandle.Failed(path, "ResourceManager not initialized.");
             }
 
-            return _provider.LoadFileAsync(path);
+            return _active.Provider.LoadFileAsync(path);
         }
 
         /// <summary>
@@ -206,29 +237,29 @@ namespace Ember.Resource
         [HasGC]
         public byte[] LoadFileSync(string path)
         {
-            if (_provider == null)
+            if (!IsInitialized)
             {
                 EmberDebug.LogWarning(TAG, "EmberResourceManager is not initialized. Call Initialize() first.");
                 return null;
             }
 
-            return _provider.LoadFileSync(path);
+            return _active.Provider.LoadFileSync(path);
         }
 
         // ======== IEmberManager ========
 
         /// <summary>
         /// 由 ManagerCollector 自动调用的无参初始化。
-        /// ResourceManager 需要 IResourceProvider 才能完整工作，
-        /// 在此之前仅做最小准备；完整初始化请调用 <see cref="Initialize"/>。
+        /// 自定义后端须提前完成初始化，否则由默认同步后端接入。
         /// </summary>
         void IEmberManager.Init()
         {
-            if (_initialized) return;
+            if (IsInitialized) return;
 
             // 默认注册 ResourcesProvider（开箱即用，无需额外配置）
             Initialize(new ResourcesProvider());
-            EmberDebug.LogInit(TAG, "EmberResourceManager initialized with default ResourcesProvider.");
+            if (!IsInitialized)
+                throw new InvalidOperationException("Resource provider was not ready during manager startup.");
         }
 
         /// <summary>
@@ -259,13 +290,34 @@ namespace Ember.Resource
         /// </summary>
         private void DestroyInternal()
         {
-            EmberEventBus.OnNext(EmberBroadcastEvent.ResourceShutdown);
+            if (_destroying || (_pending == null && _active == null)) return;
+            _destroying = true;
+            var pending = _pending;
+            var active = _active;
+            _pending = null;
+            _active = null;
+            try
+            {
+                if (pending != null)
+                {
+                    pending.Complete?.Invoke(false);
+                    return;
+                }
 
-            _provider?.UnloadUnusedAssets();
-            EmberServiceLocator.Unregister<IResourceProvider>();
-            _provider = null;
-
-            _initialized = false;
+                try
+                {
+                    EmberEventBus.OnNext(EmberBroadcastEvent.ResourceShutdown);
+                }
+                finally
+                {
+                    if (EmberServiceLocator.UnregisterOwned<IResourceProvider>(active))
+                        active.Provider.UnloadUnusedAssets();
+                }
+            }
+            finally
+            {
+                _destroying = false;
+            }
         }
 
         /// <summary>
@@ -274,7 +326,7 @@ namespace Ember.Resource
         /// </summary>
         private bool IsProviderReady<T>(Action<T> onComplete) where T : UnityEngine.Object
         {
-            if (!_initialized || _provider == null)
+            if (!IsInitialized)
             {
                 EmberDebug.LogWarning(TAG, "EmberResourceManager is not initialized. Call Initialize() first.");
                 onComplete?.Invoke(null);

@@ -100,6 +100,9 @@ namespace Ember.Core
                 foreach (var scene in _popScenePathStack)
                     if (!string.IsNullOrEmpty(scene) && scene != toScene && !scenesToRelease.Contains(scene))
                         scenesToRelease.Add(scene);
+#if UNITY_EDITOR
+            if (EmberDiagnostics.Enabled) EmberDiagnostics.Scene(operation, $"{type} · {fromScene} → {toScene} · {next?.GetType().Name}");
+#endif
             var context = new SceneTransitionContext
             {
                 RequiresAcquisition = ModeSession != null && type == TransitionType.Push && !string.IsNullOrEmpty(toScene),

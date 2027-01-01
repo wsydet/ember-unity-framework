@@ -17,11 +17,12 @@ namespace Ember.RuntimeBlueprint
     internal sealed class EmberCreationPlan
     {
         #region 内部参数
+        [Serializable]
         internal struct Request
         {
-            internal bool Manager, Enabled, Shared;
-            internal string Name, Type, Space, Purpose;
-            internal int Order;
+            [SerializeField] internal bool Manager, Enabled, Shared;
+            [SerializeField] internal string Name, Type, Space, Purpose;
+            [SerializeField] internal int Order;
         }
 
         [Serializable]

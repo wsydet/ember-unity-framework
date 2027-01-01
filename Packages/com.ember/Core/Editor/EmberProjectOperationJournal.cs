@@ -4,7 +4,6 @@ using System.IO;
 using System.Linq;
 using System.Collections.Generic;
 using System.Text;
-using System.Security.Cryptography;
 using UnityEngine;
 
 namespace Ember.Core.Editor
@@ -12,7 +11,10 @@ namespace Ember.Core.Editor
     /// <summary>小型同卷原子结果记录；不声称跨正式事务与 journal 的崩溃原子性。</summary>
     internal static class EmberProjectOperationJournal
     {
-        [Serializable] private sealed class Header { public int schemaVersion; }
+        // 仅复用本域已完整解析的占用字段。每次重新枚举、校验链接并读取每一份原始字节。
+        private static readonly System.Collections.Concurrent.ConcurrentDictionary<string,
+            (byte[] digest, EmberOperationResult summary)> GateRecords = new(StringComparer.Ordinal);
+
         #region 内部方法
         private static string PathFor(string root, string id, bool preview)
         {
@@ -25,11 +27,32 @@ namespace Ember.Core.Editor
         }
         private static EmberOperationResult ReadValue(string path, string root, string id, bool preview)
         {
-            string json = File.ReadAllText(path);
-            if (JsonUtility.FromJson<Header>(json)?.schemaVersion != 1)
+            return ParseValue(File.ReadAllText(path), root, id, preview);
+        }
+        private static EmberOperationResult GateRecord(string path, string root, string id)
+        {
+            var bytes = File.ReadAllBytes(path);
+            var digest = EmberTemplateRawTree.DigestBytes(bytes);
+            if (GateRecords.TryGetValue(path, out var cached) && cached.summary.projectRoot == root &&
+                cached.summary.operationId == id && digest.SequenceEqual(cached.digest)) return cached.summary;
+            using var reader = new StreamReader(new MemoryStream(bytes), Encoding.UTF8, true);
+            var value = ParseValue(reader.ReadToEnd(), root, id, false);
+            var summary = new EmberOperationResult
+            {
+                projectRoot = root, operationId = id, action = value.action, status = value.status,
+                sceneStatus = value.sceneStatus, filesCommitted = value.filesCommitted
+            };
+            GateRecords[path] = (digest, summary);
+            return summary;
+        }
+        private static EmberOperationResult ParseValue(string json, string root, string id, bool preview)
+        {
+            // 新建结果默认 schema 为 1。读入前显式清零，使缺失字段仍然被拒绝。
+            var value = new EmberOperationResult { schemaVersion = 0 };
+            JsonUtility.FromJsonOverwrite(json, value);
+            if (value.schemaVersion != 1)
                 throw new InvalidDataException("未知或缺失的 operation journal schema，保留原件。");
-            var value = JsonUtility.FromJson<EmberOperationResult>(json);
-            if (value == null || value.schemaVersion != 1 || value.projectRoot != root
+            if (value.projectRoot != root
                 || (preview ? value.previewToken : value.operationId) != id)
                 throw new InvalidDataException("未知或不匹配的 operation journal，保留原件。");
             return value;
@@ -50,8 +73,7 @@ namespace Ember.Core.Editor
         #region 外部方法
         internal static string Digest(string text)
         {
-            using var sha = SHA256.Create();
-            return BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(text))).Replace("-", "").ToLowerInvariant();
+            return BitConverter.ToString(EmberTemplateRawTree.DigestBytes(Encoding.UTF8.GetBytes(text))).Replace("-", "").ToLowerInvariant();
         }
         internal static EmberOperationResult Read(string root, string id, bool preview = false)
         {
@@ -61,6 +83,25 @@ namespace Ember.Core.Editor
             foreach (string revision in Revisions(History(path, id))) value = ReadValue(revision, root, id, preview);
             return value;
         }
+        // 仅用于占用检查。每轮重新读取并完整验证全部修订，按原枚举顺序返回首个错误/占用。
+        internal static IEnumerable<EmberOperationResult> ReadForGate(string root, string directory)
+        {
+            var paths = Directory.GetFiles(directory, "*.json");
+            return EmberTemplateTransaction.ReadOrdered(paths.Length, i =>
+            {
+                string id = Path.GetFileNameWithoutExtension(paths[i]);
+                string path = PathFor(root, id, false);
+                var value = GateRecord(path, root, id);
+                foreach (string revision in Revisions(History(path, id))) value = GateRecord(revision, root, id);
+                // 不持有数百份完整的差异和资源清单。
+                return new EmberOperationResult
+                {
+                    operationId = value.operationId, action = value.action, status = value.status,
+                    sceneStatus = value.sceneStatus, filesCommitted = value.filesCommitted
+                };
+            });
+        }
+
         internal static void Write(string root, EmberOperationResult value, bool preview = false)
         {
             string id = preview ? value.previewToken : value.operationId;

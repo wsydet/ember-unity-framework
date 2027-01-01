@@ -18,7 +18,8 @@ namespace Game.Narrative
         private bool _lineVoicePending, _lineHasVoice, _suppressReadingTick;
         public NarrativeReadMode ReadMode => _readMode;
         private bool _useReadingTable;
-        public float ReadingSpeed => _useReadingTable ? _catalog?.Reading?.ResolveSpeed(ReadingMultiplier) ?? ReadingMultiplier : ReadingMultiplier;
+        public float ReadingSpeed => !_useReadingTable ? ReadingMultiplier
+            : _readMode == NarrativeReadMode.Auto ? _catalog?.Reading?.ResolveSpeed(ReadingMultiplier) ?? 1f : 1f;
         public int ReadingMultiplier { get; private set; } = 1;
         private long _restoredUIFrame = -1;
         public bool DialogueHidden { get; private set; }
@@ -129,10 +130,14 @@ namespace Game.Narrative
                 AdvanceCore(frame); return;
             }
             if (_readMode != NarrativeReadMode.Auto || VoiceWaiting) return;
-            _autoElapsed += delta;
-            // 无配音：全文显示后，每秒 20 字、至少 0.5 秒，再加用户间隔。
-            float minimum = _lineHasVoice ? 0 : Mathf.Max(.5f, (_pageEnd - _pageStart) / 20f);
-            if (_autoElapsed >= (minimum + (_autoIntervalOverride ?? _autoInterval)) / ReadingSpeed) AdvanceCore(frame);
+            if (AutoDelayComplete(delta, _lineHasVoice)) AdvanceCore(frame);
+        }
+        private bool AutoDelayComplete(float delta, bool voiced)
+        {
+            // 按当前档位累计阅读时间，切档只影响剩余等待。
+            _autoElapsed += delta * ReadingSpeed;
+            float minimum = voiced ? 0 : Mathf.Max(.5f, (_pageEnd - _pageStart) / 20f);
+            return _autoElapsed >= minimum + (_autoIntervalOverride ?? _autoInterval);
         }
         private void AdvanceCore(long frame)
         {
@@ -197,7 +202,8 @@ namespace Game.Narrative
             var s = _runner.Snapshot;
             if (!s.HasActiveSession || s.State == NarrativeState.AwaitingChoice) mode = NarrativeReadMode.Manual;
             if (mode == NarrativeReadMode.Skip && _runner.CurrentCommand?.Kind == NovelCommandKind.Say && !CurrentIsRead()) mode = NarrativeReadMode.Manual;
-            _readMode = mode; _autoElapsed = 0;
+            if (_readMode != mode) _autoElapsed = 0;
+            _readMode = mode;
             if (mode == NarrativeReadMode.Skip) StopVoice();
             Notify(); Render();
         }

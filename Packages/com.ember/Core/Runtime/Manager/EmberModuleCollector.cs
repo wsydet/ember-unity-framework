@@ -165,12 +165,14 @@ namespace Ember.Core
                 {
 #if UNITY_EDITOR
                     entry.Result = "Initializing";
+                    EmberDiagnostics.Step(entry.Module, entry.Result);
 #endif
                     entry.Module.OnInit();
                     entry.IsActive = true;
                     entry.EverInitialized = true;
 #if UNITY_EDITOR
                     entry.Result = "Active";
+                    EmberDiagnostics.Step(entry.Module, entry.Result);
                     Changed?.Invoke(entry.Module, entry.Result);
 #endif
                 }
@@ -178,11 +180,24 @@ namespace Ember.Core
                 {
 #if UNITY_EDITOR
                     entry.Result = "InitFailed";
+                    EmberDiagnostics.Step(entry.Module, entry.Result, ex.Message);
                     Changed?.Invoke(entry.Module, entry.Result);
 #endif
                     EmberDebug.LogError(TAG, $"Error initializing module {entry.Name}: {ex.Message}");
-                    try { entry.Module.OnDestroy(); }
-                    catch (Exception cleanup) { EmberDebug.LogError(TAG, cleanup.ToString()); }
+                    try
+                    {
+                        entry.Module.OnDestroy();
+#if UNITY_EDITOR
+                        EmberDiagnostics.Step(entry.Module, "Rollback");
+#endif
+                    }
+                    catch (Exception cleanup)
+                    {
+#if UNITY_EDITOR
+                        EmberDiagnostics.Step(entry.Module, "RollbackFailed", cleanup.Message);
+#endif
+                        EmberDebug.LogError(TAG, cleanup.ToString());
+                    }
                     throw;
                 }
             }
@@ -204,6 +219,9 @@ namespace Ember.Core
                 EmberDebug.LogCleanup(TAG, $"Destroying module: {entry.Name}");
                 try
                 {
+#if UNITY_EDITOR
+                    EmberDiagnostics.Step(entry.Module, "Destroying");
+#endif
                     entry.Module.OnDestroy();
 #if UNITY_EDITOR
                     entry.Result = "Exited";
@@ -219,6 +237,7 @@ namespace Ember.Core
 
                 entry.IsActive = false;
 #if UNITY_EDITOR
+                EmberDiagnostics.Step(entry.Module, entry.Result);
                 Changed?.Invoke(entry.Module, entry.Result);
 #endif
             }
@@ -238,6 +257,9 @@ namespace Ember.Core
                 EmberDebug.LogCleanup(TAG, $"Destroying module: {entry.Name}");
                 try
                 {
+#if UNITY_EDITOR
+                    EmberDiagnostics.Step(entry.Module, "Destroying");
+#endif
                     entry.Module.OnDestroy();
 #if UNITY_EDITOR
                     entry.Result = "Exited";
@@ -253,6 +275,7 @@ namespace Ember.Core
 
                 entry.IsActive = false;
 #if UNITY_EDITOR
+                EmberDiagnostics.Step(entry.Module, entry.Result);
                 Changed?.Invoke(entry.Module, entry.Result);
 #endif
             }
@@ -297,11 +320,7 @@ namespace Ember.Core
             {
                 if (IsSystemAssembly(assembly)) continue;
 
-                Type[] types;
-                try { types = assembly.GetTypes(); }
-                catch (ReflectionTypeLoadException) { continue; }
-
-                yield return types;
+                yield return EmberStartupDiscovery.Types(assembly);
             }
         }
 

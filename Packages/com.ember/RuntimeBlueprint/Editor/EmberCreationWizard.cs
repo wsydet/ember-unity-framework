@@ -8,11 +8,12 @@ namespace Ember.RuntimeBlueprint
     internal sealed class EmberCreationWizard : EditorWindow
     {
         #region 内部参数
-        private EmberCreationPlan.Request _input;
-        private EmberCreationPlan _plan;
-        private string _message;
-        private string _scope;
-        private Vector2 _scroll;
+        // 恢复输入及其原身份。磁盘预览和创建许可必须按当前环境重新取得。
+        [SerializeField] private EmberCreationPlan.Request _input;
+        [SerializeField] private string _scope;
+        [NonSerialized] private EmberCreationPlan _plan;
+        [NonSerialized] private string _message;
+        [NonSerialized] private Vector2 _scroll;
         private static readonly string[] Phases = { "Global", "Main", "Gameplay" };
         #endregion
 
@@ -35,6 +36,15 @@ namespace Ember.RuntimeBlueprint
         #endregion
 
         #region 内部方法
+        private void OnEnable() => EditorApplication.playModeStateChanged += InvalidatePreview;
+        private void OnDisable() => EditorApplication.playModeStateChanged -= InvalidatePreview;
+
+        private void InvalidatePreview(PlayModeStateChange _)
+        {
+            _plan = null;
+            _message = null;
+        }
+
         private void Preview()
         {
             _plan = null;

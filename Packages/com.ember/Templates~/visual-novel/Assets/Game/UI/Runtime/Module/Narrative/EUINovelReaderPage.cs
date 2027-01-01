@@ -28,7 +28,6 @@ namespace Game.UI
         private const string CHOICE_PROMPT_KEY = "ui.reader.Choice.Prompt";
         private const string AUTO_ON_KEY = "ui.reader.Auto.On";
         private const string AUTO_OFF_KEY = "ui.reader.Auto.Off";
-        private const string SPEED_KEY = "ui.reader.Speed.Label";
         private const string SKIP_STOP_KEY = "ui.reader.Skip.Stop";
         #endregion
         // --------------------------------------------------------
@@ -91,7 +90,7 @@ namespace Game.UI
         private void CycleSpeed()
         {
             var save = NovelSaveUI.Module;
-            if (_session == null || save?.Account == null) return;
+            if (_session?.ReadMode != NarrativeReadMode.Auto || save?.Account == null) return;
             save.SaveReadingDisplay(Mathf.Clamp(save.Account.FontSize, 0, 2), _session.ReadingMultiplier % 3 + 1);
         }
         private void ClearChoices()
@@ -186,10 +185,12 @@ namespace Game.UI
             Saves.gameObject.SetActive(false); QuickSave.gameObject.SetActive(false); QuickLoad.gameObject.SetActive(false);
             Skip.gameObject.SetActive(!hidden && snapshot.ReadMode == NarrativeReadMode.Skip);
             Auto.interactable = Skip.interactable = unblocked && snapshot.HasActiveSession && snapshot.State != NarrativeState.AwaitingChoice;
-            Speed.interactable = unblocked; History.interactable = unblocked; HideDialogue.interactable = unblocked;
+            History.interactable = unblocked; HideDialogue.interactable = unblocked;
             bool auto = snapshot.ReadMode == NarrativeReadMode.Auto;
+            Speed.gameObject.SetActive(auto);
+            Speed.interactable = auto && unblocked;
             ApplyLabel(Auto, Localized(auto ? AUTO_ON_KEY : AUTO_OFF_KEY, auto ? "自动 ON" : "自动 OFF"));
-            ApplyLabel(Speed, Localized(SPEED_KEY, "速度") + " " + (_session?.ReadingSpeed ?? 1f).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "X");
+            if (auto) ApplyLabel(Speed, $"{_session?.ReadingMultiplier ?? 1}x");
             ApplyLabel(Skip, Localized(SKIP_STOP_KEY, "停止快进"));
             // 「隐藏」按钮的文案由 Prefab 上的多语言 Key（ui.reader.HideDialogue.Label）驱动，
             // 这里不再每帧写死中文，否则切到其它语言它不会跟着变。

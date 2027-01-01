@@ -10,6 +10,40 @@ namespace Ember.UI.Tests
 {
     public class EmberTemplateUnloadEditTests
     {
+#if UNITY_EDITOR_WIN
+        [Test]
+        public void FileProofReadsContentAndIdentityTogether()
+        {
+            string dir = Path.GetFullPath("Temp/ember-unload-proof-" + Guid.NewGuid().ToString("N"));
+            string path = Path.Combine(dir, "input"), old = Path.Combine(dir, "original");
+            Directory.CreateDirectory(dir);
+            try
+            {
+                File.WriteAllText(path, "abc");
+                var stamp = File.GetLastWriteTimeUtc(path);
+                string before = EmberTemplateUnload.ReadInput(path, true);
+                Assert.AreEqual(EmberTemplateUnload.ReadInput(path), before);
+                var tree = EmberTemplateRawTree.Capture(dir);
+                File.WriteAllText(path, "xyz");
+                File.SetLastWriteTimeUtc(path, stamp);
+                Assert.AreNotEqual(before, EmberTemplateUnload.ReadInput(path, true));
+                Assert.Throws<IOException>(() => tree.Verify(dir));
+                File.Move(path, old);
+                File.WriteAllText(path, "abc");
+                File.SetLastWriteTimeUtc(path, stamp);
+                Assert.AreNotEqual(before, EmberTemplateUnload.ReadInput(path, true));
+                using (File.Open(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+                    Assert.Catch<IOException>(() => EmberTemplateUnload.ReadInput(path, true));
+            }
+            finally
+            {
+                File.Delete(path);
+                File.Delete(old);
+                Directory.Delete(dir);
+            }
+        }
+#endif
+
         [Test]
         public void ParkingOnlyAcceptsOwnedEmpty()
         {

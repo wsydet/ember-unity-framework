@@ -34,15 +34,20 @@ namespace Ember.Core
 
         private readonly List<IEmberManager> _managers = new();
         private bool _initialized;
+        private bool _destroying;
+        private int _enteredCount;
 #if UNITY_EDITOR
         internal IReadOnlyList<IEmberManager> ObservedManagers => _managers;
         internal bool BatchInitialized => _initialized;
         private readonly Dictionary<object, string> _outcomes = new(ReferenceEqualityComparer.Instance);
         internal string Outcome(object manager) => _outcomes.TryGetValue(manager, out var value) ? value : "Pending";
         internal event System.Action<object, string> Changed;
-        private void Report(object manager, string result)
+        private void Report(object manager, string result) => ReportOutcome(manager, result, null);
+
+        private void ReportOutcome(object manager, string result, string reason)
         {
             _outcomes[manager] = result;
+            EmberDiagnostics.Step(manager, result, reason);
             Changed?.Invoke(manager, result);
         }
         private sealed class ReferenceEqualityComparer : IEqualityComparer<object>
@@ -73,19 +78,23 @@ namespace Ember.Core
                 return;
             }
 
-            ScanAndCollect();
-            _initialized = true;
+            if (_destroying || _managers.Count != 0)
+                throw new InvalidOperationException("Finish manager shutdown before starting another batch.");
+            InitializeCollected(ScanAndCollect());
         }
 
         /// <summary>
-        /// 按 InitOrder 逆序销毁所有管理器。
+        /// 逆序销毁已进入 Init 的管理器，包括初始化失败、可能需要部分清理的实例。
         /// </summary>
         public void DestroyAll()
         {
+            if (_destroying) return;
+            _destroying = true;
             var failures = new List<Exception>();
             // 逆序销毁（先初始化的后销毁）
-            for (int i = _managers.Count - 1; i >= 0; i--)
+            while (_enteredCount > 0)
             {
+                int i = --_enteredCount;
                 try
                 {
 #if UNITY_EDITOR
@@ -99,7 +108,7 @@ namespace Ember.Core
                 catch (Exception ex)
                 {
 #if UNITY_EDITOR
-                    Report(_managers[i], "DestroyFailed");
+                    ReportOutcome(_managers[i], "DestroyFailed", ex.Message);
 #endif
                     EmberDebug.LogError(TAG, $"Error destroying manager {_managers[i].GetType().Name}: {ex.Message}");
                     failures.Add(ex);
@@ -111,6 +120,7 @@ namespace Ember.Core
             _outcomes.Clear();
 #endif
             _initialized = false;
+            _destroying = false;
             if (failures.Count != 0) throw new AggregateException(failures);
         }
 
@@ -120,7 +130,7 @@ namespace Ember.Core
 
         #region 内部方法
 
-        private void ScanAndCollect()
+        private List<(IEmberManager instance, int order)> ScanAndCollect()
         {
             var candidates = new List<(IEmberManager instance, int order)>();
 
@@ -129,17 +139,7 @@ namespace Ember.Core
                 // 跳过系统/Unity 内部程序集
                 if (IsSystemAssembly(assembly)) continue;
 
-                Type[] types;
-                try
-                {
-                    types = assembly.GetTypes();
-                }
-                catch (ReflectionTypeLoadException)
-                {
-                    continue;
-                }
-
-                foreach (var type in types)
+                foreach (var type in EmberStartupDiscovery.Types(assembly))
                 {
                     if (!typeof(IEmberManager).IsAssignableFrom(type)) continue;
                     if (type.IsAbstract || type.IsInterface) continue;
@@ -156,8 +156,21 @@ namespace Ember.Core
             }
 
             // 按 InitOrder 排序
-            candidates.Sort((a, b) => a.order - b.order);
+            candidates.Sort(CompareManagers);
 
+            return candidates;
+        }
+
+        internal static int CompareManagers((IEmberManager instance, int order) a,
+            (IEmberManager instance, int order) b)
+        {
+            int priority = a.order.CompareTo(b.order);
+            return priority != 0 ? priority : string.CompareOrdinal(
+                a.instance.GetType().AssemblyQualifiedName, b.instance.GetType().AssemblyQualifiedName);
+        }
+
+        internal void InitializeCollected(List<(IEmberManager instance, int order)> candidates)
+        {
             foreach (var (instance, _) in candidates)
             {
                 _managers.Add(instance);
@@ -172,7 +185,10 @@ namespace Ember.Core
 #if UNITY_EDITOR
                     Report(mgr, "Initializing");
 #endif
+                    _enteredCount++;
                     mgr.Init();
+                    if (_enteredCount == 0)
+                        throw new InvalidOperationException("Manager batch stopped during initialization.");
 #if UNITY_EDITOR
                     Report(mgr, "Initialized");
 #endif
@@ -180,12 +196,13 @@ namespace Ember.Core
                 catch (Exception ex)
                 {
 #if UNITY_EDITOR
-                    Report(mgr, "InitFailed");
+                    ReportOutcome(mgr, "InitFailed", ex.Message);
 #endif
                     EmberDebug.LogError(TAG, $"Error initializing manager {mgr.GetType().Name}: {ex.Message}");
                     throw;
                 }
             }
+            _initialized = true;
         }
 
         /// <summary>

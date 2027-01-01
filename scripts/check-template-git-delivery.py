@@ -61,6 +61,16 @@ def check(index, blobs, prefix, seal):
     return missing
 
 
+def check_parent(index, name, parent_id):
+    prefix = f"{name}/ParentSnapshot~/Assets/"
+    for path, oid in index.items():
+        if not path.startswith(prefix):
+            continue
+        relative = path[len(prefix):]
+        if index.get(f"{parent_id}/Assets/{relative}") != oid:
+            raise ValueError(f"{name} parent snapshot differs from {parent_id}: {relative}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("revision", nargs="?", default="HEAD")
@@ -77,6 +87,8 @@ def main():
         if (seal["templateId"], seal["templateVersion"], seal["treeHash"]) != (
                 name, info["version"], info["versionedContentHash"]):
             raise ValueError(f"{name} seal identity mismatch")
+        if info["id"] != name or info["contentHash"] != seal["treeHash"]:
+            raise ValueError(f"{name} unsealed template or wrong ID")
         total += check(index, blobs, name + "/Assets/", seal)
         if info.get("parentId"):
             parent = metadata(info["parentId"] + "/seal-manifest.json")
@@ -84,6 +96,7 @@ def main():
                     info["parentVersion"], info["parentContentHash"]):
                 raise ValueError(f"{name} parent snapshot does not reference the released parent")
             total += check(index, blobs, name + "/ParentSnapshot~/Assets/", parent)
+            check_parent(index, name, info["parentId"])
     print(f"PASS: {len(names)} templates, {total} virtual folders including parent snapshots")
 
 

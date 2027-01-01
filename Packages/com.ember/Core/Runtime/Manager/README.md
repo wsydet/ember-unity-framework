@@ -126,13 +126,28 @@ public sealed class BattleModule : EmberSingleton<BattleModule>, IEmberModule
 
 ### EmberManagerCollector — 管理器自动收集
 
-继承 EmberSingleton，反射扫描所有程序集中实现 IEmberManager 的类，按 InitOrder 排序后初始化。
+Collector 扫描符合条件的程序集，先按 InitOrder 升序，再按实例类型的 AssemblyQualifiedName 作序数比较。依赖先后顺序的 Manager 应声明不同优先级。
+
+`GameLauncher` 在配置状态和同步进入 Init 时共享本次启动的类型列表。状态、Module、Manager 与 Update 各自筛选，显式工厂和模块开关仍在原调用点生效。部分加载失败时仅使用可用类型。动态程序集和失败结果不缓存。下次启动重新发现，缓存不持有业务实例。内部 `LastDiscoveryScanCount` 记录本次启动作用域中的 GetTypes 尝试次数，包含失败重试。
 
 | 方法 | 说明 |
 |------|------|
 | `InitializeAll()` | 扫描并初始化所有管理器。可安全重复调用 |
-| `DestroyAll()` | 逆序销毁所有管理器，异常不中断 |
+| `DestroyAll()` | 逆序清理本轮已进入初始化的管理器，单项异常不阻断其余清理 |
 | `ManagerCount` (属性) | 已发现的管理器数量 |
+
+### 启动失败时的清理责任
+
+Collector 在调用 `Init()` 前就会读取各管理器的 `Instance`。构造时应避免获取需要
+`Destroy()` 释放的资源。仅被发现的管理器不会参与回滚。
+
+如果 A 初始化成功、B 在 `Init()` 中抛错、C 尚未开始，清理顺序为 B、A。
+B 的 `Destroy()` 必须能够释放部分初始化的资源，并允许尚未赋值的字段为空。
+清理异常不会覆盖原始初始化异常，后续关闭也不会再次清理同一批参与者。
+
+`GameLauncher` 捕获启动异常后进入关闭流程。直接调用 `InitializeAll()` 的代码在失败后
+也须调用 `DestroyAll()`，再开始下一批。若清理出错，`DestroyAll()` 会在尝试清理
+全部参与者后抛出 `AggregateException`，调用方应单独处理该异常。
 
 ### EmberModuleCollector — 可选模块装配与阶段生命周期
 

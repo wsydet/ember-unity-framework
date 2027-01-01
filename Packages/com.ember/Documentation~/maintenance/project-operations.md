@@ -4,14 +4,36 @@
 
 ## 入口与参数
 
-四个静态方法均返回 JSON：`GetCapabilities()`、`Preview(string requestJson)`、`Apply(string requestJson)`、`GetOperation(string operationId)`；`ProtocolVersion` 为 1。能力 `template-maintenance-v1` 同时检查这些真实签名及原维护 API。0.28.1 是公共模板版本技能的最低框架版本；仅版本号足够不代表具有 API。
+原四个静态方法均返回 JSON：`GetCapabilities()`、`Preview(string requestJson)`、`Apply(string requestJson)`、`GetOperation(string operationId)`；`ProtocolVersion` 为 1。能力 `template-maintenance-v1` 同时检查这些真实签名及原维护 API。0.28.1 是公共模板版本技能的最低框架版本；仅版本号足够不代表具有 API。
+
+对于 load、unload 和 scene_restore，先查 GetCapabilities 的 incrementalPreviewActions。支持时，MCP 优先调用以下分帧接口，原同步 Preview 保持可用。
+
+1. 调用 BeginPreview(string requestJson)。收到 preview_pending 后保留 previewToken。预览阶段不持有写入权限。
+2. 调用 GetPreview(string previewToken) 查进度和结果。仅在返回 preview 时按原授权流程继续 Apply，no_change 不需再执行。needs_decision 时先处理阻断。预览只在完成时签发凭据，中途域重载、查询返回 not_found 时可重新做只读预览。完成凭据继续使用原输入指纹和写前过期检查。
+3. Apply 后按 operationId 查 GetOperation。恢复场景与加载模板均先绑定预览和授权，再按帧复核。磁盘读取和原始字节哈希在后台完成，Unity 对象、场景及未保存内容仍在主线程核对。开场景、写前复核及同步导入可能短暂停止响应。恢复场景复核时若重载，先查子 ID，明确验证尚未操作场景后才将占用退还父 Load。
+
+分帧预览的进度时间线用 previewToken 命名，Apply 后用 operationId 命名。同步 Preview 无独立查询 ID，仍会占用主线程直至返回。
+
+### 模板切换耗时
+
+加载与恢复的分帧预览、加载与卸载及恢复的执行阶段，在 `.utmp/ember-project-operations/progress/<ID>.jsonl` 记录进度。每次进度会话独立计时。`elapsedMs` 为自本次进度开始以来的毫秒数。只在阶段切换时读非空的 `previousStage` 和 `previousStageMs`，同名阶段可能重复出现。最后一个阶段只在有下一个采样点时才有耗时。卸载分帧预览保持只读，在 GetPreview 返回的 progress 中查看总 elapsedMs、文件及引用扫描 unloadScanMs、GUID 和 Unity 依赖检查 unloadDependenciesMs。各值含调度等待，不能作为 CPU 用时。
+
+卸载预览保留 `unloadDependenciesMs` 总耗时，其中 `unloadGuidMs` 记录 GUID 与路径双向核对，`unloadUnityDependenciesMs` 记录 Unity 依赖查询及筛选。旧记录缺少分项时只比较总数。执行阶段按 operationId 查看 progress，分别核对场景关闭前后复核、文件转移和导入，避免把分项与总数重复相加。
+
+事务树读取使用防路径重解析的输入扫描。Windows 卸载复核预期文件时，在支持的快速路径上从同一文件句柄读取内容并核对身份。各检查点重新取证，预览结果不能替代写前复核。
+
+评估整次操作时，用结果 events 的 requested 到 awaiting_compile 统计受理、复核、提交与同步刷新。恢复场景单独按 requested 到 completed 统计。同步刷新不代表编译完成，编译与域重载仍须核实本轮事件、新域和 Console。客户端等待、人工确认与查询延迟单独列出。计时仅用于观察，不参与文件指纹、授权或恢复判定。
+
+占用检查每轮枚举并重读全部操作及修订。仅在本域内，工程、操作 ID、路径和原始字节 SHA-256 一致时复用该修订已验证的占用字段。查询完整记录及写入前验证仍解析原件。修改时间和文件长度均不作为复用凭证。
+
+Windows 输入扫描在目录清单前后核对之外，对适用的本机小文件使用 [OBJ_DONT_REPARSE](https://learn.microsoft.com/en-us/windows/win32/api/ntdef/ns-ntdef-_object_attributes) 打开，拒绝路径重解析。原生打开失败直接阻断。其他平台、不适用的路径和大于 16 MiB 的文件仍走逐级路径检查和常规读取。Windows 小文件可使用系统 SHA-256，原有指纹格式不变。对照实测须记录操作系统、模板版本和初始场景，不直接外推到其他平台。
 
 请求字段：
 
 | 字段 | 契约 |
 | --- | --- |
 | schemaVersion | 必须为 1 |
-| action | save / load / bump / parent_sync / template_skills / general_skills_check / general_skill_install / scene_restore |
+| action | save / load / unload / bump / parent_sync / template_skills / general_skills_check / general_skill_install / scene_restore |
 | projectRoot | 由当前 Unity 查询得到的真实规范绝对路径 |
 | targetIds | 除通用检查外每次一个正式模板或通用 Skill ID；检查为空 |
 | parameters.bumpField | 0/1/2=major/minor/patch，默认2 |
@@ -51,7 +73,14 @@ Load文件committed后保持停车，分列sceneStatus与导入/编译；本轮�
 
 服务不调用DisplayDialog、全局SaveAssets或未保存场景确认。受影响dirty场景、PrefabStage、persistent资产列入blockers；具名作者持久化是独立前置步骤，完成后重新Preview。导入字体/Texture2D dirty不自动保存。仅在字体主资产clean、纹理为其非主子资产，且本动作完全不写其后备文件时，结果才逐对象列入readOnlyDirtyObjects；Windows 共同目录 Load 要求目标字体文件及 meta 原始字节完全一致。Save 默认同样要求一致。仅对 EmberGenerated 下有源字体的动态 TMP 图集页，Save 允许已有目标字体与作者磁盘文件内容不同，meta 必须一致，文件差异仍逐项授权。bump/parent_sync仅写模板快照或metadata，允许同一受限导入字体子纹理保持只读；字体主资产dirty或其他作者资产仍阻断。未知作者资产不享有该例外。描述绑定GlobalObjectId、dirty计数、纹理imageContentsHash及后备文件/meta原始字节指纹；不保存、不清dirty、不强制重导入。scene_restore只恢复场景并另核冻结业务字节。原GUI对话仍保留，GUI和服务共用操作门禁与正式事务；已accepted的操作阻止GUI或另会话进入写步骤。
 
-Apply持久化accepted后排入Editor主线程的一次性update回调并请求PlayerLoop更新，返回operationId。相同ID/相同参数查询原状态；相同ID/不同参数operation_id_conflict。排队/活动任务不会由第二次Apply重建。结果journal在 `.utmp/ember-project-operations/operations`：首记录为`<operationId>.json`，随后在`History~/<operationId>/`追加十位有序的不可变JSON修订；每份先同卷临时写入并flush，再rename到全新路径。不会replace或删除读者持有的旧记录，也不因此重放正式事务。所有读取、门禁与跨domain查询均从首记录校验schema/工程/ID再消费最新修订；未知schema/归属/修订名保留并拒绝。该journal仅记录小型结果，不是业务文件提交器或崩溃恢复引擎。
+Apply 持久化 accepted 后排入 Editor 主线程 update 并请求 PlayerLoop 更新，返回 operationId。Load 与场景恢复受理只确认预览绑定、授权范围和占用。耗时复核在后续多个 update 执行，输入变化仍可返回 stale_preview。保留原 ID 查询到终态。Preview 仍同步，Load 对比文件、输入指纹等单步也可能耗时。停放场景、写前复核、提交、回滚及导入期间主线程可能暂停处理 MCP。客户端等待编译验证和具名场景恢复时进度条已关闭，分别查看 compileStatus 与 sceneStatus。
+
+Load 和场景恢复的 events 包含 requested、accepted 和各事务阶段的 UTC 时间。GetOperation 返回 progress 最近一次进度，含 target、stage、completed、total、atUTC。total 为 0 表示等待，计数只针对当前步骤。displayedUTC 表示原生进度条调用返回时间，屏幕实际呈现需现场确认。客户端可在查询前后记录 UTC 测量往返。断连时从工程根目录读取以下两个位置，恢复后仍只查原 ID。
+
+- 在 `.utmp/ember-project-operations/progress/<operationId>.jsonl` 查看最后一条完整 JSON，忽略未写完的末行。该时间线按阶段和进度采样，可能因写入失败缺失，停止更新不能单独证明中断或提交。
+- 以 operations 的最新有效 journal 修订核对 status、filesCommitted 及导入、编译、场景状态。即使最后一次进度提示在等待，终态也以 journal 为准。
+
+相同ID/相同参数查询原状态；相同ID/不同参数operation_id_conflict。排队/活动任务不会由第二次Apply重建。结果journal在 `.utmp/ember-project-operations/operations`：首记录为`<operationId>.json`，随后在`History~/<operationId>/`追加十位有序的不可变JSON修订；每份先同卷临时写入并flush，再rename到全新路径。不会replace或删除读者持有的旧记录，也不因此重放正式事务。所有读取、门禁与跨domain查询均从首记录校验schema/工程/ID再消费最新修订；未知schema/归属/修订名保留并拒绝。该journal仅记录小型结果，不是业务文件提交器或崩溃恢复引擎。
 
 | 状态 | 含义和恢复 |
 | --- | --- |
@@ -64,6 +93,10 @@ Apply持久化accepted后排入Editor主线程的一次性update回调并请求P
 | recovery_required / interrupted_unknown | 保留Recovery/journal，阻止新的依赖写入；只读核身份/实际raw，不自动恢复或重放 |
 | committed_cleanup_pending | 文件已提交，保留清理资料，不能重复Bump |
 | committed_postprocess_failed | 文件已提交，导入等后续失败；只续做未完成步骤 |
+
+Load 在跨帧 validating 复核中发生域重载时，若原记录证明仍处于场景计划阶段、无停车或提交且无恢复资料，查询原 ID 将记录 stale_preview 并释放占用。preparing 及 committing 中断仍按未知写入保护。
+
+已停放场景且文件已提交的 Load 导入失败时，先排查错误并重新导入，再主动请求编译。GetOperation 仅在观察到失败之后的新编译及新域、编辑器空闲并且编译无错误时进入 awaiting_scene_restore，保留原异常。客户端仍需核对导入、编译证据和 Console，执行获准的 scene_restore，不能重复文件加载。
 
 importStatus、compileStatus、cleanupStatus与filesCommitted分列。编译事件与新domain只能说明观察到相应过程；客户端仍须核真实新程序集/MVID和Console。进程退出、commit与journal之间断点可为interrupted_unknown；journal不提供跨文件系统崩溃原子性。GetOperation不执行Save/Bump。域重载只观察/查询原结果，不能重放写步骤；未解决Recovery和未知备份需核所有权及原/现raw，OS拒绝时保留恢复资料。
 

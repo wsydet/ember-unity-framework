@@ -28,6 +28,7 @@ namespace Ember.Core
         public bool IsReady => State == EmberLifetimeState.Ready;
 #if UNITY_EDITOR
         internal event System.Action ObservationStopping;
+        internal string OwnerStatus => _whenStopped?.Status.ToString() ?? "未开始";
 #endif
         #endregion
 
@@ -89,6 +90,8 @@ namespace Ember.Core
             if (State != EmberLifetimeState.Starting && State != EmberLifetimeState.Ready) return false;
             State = EmberLifetimeState.Stopping;
 #if UNITY_EDITOR
+            if (ReferenceEquals(GameLauncher.CurrentLifetime, this))
+                EmberDiagnostics.Startup.Add($"Stopping · {reason} · 等待退出所有者、转场与清理");
             ObservationStopping?.Invoke();
 #endif
             StopReason = reason;
@@ -147,6 +150,9 @@ namespace Ember.Core
         internal void FinishStop(bool success)
         {
             State = success ? EmberLifetimeState.Stopped : EmberLifetimeState.Faulted;
+#if UNITY_EDITOR
+            if (ReferenceEquals(GameLauncher.CurrentLifetime, this)) EmberDiagnostics.Startup.Add(State.ToString());
+#endif
             if (WhenOwnersStopped.IsCompleted) _cancellation.Dispose();
             else _ = DisposeCancellationAsync();
         }

@@ -761,6 +761,8 @@ namespace Ember.Core.Editor
         /// <summary>把模板内容加载到项目业务层（替换当前 Game/Resources/Ember/Editor/Settings，供编辑）。返回复制文件数。</summary>
         public static int LoadTemplate(string templateId)
         {
+            using var progress = EmberTemplateLoadProgress.Begin(templateId);
+            EmberTemplateLoadProgress.Report("核对工程与模板内容");
             EnsureTemplateDevelopmentAllowed();
             var packagePath = GetResolvedPath(PACKAGE);
             var projectRoot = Directory.GetParent(Application.dataPath)?.FullName;
@@ -772,10 +774,16 @@ namespace Ember.Core.Editor
             if (!Directory.Exists(tplAssets)) return -1;
             EnsureStoredContentMatchesMetadata(info, tplAssets, "加载");
             if (info.contentHash != info.versionedContentHash) GuardDerivedStored(info);
+            EmberTemplateLoadProgress.Report("检查模板 Skill 与所有权");
             var skillPreview = ConfirmLifecycleSkills(projectRoot, tplAssets, info, true);
 
             int count = CommitTemplateDeployment(projectRoot, tplAssets, info, true, skillPreview, editing: true, preserveDirectoriesForLoad: true);
-            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+            EmberTemplateLoadProgress.Report("文件已提交，等待 Unity 同步导入 · MCP 可能暂停");
+            try { AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport); }
+            catch (Exception error)
+            {
+                throw new InvalidOperationException($"模板 [{templateId}] 文件已提交，导入失败。请检查导入错误，勿重复加载。", error);
+            }
             EmberDebug.LogSuccess(TAG, $"模板 [{templateId}] 已加载到项目业务层（{count} 文件）。");
             return count;
         }
@@ -1529,17 +1537,16 @@ namespace Ember.Core.Editor
             }
 
             var collisions = new List<string>();
-            foreach (var metaPath in Directory.GetFiles(
-                         projectAssets,
-                         "*.meta",
-                         SearchOption.AllDirectories))
+            var metas = Directory.GetFiles(projectAssets, "*.meta", SearchOption.AllDirectories);
+            var owners = EmberTemplateTransaction.ReadOrdered(metas.Length, i =>
             {
-                string projectRelative = RelativePath(projectAssets, metaPath);
-                if (skillSubdirectory != null ? IsSkillSourcePath(projectRelative, skillSubdirectory)
-                    : replacingManagedDirectories && IsManagedTemplatePath(projectRelative))
-                    continue;
-
-                string guid = ReadAssetGuid(metaPath);
+                string relative = RelativePath(projectAssets, metas[i]);
+                bool skip = skillSubdirectory != null ? IsSkillSourcePath(relative, skillSubdirectory)
+                    : replacingManagedDirectories && IsManagedTemplatePath(relative);
+                return (relative, guid: skip ? null : ReadAssetGuidText(ReadScanText(metas[i])));
+            });
+            foreach (var (projectRelative, guid) in owners)
+            {
                 if (string.IsNullOrEmpty(guid)
                     || !templateOwners.TryGetValue(guid, out var templateRelative))
                     continue;
@@ -1763,6 +1770,30 @@ namespace Ember.Core.Editor
         internal static string ReadAssetGuid(string metaPath)
         {
             foreach (var line in File.ReadLines(metaPath))
+            {
+                var match = AssetGuidPattern.Match(line);
+                if (match.Success) return match.Groups[1].Value.ToLowerInvariant();
+            }
+            return null;
+        }
+
+        internal static string ReadScanText(string path)
+        {
+#if UNITY_EDITOR_WIN
+            var bytes = File.ReadScanBytes(path);
+            if (bytes != null)
+            {
+                using var reader = new StreamReader(new MemoryStream(bytes), System.Text.Encoding.UTF8, true);
+                return reader.ReadToEnd();
+            }
+#endif
+            return File.ReadAllText(path);
+        }
+
+        internal static string ReadAssetGuidText(string text)
+        {
+            using var reader = new StringReader(text);
+            while (reader.ReadLine() is string line)
             {
                 var match = AssetGuidPattern.Match(line);
                 if (match.Success) return match.Groups[1].Value.ToLowerInvariant();

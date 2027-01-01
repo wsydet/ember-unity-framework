@@ -229,17 +229,7 @@ namespace Ember.Core
             {
                 if (IsSystemAssembly(assembly)) continue;
 
-                Type[] types;
-                try
-                {
-                    types = assembly.GetTypes();
-                }
-                catch (ReflectionTypeLoadException)
-                {
-                    continue;
-                }
-
-                foreach (var type in types)
+                foreach (var type in EmberStartupDiscovery.Types(assembly))
                 {
                     if (type.IsAbstract || type.IsInterface) continue;
                     if (typeof(IEmberModule).IsAssignableFrom(type)) continue;

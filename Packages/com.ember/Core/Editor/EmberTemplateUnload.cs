@@ -107,6 +107,11 @@ namespace Ember.Core.Editor
             return Guid.TryParseExact(record.editingGeneration, "N", out _) && record.editingMetaHash == actual;
         }
 
+        internal long ScanMs { get; private set; }
+        internal long DependenciesMs { get; private set; }
+        internal long GuidMs { get; private set; }
+        internal long UnityDependenciesMs => DependenciesMs - GuidMs;
+
         internal IEnumerable<string> Preview(List<string> blockers, List<EmberOperationDifference> changes, bool incremental)
         {
             EmberTemplateTransaction.ValidatePathLinks(At(RECORD));
@@ -130,7 +135,7 @@ namespace Ember.Core.Editor
                 {
                     string path = At("Assets/" + dir);
                     EmberTemplateTransaction.ValidateDirectorySafety(path);
-                    if (F.Exists(path) || D.Exists(path) && EmberTemplateRawTree.Capture(path).Nodes.Keys.Any(p => p != "" && !shared.Contains("Assets/" + dir + "/" + p))) blockers.Add(path);
+                    if (F.Exists(path) || D.Exists(path) && EmberTemplateRawTree.Paths(path).Any(p => p != "" && !shared.Contains("Assets/" + dir + "/" + p))) blockers.Add(path);
                 }
                 if (D.Exists(At(RECORD)) || F.Exists(At(RECORD + ".meta")) || EmberSceneModeService.Declared ||
                     EmberAISkillInstaller.HasTemplateSkillOwnership(Root) ||
@@ -151,7 +156,7 @@ namespace Ember.Core.Editor
                 EmberProjectSetup.ValidateTemplateGraph().Any(issue => issue.TemplateId == id))
                 throw new InvalidDataException("编辑记录与正式快照不匹配 " + RECORD);
             EmberTemplateTransaction.ValidatePathLinks(At(RECORD + ".meta"));
-            if (!HasMetaProof(edit, EmberUnloadShared.FileValue(At(RECORD + ".meta"))))
+            if (!HasMetaProof(edit, EmberTemplateRawTree.FileValue(At(RECORD + ".meta"))))
                 blockers.Add("缺少正式加载代次或原始 meta 不符，禁止补签 " + RECORD + ".meta");
             else if (jsonRecord != JsonUtility.ToJson(edit, true) && (!string.IsNullOrEmpty(edit.editingGeneration) ||
                 jsonRecord != JsonUtility.ToJson(JsonUtility.FromJson<LegacyEditing>(jsonRecord), true)))
@@ -174,17 +179,25 @@ namespace Ember.Core.Editor
                     { path = row.path, guid = row.guid.ToString(), active = row.enabled }).ToArray();
             }
             catch (Exception error) { blockers.Add(error.Message); }
+            var timer = System.Diagnostics.Stopwatch.StartNew();
             if (incremental)
             {
+                EmberTemplateLoadProgress.Report("扫描卸载文件与保留项引用");
                 var scan = Task.Run(() => Scan(blockers, changes));
                 while (!scan.IsCompleted) yield return null;
                 scan.GetAwaiter().GetResult();
             }
             else Scan(blockers, changes);
+            ScanMs = timer.ElapsedMilliseconds;
+            timer.Restart();
+            EmberTemplateLoadProgress.Report("复核 GUID 索引");
             foreach (var pair in _guids)
                 if (AssetDatabase.GUIDToAssetPath(pair.Key) != pair.Value || AssetDatabase.AssetPathToGUID(pair.Value) != pair.Key)
                     blockers.Add("项目索引 GUID 冲突 " + pair.Value);
+            GuidMs = timer.ElapsedMilliseconds;
+            EmberTemplateLoadProgress.Report("复核 Unity 依赖索引");
             CheckUnityDependencies(blockers);
+            DependenciesMs = timer.ElapsedMilliseconds;
             _result.detailJson = JsonUtility.ToJson(new Details
             {
                 preserved = _protected.ToArray(),
@@ -201,13 +214,27 @@ namespace Ember.Core.Editor
         #region 内部方法
         private static string Identity(string path)
         {
-#if UNITY_EDITOR_WIN
             using var stream = F.OpenRead(path);
-            if (GetFileInformationByHandle(stream.SafeFileHandle, out var info) && info.links == 1)
-                return $"{info.volume}:{info.indexHigh}:{info.indexLow}:{info.write.dwHighDateTime}:{info.write.dwLowDateTime}";
+            return Identity(path, stream);
+        }
+
+        private static string Identity(string path, FileStream stream)
+        {
+#if UNITY_EDITOR_WIN
+            return Identity(path, stream.SafeFileHandle);
+#else
+            throw new IOException("硬链接或无法确认文件身份 " + path);
 #endif
+        }
+
+#if UNITY_EDITOR_WIN
+        private static string Identity(string path, Microsoft.Win32.SafeHandles.SafeFileHandle handle)
+        {
+            if (GetFileInformationByHandle(handle, out var info) && info.links == 1)
+                return $"{info.volume}:{info.indexHigh}:{info.indexLow}:{info.write.dwHighDateTime}:{info.write.dwLowDateTime}";
             throw new IOException("硬链接或无法确认文件身份 " + path);
         }
+#endif
 
         internal static void Compare(string prefix, IDictionary<string, string> source, IDictionary<string, string> local,
             List<string> blockers)
@@ -246,7 +273,7 @@ namespace Ember.Core.Editor
         {
             EmberTemplateTransaction.ValidatePathLinks(At(path));
             _protected.Add(path);
-            if (F.Exists(At(path))) Track(path, EmberUnloadShared.FileValue(At(path)));
+            if (F.Exists(At(path))) Track(path, EmberTemplateRawTree.FileValue(At(path)));
             else if (D.Exists(At(path))) Track(path, "D");
             else _inputs.Add(path, "absent");
         }
@@ -299,15 +326,15 @@ namespace Ember.Core.Editor
                 foreach (var node in EmberTemplateRawTree.Capture(At(path)).Nodes)
                     Add(node.Key == "" ? path : path + "/" + node.Key, node.Value, changes);
             }
-            if (_skillState != null) Add(STATE, EmberUnloadShared.FileValue(At(STATE)), changes, "update_skills");
+            if (_skillState != null) Add(STATE, EmberTemplateRawTree.FileValue(At(STATE)), changes, "update_skills");
             else Preserve(STATE);
-            Add(GLOBAL, EmberUnloadShared.FileValue(At(GLOBAL)), changes, "restore_registration");
-            Add(REGISTRY, EmberUnloadShared.FileValue(At(REGISTRY)), changes, "restore_registration");
+            Add(GLOBAL, EmberTemplateRawTree.FileValue(At(GLOBAL)), changes, "restore_registration");
+            Add(REGISTRY, EmberTemplateRawTree.FileValue(At(REGISTRY)), changes, "restore_registration");
             if (!Regex.IsMatch(F.ReadAllText(At(RECORD + ".meta")).Replace("\r\n", "\n"),
                 @"\AfileFormatVersion: 2\nguid: [0-9a-f]{32}\nTextScriptImporter:\n  externalObjects: \{\}\n  userData: *\n  assetBundleName: *\n  assetBundleVariant: *\n?\z"))
                 blockers.Add("编辑记录导入设置有变化 " + RECORD + ".meta");
-            Add(RECORD + ".meta", EmberUnloadShared.FileValue(At(RECORD + ".meta")), changes);
-            Add(RECORD, EmberUnloadShared.FileValue(At(RECORD)), changes);
+            Add(RECORD + ".meta", EmberTemplateRawTree.FileValue(At(RECORD + ".meta")), changes);
+            Add(RECORD, EmberTemplateRawTree.FileValue(At(RECORD)), changes);
             var shared = PipelineDependencies();
             foreach (var path in shared)
                 if (_inputs.ContainsKey(path)) _protected.Add(path);
@@ -320,7 +347,7 @@ namespace Ember.Core.Editor
                 if (path == EmberUnloadShared.FONT_META) PrepareFolderChange(before);
                 _restore.Add(path, before);
                 changes.Add(new EmberOperationDifference { path = path, kind = "restore_shared",
-                    oldHash = EmberUnloadShared.FileValue(At(path)), incomingHash = EmberProjectOperationJournal.Digest(encoded) });
+                    oldHash = EmberTemplateRawTree.FileValue(At(path)), incomingHash = EmberProjectOperationJournal.Digest(encoded) });
             }
             Restore(EmberUnloadShared.PIPELINE, _editing.pipelineBefore);
             Restore(EmberUnloadShared.FONT_META, _editing.fontFolderBefore);
@@ -479,9 +506,11 @@ namespace Ember.Core.Editor
             Application.logMessageReceived += Observe;
             try
             {
-                for (int index = 0; index < paths.Length; index += 256)
+                const int batchSize = 2048;
+                for (int index = 0; index < paths.Length; index += batchSize)
                 {
-                    string[] batch = paths.Skip(index).Take(256).ToArray();
+                    var batch = new string[Math.Min(batchSize, paths.Length - index)];
+                    Array.Copy(paths, index, batch, 0, batch.Length);
                     if (!AssetDatabase.GetDependencies(batch, false).Any(removed.Contains)) continue;
                     foreach (string path in batch)
                     foreach (string dependency in AssetDatabase.GetDependencies(path, false))
@@ -529,34 +558,52 @@ namespace Ember.Core.Editor
                 .ToHashSet(StringComparer.OrdinalIgnoreCase);
             var references = new Regex(@"(?i)\bguid:\s*([a-f0-9]{32})\b");
             foreach (string folder in new[] { "Assets", "ProjectSettings", "Packages/com.ember" })
-            foreach (string file in D.GetFiles(At(folder), "*", SearchOption.AllDirectories))
+            {
+                var files = D.GetFiles(At(folder), "*", SearchOption.AllDirectories);
+                const int batchSize = 128;
+                var batches = EmberTemplateTransaction.ReadOrdered((files.Length + batchSize - 1) / batchSize, index =>
+                {
+                    var issues = new List<string>();
+                    var parsed = new List<string>();
+                    int end = Math.Min(files.Length, (index + 1) * batchSize);
+                    for (int i = index * batchSize; i < end; i++) Inspect(folder, files[i], issues, parsed);
+                    return (issues, parsed);
+                });
+                foreach (var batch in batches)
+                {
+                    blockers.AddRange(batch.issues);
+                    _parsed.UnionWith(batch.parsed);
+                }
+            }
+
+            void Inspect(string folder, string file, List<string> issues, List<string> parsed)
             {
                 string path = file.Substring(Root.Length + 1).Replace('\\', '/');
                 if (path == falcon)
                 {
-                    _parsed.Add(path);
+                    parsed.Add(path);
                     EmberLightingReferences.CheckFalcon(F.ReadAllBytes(file), _guids.ContainsKey(sceneGuid)
                         || _incomingFolderGuid == sceneGuid || removed.Contains(scene));
-                    continue;
+                    return;
                 }
-                if (_incomingFolderGuid != null && path == EmberUnloadShared.FONT_META) continue;
-                if (removed.Contains(path) || path == REGISTRY) continue;
+                if (_incomingFolderGuid != null && path == EmberUnloadShared.FONT_META) return;
+                if (removed.Contains(path) || path == REGISTRY) return;
                 if (folder == "Packages/com.ember" && (path.Contains("~/") ||
                     _incomingFolderGuid == null && !(hasFalcon && path.EndsWith(".meta", StringComparison.OrdinalIgnoreCase))
-                    && !Regex.IsMatch(path, @"(?i)\.(asmdef|asmref)$"))) continue;
+                    && !Regex.IsMatch(path, @"(?i)\.(asmdef|asmref)$"))) return;
+                // GUID 声明与保留项引用必须来自同一份文本。
+                if (Regex.IsMatch(path, @"(?i)\.(png|jpe?g|bmp|gif|ttf|otf|wav|mp3|ogg|mp4|dll|pdb|fbx|psd|exr|tga|zip)$")) return;
+                string text = EmberProjectSetup.ReadScanText(file);
                 if (path.EndsWith(".meta", StringComparison.OrdinalIgnoreCase))
                 {
-                    string guid = EmberProjectSetup.ReadAssetGuid(file);
+                    string guid = EmberProjectSetup.ReadAssetGuidText(text);
                     if (hasFalcon && guid == sceneGuid && path != scene + ".meta")
-                        blockers.Add("Falcon 外部场景 GUID 重复 " + path);
+                        issues.Add("Falcon 外部场景 GUID 重复 " + path);
                     if (_incomingFolderGuid != null && guid == _incomingFolderGuid)
-                        blockers.Add("待写入字体目录 GUID 冲突 " + path);
+                        issues.Add("待写入字体目录 GUID 冲突 " + path);
                     if (guid != null && _guids.TryGetValue(guid, out var asset) && asset + ".meta" != path)
-                        blockers.Add("GUID 冲突 " + path + " / " + asset);
+                        issues.Add("GUID 冲突 " + path + " / " + asset);
                 }
-                // 原生二进制依赖另由 AssetDatabase 核对。只略过不可携带 Unity 文本引用的媒体。
-                if (Regex.IsMatch(path, @"(?i)\.(png|jpe?g|bmp|gif|ttf|otf|wav|mp3|ogg|mp4|dll|pdb|fbx|psd|exr|tga|zip)$")) continue;
-                string text = F.ReadAllText(file);
                 if (path == GLOBAL)
                 {
                     int config = text.IndexOf("  m_configObjects:", StringComparison.Ordinal);
@@ -564,8 +611,11 @@ namespace Ember.Core.Editor
                     text = text.Substring(config);
                 }
                 if (Regex.IsMatch(path, @"(?i)\.(asmdef|asmref)$"))
-                    foreach (var name in AssemblyReferences(text, path.EndsWith(".asmdef", StringComparison.OrdinalIgnoreCase)))
-                        if (assemblies.Contains(name)) blockers.Add("程序集依赖 " + path + " → " + name);
+                {
+                    lock (assemblies)
+                        foreach (var name in AssemblyReferences(text, path.EndsWith(".asmdef", StringComparison.OrdinalIgnoreCase)))
+                            if (assemblies.Contains(name)) issues.Add("程序集依赖 " + path + " → " + name);
+                }
                 if (text.IndexOf('\0') >= 0)
                 {
                     int bundle = path.IndexOf(".framework/", StringComparison.Ordinal);
@@ -573,36 +623,58 @@ namespace Ember.Core.Editor
                     {
                         string importer = At(path.Substring(0, bundle + ".framework".Length) + ".meta");
                         if (F.Exists(importer) && F.ReadAllLines(importer).Contains("PluginImporter:"))
-                            continue; // Apple 原生插件内部文件没有独立的 Unity 对象或导入记录。
+                            return; // Apple 原生插件内部文件没有独立的 Unity 对象或导入记录。
                     }
                     if (folder == "ProjectSettings" || !F.Exists(file + ".meta") ||
                         F.ReadAllLines(file + ".meta").Contains("  mainObjectFileID: 0"))
                     {
                         // 未知或损坏的原生资产直接阻断，不交由 Unity 尝试加载。
-                        _parsed.Add(path);
+                        parsed.Add(path);
                         try
                         {
                             var ids = EmberLightingReferences.Read(F.ReadAllBytes(file));
                             foreach (string guid in ids)
                                 if (ReferencesRetiredGuid(guid, _guids, removed))
-                                    blockers.Add("二进制引用 " + path + " → " + _guids[guid]);
+                                    issues.Add("二进制引用 " + path + " → " + _guids[guid]);
                         }
-                        catch (Exception error) { blockers.Add("无法核验二进制引用 " + path + " " + error.Message); }
+                        catch (Exception error) { issues.Add("无法核验二进制引用 " + path + " " + error.Message); }
                     }
                 }
                 foreach (Match match in references.Matches(text))
                     if (ReferencesRetiredGuid(match.Groups[1].Value, _guids, removed))
-                        blockers.Add("保留项引用模板 " + path + " → " + _guids[match.Groups[1].Value]);
+                        issues.Add("保留项引用模板 " + path + " → " + _guids[match.Groups[1].Value]);
             }
             if (hasFalcon != _parsed.Contains(falcon)) throw new IOException("Falcon 原件在扫描中变化");
             if (hasFalcon) foreach (string input in proof) Verify(input, At(input));
         }
 
-        private void Verify(string path, string full)
+        internal static string ReadInput(string full, bool expectedFile = false)
         {
+#if UNITY_EDITOR_WIN
+            if (expectedFile)
+            {
+                var bytes = F.ReadScanBytesWithoutLinks(full, Identity, out var identity);
+                if (bytes != null) return EmberTemplateRawTree.BytesValue(bytes) + "|" + identity;
+            }
+#endif
             EmberTemplateTransaction.ValidatePathLinks(full);
-            string value = F.Exists(full) ? EmberUnloadShared.FileValue(full) + "|" + Identity(full)
-                : D.Exists(full) ? "D" : "absent";
+            string value;
+            if (F.Exists(full))
+            {
+                using var stream = F.OpenRead(full);
+                value = EmberTemplateRawTree.StreamValue(stream) + "|" + Identity(full, stream);
+            }
+            else value = D.Exists(full) ? "D" : "absent";
+            return value;
+        }
+
+        private string ReadExpected(string path, string full)
+            => ReadInput(full, _inputs[path].StartsWith("F:", StringComparison.Ordinal));
+
+        private void Verify(string path, string full) => VerifyValue(path, ReadExpected(path, full));
+
+        private void VerifyValue(string path, string value)
+        {
             if (_inputs[path] != value) throw new IOException("stale_preview:路径或文件身份变化 " + path);
         }
 
@@ -612,7 +684,7 @@ namespace Ember.Core.Editor
             {
                 var wanted = _inputs.Keys.Where(p => p.StartsWith(dir + "/", StringComparison.Ordinal) &&
                     (!after || _protected.Contains(p))).ToHashSet(StringComparer.Ordinal);
-                var actual = EmberTemplateRawTree.Capture(At(dir)).Nodes.Keys.Where(p => p != "").Select(p => dir + "/" + p);
+                var actual = EmberTemplateRawTree.Paths(At(dir)).Where(p => p != "").Select(p => dir + "/" + p);
                 if (!wanted.SetEquals(actual)) throw new IOException("目录拓扑变化 " + dir + " " + string.Join(", ", actual.Except(wanted)));
             }
         }
@@ -625,11 +697,16 @@ namespace Ember.Core.Editor
                 _registry != JsonUtility.ToJson(EmberBuildSceneDeclarations.instance) ||
                 _global != EmberBuildSceneRegistry.GlobalSceneFingerprint())
                 throw new IOException("stale_preview:工程、场景登记或未保存内容变化");
-            foreach (var path in _inputs.Keys) Verify(path, At(path));
+            var paths = _inputs.Keys.ToArray();
+            var checks = EmberTemplateTransaction.ReadOrdered(paths.Length, i =>
+                (path: paths[i], value: ReadExpected(paths[i], At(paths[i]))));
+            foreach (var check in checks) VerifyValue(check.path, check.value);
             VerifyRoots(false);
             EmberUnloadShared.IncludeFonts(Root, new HashSet<string>());
             var blockers = new List<string>();
+            EmberTemplateLoadProgress.Report("复核保留项对模板的引用");
             CheckReferences(blockers);
+            EmberTemplateLoadProgress.Report("复核 Unity 依赖索引");
             if (blockers.Count == 0) CheckUnityDependencies(blockers);
             if (blockers.Count > 0) throw new IOException(string.Join("\n", blockers));
         }
@@ -685,6 +762,7 @@ namespace Ember.Core.Editor
         internal void Commit(EmberOperationResult result, Func<string[]> dirty)
         {
             EmberProjectOperationGate.EnsureAvailable();
+            EmberTemplateLoadProgress.Report("卸载前核对输入与目录");
             VerifyBefore(dirty);
             string stage = At(EmberUnloadJournal.ROOT + "/" + result.operationId);
             EmberTemplateTransaction.ValidatePathLinks(stage);
@@ -721,6 +799,7 @@ namespace Ember.Core.Editor
                 CloseScenes(undo);
                 if (undo.Count > 0) WrapUndo("@scenes");
                 journal.Record("scenes_closed", "@scenes", after: EmberProjectLoadSceneLifecycle.Context(Root));
+                EmberTemplateLoadProgress.Report("关闭场景后复核输入与目录");
                 VerifyBefore(dirty);
                 settings.VerifyBefore();
                 journal.Record("registration_intent", REGISTRY, _registry, settings.id);
@@ -728,8 +807,9 @@ namespace Ember.Core.Editor
                 WrapUndo(REGISTRY);
                 EmberBuildSceneRegistry.Unload(_info.id, settings);
                 settings.VerifyProgress();
-                journal.Record("registration_written", REGISTRY, _inputs[REGISTRY], EmberUnloadShared.FileValue(At(REGISTRY)));
-                journal.Record("registration_written", GLOBAL, _inputs[GLOBAL], EmberUnloadShared.FileValue(At(GLOBAL)));
+                journal.Record("registration_written", REGISTRY, _inputs[REGISTRY], EmberTemplateRawTree.FileValue(At(REGISTRY)));
+                journal.Record("registration_written", GLOBAL, _inputs[GLOBAL], EmberTemplateRawTree.FileValue(At(GLOBAL)));
+                EmberTemplateLoadProgress.Report("转移文件并写入恢复日志");
                 foreach (var change in _result.differences.Where(c => c.kind != "restore_registration")
                     .OrderBy(c => c.path == RECORD ? 3 : c.path == RECORD + ".meta" ? 2 : c.oldHash == "D" ? 1 : 0)
                     .ThenByDescending(c => c.path.Length))
@@ -759,21 +839,22 @@ namespace Ember.Core.Editor
                         {
                             string next = Path.Combine(stage, Guid.NewGuid().ToString("N") + ".next");
                             F.WriteAllBytes(next, path == STATE ? new UTF8Encoding(false).GetBytes(_skillState) : _restore[path]);
-                            string hash = EmberUnloadShared.FileValue(next);
+                            string hash = EmberTemplateRawTree.FileValue(next);
                             journal.Record("replace_intent", path, "absent", hash);
                             F.Move(next, full);
                             undo.Push(() =>
                             {
                                 EmberTemplateTransaction.ValidatePathLinks(full);
-                                if (EmberUnloadShared.FileValue(full) != hash) throw new IOException("技能状态被外部修改");
+                                if (EmberTemplateRawTree.FileValue(full) != hash) throw new IOException("技能状态被外部修改");
                                 F.Move(full, next);
                             });
                             WrapUndo(path);
-                            if (EmberUnloadShared.FileValue(full) != hash) throw new IOException("技能状态后像不符");
+                            if (EmberTemplateRawTree.FileValue(full) != hash) throw new IOException("技能状态后像不符");
                             journal.Record("replaced", path, "absent", hash);
                         }
                     }
                 }
+                EmberTemplateLoadProgress.Report("核对卸载后目录与保留文件");
                 VerifyRoots(true);
                 foreach (string path in _protected)
                     if (!_restore.TryGetValue(path, out var expected)) Verify(path, At(path));

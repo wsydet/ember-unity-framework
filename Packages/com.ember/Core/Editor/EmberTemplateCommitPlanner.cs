@@ -71,31 +71,124 @@ namespace Ember.Core.Editor
         #endregion
 
         #region 内部方法
-        private void Read(string root, string relative)
+        private void Read(string root, string relative, bool topologyOnly)
         {
             string path = At(root, relative);
             EmberTemplateTransaction.ValidatePathLinks(path);
             if (F.Exists(path))
             {
-                using var stream = F.OpenRead(path);
-                using var hash = SHA256.Create();
-                Nodes.Add(relative, "F:" + stream.Length + ":" + BitConverter.ToString(hash.ComputeHash(stream)).Replace("-", ""));
+                Nodes.Add(relative, topologyOnly ? "F" : ReadValidatedFile(path));
             }
             else if (D.Exists(path))
             {
                 Nodes.Add(relative, "D");
-                foreach (string child in D.GetFileSystemEntries(path).OrderBy(p => p, StringComparer.Ordinal))
-                    Read(root, relative.Length == 0 ? Path.GetFileName(child) : relative + "/" + Path.GetFileName(child));
+                var children = D.InspectEntries(path).OrderBy(p => p.path, StringComparer.Ordinal).ToArray();
+                void ReadChild(EmberTemplateRawTree tree, int index)
+                {
+                    var child = children[index];
+                    if ((child.attributes & FileAttributes.ReparsePoint) != 0)
+                        throw new IOException("事务树不能含符号链接或 junction：" + child.path);
+                    string name = Path.GetFileName(child.path);
+                    string key = relative.Length == 0 ? name : relative + "/" + name;
+                    // 枚举结果只用于选择读取方式，不以长度和时间戳替代内容或链接校验。
+                    if (!topologyOnly && (child.attributes & FileAttributes.Directory) == 0)
+                        tree.Nodes.Add(key, EmberOperationInputScan.InputValue(child.path));
+                    else tree.Read(root, key, topologyOnly);
+                }
+                if (relative.Length == 0 && children.Length >= 4 && !topologyOnly)
+                {
+                    // 各分支独立验证链接、读取内容，按原顺序合并并传播首个异常。
+                    var branches = EmberTemplateTransaction.ReadOrdered(children.Length, i =>
+                    {
+                        var branch = new EmberTemplateRawTree();
+                        ReadChild(branch, i);
+                        return branch;
+                    });
+                    foreach (var branch in branches)
+                        foreach (var node in branch.Nodes) Nodes.Add(node.Key, node.Value);
+                    return;
+                }
+                for (int i = 0; i < children.Length; i++) ReadChild(this, i);
             }
         }
         #endregion
 
         #region 外部方法
+        internal static string FileValue(string path)
+        {
+            EmberTemplateTransaction.ValidatePathLinks(path);
+            return ReadValidatedFile(path);
+        }
+        private static string ReadValidatedFile(string path)
+        {
+#if UNITY_EDITOR_WIN
+            var bytes = F.ReadScanBytes(path);
+            if (bytes != null) return BytesValue(bytes);
+            EmberTemplateTransaction.ValidatePathLinks(path);
+#endif
+            using var stream = F.OpenRead(path);
+            return StreamValue(stream);
+        }
+#if UNITY_EDITOR_WIN
+        [System.Runtime.InteropServices.DllImport("bcrypt.dll", ExactSpelling = true)]
+        private static extern int BCryptHash(IntPtr algorithm, IntPtr secret, int secretLength,
+            byte[] input, int length, [System.Runtime.InteropServices.Out] byte[] result, int resultLength);
+
+        private static volatile bool _noCng;
+#endif
+        internal static byte[] DigestBytes(byte[] bytes)
+        {
+#if UNITY_EDITOR_WIN
+            if (!_noCng)
+            {
+                try
+                {
+                    // Windows SDK bcrypt.h 的 BCRYPT_SHA256_ALG_HANDLE，Windows 10 起可用。
+                    var result = new byte[32];
+                    if (BCryptHash(new IntPtr(0x41), IntPtr.Zero, 0, bytes, bytes.Length, result, result.Length) == 0)
+                        return result;
+                }
+                catch (EntryPointNotFoundException) { _noCng = true; }
+                catch (DllNotFoundException) { _noCng = true; }
+            }
+#endif
+            using var hash = SHA256.Create();
+            return hash.ComputeHash(bytes);
+        }
+
+        internal static string BytesValue(byte[] bytes)
+            => "F:" + bytes.Length + ":" + BitConverter.ToString(DigestBytes(bytes)).Replace("-", "");
+
+        internal static string StreamValue(Stream stream)
+        {
+            long length = stream.Length;
+            byte[] digest;
+            if (length <= 16 * 1024 * 1024)
+            {
+                var bytes = new byte[(int)length];
+                for (int offset = 0; offset < bytes.Length;)
+                {
+                    int read = stream.Read(bytes, offset, bytes.Length - offset);
+                    if (read == 0) throw new EndOfStreamException("读取模板文件期间长度缩短");
+                    offset += read;
+                }
+                if (stream.ReadByte() != -1) throw new IOException("读取模板文件期间长度增加");
+                digest = DigestBytes(bytes);
+            }
+            else
+            {
+                using var hash = SHA256.Create();
+                digest = hash.ComputeHash(stream);
+            }
+            return "F:" + length + ":" + BitConverter.ToString(digest).Replace("-", "");
+        }
         internal static string At(string root, string relative) => relative.Length == 0 ? root : Path.Combine(root, relative.Replace('/', Path.DirectorySeparatorChar));
-        internal static EmberTemplateRawTree Capture(string root)
+        internal static IEnumerable<string> Paths(string root) => Capture(root, true).Nodes.Keys;
+        internal static EmberTemplateRawTree Capture(string root) => Capture(root, false);
+        private static EmberTemplateRawTree Capture(string root, bool topologyOnly)
         {
             var tree = new EmberTemplateRawTree();
-            tree.Read(root, "");
+            tree.Read(root, "", topologyOnly);
             var aliases = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (string path in tree.Nodes.Keys)
                 if (!aliases.Add(path)) throw new IOException("事务树存在大小写别名：" + root + "/" + path);
@@ -104,6 +197,12 @@ namespace Ember.Core.Editor
         internal EmberTemplateRawTree Subtree(string relative)
         {
             var result = new EmberTemplateRawTree();
+            if (!Nodes.TryGetValue(relative, out string value)) return result;
+            if (value != "D")
+            {
+                result.Nodes.Add("", value);
+                return result;
+            }
             foreach (var node in Nodes)
                 if (node.Key == relative || (relative.Length == 0 || node.Key.StartsWith(relative + "/", StringComparison.Ordinal)))
                     result.Nodes.Add(relative.Length == 0 ? node.Key : node.Key.Substring(relative.Length).TrimStart('/'), node.Value);
@@ -146,6 +245,7 @@ namespace Ember.Core.Editor
         private bool _owned;
         private string _receiptPath;
         private int _commonDirectories, _skippedFiles;
+        private byte[] _leftBuffer, _rightBuffer;
         internal readonly List<EmberTemplateCommitNode> Nodes = new List<EmberTemplateCommitNode>();
         internal string RecoveryRoot { get; }
         #endregion
@@ -180,17 +280,18 @@ namespace Ember.Core.Editor
             });
         }
 
-        private void Expand(int group, string relative)
+        private void Expand(int group, string relative, ILookup<string, string> children = null)
         {
             _old[group].Nodes.TryGetValue(relative, out string old);
             _expected[group].Nodes.TryGetValue(relative, out string next);
             if (old == "D" && next == "D")
             {
                 _commonDirectories++;
-                string prefix = relative.Length == 0 ? "" : relative + "/";
-                foreach (string child in _old[group].Nodes.Keys.Concat(_expected[group].Nodes.Keys)
-                    .Where(p => p.StartsWith(prefix, StringComparison.Ordinal) && p.Length > prefix.Length && p.IndexOf('/', prefix.Length) < 0)
-                    .Distinct(StringComparer.Ordinal).OrderBy(p => p, StringComparer.Ordinal)) Expand(group, child);
+                children ??= _old[group].Nodes.Keys.Concat(_expected[group].Nodes.Keys)
+                    .Where(p => p.Length != 0).Distinct(StringComparer.Ordinal)
+                    .OrderBy(p => p, StringComparer.Ordinal)
+                    .ToLookup(p => p.Substring(0, Math.Max(0, p.LastIndexOf('/'))), StringComparer.Ordinal);
+                foreach (string child in children[relative]) Expand(group, child, children);
             }
             else if (old != null && old == next && old != "D"
                 && RawEqual(EmberTemplateRawTree.At(_logical[group].StagedPath, relative), EmberTemplateRawTree.At(_logical[group].DestinationPath, relative)))
@@ -198,12 +299,12 @@ namespace Ember.Core.Editor
             else if (old != null || next != null) Add(group, relative);
         }
 
-        private static bool RawEqual(string a, string b)
+        private bool RawEqual(string a, string b)
         {
             using var left = F.OpenRead(a);
             using var right = F.OpenRead(b);
             if (left.Length != right.Length) return false;
-            var x = new byte[65536]; var y = new byte[65536];
+            var x = _leftBuffer ??= new byte[65536]; var y = _rightBuffer ??= new byte[65536];
             int n;
             while ((n = left.Read(x, 0, x.Length)) != 0)
             {
@@ -250,17 +351,24 @@ namespace Ember.Core.Editor
                 if (!string.Equals(Path.GetPathRoot(stage), Path.GetPathRoot(Path.GetFullPath(target.DestinationPath)), StringComparison.OrdinalIgnoreCase))
                     throw new IOException("事务拒绝跨卷移动：" + target.DestinationPath);
             }
+            // 所有备份位于专用 Recovery 子树。一次验证整棵子树，避免逐对规范化数千个路径。
+            string Prefix(string path) => Path.GetFullPath(path)
+                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
+            string recovery = Prefix(RecoveryRoot);
+            var destinations = new List<string>(Nodes.Count);
             foreach (var node in Nodes)
             {
                 EmberTemplateTransaction.ValidatePathLinks(node.BackupPath);
-                foreach (var other in Nodes)
-                {
-                    if (Overlaps(node.Target.DestinationPath, other.BackupPath)
-                        || Overlaps(node.Target.StagedPath, other.BackupPath)) throw new IOException("事务备份足迹冲突：" + node.BackupPath);
-                    if (node != other && Overlaps(node.Target.DestinationPath, other.Target.DestinationPath))
-                        throw new IOException("物理目标重叠：" + node.Target.DestinationPath);
-                }
+                if (!Prefix(node.BackupPath).StartsWith(recovery, StringComparison.OrdinalIgnoreCase)
+                    || Overlaps(node.Target.DestinationPath, RecoveryRoot) || Overlaps(node.Target.StagedPath, RecoveryRoot))
+                    throw new IOException("事务备份足迹冲突：" + node.BackupPath);
+                destinations.Add(Prefix(node.Target.DestinationPath));
             }
+            // 带尾分隔符排序后，重复项或任一子路径必与其前缀相邻。
+            destinations.Sort(StringComparer.OrdinalIgnoreCase);
+            for (int i = 1; i < destinations.Count; i++)
+                if (destinations[i].StartsWith(destinations[i - 1], StringComparison.OrdinalIgnoreCase))
+                    throw new IOException("物理目标重叠：" + destinations[i]);
         }
 
         [Serializable] private sealed class Receipt
@@ -314,6 +422,7 @@ namespace Ember.Core.Editor
             var plan = new EmberTemplateCommitPlanner(targets, options);
             for (int i = 0; i < targets.Count; i++)
             {
+                EmberTemplateLoadProgress.Report("规划事务目标", i, targets.Count);
                 plan._old.Add(EmberTemplateRawTree.Capture(targets[i].DestinationPath));
                 plan._expected.Add(EmberTemplateRawTree.Capture(targets[i].StagedPath));
                 var aliases = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -327,14 +436,17 @@ namespace Ember.Core.Editor
                 else if (i < options.DataTargetCount && options.Strategy == TemplateCommitStrategy.PreserveCommonDirectories) plan.Expand(i, "");
                 else plan.Add(i, "");
             }
+            EmberTemplateLoadProgress.Report("规划事务目标", targets.Count, targets.Count);
             plan.ValidateFootprints();
             plan.Hit(TemplateCommitPhase.Plan, -1, -1, options.StageRoot);
             // Hook / 外部写入不能在 guard 外冻结后绕过最终复核。
             for (int i = 0; i < targets.Count; i++)
             {
+                EmberTemplateLoadProgress.Report("复核原件与暂存文件", i, targets.Count);
                 if (i < options.DataTargetCount) plan._validateOriginalData?.Invoke(i, targets[i].DestinationPath);
                 plan._old[i].Verify(targets[i].DestinationPath); plan._expected[i].Verify(targets[i].StagedPath);
             }
+            EmberTemplateLoadProgress.Report("复核原件与暂存文件", targets.Count, targets.Count);
             int added = 0, deleted = 0, changed = 0, directoryNodes = 0;
             foreach (var node in plan.Nodes.Where(n => n.LogicalIndex < options.DataTargetCount))
             {

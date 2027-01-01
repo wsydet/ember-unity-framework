@@ -2,6 +2,8 @@
 using System.Collections.Generic;
 using Ember.Basic;
 
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Ember.Resource.Runtime")]
+
 namespace Ember.Core
 {
     /// <summary>
@@ -38,6 +40,9 @@ namespace Ember.Core
 
         #region 参数
 
+        // 按注册轮次识别所有者，允许同一实例注销后由其他调用者重新注册。
+        private static readonly Dictionary<Type, object> _owners = new();
+
         /// <summary>
         /// 已注册的服务实例字典：Type → 实例。
         /// </summary>
@@ -59,6 +64,24 @@ namespace Ember.Core
 
         #region 外部方法
 
+        internal static bool TryRegisterOwned<TService>(TService instance, object owner) where TService : class
+        {
+            if (!TryRegister(instance)) return false;
+            _owners.Add(typeof(TService), owner);
+            return true;
+        }
+
+        internal static bool IsOwner<TService>(object owner) where TService : class
+        {
+            return _owners.TryGetValue(typeof(TService), out var current)
+                && ReferenceEquals(current, owner);
+        }
+
+        internal static bool UnregisterOwned<TService>(object owner) where TService : class
+        {
+            return IsOwner<TService>(owner) && Unregister<TService>();
+        }
+
         /// <summary>
         /// 注册一个服务实例。同一接口只能注册一次。
         /// </summary>
@@ -74,7 +97,7 @@ namespace Ember.Core
 
             Type type = typeof(TService);
 
-            if (_services.ContainsKey(type))
+            if (IsRegistered<TService>())
                 throw new InvalidOperationException(
                     $"Service of type '{type.Name}' is already registered. " +
                     $"Use Unregister() first if you intend to replace it.");
@@ -115,7 +138,7 @@ namespace Ember.Core
             if (instance == null) return false;
 
             Type type = typeof(TService);
-            if (_services.ContainsKey(type)) return false;
+            if (IsRegistered<TService>()) return false;
 
             _services[type] = instance;
             return true;
@@ -186,6 +209,7 @@ namespace Ember.Core
         public static bool Unregister<TService>() where TService : class
         {
             Type type = typeof(TService);
+            _owners.Remove(type);
             bool removed = _services.Remove(type);
             removed |= _lazyFactories.Remove(type);
             return removed;
@@ -205,6 +229,7 @@ namespace Ember.Core
                 }
             }
 
+            _owners.Clear();
             _services.Clear();
             _lazyFactories.Clear();
         }

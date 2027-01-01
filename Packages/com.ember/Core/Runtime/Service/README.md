@@ -32,6 +32,10 @@
 | `ClearAll()` | 清除所有服务（自动释放 IDisposable 实例） |
 | `RegisteredCount` | 已注册服务总数 |
 
+延迟工厂从注册时起就占用服务类型。此时 `Register<T>` 会抛出
+`InvalidOperationException`，`TryRegister<T>` 返回 false，两者都不会执行工厂。
+只检查占用情况时用 `IsRegistered<T>()`，因为 `TryResolve<T>()` 会触发工厂。
+
 ### EmberSingleton<T> — 纯 C# 单例
 
 线程安全（双检锁+volatile），懒初始化。用于不需要 GameObject 的纯逻辑管理器。

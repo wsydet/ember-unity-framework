@@ -16,6 +16,10 @@ namespace Ember.UI
             {
                 if (_curtainSession.State != EUICurtainState.Covered || _curtainPage?.IsOpened != true)
                     throw new InvalidOperationException("Loading curtain is not accepting scene requests.");
+#if UNITY_EDITOR
+                EmberDiagnostics.Scene(request.Operation, "外部持幕 · 由外部所有者揭幕");
+                _curtainSession.ExternalOwner = true;
+#endif
                 BindLoadingRequest(request);
                 await operation();
                 return;
@@ -26,6 +30,9 @@ namespace Ember.UI
                 await operation();
                 return;
             }
+#if UNITY_EDITOR
+            EmberDiagnostics.Scene(request.Operation, "等待内置遮幕覆盖");
+#endif
             await RunWithLoadingCoreAsync(DefaultLoadingPageDef, null, async () =>
             {
                 BindLoadingRequest(request);
@@ -33,6 +40,9 @@ namespace Ember.UI
                 var logic = _curtainPage?.Logic;
                 if (quick && logic != null) logic.SkipFakeProgress = true;
                 await operation();
+#if UNITY_EDITOR
+                EmberDiagnostics.Scene(request.Operation, "等待 Loading 就绪与内置揭幕");
+#endif
                 if (logic != null)
                     await UniTask.WaitUntil(() => !_initialized || _curtainSession != owner || logic.IsTransitionReady,
                         cancellationToken: request.CommitStarted ? default : request.Cancellation);
@@ -42,6 +52,9 @@ namespace Ember.UI
         private void BindLoadingRequest(SceneTransitionContext request)
         {
             var presentation = request.HoldPresentation();
+#if UNITY_EDITOR
+            _curtainSession.LastSceneRequest = request.Operation.RequestId;
+#endif
             _curtainSession.Released += succeeded =>
             {
                 if (succeeded) presentation.Complete();

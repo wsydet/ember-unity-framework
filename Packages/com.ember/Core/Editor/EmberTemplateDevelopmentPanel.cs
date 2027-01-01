@@ -1167,6 +1167,7 @@ namespace Ember.Core.Editor
             RunOperation(() =>
             {
                 int count = EmberProjectSetup.LoadTemplate(template.id);
+                if (count < 0) throw new InvalidOperationException("模板目录或项目路径不可用。");
                 SelectTemplate(template.id);
                 _lastResult = $"✅ 模板 [{template.displayName}] 已加载（{count} 文件）。";
             }, "加载模板失败");
@@ -1354,6 +1355,7 @@ namespace Ember.Core.Editor
                 _context.VerifyScope(true);
                 action();
             }
+            catch (OperationCanceledException canceled) { _lastResult = canceled.Message; }
             catch (Exception ex)
             {
                 _lastResult = $"❌ {failureLabel}：{ex.Message}";
