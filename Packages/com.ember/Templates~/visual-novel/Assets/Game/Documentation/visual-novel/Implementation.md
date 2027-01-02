@@ -322,8 +322,8 @@ XML 未写目录时均位于 `.utmp/visual-novel-m3/`；本机证据不随模板
 | `Assets/Game/Module/Narrative/Assets/NarrativeChoiceSO.cs` | 选择提示、选项文字/条件/目标 |
 | `Assets/Game/Module/Narrative/Assets/NarrativeBranchSO.cs` | 顺序条件分流与必填兜底 |
 | `Assets/Game/Module/Narrative/Assets/NarrativeEndingSO.cs` | 显式 endingId 结束 |
-| `Assets/Game/Module/Narrative/NarrativeValidator.cs` | ID、目标、变量、条件和配表键校验 |
-| `Assets/Game/Module/Narrative/NarrativeRunner.cs` | 推进、选择、分流、Wait、预算、暂停/取消与回调令牌 |
+| `Assets/Game/Module/Narrative/Validation/NarrativeValidator.cs` | ID、目标、变量、条件和配表键校验 |
+| `Assets/Game/Module/Narrative/Runner/NarrativeRunner.cs` | 推进、选择、分流、Wait、预算、暂停/取消与回调令牌 |
 | `Assets/Game/Module/Narrative/NarrativeDiagnostics.cs` | 只读快照、等待/暂停原因与定位错误 |
 | `Assets/Game/Module/Narrative/NarrativeTableCatalog.cs` | 四类强类型表的角色/资源键查询 |
 | `Assets/Game/Table/Game.Table.Runtime.asmdef` | Row/生成代码程序集 |
@@ -458,7 +458,7 @@ XML 未写目录时均位于 `.utmp/visual-novel-m3/`；本机证据不随模板
 | Narrative/NarrativeStory.cs | 纯剧情/出口定义，剧情与全局条件校验 |
 | Narrative/Assets/NarrativeStorySO.cs | 章节登记、剧情入口、全局变量、出口路线；构造独立运行副本 |
 | Narrative/Assets/NarrativeChapterExitSO.cs | 独立章节出口 |
-| Narrative/NarrativeData.cs、NarrativeRunner.cs、NarrativeValidator.cs、NarrativeDiagnostics.cs | 显式变量作用域、同会话跨章、独立全局快照、循环保护、验证 |
+| Narrative/NarrativeData.cs、Runner/NarrativeRunner.cs、Validation/NarrativeValidator.cs、NarrativeDiagnostics.cs | 显式变量作用域、同会话跨章、独立全局快照、循环保护、验证 |
 | Narrative/Assets/NarrativeChapterSO.cs | 显示名/文件前缀，包含全局定义的章节读取 |
 | Narrative/Editor/NarrativeStoryGraphView.cs、NarrativeGraphWindow.Story.cs | 章节总览、双击导航、出口条件编辑与全局变量侧栏 |
 | Narrative/Editor/NarrativeStoryModel.cs | 总览写入、章节管理、命名/目录规范、迁移预检与 Unity 资产移动 |
@@ -521,8 +521,8 @@ XML 未写目录时均位于 `.utmp/visual-novel-m3/`；本机证据不随模板
 
 | 文件 | 当前内容及完成边界 |
 |---|---|
-| Assets/Game/Module/Narrative/NarrativeData.cs、NarrativeValidator.cs、Editor/NarrativeContentGUI.cs | 显式槽位、显示/替换/隐藏、过渡时长及静态校验；尚未修改样例 SO |
-| NarrativeModule.cs、NovelSession.cs、NovelPresentation.cs、Game.Narrative.Runtime.asmdef | 扩展既有 Gameplay Module，加入请求、会话资源所有权、页面接口、Ready、打字机、等待、暂停、结束释放与输入读取代码；状态/UI/InputAction 资产尚未接通 |
+| Assets/Game/Module/Narrative/NarrativeData.cs、Validation/NarrativeValidator.cs、Editor/NarrativeContentGUI.cs | 显式槽位、显示/替换/隐藏、过渡时长及静态校验；尚未修改样例 SO |
+| NarrativeModule.cs、Session/NovelSession.cs、Presentation/NovelPresentation.cs、Game.Narrative.Runtime.asmdef | 扩展既有 Gameplay Module，加入请求、会话资源所有权、页面接口、Ready、打字机、等待、暂停、结束释放与输入读取代码；状态/UI/InputAction 资产尚未接通 |
 | Assets/Game/Module/Table/GameTableModule.cs | Global 显式 Enabled=true；实际运行就绪尚未验证 |
 | Assets/Game/UI/Editor/NovelM2UIBuilder.cs、Game.UI.Editor.asmdef | 开发中心预检、创建、布局、绑定、重生成及迁移工具，补实际程序集依赖 |
 | Narrative/Editor/NarrativeEditorAvailability.cs、Game.Narrative.Editor.asmdef | 模块感知的 M2 制作菜单（最新增量未编译验收） |
@@ -563,7 +563,7 @@ XML 未写目录时均位于 `.utmp/visual-novel-m3/`；本机证据不随模板
 - `UI/Editor/NovelM2UIBuilder.cs` 经开发中心完成四个正式 Prefab、控件绑定和生成，保留 GUID 移动到 `Resources/UI/VisualNovel/Prefabs`，报告 `.utmp/visual-novel-m2/ui-generated.json`。已读取真实 Binding 后编写 Reader/Choice/Background/Portrait 用户逻辑，未手写 Binding 字段。
 - `State/GameGameplayState.cs`、`UI/GamePages.User.cs`、`UI/Runtime/MainScene/EUIMainPage.cs` 接 NewGame、会话准备、页面加载、模态暂停及退出。已有 NarrativeModule 扩展，GameTableModule 显式启用。
 - `Narrative/Editor/NarrativeM2Assets.cs` 通过 Unity 创建两张背景、三张立绘、BGM/SFX WAV 和 NovelInput.inputactions，保留原样例 GUID/稳定 ID 追加演出指令。Table PreviewAll 无诊断，仅三份 ETBL 内容变化；BakeAndGenerateAll 已执行成功。
-- `Narrative/NovelSession.cs`、`NovelPresentation.cs` 接独立资源所有权、按类型/路径复用句柄、打字机、串行转场、错误和暂停；`NarrativeRunner.cs` 增加外部演出错误入口；`NarrativeDiagnostics.cs` 增加 Table/Page 等待。Session 直接注册现有只读观察源。
+- `Narrative/Session/NovelSession.cs`、`Presentation/NovelPresentation.cs` 接独立资源所有权、按类型/路径复用句柄、打字机、串行转场、错误和暂停；`Runner/NarrativeRunner.cs` 增加外部演出错误入口；`NarrativeDiagnostics.cs` 增加 Table/Page 等待。Session 直接注册现有只读观察源。
 - `Packages/com.ember/Audio/Runtime/EmberAudioPlayback.cs`、`EmberAudioManager.cs` 提供可暂停/释放 SFX 和 BGM 暂停；`Packages/com.ember/UI/Runtime/EUIManager.cs` 的 ShowMainPage 增加可选 isCurrent，入队处理和资源返回时检查，旧会话页面不入栈并释放 Provider 资源。现有调用省略参数时行为不变。
 - 用户反馈 Loading 退出动画访问已销毁 CanvasGroup。修复当前 Assets 中 `UI/Runtime/Framework/EUILoadingPage.cs` 的异步循环，每次继续写入及进入末尾都检查 Unity 对象存活。本文件是模板制作项目的框架页面源工作副本；本次最小修复涉及 Lifecycle 块，不修改 Binding、Templates~ 或父快照，不回写 base。后续通用 base 维护需单独同步，不隐式升级其他模板。
 - `NarrativeModule.cs` 增加 SceneLoading 暂停，场景遮罩结束之前小说不消费输入；阅读资源仍在加载时可以返回菜单。此规则避免前一场景遮罩尚未退出时触发第二个 Loading 转场。
@@ -612,10 +612,10 @@ M2 实施与验收已完成；封存只收本模板 M1E 尚未保存的模块开
 | 文件（相对项目根目录） | 本轮变化 |
 |---|---|
 | `Assets/Game/Module/Narrative/NovelCheckpoint.cs` | schema 1 快照、演出/历史 DTO 和语义指纹 |
-| `Assets/Game/Module/Narrative/NarrativeRunner.Checkpoint.cs` | 稳定点捕获、ID/变量/选项校验和不执行前置指令的恢复 |
-| `Assets/Game/Module/Narrative/NarrativeRunner.cs`、`NarrativeDiagnostics.cs` | partial 扩展、章节/选择自动存档触发代次、Restoring 状态 |
-| `Assets/Game/Module/Narrative/NovelSession.Checkpoint.cs`、`NovelSession.cs` | 演出快照、候选资源预备、历史上限/已读事件、显式提交与完整释放 |
-| `Assets/Game/Module/Narrative/NarrativeModule.cs`、`NovelPresentation.cs` | 保留现有模块；候选请求、会话交换、观察源与提交后故障返回 |
+| `Assets/Game/Module/Narrative/Runner/NarrativeRunner.Checkpoint.cs` | 稳定点捕获、ID/变量/选项校验和不执行前置指令的恢复 |
+| `Assets/Game/Module/Narrative/Runner/NarrativeRunner.cs`、`NarrativeDiagnostics.cs` | partial 扩展、章节/选择自动存档触发代次、Restoring 状态 |
+| `Assets/Game/Module/Narrative/Session/NovelSession.Checkpoint.cs`、`Session/NovelSession.cs` | 演出快照、候选资源预备、历史上限/已读事件、显式提交与完整释放 |
+| `Assets/Game/Module/Narrative/NarrativeModule.cs`、`Presentation/NovelPresentation.cs` | 保留现有模块；候选请求、会话交换、观察源与提交后故障返回 |
 | `Assets/Game/Module/NovelSave/` | 新 Global/Enabled=true Module、槽位索引、可靠写盘、独立账号已读/偏好、自动/快速保存与防重复 |
 | `Assets/Game/UI/Editor/NovelM3UIBuilder.cs` | 经开发中心预检/创建/实际绑定/生成两份新 Prefab，追加现有入口；已存在对象不重新布局 |
 | `Assets/Game/UI/Runtime/VisualNovel/{EUINovelSavePage,EUINovelSaveSlotItem}.cs` 及实际 `.Binding.cs` | 正式槽位页面/Item 与二次覆盖确认、取消、成功/失败反馈 |
@@ -849,8 +849,8 @@ M2 实施与验收已完成；封存只收本模板 M1E 尚未保存的模块开
 
 | 文件/目录 | 本轮内容 |
 |---|---|
-| Assets/Game/Module/Narrative/NovelSession.Reading.cs | 自动/已读快进、配音加载/等待、独立暂停令牌、隐藏与只读历史副本 |
-| 同目录 NovelSession.cs、NovelSession.Checkpoint.cs、NovelPresentation.cs | 复用会话与资源所有权、Voice 适配、恢复保持手动且不播放旧配音；INovelAudio 为现有适配的测试替换接口 |
+| Assets/Game/Module/Narrative/Session/NovelSession.Reading.cs | 自动/已读快进、配音加载/等待、独立暂停令牌、隐藏与只读历史副本 |
+| 同目录 Session/NovelSession.cs、Session/NovelSession.Checkpoint.cs、Presentation/NovelPresentation.cs | 复用会话与资源所有权、Voice 适配、恢复保持手动且不播放旧配音；INovelAudio 为现有适配的测试替换接口 |
 | 同目录 NarrativeDiagnostics.cs、NarrativeModule.cs | 实际模式/Voice/资源/自动计时与独立暂停原因；小说输入意图 |
 | Assets/Game/Module/NovelSave/NovelSaveModule.cs、Game.NovelSave.Runtime.asmdef | 接入现有 IsRead/偏好、实时应用音量；增加必要音频程序集引用 |
 | Assets/Game/Module/Narrative/Editor/NarrativeContentGUI.cs、NarrativeEditorAvailability.cs | Say 配音键编辑、模块感知的 M4 制作菜单 |

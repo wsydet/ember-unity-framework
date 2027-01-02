@@ -2,7 +2,7 @@
 
 ## 前置与来源
 
-项目相对源码定位：`Assets/Game/Module/Player/Editor/PlayerSchemeWorkflow.cs`、`PlayerSchemeLibrary.cs`、`PlayerEditorAccess.cs`、`PlayerDevelopmentEnvironment.cs`；运行装配见 `Assets/Game/Module/Player/PlayerScheme.cs`、`PlayerConfig.cs`、`PlayerSchemeCapture.cs`。通过实际项目根解析，不依赖本技能的发现副本所在目录。
+项目相对源码定位：`Assets/Game/Module/Player/Editor/PlayerSchemeWorkflow.cs`、`PlayerSchemeLibrary.cs`、`PlayerEditorAccess.cs`、`PlayerDevelopmentEnvironment.cs`；运行装配见 `Assets/Game/Module/Player/Scheme/PlayerScheme.cs`、`PlayerConfig.cs`、`Scheme/PlayerSchemeCapture.cs`。通过实际项目根解析，不依赖本技能的发现副本所在目录。
 
 在 Unity 内先检查执行阻断原因，再确认 `EmberProjectSetup.IsTemplateActive("platformer-2d")`、PlayerModule 的 `EmberModuleAttribute.Enabled`，以及 Player、GameInput、存储等本次流程需要的实际模块和资产。Player 专属工作流也会执行统一入口保护；不要绕过它或强开关闭模块。缺少类型/方法时停止相关写入，说明实际缺失能力，不以版本号推断已安装。至少需要：
 

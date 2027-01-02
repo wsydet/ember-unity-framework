@@ -1,15 +1,15 @@
 {
     "formatVersion": 1,
     "templateId": "lane-defense-2d",
-    "templateVersion": "0.2.11",
-    "frameworkVersion": "0.35.0",
+    "templateVersion": "0.2.12",
+    "frameworkVersion": "0.38.0",
     "hashVersion": 1,
-    "treeHash": "df8e468456fabaf98ae5cae9a39f91bf",
+    "treeHash": "bdc589205fa0cc36ae70d84f04adbba5",
     "source": {
-        "packageVersion": "0.35.2",
-        "packageContentHash": "df8e468456fabaf98ae5cae9a39f91bf"
+        "packageVersion": "0.38.1",
+        "packageContentHash": "bdc589205fa0cc36ae70d84f04adbba5"
     },
-    "createdAt": "2026-12-22T13:57:12.3605878Z",
+    "createdAt": "2027-01-02T10:16:52.9946302Z",
     "directories": [
         "Ember",
         "Ember/Editor",
@@ -1982,9 +1982,9 @@
         },
         {
             "path": "Game/Scenes/ExampleGameplayScene.unity",
-            "hash": "9bc07bff8a7ad667256bdc96e763ec3c",
+            "hash": "8fede28b12634706e96a84478c02248b",
             "guid": "ec4cd5866c5d1f61189d80a00530e22c",
-            "size": 12417
+            "size": 14828
         },
         {
             "path": "Game/Scenes/ExampleGameplayScene.unity.meta",
@@ -1994,9 +1994,9 @@
         },
         {
             "path": "Game/Scenes/ExampleMainScene.unity",
-            "hash": "27e32b9696bc7a753f57866065c0d9ef",
+            "hash": "1620ffa5effd34a989ff0b47d9e1daaa",
             "guid": "ca59c0291b8ee96c17d512133a47930f",
-            "size": 7997
+            "size": 9867
         },
         {
             "path": "Game/Scenes/ExampleMainScene.unity.meta",
@@ -2018,9 +2018,9 @@
         },
         {
             "path": "Game/Scenes/FrameworkScene.unity",
-            "hash": "65ebed3ce4404555c2045943535d6c49",
+            "hash": "e709201681f2eeb7a14c1b28001bd54c",
             "guid": "30fc7ce87c922d343a7920d067a6930e",
-            "size": 41082
+            "size": 46743
         },
         {
             "path": "Game/Scenes/FrameworkScene.unity.meta",
@@ -2042,9 +2042,9 @@
         },
         {
             "path": "Game/Scenes/MainScene.unity",
-            "hash": "27e32b9696bc7a753f57866065c0d9ef",
+            "hash": "1620ffa5effd34a989ff0b47d9e1daaa",
             "guid": "52c77c0328797324cad897b4a2cf3c7d",
-            "size": 7997
+            "size": 9867
         },
         {
             "path": "Game/Scenes/MainScene.unity.meta",

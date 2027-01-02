@@ -25,6 +25,8 @@ namespace Ember.Core.Editor
         public string parentContentHash;
         public string contentHash;
         public string versionedContentHash;
+        public string structureDraftHash;
+        public string structureDefaultsSource;
 
         /// <summary>声明的结构迁移（数据部分）；0.32 只读取与校验，执行体注册表随 0.33 启用。</summary>
         public List<TemplateMigrationDeclaration> migrations = new();

@@ -79,10 +79,10 @@
 | 证据/扩展点 | 当前文件 | 已确认约束 |
 | --- | --- | --- |
 | 玩家驱动、保存、暂停、恢复 | [PlayerModule](../../../Assets/Game/Module/Player/PlayerModule.cs) | Save 冻结玩家快照；Recover 走当前世界的原位事务；Pause 会影响 Time.timeScale |
-| 运动职责 | [PlayerMotionControl](../../../Assets/Game/Module/Player/PlayerMotionControl.cs)、[PlayerContext](../../../Assets/Game/Module/Player/PlayerContext.cs) | MotionControl 为 internal，单 owner；不能从独立模块任意控制内部通道 |
+| 运动职责 | [PlayerMotionControl](../../../Packages/com.ember/Templates~/platformer-2d/Assets/Game/Module/Player/Motion/PlayerMotionControl.cs)、[PlayerContext](../../../Assets/Game/Module/Player/PlayerContext.cs) | MotionControl 为 internal，单 owner；不能从独立模块任意控制内部通道 |
 | 刚体提交 | [EntityMotor2D](../../../Assets/Game/Module/Entity/EntityMotor2D.cs)、[Locomotion](../../../Assets/Game/Module/Player/States/PlayerLocomotionState.cs) | 按模板驱动顺序合成后提交，不靠多个 FixedUpdate 的执行顺序竞争 |
-| 入口/恢复策略 | [PlayerSessionContracts](../../../Assets/Game/Module/Player/PlayerSessionContracts.cs)、[PlayerLifePolicies](../../../Assets/Game/Module/Player/PlayerLifePolicies.cs) | 当前 NewGame/FromSlot/ForTrial；位置 provider 只解析，不改世界 |
-| 玩家存档 | [PlatformerSnapshot](../../../Assets/Game/Module/Player/PlatformerSnapshot.cs) | 当前 v3；并不代表当前互斥动作或完整世界可恢复 |
+| 入口/恢复策略 | [PlayerSessionContracts](../../../Assets/Game/Module/Player/PlayerSessionContracts.cs)、[PlayerLifePolicies](../../../Packages/com.ember/Templates~/platformer-2d/Assets/Game/Module/Player/Life/PlayerLifePolicies.cs) | 当前 NewGame/FromSlot/ForTrial；位置 provider 只解析，不改世界 |
+| 玩家存档 | [PlatformerSnapshot](../../../Packages/com.ember/Templates~/platformer-2d/Assets/Game/Module/Player/Progress/PlatformerSnapshot.cs) | 当前 v3；并不代表当前互斥动作或完整世界可恢复 |
 | base 存储服务 | [PlayerDataModule](../../../Assets/Game/Module/PlayerData/PlayerDataModule.cs) | `[EmberModule(ModulePhase.Global, Enabled = true)]`；位置在 Assets，并非包内 Manager |
 | 游戏场景准备 | [GameGameplayState](../../../Assets/Game/State/GameGameplayState.cs)、[GameSceneScope](../../../Assets/Game/Module/SceneFlow/GameSceneScope.cs) | 一名玩家、显式scope；参与者按请求准备/提交/清理 |
 | 包内场景默认值 | [GameplayState](../../../Packages/com.ember/Core/Runtime/State/GameplayState.cs)、[转场实现](../../../Packages/com.ember/Core/Runtime/State/EmberStateMachine.Transitions.cs) | 默认 ScenePath 可由子类覆盖；默认值本身不是框架缺陷 |

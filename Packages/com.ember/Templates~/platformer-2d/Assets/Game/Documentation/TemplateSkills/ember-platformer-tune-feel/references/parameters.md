@@ -6,9 +6,9 @@
 
 | 组 | 实际资产/源码 | 继承与作用 |
 |---|---|---|
-| 运动 | scheme.Feel.Movement / PlayerMoveFeel.cs | 地面与空中水平、冲刺、下穿、落地、翻滚、挂边几何 |
-| 跳跃 | scheme.Feel.Jump / PlayerJumpFeel.cs | 普通跳参数、短跳、竖直组合、墙面、二段跳、踩头 |
-| 输入窗口 | scheme.Feel.Input / PlayerInputFeel.cs | 缓冲与土狼，不等于悬停或起跳响应 |
+| 运动 | scheme.Feel.Movement / Input/PlayerMoveFeel.cs | 地面与空中水平、冲刺、下穿、落地、翻滚、挂边几何 |
+| 跳跃 | scheme.Feel.Jump / Input/PlayerJumpFeel.cs | 普通跳参数、短跳、竖直组合、墙面、二段跳、踩头 |
+| 输入窗口 | scheme.Feel.Input / Input/PlayerInputFeel.cs | 缓冲与土狼，不等于悬停或起跳响应 |
 | 能力 | scheme.Powers 的 AbilitySlots/SkillSlots | slot.Enabled、definition.DefaultOpen、次数/CD分开；按稳定 ID 找槽，不固定数组下标 |
 | 效果 | scheme.EnableEffects + ActionEffects | 动作效果唯一来源；不是图中 Definition，来源绑定/动作持有/独立定时按现行所有权 |
 | 规则 | scheme.RuleMode / Rules | 三个 air 入口附加查询条件可限制进入；旧模式保持，不绕过基础许可 |

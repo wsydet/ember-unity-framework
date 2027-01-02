@@ -186,6 +186,8 @@ namespace Ember.Core.Editor
             var versioned = Clone(source);
             versioned.version = version;
             versioned.versionedContentHash = source.contentHash;
+            versioned.structureDraftHash = null;
+            versioned.structureDefaultsSource = null;
             return versioned;
         }
 
@@ -294,6 +296,22 @@ namespace Ember.Core.Editor
                         EmberSceneMigration.RequireDeclaration(candidate, sceneMigrationJson);
                         migrationDeclared = true;
                         blocked = false;
+                    }
+                    else if (EmberProjectSetup.IsStructureDraft(original))
+                    {
+                        if (!patchLevel || !string.IsNullOrEmpty(sceneMigrationJson) || guidChanges != 0 ||
+                            updated.version != BuildBumpedMetadata(original, 2).version ||
+                            updated.contentHash != original.contentHash)
+                            throw new InvalidDataException("结构迁移须单独封存为下一补丁。");
+                        EmberSceneMigration.CheckRetainedSource(assetsPath, original, updated);
+                        EmberProjectSetup.VerifyStructure(original, previous,
+                            EmberProjectSetup.StructureComparison(current), assetsPath);
+                        var before = previous.files.ToDictionary(f => f.path, f => f.hash);
+                        var after = current.files.ToDictionary(f => f.path, f => f.hash);
+                        paths = before.Keys.Union(after.Keys).Where(p => !before.ContainsKey(p) ||
+                            !after.ContainsKey(p) || before[p] != after[p]).OrderBy(p => p, StringComparer.Ordinal).ToArray();
+                        blocked = false;
+                        reason = "已还原并核对结构迁移与原封存，保留场景声明。";
                     }
                     else if (removed + guidChanges != 0 || added > 0 && (!patchLevel || string.IsNullOrEmpty(original.parentId)) ||
                         !string.IsNullOrEmpty(sceneMigrationJson) ||
@@ -1383,6 +1401,8 @@ namespace Ember.Core.Editor
                 parentContentHash = source.parentContentHash,
                 contentHash = source.contentHash,
                 versionedContentHash = source.versionedContentHash,
+                structureDraftHash = source.structureDraftHash,
+                structureDefaultsSource = source.structureDefaultsSource,
                 // 保存/封存/父级同步都会经过 Clone；漏拷声明会让 template.json 静默丢失迁移与所有权声明。
                 migrations = CloneMigrations(source.migrations),
                 generatedFiles = source.generatedFiles == null

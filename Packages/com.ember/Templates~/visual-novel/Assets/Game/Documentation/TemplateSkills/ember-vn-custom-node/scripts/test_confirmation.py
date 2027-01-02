@@ -92,8 +92,8 @@ class Project:
 
     def __init__(self):
         self.root = scratch_root()
-        (self.root / 'Assets/Game/Module/Narrative').mkdir(parents=True)
-        (self.root / 'Assets/Game/Module/Narrative/NovelSession.cs').write_text('// 模板自带文件\n', encoding='utf-8')
+        (self.root / 'Assets/Game/Module/Narrative/Session').mkdir(parents=True)
+        (self.root / 'Assets/Game/Module/Narrative/Session/NovelSession.cs').write_text('// 模板自带文件\n', encoding='utf-8')
         (self.root / 'Assets/GameResource').mkdir(parents=True)
         self.servers = []
 
@@ -202,7 +202,7 @@ class ConfirmationTests(unittest.TestCase):
         self.project.call(url, 'confirm', {'choices': choices, 'reviewHash': preview['reviewHash']})
         confirmation.verify(batch.work)  # 确认后立刻可执行
 
-        self.project.write('Assets/Game/Module/Narrative/NovelSession.cs', '// 被别的改动改过了\n')
+        self.project.write('Assets/Game/Module/Narrative/Session/NovelSession.cs', '// 被别的改动改过了\n')
         with self.assertRaises(ValueError) as error:
             confirmation.verify(batch.work)
         self.assertIn('已变化', str(error.exception))

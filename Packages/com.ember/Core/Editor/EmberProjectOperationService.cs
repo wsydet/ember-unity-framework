@@ -92,6 +92,8 @@ namespace Ember.Core.Editor
                 throw new ArgumentException("projectRoot 与真实工程不匹配。");
             request.projectRoot = Root;
             request.parameters ??= new EmberOperationParameters();
+            if (request.parameters.structureMigration && request.action != "save")
+                throw new ArgumentException("结构迁移仅适用于 save。");
             if (request.action != "bump" && request.action != "derived_adapt" && !string.IsNullOrEmpty(request.parameters.sceneMigrationJson))
                 throw new ArgumentException("EMB-2113 场景迁移声明仅适用于 bump 或 derived_adapt。");
             if (request.parameters.bumpField < 0 || request.parameters.bumpField > 2)
@@ -382,7 +384,7 @@ namespace Ember.Core.Editor
                 if (request.action == "save")
                 {
                     EmberProjectSetup.CheckSignedDefaults(Application.dataPath, template);
-                    EmberProjectSetup.GuardDerivedSave(template);
+                    EmberProjectSetup.GuardAuthorSave(template, request.parameters.structureMigration);
                     var report = EmberProjectValidationService.CompareEditingTemplate(id);
                     changes.AddRange(report.Issues.Where(i => i.Severity == EmberValidationSeverity.Difference)
                         .Select(i => new EmberOperationDifference { path = i.AssetPath, kind = i.Message }));
@@ -632,7 +634,7 @@ namespace Ember.Core.Editor
                 if (CommitForTest != null) CommitForTest(request);
                 else switch (request.action)
                 {
-                    case "save": EmberProjectSetup.SaveTemplate(plan.Template.id, plan.Template.displayName, plan.Template.description); break;
+                    case "save": EmberProjectSetup.SaveTemplate(plan.Template.id, plan.Template.displayName, plan.Template.description, null, request.parameters.structureMigration); break;
                     case "bump":
                         if (request.parameters.versionPolicy == "explicit_target") EmberProjectSetup.SetTemplateVersion(plan.Template.id, request.parameters.targetVersion, request.parameters.sceneMigrationJson, plan.DefaultsReview);
                         else EmberProjectSetup.BumpTemplateVersion(plan.Template.id, request.parameters.bumpField, request.parameters.sceneMigrationJson, plan.DefaultsReview);

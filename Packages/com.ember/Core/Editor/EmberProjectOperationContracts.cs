@@ -14,6 +14,7 @@ namespace Ember.Core.Editor
     [Serializable] internal sealed class EmberOperationParameters
     {
         public string sceneMigrationJson;
+        public bool structureMigration;
         public int bumpField = 2;
         public string versionPolicy = "seal_changed";
         public string targetVersion, revision = "main", catalogTicket;

@@ -1,6 +1,6 @@
 # 动画接入协议
 
-源码相对于项目根：`Assets/Game/Module/Player/PlayerAnimationProfile.cs`、`PlayerAnimationView.cs`、`PlayerAnimationSession.cs`、`PlayerSchemeCapture.cs`；编辑工作流在同模块 `Editor/PlayerSchemeWorkflow.cs`、`PlayerSchemeLibrary.cs`。目录变更时重新发现真实源码，不依赖临时设计文档。
+源码相对于项目根：`Assets/Game/Module/Player/Animation/PlayerAnimationProfile.cs`、`Animation/PlayerAnimationView.cs`、`Animation/PlayerAnimationSession.cs`、`Scheme/PlayerSchemeCapture.cs`；编辑工作流在同模块 `Editor/PlayerSchemeWorkflow.cs`、`PlayerSchemeLibrary.cs`。目录变更时重新发现真实源码，不依赖临时设计文档。
 
 ## 所有权与映射
 

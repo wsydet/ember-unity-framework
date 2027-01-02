@@ -665,7 +665,7 @@ namespace Ember.Core.Editor
         public static int SaveTemplate(string templateId, string displayName, string description)
             => SaveTemplate(templateId,displayName,description,null);
 
-        internal static int SaveTemplate(string templateId,string displayName,string description,string reviewedProjection)
+        internal static int SaveTemplate(string templateId,string displayName,string description,string reviewedProjection,bool structure = false)
         {
             EnsureTemplateDevelopmentAllowed();
             var packagePath = GetResolvedPath(PACKAGE);
@@ -678,7 +678,9 @@ namespace Ember.Core.Editor
                 ?? throw new InvalidOperationException($"模板 [{templateId}] 不存在或元数据损坏。");
             EnsureEditingCopyCanSave(existing);
             CheckSignedDefaults(Application.dataPath, existing);
-            var projected = GuardDerivedSave(existing);
+            var projected = GuardAuthorSave(existing, structure);
+            if (structure && (description != existing.description || displayName != existing.displayName))
+                throw new InvalidDataException("结构迁移不能同时修改模板信息。");
             if (reviewedProjection != null && projected != reviewedProjection)
                 throw new InvalidDataException("确认期间作者内容已改变，请重新预览保存");
             if (projected != null && projected == existing.contentHash && displayName == existing.displayName &&
@@ -720,7 +722,18 @@ namespace Ember.Core.Editor
                 if (projected != null)
                 {
                     if (projected != contentHash) throw new IOException("保存候选已变化，请重新预览");
-                    VerifyMaintenanceSource(existing,GuardDerivedStored(existing),EmberTemplateBaseline.Capture(stagedAssets,info),stagedAssets);
+                    var staged = EmberTemplateBaseline.Capture(stagedAssets,info);
+                    var seal = GuardDerivedStored(existing);
+                    if (structure)
+                    {
+                        seal ??= EmberTemplateBaseline.ReadSeal(tplRoot, out _);
+                        VerifyStructure(existing, seal, staged, stagedAssets, tplAssets);
+                        info.structureDraftHash = contentHash;
+                        var oldDefaults = Path.Combine(tplAssets, DEFAULTS_FILE);
+                        if (string.IsNullOrEmpty(info.structureDefaultsSource) && File.Exists(oldDefaults) && DefaultsStamp(oldDefaults) != DefaultsStamp(Path.Combine(stagedAssets, DEFAULTS_FILE)))
+                            info.structureDefaultsSource = Convert.ToBase64String(File.ReadAllBytes(oldDefaults));
+                    }
+                    else VerifyMaintenanceSource(existing,seal,staged,stagedAssets);
                 }
                 var editing = CreateEditingRecord(info);
                 EmberTemplateTransaction.WriteTemplateJson(stagedMetadata, info);
@@ -741,7 +754,7 @@ namespace Ember.Core.Editor
                         {
                             if (verifyInputs == null) return;
                             verifyInputs();
-                            if (GuardDerivedSave(existing) != projected ||
+                            if (GuardAuthorSave(existing, structure) != projected ||
                                 EmberTemplateInheritanceEngine.ComputeTemplateContentHash(stagedAssets) != projected)
                                 throw new IOException("写前派生保存输入漂移，请重新预览");
                         });
@@ -1036,7 +1049,7 @@ namespace Ember.Core.Editor
                 : relativePath == "Game/Scenes/MainScene.unity"
                     ? new[] { "UnitaskDeme", "OdinDemo", "FeelDemo" }
                     : null;
-            if (names == null) return bytes;
+            if (names == null || (names[0] == "RainbowHierarchyRuleset" && KeepHierarchyRules(bytes))) return bytes;
             var stripped = StripSceneObjectLines(File.ReadAllLines(filePath).ToList(), names);
             return stripped == null ? bytes : new System.Text.UTF8Encoding(false).GetBytes(
                 string.Join(Environment.NewLine, stripped) + Environment.NewLine);
@@ -1866,6 +1879,7 @@ namespace Ember.Core.Editor
         private static void StripSceneObjects(string scenePath, params string[] names)
         {
             if (!File.Exists(scenePath)) return;
+            if (names[0] == "RainbowHierarchyRuleset" && KeepHierarchyRules(File.ReadAllBytes(scenePath))) return;
             var stripped = StripSceneObjectLines(File.ReadAllLines(scenePath).ToList(), names);
             if (stripped != null)
                 File.WriteAllLines(scenePath, stripped, new System.Text.UTF8Encoding(false));

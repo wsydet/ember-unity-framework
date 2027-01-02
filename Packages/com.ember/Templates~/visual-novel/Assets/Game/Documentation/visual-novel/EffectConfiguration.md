@@ -436,7 +436,7 @@ Shake 不移动对白和菜单。默认 Cover/Flash 在背景和人物之上、�
 | 图像替换没有看到表情变化 | 使用 `lastlight_wan_smile`；`alice_smile` 仍是兼容旧键，指向原图。周砚仍只有一张正式立绘 |
 | 写了闪白但没有效果 | 使用 Flash，检查颜色是否为白、Alpha/透明度是否大于 0、时长/保持是否均为 0，以及系统设置是否关闭闪光 |
 
-字段核对来源：[指令数据](../../Module/Narrative/NarrativeData.cs)、[编辑入口](../../Module/Narrative/Editor/NarrativeContentGUI.cs)、[动作参数约束](../../Module/Narrative/NovelActorRules.cs)、[人物动作执行](../../Module/Narrative/NovelSession.Actors.cs)、[画面动作与资源释放](../../Module/Narrative/NovelSession.Screen.cs)、[E2 参数校验](../../Module/Narrative/NovelScreenRules.cs)。
+字段核对来源：[指令数据](../../Module/Narrative/NarrativeData.cs)、[编辑入口](../../Module/Narrative/Editor/NarrativeContentGUI.cs)、[动作参数约束](../../Module/Narrative/Presentation/NovelActorRules.cs)、[人物动作执行](../../Module/Narrative/Session/NovelSession.Actors.cs)、[画面动作与资源释放](../../Module/Narrative/Session/NovelSession.Screen.cs)、[E2 参数校验](../../Module/Narrative/Presentation/NovelScreenRules.cs)。
 
 
 ## 9. E5：镜头、擦除与演出预设

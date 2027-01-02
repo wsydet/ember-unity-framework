@@ -44,8 +44,8 @@
 | 范围 | 文件 |
 | --- | --- |
 | 接触事实 | `Module/Entity/EntityGroundContact2D.cs`（新增及 meta）、`EntitySensors2D.cs` |
-| 统一消费 | `Module/Player/PlayerJumpWindow.cs`、`PlayerController.cs`、`PlayerLandingMotion.cs`、`PlayerSupportMotion.cs` |
-| 主动上升 | `Module/Player/PlayerExternalMotion.cs`、`PlayerActionState.cs` |
+| 统一消费 | `Module/Player/Motion/PlayerJumpWindow.cs`、`PlayerController.cs`、`Module/Player/Motion/PlayerLandingMotion.cs`、`Module/Player/Motion/PlayerSupportMotion.cs` |
+| 主动上升 | `Module/Player/Motion/PlayerExternalMotion.cs`、`Module/Player/States/PlayerActionState.cs` |
 | FSM/诊断 | `Module/Player/States/PlayerGroundState.cs`、`PlayerAirState.cs`、`Module/Player/Editor/PlayerFsmObservationSource.cs` |
 | 新专项 | `Module/Player/Tests/PlayerGroundSupportTests.cs`（新增及 meta） |
 | 受影响夹具 | 同目录 `PlayerStateTests.cs`、`PlayerGroundPhaseTests.cs`、`PlayerRuntimeCandidateTests.cs`、`PlayerJumpRuleTests.cs`、`PlayerVerticalMotionTests.cs`、`PlayerAnimationTests.cs` |

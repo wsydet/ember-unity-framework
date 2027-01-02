@@ -33,7 +33,7 @@ Assets/GameResource
 |---|---|
 | 在 `Assets/Game/Module/<你的模块>/…` 新增自己的脚本 | ✅ |
 | 在 `Assets/GameResource/Authoring/Narrative/Scripts/<你的模块>/` 新增脚本资产 | ✅ |
-| 修改 `Assets/Game/Module/Narrative/NovelSession.cs` 等模板自带文件 | ❌ 会在下次模板更新时冲突 |
+| 修改 `Assets/Game/Module/Narrative/Session/NovelSession.cs` 等模板自带文件 | ❌ 会在下次模板更新时冲突 |
 | 往 `NovelCommandKind` 里加枚举值 | ❌ 同上 |
 
 确认服务会在闸门处直接阻断「`ownership=template-owned` + `action=modify`」的计划，

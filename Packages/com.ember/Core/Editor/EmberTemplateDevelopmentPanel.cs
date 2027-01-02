@@ -775,6 +775,7 @@ namespace Ember.Core.Editor
             GUI.enabled = !_context.OperationsBlocked && canSave;
             if (GUILayout.Button("预览并保存到模板", GUILayout.Width(170)))
                 SaveProjectAsTemplate(selected);
+            if (GUILayout.Button("预览结构迁移", GUILayout.Width(120))) SaveProjectAsTemplate(selected, true);
             GUI.enabled = true;
             EditorGUILayout.EndHorizontal();
             EditorGUILayout.LabelField(canSave ? $"保存目标：{selected.displayName} · 保存后版本仍为 {selected.version}"
@@ -1181,7 +1182,7 @@ namespace Ember.Core.Editor
             }, "加载模板失败");
         }
 
-        private void SaveProjectAsTemplate(TemplateInfo selected)
+        private void SaveProjectAsTemplate(TemplateInfo selected, bool structure = false)
         {
             if (_context.OperationsBlocked) return;
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
@@ -1191,14 +1192,14 @@ namespace Ember.Core.Editor
             {
                 _context.VerifyScope(true);
                 AssetDatabase.SaveAssets();
-                reviewedProjection = EmberProjectSetup.GuardDerivedSave(selected);
+                reviewedProjection = EmberProjectSetup.GuardAuthorSave(selected, structure);
                 _comparison = EmberProjectValidationService.CompareEditingTemplate(selected.id);
                 _comparisonRevision = _context.Revision;
                 _detailTab = 1;
             }
             catch (Exception ex) { _lastResult = "无法预览保存：" + ex.Message; return; }
             if (!EditorUtility.DisplayDialog(
-                    "保存模板",
+                    structure ? "结构迁移 · 仅移动模块脚本并添加编辑器标识" : "保存模板",
                     $"将把当前项目业务层保存为模板 [{selected.displayName}]。\n{_comparison.DifferenceCount} 个文件差异（包含 .meta），详情见内容差异页。\n模板版本保持 v{selected.version}。\n\n可取消先检查差异，再执行保存。",
                     "保存",
                     "取消"))
@@ -1209,7 +1210,7 @@ namespace Ember.Core.Editor
                 int count = EmberProjectSetup.SaveTemplate(
                     selected.id,
                     _metaName,
-                    _metaDescription,reviewedProjection);
+                    _metaDescription,reviewedProjection,structure);
                 ClearSyncPlan();
                 _metaForId = string.Empty;
                 _lastResult = $"✅ 模板 [{selected.id}] 已保存（{count} 文件）；可进入“版本与设置”封存版本。";

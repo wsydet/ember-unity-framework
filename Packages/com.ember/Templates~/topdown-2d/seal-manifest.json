@@ -1,15 +1,15 @@
 {
     "formatVersion": 1,
     "templateId": "topdown-2d",
-    "templateVersion": "0.2.13",
-    "frameworkVersion": "0.37.1",
+    "templateVersion": "0.2.14",
+    "frameworkVersion": "0.38.0",
     "hashVersion": 1,
-    "treeHash": "6cc282aeb823c431a31b3036bbf832c9",
+    "treeHash": "7cc18339489cf1f8b578364b40185dd5",
     "source": {
-        "packageVersion": "0.37.17",
-        "packageContentHash": "6cc282aeb823c431a31b3036bbf832c9"
+        "packageVersion": "0.38.1",
+        "packageContentHash": "7cc18339489cf1f8b578364b40185dd5"
     },
-    "createdAt": "2027-01-01T12:14:41.8499303Z",
+    "createdAt": "2027-01-02T09:47:06.4572794Z",
     "directories": [
         "Ember",
         "Ember/Editor",
@@ -40,10 +40,14 @@
         "Game/Module/LevelAuthoring/Editor/Materials",
         "Game/Module/LevelAuthoring/Editor/Tests",
         "Game/Module/Player",
+        "Game/Module/Player/Actions",
+        "Game/Module/Player/Combat",
         "Game/Module/Player/Editor",
         "Game/Module/Player/Editor/Tests",
         "Game/Module/Player/Examples",
         "Game/Module/Player/Examples/Editor",
+        "Game/Module/Player/Progress",
+        "Game/Module/Player/Session",
         "Game/Module/Player/Tests",
         "Game/Module/Player/Weapons",
         "Game/Module/PlayerCamera",
@@ -356,7 +360,7 @@
         },
         {
             "path": "Game/Config/EmberExtensionDefaults.json",
-            "hash": "6e8664d970456b7372b33c0783bf6af5",
+            "hash": "1d5a373a33d14489c5d931926fd7e98b",
             "guid": "0e4852913e5a1724689cf5d465c77e05",
             "size": 1370
         },
@@ -1645,6 +1649,102 @@
             "size": 172
         },
         {
+            "path": "Game/Module/Player/Actions.meta",
+            "hash": "f91621f10abc3161cc889d93be4cb9f3",
+            "guid": "04444855bbc0a914db90ae2ad5725d2b",
+            "size": 172
+        },
+        {
+            "path": "Game/Module/Player/Actions/PlayerActionControl.cs",
+            "hash": "05e70d691e617789b2fa00ecd8a45568",
+            "guid": "4b96f5a15b2c0924dac68cc2f648a736",
+            "size": 1200
+        },
+        {
+            "path": "Game/Module/Player/Actions/PlayerActionControl.cs.meta",
+            "hash": "bbab4b7c860b8a378a325c6554a2274e",
+            "guid": "4b96f5a15b2c0924dac68cc2f648a736",
+            "size": 59
+        },
+        {
+            "path": "Game/Module/Player/Actions/PlayerActionRequest.cs",
+            "hash": "8bdf11373296cce474e8edd3eeeb3177",
+            "guid": "f798590bf0f9e734694b974b8026a1e2",
+            "size": 1053
+        },
+        {
+            "path": "Game/Module/Player/Actions/PlayerActionRequest.cs.meta",
+            "hash": "16ce47d851917a4cb3371517a6faf7d5",
+            "guid": "f798590bf0f9e734694b974b8026a1e2",
+            "size": 59
+        },
+        {
+            "path": "Game/Module/Player/Combat.meta",
+            "hash": "3d3ff9c112c32c34dca4e06796004b4e",
+            "guid": "e1269258d14933e479d8e975d1d6537a",
+            "size": 172
+        },
+        {
+            "path": "Game/Module/Player/Combat/PlayerCombatActorView.cs",
+            "hash": "11aa169abddac822e708628e93e3bd6e",
+            "guid": "70d63eb8f01f23547b4289473844e91a",
+            "size": 471
+        },
+        {
+            "path": "Game/Module/Player/Combat/PlayerCombatActorView.cs.meta",
+            "hash": "455196e176ce591d9dbe01da88a8c88a",
+            "guid": "70d63eb8f01f23547b4289473844e91a",
+            "size": 59
+        },
+        {
+            "path": "Game/Module/Player/Combat/PlayerCombatRules.cs",
+            "hash": "a7534918cc5729b764bee577a5922779",
+            "guid": "322b67cde163ebd4c8902dc61e17bd35",
+            "size": 1122
+        },
+        {
+            "path": "Game/Module/Player/Combat/PlayerCombatRules.cs.meta",
+            "hash": "0017f3b10f5d11048ad44db36eefd179",
+            "guid": "322b67cde163ebd4c8902dc61e17bd35",
+            "size": 59
+        },
+        {
+            "path": "Game/Module/Player/Combat/PlayerCombatScene.cs",
+            "hash": "315df5fc52fec6c2ef3dbcabd2c28a50",
+            "guid": "c20bfeb2f84f1c84494a2b9e0d46b23f",
+            "size": 12773
+        },
+        {
+            "path": "Game/Module/Player/Combat/PlayerCombatScene.cs.meta",
+            "hash": "4e7d8a233718eb18014a0b0e63b44771",
+            "guid": "c20bfeb2f84f1c84494a2b9e0d46b23f",
+            "size": 59
+        },
+        {
+            "path": "Game/Module/Player/Combat/PlayerCombatSettings.cs",
+            "hash": "074a3ccbf3b0be2567bf5a091856a1c0",
+            "guid": "afe52cac87bf50146886f7f19ee07d4f",
+            "size": 2688
+        },
+        {
+            "path": "Game/Module/Player/Combat/PlayerCombatSettings.cs.meta",
+            "hash": "21f20a6a2f3d26437aa1affedaa12c19",
+            "guid": "afe52cac87bf50146886f7f19ee07d4f",
+            "size": 59
+        },
+        {
+            "path": "Game/Module/Player/Combat/PlayerHitQuery.cs",
+            "hash": "f1f16309629d3ede0fa92394429f971e",
+            "guid": "ac792b37b920ab04cbb68bcbcc355a01",
+            "size": 2605
+        },
+        {
+            "path": "Game/Module/Player/Combat/PlayerHitQuery.cs.meta",
+            "hash": "723f0af51e3a43257f7dd426204054fc",
+            "guid": "ac792b37b920ab04cbb68bcbcc355a01",
+            "size": 59
+        },
+        {
             "path": "Game/Module/Player/Editor.meta",
             "hash": "08ff328aab86a00d6eb77823fedc5811",
             "guid": "6d49f46acf48f9b49bdd4f9385a2f27d",
@@ -1885,30 +1985,6 @@
             "size": 166
         },
         {
-            "path": "Game/Module/Player/PlayerActionControl.cs",
-            "hash": "05e70d691e617789b2fa00ecd8a45568",
-            "guid": "4b96f5a15b2c0924dac68cc2f648a736",
-            "size": 1200
-        },
-        {
-            "path": "Game/Module/Player/PlayerActionControl.cs.meta",
-            "hash": "bbab4b7c860b8a378a325c6554a2274e",
-            "guid": "4b96f5a15b2c0924dac68cc2f648a736",
-            "size": 59
-        },
-        {
-            "path": "Game/Module/Player/PlayerActionRequest.cs",
-            "hash": "8bdf11373296cce474e8edd3eeeb3177",
-            "guid": "f798590bf0f9e734694b974b8026a1e2",
-            "size": 1053
-        },
-        {
-            "path": "Game/Module/Player/PlayerActionRequest.cs.meta",
-            "hash": "16ce47d851917a4cb3371517a6faf7d5",
-            "guid": "f798590bf0f9e734694b974b8026a1e2",
-            "size": 59
-        },
-        {
             "path": "Game/Module/Player/PlayerAnimationMapping.cs",
             "hash": "3c84fe584b7e11659488e5eb288c52e3",
             "guid": "0662a82f70959094fad5a0df3a976cd0",
@@ -1918,54 +1994,6 @@
             "path": "Game/Module/Player/PlayerAnimationMapping.cs.meta",
             "hash": "1bd714378c10b79cc0ba9f3390e3a617",
             "guid": "0662a82f70959094fad5a0df3a976cd0",
-            "size": 59
-        },
-        {
-            "path": "Game/Module/Player/PlayerCombatActorView.cs",
-            "hash": "11aa169abddac822e708628e93e3bd6e",
-            "guid": "70d63eb8f01f23547b4289473844e91a",
-            "size": 471
-        },
-        {
-            "path": "Game/Module/Player/PlayerCombatActorView.cs.meta",
-            "hash": "455196e176ce591d9dbe01da88a8c88a",
-            "guid": "70d63eb8f01f23547b4289473844e91a",
-            "size": 59
-        },
-        {
-            "path": "Game/Module/Player/PlayerCombatRules.cs",
-            "hash": "a7534918cc5729b764bee577a5922779",
-            "guid": "322b67cde163ebd4c8902dc61e17bd35",
-            "size": 1122
-        },
-        {
-            "path": "Game/Module/Player/PlayerCombatRules.cs.meta",
-            "hash": "0017f3b10f5d11048ad44db36eefd179",
-            "guid": "322b67cde163ebd4c8902dc61e17bd35",
-            "size": 59
-        },
-        {
-            "path": "Game/Module/Player/PlayerCombatScene.cs",
-            "hash": "315df5fc52fec6c2ef3dbcabd2c28a50",
-            "guid": "c20bfeb2f84f1c84494a2b9e0d46b23f",
-            "size": 12773
-        },
-        {
-            "path": "Game/Module/Player/PlayerCombatScene.cs.meta",
-            "hash": "4e7d8a233718eb18014a0b0e63b44771",
-            "guid": "c20bfeb2f84f1c84494a2b9e0d46b23f",
-            "size": 59
-        },
-        {
-            "path": "Game/Module/Player/PlayerCombatSettings.cs",
-            "hash": "074a3ccbf3b0be2567bf5a091856a1c0",
-            "guid": "afe52cac87bf50146886f7f19ee07d4f",
-            "size": 2688
-        },
-        {
-            "path": "Game/Module/Player/PlayerCombatSettings.cs.meta",
-            "hash": "21f20a6a2f3d26437aa1affedaa12c19",
-            "guid": "afe52cac87bf50146886f7f19ee07d4f",
             "size": 59
         },
         {
@@ -1993,18 +2021,6 @@
             "size": 59
         },
         {
-            "path": "Game/Module/Player/PlayerHitQuery.cs",
-            "hash": "f1f16309629d3ede0fa92394429f971e",
-            "guid": "ac792b37b920ab04cbb68bcbcc355a01",
-            "size": 2605
-        },
-        {
-            "path": "Game/Module/Player/PlayerHitQuery.cs.meta",
-            "hash": "723f0af51e3a43257f7dd426204054fc",
-            "guid": "ac792b37b920ab04cbb68bcbcc355a01",
-            "size": 59
-        },
-        {
             "path": "Game/Module/Player/PlayerIntegrationContracts.cs",
             "hash": "16845a38265f3f8e15c91cb0b3c818de",
             "guid": "b520a6b51b9cb1848bdd1af0ef289720",
@@ -2014,18 +2030,6 @@
             "path": "Game/Module/Player/PlayerIntegrationContracts.cs.meta",
             "hash": "82435413224edae799cee58e0484b354",
             "guid": "b520a6b51b9cb1848bdd1af0ef289720",
-            "size": 59
-        },
-        {
-            "path": "Game/Module/Player/PlayerModule.Progress.cs",
-            "hash": "c8bd09c212133783d8ad15f52603b3ab",
-            "guid": "7cd7679bc883b174995d1e52c0f50cf6",
-            "size": 6862
-        },
-        {
-            "path": "Game/Module/Player/PlayerModule.Progress.cs.meta",
-            "hash": "13384bbff80a7417796ef709189447ef",
-            "guid": "7cd7679bc883b174995d1e52c0f50cf6",
             "size": 59
         },
         {
@@ -2065,18 +2069,6 @@
             "size": 59
         },
         {
-            "path": "Game/Module/Player/PlayerSceneParticipant.cs",
-            "hash": "115303a0c6640a97c414716f431ccece",
-            "guid": "506d81ee2c5ee0042b6afc414f087dfa",
-            "size": 2810
-        },
-        {
-            "path": "Game/Module/Player/PlayerSceneParticipant.cs.meta",
-            "hash": "9cc3de228cbc98fd098026ecaf6b1e8f",
-            "guid": "506d81ee2c5ee0042b6afc414f087dfa",
-            "size": 59
-        },
-        {
             "path": "Game/Module/Player/PlayerScheme.cs",
             "hash": "c94f340843a54fae9a83b469cfa307ee",
             "guid": "308ee4fa52b40a849a19eb2b54f857e2",
@@ -2113,27 +2105,123 @@
             "size": 59
         },
         {
-            "path": "Game/Module/Player/PlayerWorldSession.cs",
+            "path": "Game/Module/Player/Progress.meta",
+            "hash": "bf32c8021886bedf70986348b9fc02e6",
+            "guid": "c31c31ae1ec87574ab6082ee5438a6b4",
+            "size": 172
+        },
+        {
+            "path": "Game/Module/Player/Progress/PlayerModule.Progress.cs",
+            "hash": "c8bd09c212133783d8ad15f52603b3ab",
+            "guid": "7cd7679bc883b174995d1e52c0f50cf6",
+            "size": 6862
+        },
+        {
+            "path": "Game/Module/Player/Progress/PlayerModule.Progress.cs.meta",
+            "hash": "13384bbff80a7417796ef709189447ef",
+            "guid": "7cd7679bc883b174995d1e52c0f50cf6",
+            "size": 59
+        },
+        {
+            "path": "Game/Module/Player/Progress/TopdownRecoveryTransition.cs",
+            "hash": "6daff21885d4c026c01ec25f3c84e6b7",
+            "guid": "dc66c0dea65d3624ea6d078aff6fc707",
+            "size": 1773
+        },
+        {
+            "path": "Game/Module/Player/Progress/TopdownRecoveryTransition.cs.meta",
+            "hash": "8e39a48d2995f1a3e66527860cea981b",
+            "guid": "dc66c0dea65d3624ea6d078aff6fc707",
+            "size": 59
+        },
+        {
+            "path": "Game/Module/Player/Progress/TopdownSnapshot.cs",
+            "hash": "b8e12b6471f6cec604267a9c55213905",
+            "guid": "184709793f833204bb76f7adc0505737",
+            "size": 6178
+        },
+        {
+            "path": "Game/Module/Player/Progress/TopdownSnapshot.cs.meta",
+            "hash": "084a945f2e8cd78b5fd97a45582bfc92",
+            "guid": "184709793f833204bb76f7adc0505737",
+            "size": 59
+        },
+        {
+            "path": "Game/Module/Player/Progress/TopdownSnapshotCodec.cs",
+            "hash": "09378f910a37c3c6bba6580414472dbb",
+            "guid": "36c3b6475d11bdf449f4c5df9071b2bd",
+            "size": 6673
+        },
+        {
+            "path": "Game/Module/Player/Progress/TopdownSnapshotCodec.cs.meta",
+            "hash": "29265b8ad3ecf64930411ae39940c8fb",
+            "guid": "36c3b6475d11bdf449f4c5df9071b2bd",
+            "size": 59
+        },
+        {
+            "path": "Game/Module/Player/Session.meta",
+            "hash": "58d9f4f73ec2a063f92b69328b6f017c",
+            "guid": "1a5face536438fe4e8181dbfd91dc464",
+            "size": 172
+        },
+        {
+            "path": "Game/Module/Player/Session/PlayerSceneParticipant.cs",
+            "hash": "115303a0c6640a97c414716f431ccece",
+            "guid": "506d81ee2c5ee0042b6afc414f087dfa",
+            "size": 2810
+        },
+        {
+            "path": "Game/Module/Player/Session/PlayerSceneParticipant.cs.meta",
+            "hash": "9cc3de228cbc98fd098026ecaf6b1e8f",
+            "guid": "506d81ee2c5ee0042b6afc414f087dfa",
+            "size": 59
+        },
+        {
+            "path": "Game/Module/Player/Session/PlayerWorldSession.cs",
             "hash": "a26fdbc7f8287e8a986f76595db20c1e",
             "guid": "f5bee2321a0a9614caaef7bf4185c484",
             "size": 5704
         },
         {
-            "path": "Game/Module/Player/PlayerWorldSession.cs.meta",
+            "path": "Game/Module/Player/Session/PlayerWorldSession.cs.meta",
             "hash": "048c22140a6e6b4e5170fa2cbc7d5dcb",
             "guid": "f5bee2321a0a9614caaef7bf4185c484",
             "size": 59
         },
         {
-            "path": "Game/Module/Player/PreparedPlayerSession.cs",
+            "path": "Game/Module/Player/Session/PreparedPlayerSession.cs",
             "hash": "f1b3b69038236c02fe366c56a3690bd2",
             "guid": "b9a34653182814141a472332795cc659",
             "size": 3436
         },
         {
-            "path": "Game/Module/Player/PreparedPlayerSession.cs.meta",
+            "path": "Game/Module/Player/Session/PreparedPlayerSession.cs.meta",
             "hash": "c3fc0c4fe6471268dd3baff767235a9d",
             "guid": "b9a34653182814141a472332795cc659",
+            "size": 59
+        },
+        {
+            "path": "Game/Module/Player/Session/TopdownEntryRequest.cs",
+            "hash": "a3734de3c15517f273466dc99dda7539",
+            "guid": "cceab4b65e7ed6a4ca3f18cec5248d36",
+            "size": 1639
+        },
+        {
+            "path": "Game/Module/Player/Session/TopdownEntryRequest.cs.meta",
+            "hash": "6592ee321c0f1cfd7429d37b648274bc",
+            "guid": "cceab4b65e7ed6a4ca3f18cec5248d36",
+            "size": 59
+        },
+        {
+            "path": "Game/Module/Player/Session/TopdownLevelIdentity.cs",
+            "hash": "fd900d40e699ecf2a6ebdfc2a14a5901",
+            "guid": "60e70663105727248b56663d7d362cbd",
+            "size": 1478
+        },
+        {
+            "path": "Game/Module/Player/Session/TopdownLevelIdentity.cs.meta",
+            "hash": "09ca14d828fc77f50a8d7fbfbf54779b",
+            "guid": "60e70663105727248b56663d7d362cbd",
             "size": 59
         },
         {
@@ -2227,18 +2315,6 @@
             "size": 59
         },
         {
-            "path": "Game/Module/Player/TopdownEntryRequest.cs",
-            "hash": "a3734de3c15517f273466dc99dda7539",
-            "guid": "cceab4b65e7ed6a4ca3f18cec5248d36",
-            "size": 1639
-        },
-        {
-            "path": "Game/Module/Player/TopdownEntryRequest.cs.meta",
-            "hash": "6592ee321c0f1cfd7429d37b648274bc",
-            "guid": "cceab4b65e7ed6a4ca3f18cec5248d36",
-            "size": 59
-        },
-        {
             "path": "Game/Module/Player/TopdownInteraction.cs",
             "hash": "dd0d5813c7034cff2321503c23047189",
             "guid": "7df2bb0edab9f0a46876f04d5c9acd87",
@@ -2248,54 +2324,6 @@
             "path": "Game/Module/Player/TopdownInteraction.cs.meta",
             "hash": "06cc141a861aae031dbad631e2d2851d",
             "guid": "7df2bb0edab9f0a46876f04d5c9acd87",
-            "size": 59
-        },
-        {
-            "path": "Game/Module/Player/TopdownLevelIdentity.cs",
-            "hash": "fd900d40e699ecf2a6ebdfc2a14a5901",
-            "guid": "60e70663105727248b56663d7d362cbd",
-            "size": 1478
-        },
-        {
-            "path": "Game/Module/Player/TopdownLevelIdentity.cs.meta",
-            "hash": "09ca14d828fc77f50a8d7fbfbf54779b",
-            "guid": "60e70663105727248b56663d7d362cbd",
-            "size": 59
-        },
-        {
-            "path": "Game/Module/Player/TopdownRecoveryTransition.cs",
-            "hash": "6daff21885d4c026c01ec25f3c84e6b7",
-            "guid": "dc66c0dea65d3624ea6d078aff6fc707",
-            "size": 1773
-        },
-        {
-            "path": "Game/Module/Player/TopdownRecoveryTransition.cs.meta",
-            "hash": "8e39a48d2995f1a3e66527860cea981b",
-            "guid": "dc66c0dea65d3624ea6d078aff6fc707",
-            "size": 59
-        },
-        {
-            "path": "Game/Module/Player/TopdownSnapshot.cs",
-            "hash": "b8e12b6471f6cec604267a9c55213905",
-            "guid": "184709793f833204bb76f7adc0505737",
-            "size": 6178
-        },
-        {
-            "path": "Game/Module/Player/TopdownSnapshot.cs.meta",
-            "hash": "084a945f2e8cd78b5fd97a45582bfc92",
-            "guid": "184709793f833204bb76f7adc0505737",
-            "size": 59
-        },
-        {
-            "path": "Game/Module/Player/TopdownSnapshotCodec.cs",
-            "hash": "09378f910a37c3c6bba6580414472dbb",
-            "guid": "36c3b6475d11bdf449f4c5df9071b2bd",
-            "size": 6673
-        },
-        {
-            "path": "Game/Module/Player/TopdownSnapshotCodec.cs.meta",
-            "hash": "29265b8ad3ecf64930411ae39940c8fb",
-            "guid": "36c3b6475d11bdf449f4c5df9071b2bd",
             "size": 59
         },
         {
@@ -3098,9 +3126,9 @@
         },
         {
             "path": "Game/Scenes/ExampleGameplayScene.unity",
-            "hash": "9ec5813d961d5a1d3f3f8cb528eeaf3c",
+            "hash": "a703658429034603421a9cc91d25508b",
             "guid": "4124c234681aec670e9a386bea90ebe6",
-            "size": 43742
+            "size": 48555
         },
         {
             "path": "Game/Scenes/ExampleGameplayScene.unity.meta",
@@ -3110,9 +3138,9 @@
         },
         {
             "path": "Game/Scenes/ExampleMainScene.unity",
-            "hash": "27e32b9696bc7a753f57866065c0d9ef",
+            "hash": "1620ffa5effd34a989ff0b47d9e1daaa",
             "guid": "21d8ed11876816d74b3b3d0aa2641a96",
-            "size": 7997
+            "size": 9867
         },
         {
             "path": "Game/Scenes/ExampleMainScene.unity.meta",
@@ -3134,9 +3162,9 @@
         },
         {
             "path": "Game/Scenes/FrameworkScene.unity",
-            "hash": "a5599b7aa8e5aefc8df033f43a6c9518",
+            "hash": "f2279e5d973f037b7d8dd9baddee3f9c",
             "guid": "30fc7ce87c922d343a7920d067a6930e",
-            "size": 72097
+            "size": 78569
         },
         {
             "path": "Game/Scenes/FrameworkScene.unity.meta",
@@ -3158,9 +3186,9 @@
         },
         {
             "path": "Game/Scenes/MainScene.unity",
-            "hash": "27e32b9696bc7a753f57866065c0d9ef",
+            "hash": "1620ffa5effd34a989ff0b47d9e1daaa",
             "guid": "52c77c0328797324cad897b4a2cf3c7d",
-            "size": 7997
+            "size": 9867
         },
         {
             "path": "Game/Scenes/MainScene.unity.meta",
@@ -3182,9 +3210,9 @@
         },
         {
             "path": "Game/Scenes/TopdownArena.unity",
-            "hash": "0783147c5616fdc09c1253f35766505b",
+            "hash": "628a9872c5dacdd21e6907bcdbd5bd06",
             "guid": "1d2439f3696561c43aca96e67c74beb7",
-            "size": 47440
+            "size": 52521
         },
         {
             "path": "Game/Scenes/TopdownArena.unity.meta",

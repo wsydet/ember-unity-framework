@@ -7,11 +7,11 @@ Ember 是以单个 UPM 包交付的 Unity 游戏框架，包含事件、资源�
 
 ## 安装
 
-Ember **0.38.1** 修复跨房恢复期间关卡工作台仍显示旧房身份的问题。升级后在项目中心重新签收原扩展组合，并在展示房变化时调用 `PresentSuspended`。模板和第三方依赖不变。
+Ember **0.38.2** 为项目中心增加结构迁移校验，整理八个模板的脚本目录和场景层级标识。升级前核对项目自定义路径，升级后检查扩展签收状态。第三方依赖不变。
 
 ```json
 {
-  "com.ember": "https://github.com/wsydet/ember-unity-framework.git?path=/Packages/com.ember#v0.38.1"
+  "com.ember": "https://github.com/wsydet/ember-unity-framework.git?path=/Packages/com.ember#v0.38.2"
 }
 ```
 
@@ -24,7 +24,7 @@ UniRx 从 OpenUPM 解析，消费项目需配置 `com.neuecc` scope。Unity Regi
 
 Rainbow 两包、Console Pro、InputDeviceDetector、Feel 也已确定纳入团队第三方交付，统一存放于私有 `ember-thirdparty-upm`，不内嵌到本包。新版 Ember Starter 将 Unity MCP、Rainbow Folders、Rainbow Hierarchy 和 Console Pro 作为必装编辑器工具预装，InputDeviceDetector 和 Feel 仍按需安装；升级本包不会自动同步所有第三方依赖，详见开发仓库的包清单与交付维护文档。
 
-完整工程的依赖见随包 [消费端依赖声明](Dependencies~/README.md) 与 [0.38.1 manifest](Dependencies~/manifest-0.38.1.json)。本版第三方依赖保持不变；已有项目通过 UPM Manager 升级。
+完整工程的依赖见随包 [消费端依赖声明](Dependencies~/README.md) 与 [0.38.2 manifest](Dependencies~/manifest-0.38.2.json)。本版第三方依赖保持不变；已有项目通过 UPM Manager 升级。
 
 框架升级不会自动改写已部署的模板源码。需要同步模板改动时，请在项目中心预览三方补丁并核对本地定制。旧版迁移示例见 [Ember 0.21.5 的 platformer-2d 0.11.1 → 0.11.2 说明](../../docs/dev/release-0.21.5.md)。
 

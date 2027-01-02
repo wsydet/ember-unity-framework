@@ -47,9 +47,9 @@ E0 新增透明度并行动作、等待组与稳定点最终透明度恢复。�
 实施前核对入口：
 
 - [指令与参数](../../Module/Narrative/NarrativeData.cs)
-- [会话推进](../../Module/Narrative/NovelSession.cs)
-- [资源与音频适配](../../Module/Narrative/NovelPresentation.cs)
-- [存读档恢复](../../Module/Narrative/NovelSession.Checkpoint.cs)
+- [会话推进](../../Module/Narrative/Session/NovelSession.cs)
+- [资源与音频适配](../../Module/Narrative/Presentation/NovelPresentation.cs)
+- [存读档恢复](../../Module/Narrative/Session/NovelSession.Checkpoint.cs)
 - [当前使用说明](README.md)与[现有验证记录](Implementation.md)
 
 ## 优先级与执行顺序

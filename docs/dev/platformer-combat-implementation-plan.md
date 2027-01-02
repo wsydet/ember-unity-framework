@@ -554,20 +554,20 @@ Skill 应在真实编辑/运行接口完成后编写与验收，不能用一份�
 
 | 入口 | 当前事实 | 必要改造 |
 | --- | --- | --- |
-| [PlayerFeelProfile](../../Assets/Game/Module/Player/PlayerFeelProfile.cs) | 只有 Movement/Jump/Input；复制和捕获按这三个分组写死 | 新增 Attack，输入策略扩展；深复制与只读捕获、校验及界面完整接入 |
-| [PlayerSchemeCapture](../../Assets/Game/Module/Player/PlayerSchemeCapture.cs) | 克隆图绑定；Definition 仅特殊捕获冲刺效果，其余按纯声明共享 | 攻击数据、生命、嵌套形状和新 Definition 绑定纳入冻结；不能回读源 SO |
+| [PlayerFeelProfile](../../Packages/com.ember/Templates~/platformer-2d/Assets/Game/Module/Player/Input/PlayerFeelProfile.cs) | 只有 Movement/Jump/Input；复制和捕获按这三个分组写死 | 新增 Attack，输入策略扩展；深复制与只读捕获、校验及界面完整接入 |
+| [PlayerSchemeCapture](../../Packages/com.ember/Templates~/platformer-2d/Assets/Game/Module/Player/Scheme/PlayerSchemeCapture.cs) | 克隆图绑定；Definition 仅特殊捕获冲刺效果，其余按纯声明共享 | 攻击数据、生命、嵌套形状和新 Definition 绑定纳入冻结；不能回读源 SO |
 | [PlayerSchemeWorkflow](../../Assets/Game/Module/Player/Editor/PlayerSchemeWorkflow.cs) | 普通可变复制排除图/Definition；参考恢复要求同图引用 | 结构变化独立图/Controller；兼容参数恢复与独立结构恢复；原子生成/Undo/Compare |
-| [PlayerSchemeRules](../../Assets/Game/Module/Player/PlayerSchemeRules.cs) | 配置模式只接受 air 的三个指定入口 | 显式设计战斗接线/schema，不能把任意攻击塞进现有三入口数组或绕过检查 |
-| [PlayerActionEffects](../../Assets/Game/Module/Player/PlayerActionEffects.cs) | 仅支持地空冲刺节点效果 | 扩展动作效果接线与捕获，支持派生提示等；一份效果权威源 |
-| [PlayerInputAdapter](../../Assets/Game/Module/Player/PlayerInputAdapter.cs) | 跳跃有缓冲；冲刺首物理决策后清理；没有攻击 | 攻击输入、场景化冲刺缓冲、意图/机会归属、短有效期与清理 |
+| [PlayerSchemeRules](../../Packages/com.ember/Templates~/platformer-2d/Assets/Game/Module/Player/Scheme/PlayerSchemeRules.cs) | 配置模式只接受 air 的三个指定入口 | 显式设计战斗接线/schema，不能把任意攻击塞进现有三入口数组或绕过检查 |
+| [PlayerActionEffects](../../Packages/com.ember/Templates~/platformer-2d/Assets/Game/Module/Player/Actions/PlayerActionEffects.cs) | 仅支持地空冲刺节点效果 | 扩展动作效果接线与捕获，支持派生提示等；一份效果权威源 |
+| [PlayerInputAdapter](../../Packages/com.ember/Templates~/platformer-2d/Assets/Game/Module/Player/Input/PlayerInputAdapter.cs) | 跳跃有缓冲；冲刺首物理决策后清理；没有攻击 | 攻击输入、场景化冲刺缓冲、意图/机会归属、短有效期与清理 |
 | [PlayerLocomotionState](../../Assets/Game/Module/Player/States/PlayerLocomotionState.cs) / [PlayerAirState](../../Assets/Game/Module/Player/States/PlayerAirState.cs) | 父级先决策与写水平/朝向 | 统一动作限制，父规则尊重取消节点、受击/死亡与收尾控制权 |
 | [PlayerController](../../Assets/Game/Module/Player/PlayerController.cs) | Update 推进 Powers/Effects，FixedTick 推进 FSM/Motor，后置墙面/竖直/补正 | 明确命中收集与结算阶段；防止运动后处理覆盖攻击/受击；Pause/Stop 统一清理 |
-| [PlayerRuntimeCandidate](../../Assets/Game/Module/Player/PlayerRuntimeCandidate.cs) | 准备独立 Context/Powers/Effects/FSM/Animation；成功后绑定 | 新攻击、生命和接收服务纳入准备/回滚/释放；准备期不碰运行物理与表现 |
-| [PlayerAnimationProfile](../../Assets/Game/Module/Player/PlayerAnimationProfile.cs) / [PlayerAnimationSession](../../Assets/Game/Module/Player/PlayerAnimationSession.cs) | 每图节点独立静态目标；同 activation 不换表现；禁止事件/自动转换 | 显式视觉变体、动作时钟同步、Idle/移动回退与完整目标校验 |
+| [PlayerRuntimeCandidate](../../Packages/com.ember/Templates~/platformer-2d/Assets/Game/Module/Player/Scheme/PlayerRuntimeCandidate.cs) | 准备独立 Context/Powers/Effects/FSM/Animation；成功后绑定 | 新攻击、生命和接收服务纳入准备/回滚/释放；准备期不碰运行物理与表现 |
+| [PlayerAnimationProfile](../../Packages/com.ember/Templates~/platformer-2d/Assets/Game/Module/Player/Animation/PlayerAnimationProfile.cs) / [PlayerAnimationSession](../../Packages/com.ember/Templates~/platformer-2d/Assets/Game/Module/Player/Animation/PlayerAnimationSession.cs) | 每图节点独立静态目标；同 activation 不换表现；禁止事件/自动转换 | 显式视觉变体、动作时钟同步、Idle/移动回退与完整目标校验 |
 | [EntityEffectBinding](../../Assets/Game/Module/Entity/Effects/EntityEffectBinding.cs) | 独占所传碰撞体 excludeLayers 和 Sprite alpha | 分身体/受击/攻击/特效作用范围，支持动态对象与独立清理 |
 | [EntityPowerRuntime](../../Assets/Game/Module/Entity/Powers/EntityPowerRuntime.cs) | Enabled/Open/次数/环境/禁止原因分开查询，提交有独立尝试 | 复用，不重复造攻击资源系统；在真实提交点扣一次 |
 | [EntityAbilityDefinition](../../Assets/Game/Module/Entity/Powers/EntityAbilityDefinition.cs) / [EntitySkillDefinition](../../Assets/Game/Module/Entity/Powers/EntitySkillDefinition.cs) | Ability 无冷却配置，Skill 有冷却 | 攻击用 Ability；不把前期举例中的 Ability 冷却当现有能力 |
-| [PlatformerSnapshot](../../Assets/Game/Module/Player/PlatformerSnapshot.cs) / [Codec](../../Assets/Game/Module/Player/PlatformerSnapshotCodec.cs) | v2 无血量，多种临时动作已经禁止保存 | 新生命字段、版本/迁移接口、动作阶段拒绝链和恢复回血策略 |
+| [PlatformerSnapshot](../../Packages/com.ember/Templates~/platformer-2d/Assets/Game/Module/Player/Progress/PlatformerSnapshot.cs) / [Codec](../../Packages/com.ember/Templates~/platformer-2d/Assets/Game/Module/Player/Progress/PlatformerSnapshotCodec.cs) | v2 无血量，多种临时动作已经禁止保存 | 新生命字段、版本/迁移接口、动作阶段拒绝链和恢复回血策略 |
 | [PlayerPowerSession](../../Assets/Game/Module/Player/Powers/PlayerPowerSession.cs) | 通过 EntityPowerHost 严格恢复资源，地面支持变化补次数 | 新 Ability 接入既有资源来源与恢复一致性，不自行隐式补满 |
 
 其他落点需在 P0 确认：当前 DashMotion 的 End 与结束原因、PlayerModule.Recover/场景恢复请求、EntityMotor2D/Entity2D、效果规则与持有句柄、编辑器方案比较与动画生成器、真实输入资产和模板 Skill 清单。使用真实目录，不为匹配建议名称重复创建相同服务。

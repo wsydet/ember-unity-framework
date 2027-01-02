@@ -131,7 +131,8 @@ namespace Ember.Core.Editor
         {
             var assets = GetTemplateAssetsPath(child.id);
             CheckParentIdentity(child,assets);
-            if (string.IsNullOrEmpty(child.parentId)) return null;
+            if (string.IsNullOrEmpty(child.parentId))
+                return IsStructureDraft(child) ? ReadStructureDraft(child,assets) : null;
             return GuardDerivedStored(MaintenanceChain(child).ToArray(),assets,includeLive ? Application.dataPath : null,pointerOnly);
         }
 
@@ -167,6 +168,15 @@ namespace Ember.Core.Editor
                 var parentAssets = Source(parent);
                 var incoming = EmberTemplateBaseline.Capture(parentAssets,parent);
                 var parentSeal = EmberTemplateBaseline.ReadSeal(Path.GetDirectoryName(parentAssets),out var parentError);
+                // 已验证的结构草稿不推进父指针，子模板仍以旧封存及独立快照为准。
+                if (!pointerOnly && IsStructureDraft(parent))
+                {
+                    if (incoming.treeHash != parent.contentHash)
+                        throw new InvalidDataException("父结构草稿与实树不匹配。");
+                    VerifyStructure(parent, parentSeal, incoming, parentAssets);
+                    parent = EmberTemplateInheritanceEngine.Clone(parent);
+                    parent.contentHash = parent.versionedContentHash;
+                }
                 RequireDerivedSeal(parent,parentSeal,incoming,parentError);
                 var snapshot = EmberTemplateBaseline.Capture(Snapshot(item),parent);
                 VerifyMaintenanceEdge(item,parent,snapshot,pointerOnly && i == 1);
@@ -177,7 +187,8 @@ namespace Ember.Core.Editor
             if (!EmberTemplateInheritanceEngine.TryValidateTemplateAssets(assets,out var diskHash,out var issue) ||
                 diskHash != child.contentHash) throw new InvalidDataException("派生存储树或 GUID 无效：" + issue);
             var stored = EmberTemplateBaseline.Capture(assets,child);
-            VerifyMaintenanceSource(child,seal,stored,assets);
+            if (IsStructureDraft(child)) VerifyStructure(child, seal, stored, assets);
+            else VerifyMaintenanceSource(child,seal,stored,assets);
             return seal;
         }
 
@@ -234,6 +245,7 @@ namespace Ember.Core.Editor
         {
             if (target == null || !EmberSceneMigration.Involved(source,target)) return;
             CheckParentIdentity(target,source);
+            if (IsStructureDraft(target)) throw new InvalidDataException("结构草稿封存前不得消费。");
             if (!string.IsNullOrEmpty(target.parentId) && target.contentHash != target.versionedContentHash &&
                 EmberSceneMigration.Involved(source,target))
                 throw new InvalidDataException("派生场景模板草稿不得消费，请先核验并封存子级版本。");

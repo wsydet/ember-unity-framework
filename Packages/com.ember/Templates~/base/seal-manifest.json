@@ -1,15 +1,15 @@
 {
     "formatVersion": 1,
     "templateId": "base",
-    "templateVersion": "0.13.11",
-    "frameworkVersion": "0.35.0",
+    "templateVersion": "0.13.12",
+    "frameworkVersion": "0.38.0",
     "hashVersion": 1,
-    "treeHash": "4ec62c2839be2bca4933ed0ba19bfb57",
+    "treeHash": "d03b4a9933f097e7436f2585f12c1f84",
     "source": {
-        "packageVersion": "0.35.2",
-        "packageContentHash": "4ec62c2839be2bca4933ed0ba19bfb57"
+        "packageVersion": "0.38.1",
+        "packageContentHash": "d03b4a9933f097e7436f2585f12c1f84"
     },
-    "createdAt": "2026-12-22T02:54:22.8420264Z",
+    "createdAt": "2027-01-02T09:44:58.5465907Z",
     "directories": [
         "Ember",
         "Ember/Editor",
@@ -1692,9 +1692,9 @@
         },
         {
             "path": "Game/Scenes/ExampleGameplayScene.unity",
-            "hash": "e6a078111d48e1788b15f3d565195197",
+            "hash": "932a5aee0a9520ae2d58739cc9f736a4",
             "guid": "e5fe15f38d3e9c143a48064114be132b",
-            "size": 8014
+            "size": 9887
         },
         {
             "path": "Game/Scenes/ExampleGameplayScene.unity.meta",
@@ -1704,9 +1704,9 @@
         },
         {
             "path": "Game/Scenes/ExampleMainScene.unity",
-            "hash": "27e32b9696bc7a753f57866065c0d9ef",
+            "hash": "1620ffa5effd34a989ff0b47d9e1daaa",
             "guid": "2e87c7c37c0a2fc42a7d17c37b21c0fc",
-            "size": 7997
+            "size": 9867
         },
         {
             "path": "Game/Scenes/ExampleMainScene.unity.meta",
@@ -1728,9 +1728,9 @@
         },
         {
             "path": "Game/Scenes/FrameworkScene.unity",
-            "hash": "e824b59cfda1adfc35545d23012b1bbc",
+            "hash": "56db067b47566562ecba7fcd81b2f539",
             "guid": "30fc7ce87c922d343a7920d067a6930e",
-            "size": 41071
+            "size": 46732
         },
         {
             "path": "Game/Scenes/FrameworkScene.unity.meta",

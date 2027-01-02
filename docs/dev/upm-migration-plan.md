@@ -2,7 +2,7 @@
 
 发布候选和证据复用按[发布耗时与影响矩阵](../../Packages/com.ember/Documentation~/maintenance/release-efficiency.md)执行。模板维护优先[项目中心无模态协议](../../Packages/com.ember/Documentation~/maintenance/project-operations.md)与公共`ember-template-version`，不固定七模板重封；先查已成功操作，分清文件提交、导入、编译和清理。此维护约定不改变下方各历史版本事实。
 
-Ember **0.38.1** 修复跨房恢复期间关卡工作台仍显示旧房身份的问题。升级后在项目中心重新签收原扩展组合，并在展示房变化时调用 `PresentSuspended`。模板和第三方依赖不变。 详见 [0.38.1 发布说明](release-0.38.1.md)。
+Ember **0.38.2** 为项目中心增加结构迁移校验，整理八个模板的脚本目录和场景层级标识。升级前核对项目自定义路径，升级后检查扩展签收状态。第三方依赖不变。 详见 [0.38.2 发布说明](release-0.38.2.md)。
 
 Ember **0.38.0** 支持关卡编辑器附着于游戏会话，并按业务情况选择转场效果。升级后须在项目中心核对并重新签收扩展组合。模板内容和第三方依赖不变。 详见 [0.38.0 发布说明](release-0.38.0.md)。
 
@@ -59,7 +59,7 @@ Ember **0.37.2** 新增关卡工作区扩展 v1、实时整房绘制与白盒切
 > 2026-09-23：已发布流程推进至 **0.14.3 / visual-novel 0.7.2**，修复消费项目布局菜单身份判断；验证及定制工程迁移步骤见 [0.14.3 发布说明](release-0.14.3.md)。以下旧版本段落保留历史语境。
 
 > 更新：2026-09-17。早期转包迁移已完成；本文维护当前交付流程。
-> 当前源码版本为 **0.38.1**；远端发布以tag核对为准，历史版本验收不替代当前消费项目验证。
+> 当前源码版本为 **0.38.2**；远端发布以tag核对为准，历史版本验收不替代当前消费项目验证。
 
 ## 目录与依赖
 
@@ -88,7 +88,7 @@ Rainbow Folders、Rainbow Hierarchy、Console Pro、InputDeviceDetector、Feel �
 
 1. 取得 Odin Inspector、DOTween 以及对应仓库访问权限；当前 Runtime/Editor 仍引用这些程序集。
 2. 在项目 manifest 配置 OpenUPM 的 `com.neuecc` scope，供 UniRx 解析。
-3. 新工程添加框架 Git URL：`https://github.com/wsydet/ember-unity-framework.git?path=/Packages/com.ember#v0.38.1`；需要完整开发环境时同时按包名合并随包 `Dependencies~/manifest-0.38.1.json`，不覆盖消费项目其他依赖。已有消费项目通过 `Ember/UPM Manager` 升级，不手改 manifest 或 lock。
+3. 新工程添加框架 Git URL：`https://github.com/wsydet/ember-unity-framework.git?path=/Packages/com.ember#v0.38.2`；需要完整开发环境时同时按包名合并随包 `Dependencies~/manifest-0.38.2.json`，不覆盖消费项目其他依赖。已有消费项目通过 `Ember/UPM Manager` 升级，不手改 manifest 或 lock。
 4. 让 Unity Package Manager 完成解析与编译。不要再单独导入内置 UniTask。
 5. 使用安装版本提供的项目初始化入口。当前开发版为 `Ember/项目中心 → 项目初始化`。
 6. 首次部署选择兼容模板，核对 Build Settings、场景映射、UI 资源和输入配置，再执行 Play 验收。

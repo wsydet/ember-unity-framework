@@ -1,15 +1,15 @@
 {
     "formatVersion": 1,
     "templateId": "visual-novel",
-    "templateVersion": "0.23.16",
-    "frameworkVersion": "0.37.1",
+    "templateVersion": "0.23.17",
+    "frameworkVersion": "0.38.0",
     "hashVersion": 1,
-    "treeHash": "33b555f7bf8f4a08ba6d6a1a0e95be87",
+    "treeHash": "613442098934f8065a0dd5f501e7fee2",
     "source": {
-        "packageVersion": "0.37.13",
-        "packageContentHash": "33b555f7bf8f4a08ba6d6a1a0e95be87"
+        "packageVersion": "0.38.1",
+        "packageContentHash": "613442098934f8065a0dd5f501e7fee2"
     },
-    "createdAt": "2027-01-01T05:52:50.5790968Z",
+    "createdAt": "2027-01-02T10:29:17.2996556Z",
     "directories": [
         "Ember",
         "Ember/Editor",
@@ -62,8 +62,14 @@
         "Game/Module/Guide/Editor",
         "Game/Module/Narrative",
         "Game/Module/Narrative/Assets",
+        "Game/Module/Narrative/Audio",
         "Game/Module/Narrative/Editor",
         "Game/Module/Narrative/Editor/Layouts",
+        "Game/Module/Narrative/Localization",
+        "Game/Module/Narrative/Presentation",
+        "Game/Module/Narrative/Runner",
+        "Game/Module/Narrative/Session",
+        "Game/Module/Narrative/Skin",
         "Game/Module/Narrative/Tests",
         "Game/Module/Narrative/Tests/Fixtures",
         "Game/Module/Narrative/Tests/Fixtures/M1Sample",
@@ -81,6 +87,7 @@
         "Game/Module/Narrative/Tests/Fixtures/M1Sample/Chapters/CH02_Return/Dialogue",
         "Game/Module/Narrative/Tests/Fixtures/M1Sample/Chapters/CH02_Return/Endings",
         "Game/Module/Narrative/Tests/Fixtures/PresentationE0",
+        "Game/Module/Narrative/Validation",
         "Game/Module/NovelSave",
         "Game/Module/PlayerData",
         "Game/Module/PlayerData/Storage",
@@ -609,9 +616,9 @@
         },
         {
             "path": "Game/Documentation/TemplateSkills/ember-vn-custom-node/references/implementation-rules.md",
-            "hash": "7cc38d8fdd572c62090c184805332dc4",
+            "hash": "9cb5a233bcce8d6eaef173e3536fe688",
             "guid": "e4b6d3a503d7a084fb6c969f7ab656fa",
-            "size": 6663
+            "size": 6671
         },
         {
             "path": "Game/Documentation/TemplateSkills/ember-vn-custom-node/references/implementation-rules.md.meta",
@@ -639,9 +646,9 @@
         },
         {
             "path": "Game/Documentation/TemplateSkills/ember-vn-custom-node/scripts/test_confirmation.py",
-            "hash": "0f5c0ed7630649454b3f652e7f4983aa",
+            "hash": "f07753fe4bec2ab0be7f3e6c68b30664",
             "guid": "7a44d858ae1fda74fa63dd654188420e",
-            "size": 14894
+            "size": 14918
         },
         {
             "path": "Game/Documentation/TemplateSkills/ember-vn-custom-node/scripts/test_confirmation.py.meta",
@@ -1293,9 +1300,9 @@
         },
         {
             "path": "Game/Documentation/visual-novel/Design.md",
-            "hash": "9902fcb9965a6e0d182cf94d1af79b50",
+            "hash": "c3cd210c2d694aa046c04a885bcc60eb",
             "guid": "53c64377492a22744911e39290530164",
-            "size": 64697
+            "size": 64705
         },
         {
             "path": "Game/Documentation/visual-novel/Design.md.meta",
@@ -1329,9 +1336,9 @@
         },
         {
             "path": "Game/Documentation/visual-novel/EffectConfiguration.md",
-            "hash": "dabda9cc010f948545ae7754576c5b4f",
+            "hash": "a158538c2045c7ac8bb3a29813b90f10",
             "guid": "92b2558764cd0aa469fad44ed59ae4cf",
-            "size": 56969
+            "size": 57011
         },
         {
             "path": "Game/Documentation/visual-novel/EffectConfiguration.md.meta",
@@ -1479,9 +1486,9 @@
         },
         {
             "path": "Game/Documentation/visual-novel/Implementation.md",
-            "hash": "aef66bbab7cc242f98296bac05a3c38d",
+            "hash": "2b126d319a6bc6bc26af1846a53fe50a",
             "guid": "db43865601f40b74aaecc1c573d057d0",
-            "size": 278290
+            "size": 278466
         },
         {
             "path": "Game/Documentation/visual-novel/Implementation.md.meta",
@@ -1491,9 +1498,9 @@
         },
         {
             "path": "Game/Documentation/visual-novel/PresentationRoadmap.md",
-            "hash": "29ad582e6782cd283c8ab7f1f50a83e2",
+            "hash": "7a16fe8784d88c17eee99c22af2350c5",
             "guid": "e5a76658cbafb7743aaf669f31cf5553",
-            "size": 22661
+            "size": 22690
         },
         {
             "path": "Game/Documentation/visual-novel/PresentationRoadmap.md.meta",
@@ -2228,6 +2235,60 @@
             "size": 59
         },
         {
+            "path": "Game/Module/Narrative/Audio.meta",
+            "hash": "62fc984c66f0362bb74e16d83aed5bc3",
+            "guid": "ea381570bf613804eb1469317e6bef10",
+            "size": 172
+        },
+        {
+            "path": "Game/Module/Narrative/Audio/NovelBgm.cs",
+            "hash": "712f7fa5379f1f79dafc9ac75d570e2b",
+            "guid": "9bd16fc1fbe09284f8f23ff9f492ce8d",
+            "size": 7500
+        },
+        {
+            "path": "Game/Module/Narrative/Audio/NovelBgm.cs.meta",
+            "hash": "d27fc6c1836350dfdfd1a5c11f3deeaf",
+            "guid": "9bd16fc1fbe09284f8f23ff9f492ce8d",
+            "size": 59
+        },
+        {
+            "path": "Game/Module/Narrative/Audio/NovelBgmDirector.cs",
+            "hash": "beb6fa2f11bde5b468b3f1c0c3aabdae",
+            "guid": "0653cc329bd32034d901e8578f851546",
+            "size": 10454
+        },
+        {
+            "path": "Game/Module/Narrative/Audio/NovelBgmDirector.cs.meta",
+            "hash": "ee87d4ddda37cfb9377505f106529351",
+            "guid": "0653cc329bd32034d901e8578f851546",
+            "size": 59
+        },
+        {
+            "path": "Game/Module/Narrative/Audio/NovelBgmModule.cs",
+            "hash": "1f197f518b70c65f36a972f5b52cc77e",
+            "guid": "dcfecb291e1c09c44b6d3ea53b08fdee",
+            "size": 8495
+        },
+        {
+            "path": "Game/Module/Narrative/Audio/NovelBgmModule.cs.meta",
+            "hash": "3204a26b9393d1a133feaad733cc3f32",
+            "guid": "dcfecb291e1c09c44b6d3ea53b08fdee",
+            "size": 59
+        },
+        {
+            "path": "Game/Module/Narrative/Audio/NovelBgmRunner.cs",
+            "hash": "7eb88cda0d2ca1ef469ede92c6003fcc",
+            "guid": "e9a77db357e429c459f316771a676942",
+            "size": 5185
+        },
+        {
+            "path": "Game/Module/Narrative/Audio/NovelBgmRunner.cs.meta",
+            "hash": "7e6ff895e8ea49632baa22a8f201b6a5",
+            "guid": "e9a77db357e429c459f316771a676942",
+            "size": 59
+        },
+        {
             "path": "Game/Module/Narrative/Editor.meta",
             "hash": "b8843f9e286b2c1b098d8f0cf3d43d7c",
             "guid": "f2b17676d8153224d8957571939117d7",
@@ -2804,6 +2865,36 @@
             "size": 166
         },
         {
+            "path": "Game/Module/Narrative/Localization.meta",
+            "hash": "dc67ee09cce00f2cdfe8fd060325fc98",
+            "guid": "f05f79e7d534b7d4fb05c76ce6b4c951",
+            "size": 172
+        },
+        {
+            "path": "Game/Module/Narrative/Localization/NovelLanguageSettings.cs",
+            "hash": "c3644a5ee2805bffc119b2b9ac7a5dfb",
+            "guid": "5b35bd3b57f70134893bb3d5f0aaa9a9",
+            "size": 1952
+        },
+        {
+            "path": "Game/Module/Narrative/Localization/NovelLanguageSettings.cs.meta",
+            "hash": "2a5d8bad02624a129e8109df7adb3209",
+            "guid": "5b35bd3b57f70134893bb3d5f0aaa9a9",
+            "size": 59
+        },
+        {
+            "path": "Game/Module/Narrative/Localization/NovelLocalization.cs",
+            "hash": "9b674676df64b11be85454673ce99095",
+            "guid": "aaa1cf5a801312f429c4cb589e15a781",
+            "size": 12684
+        },
+        {
+            "path": "Game/Module/Narrative/Localization/NovelLocalization.cs.meta",
+            "hash": "42d3a07ee9696a91390cbbde7abe888b",
+            "guid": "aaa1cf5a801312f429c4cb589e15a781",
+            "size": 59
+        },
+        {
             "path": "Game/Module/Narrative/NarrativeData.cs",
             "hash": "50a584d6b508d0d9f4e8aab532ed0ede",
             "guid": "9cce517d230f2494593f7665440cb8bf",
@@ -2852,42 +2943,6 @@
             "size": 59
         },
         {
-            "path": "Game/Module/Narrative/NarrativeRunner.Checkpoint.cs",
-            "hash": "2b766c462bfc5a35e7df9a7291a8b16b",
-            "guid": "a57f2280ccb4e534b80f589ef4a6a75c",
-            "size": 7768
-        },
-        {
-            "path": "Game/Module/Narrative/NarrativeRunner.Checkpoint.cs.meta",
-            "hash": "cbefabd9e689c715ef0616052f76022b",
-            "guid": "a57f2280ccb4e534b80f589ef4a6a75c",
-            "size": 59
-        },
-        {
-            "path": "Game/Module/Narrative/NarrativeRunner.Flow.cs",
-            "hash": "b65de6fadf6ee919573d7969ba3f1256",
-            "guid": "36a3838529bd24744aa28f4aaf09fda8",
-            "size": 5075
-        },
-        {
-            "path": "Game/Module/Narrative/NarrativeRunner.Flow.cs.meta",
-            "hash": "38c7d25759b656212290ed5d19e88699",
-            "guid": "36a3838529bd24744aa28f4aaf09fda8",
-            "size": 59
-        },
-        {
-            "path": "Game/Module/Narrative/NarrativeRunner.cs",
-            "hash": "a0f21caa657f36b16f347110af391f9a",
-            "guid": "c54b8bbe231dab24daecfa913c03cd73",
-            "size": 18300
-        },
-        {
-            "path": "Game/Module/Narrative/NarrativeRunner.cs.meta",
-            "hash": "99386101d618bd8a64708d51d294bc82",
-            "guid": "c54b8bbe231dab24daecfa913c03cd73",
-            "size": 59
-        },
-        {
             "path": "Game/Module/Narrative/NarrativeStory.cs",
             "hash": "f9e87b85ecb597b6d74a41986fc419df",
             "guid": "63e3c514ab64d5340b80e6adaeae4472",
@@ -2912,18 +2967,6 @@
             "size": 59
         },
         {
-            "path": "Game/Module/Narrative/NarrativeValidator.cs",
-            "hash": "603d72284c09983cbf27568216f52308",
-            "guid": "db9fb2b977721484f86486ef97385a34",
-            "size": 15478
-        },
-        {
-            "path": "Game/Module/Narrative/NarrativeValidator.cs.meta",
-            "hash": "72d437557d159206e9cd27418cee4fec",
-            "guid": "db9fb2b977721484f86486ef97385a34",
-            "size": 59
-        },
-        {
             "path": "Game/Module/Narrative/NovelActions.cs",
             "hash": "ce380779c27abb606d85e92472803fa9",
             "guid": "9f7f46738d72b7043b3e1e53bdc63354",
@@ -2934,78 +2977,6 @@
             "hash": "24a0982e7e3d52d651378cd4c6ac5b42",
             "guid": "9f7f46738d72b7043b3e1e53bdc63354",
             "size": 59
-        },
-        {
-            "path": "Game/Module/Narrative/NovelActorRules.cs",
-            "hash": "152e5a69a9f0076ffcf2fc8f9822491c",
-            "guid": "d6542ca35a34228459416e6ffc087525",
-            "size": 4540
-        },
-        {
-            "path": "Game/Module/Narrative/NovelActorRules.cs.meta",
-            "hash": "cdcabd69c38d7272720aad74dad64bd9",
-            "guid": "d6542ca35a34228459416e6ffc087525",
-            "size": 59
-        },
-        {
-            "path": "Game/Module/Narrative/NovelBgm.cs",
-            "hash": "712f7fa5379f1f79dafc9ac75d570e2b",
-            "guid": "9bd16fc1fbe09284f8f23ff9f492ce8d",
-            "size": 7500
-        },
-        {
-            "path": "Game/Module/Narrative/NovelBgm.cs.meta",
-            "hash": "d27fc6c1836350dfdfd1a5c11f3deeaf",
-            "guid": "9bd16fc1fbe09284f8f23ff9f492ce8d",
-            "size": 59
-        },
-        {
-            "path": "Game/Module/Narrative/NovelBgmDirector.cs",
-            "hash": "beb6fa2f11bde5b468b3f1c0c3aabdae",
-            "guid": "0653cc329bd32034d901e8578f851546",
-            "size": 10454
-        },
-        {
-            "path": "Game/Module/Narrative/NovelBgmDirector.cs.meta",
-            "hash": "ee87d4ddda37cfb9377505f106529351",
-            "guid": "0653cc329bd32034d901e8578f851546",
-            "size": 59
-        },
-        {
-            "path": "Game/Module/Narrative/NovelBgmModule.cs",
-            "hash": "1f197f518b70c65f36a972f5b52cc77e",
-            "guid": "dcfecb291e1c09c44b6d3ea53b08fdee",
-            "size": 8495
-        },
-        {
-            "path": "Game/Module/Narrative/NovelBgmModule.cs.meta",
-            "hash": "3204a26b9393d1a133feaad733cc3f32",
-            "guid": "dcfecb291e1c09c44b6d3ea53b08fdee",
-            "size": 59
-        },
-        {
-            "path": "Game/Module/Narrative/NovelBgmRunner.cs",
-            "hash": "7eb88cda0d2ca1ef469ede92c6003fcc",
-            "guid": "e9a77db357e429c459f316771a676942",
-            "size": 5185
-        },
-        {
-            "path": "Game/Module/Narrative/NovelBgmRunner.cs.meta",
-            "hash": "7e6ff895e8ea49632baa22a8f201b6a5",
-            "guid": "e9a77db357e429c459f316771a676942",
-            "size": 59
-        },
-        {
-            "path": "Game/Module/Narrative/NovelCamera.cs",
-            "hash": "4d249f72ace71f4cb5fee707e9b40101",
-            "guid": "56a9e53415504b6e94b4b11b758712b6",
-            "size": 3021
-        },
-        {
-            "path": "Game/Module/Narrative/NovelCamera.cs.meta",
-            "hash": "2938cad1401b18ae4cab91ea4811d9ee",
-            "guid": "56a9e53415504b6e94b4b11b758712b6",
-            "size": 62
         },
         {
             "path": "Game/Module/Narrative/NovelCheckpoint.cs",
@@ -3020,318 +2991,6 @@
             "size": 59
         },
         {
-            "path": "Game/Module/Narrative/NovelCustomStep.cs",
-            "hash": "1b1460f7ac44c343ea432e10371e568c",
-            "guid": "ef75bf7f3b881ae45b49309f87025711",
-            "size": 6246
-        },
-        {
-            "path": "Game/Module/Narrative/NovelCustomStep.cs.meta",
-            "hash": "1ef8c3ce74428889867aedee2ab6c17a",
-            "guid": "ef75bf7f3b881ae45b49309f87025711",
-            "size": 59
-        },
-        {
-            "path": "Game/Module/Narrative/NovelCustomStepContext.cs",
-            "hash": "29dab76b2e330394015bb5144f4f5dc9",
-            "guid": "d89df15abca4de841a9f10de37378a88",
-            "size": 6747
-        },
-        {
-            "path": "Game/Module/Narrative/NovelCustomStepContext.cs.meta",
-            "hash": "b5193887c4f30c8e3a20c5e17de7af3e",
-            "guid": "d89df15abca4de841a9f10de37378a88",
-            "size": 59
-        },
-        {
-            "path": "Game/Module/Narrative/NovelFlowValidation.cs",
-            "hash": "33b06f4b4f4009079d74c50d5d0db17c",
-            "guid": "c471e5f6fda266d4a9e82ccf30d28e6f",
-            "size": 7031
-        },
-        {
-            "path": "Game/Module/Narrative/NovelFlowValidation.cs.meta",
-            "hash": "18b9521edd03d409d2faa5930ce51dcd",
-            "guid": "c471e5f6fda266d4a9e82ccf30d28e6f",
-            "size": 59
-        },
-        {
-            "path": "Game/Module/Narrative/NovelLanguageSettings.cs",
-            "hash": "c3644a5ee2805bffc119b2b9ac7a5dfb",
-            "guid": "5b35bd3b57f70134893bb3d5f0aaa9a9",
-            "size": 1952
-        },
-        {
-            "path": "Game/Module/Narrative/NovelLanguageSettings.cs.meta",
-            "hash": "2a5d8bad02624a129e8109df7adb3209",
-            "guid": "5b35bd3b57f70134893bb3d5f0aaa9a9",
-            "size": 59
-        },
-        {
-            "path": "Game/Module/Narrative/NovelLocalization.cs",
-            "hash": "9b674676df64b11be85454673ce99095",
-            "guid": "aaa1cf5a801312f429c4cb589e15a781",
-            "size": 12684
-        },
-        {
-            "path": "Game/Module/Narrative/NovelLocalization.cs.meta",
-            "hash": "42d3a07ee9696a91390cbbde7abe888b",
-            "guid": "aaa1cf5a801312f429c4cb589e15a781",
-            "size": 59
-        },
-        {
-            "path": "Game/Module/Narrative/NovelLoopPlayback.cs",
-            "hash": "821228bd7391ecb92b1cc6f6ed73a6e2",
-            "guid": "ffc69efbb144482fadb0323f9e1cf742",
-            "size": 4284
-        },
-        {
-            "path": "Game/Module/Narrative/NovelLoopPlayback.cs.meta",
-            "hash": "85d58b8d18deed3b14b1a08e86560595",
-            "guid": "ffc69efbb144482fadb0323f9e1cf742",
-            "size": 62
-        },
-        {
-            "path": "Game/Module/Narrative/NovelMedia.cs",
-            "hash": "f192b3fdbe9a591c358266b50ccc3714",
-            "guid": "a609bbb2d0b44d62ac9da3826eb2639b",
-            "size": 6814
-        },
-        {
-            "path": "Game/Module/Narrative/NovelMedia.cs.meta",
-            "hash": "c946fd140788600314678ce2d6bd5689",
-            "guid": "a609bbb2d0b44d62ac9da3826eb2639b",
-            "size": 62
-        },
-        {
-            "path": "Game/Module/Narrative/NovelOpeningSegment.cs",
-            "hash": "6851c4f79302e142c59bf3948bbd6d9b",
-            "guid": "1e0fb7ce5b08c4b47a87b0c53e962db1",
-            "size": 5322
-        },
-        {
-            "path": "Game/Module/Narrative/NovelOpeningSegment.cs.meta",
-            "hash": "b24bce148b68aaf077c8d22d2b49b57b",
-            "guid": "1e0fb7ce5b08c4b47a87b0c53e962db1",
-            "size": 59
-        },
-        {
-            "path": "Game/Module/Narrative/NovelPresentation.cs",
-            "hash": "4dd7a2206419f7e44004060304654d60",
-            "guid": "ec551490b12c0ad458dcd01e8ac34647",
-            "size": 7963
-        },
-        {
-            "path": "Game/Module/Narrative/NovelPresentation.cs.meta",
-            "hash": "6525cd48a807cfcc99d8fce9bfbd21a6",
-            "guid": "ec551490b12c0ad458dcd01e8ac34647",
-            "size": 59
-        },
-        {
-            "path": "Game/Module/Narrative/NovelScreenRules.cs",
-            "hash": "f4739307b620614d4b787cabc89100df",
-            "guid": "9bb0e7e8aa3f3084da4a424ea22bfea0",
-            "size": 3901
-        },
-        {
-            "path": "Game/Module/Narrative/NovelScreenRules.cs.meta",
-            "hash": "63beb66344ef6ba42b577e36ff6bdc8d",
-            "guid": "9bb0e7e8aa3f3084da4a424ea22bfea0",
-            "size": 59
-        },
-        {
-            "path": "Game/Module/Narrative/NovelSession.Actions.cs",
-            "hash": "8e628e9600876f9e4a0e6fed2bc888b8",
-            "guid": "03fc5580475efd54aaad9af47d583f60",
-            "size": 8403
-        },
-        {
-            "path": "Game/Module/Narrative/NovelSession.Actions.cs.meta",
-            "hash": "ba83fdb7919d4f97ac30ac778810b8a9",
-            "guid": "03fc5580475efd54aaad9af47d583f60",
-            "size": 59
-        },
-        {
-            "path": "Game/Module/Narrative/NovelSession.Actors.cs",
-            "hash": "34017c0ed6042ae6402ed425da99b923",
-            "guid": "90c8ea6509a4300478cd46608cee6f93",
-            "size": 16521
-        },
-        {
-            "path": "Game/Module/Narrative/NovelSession.Actors.cs.meta",
-            "hash": "a12b0a33580052a898668051766291a3",
-            "guid": "90c8ea6509a4300478cd46608cee6f93",
-            "size": 59
-        },
-        {
-            "path": "Game/Module/Narrative/NovelSession.Checkpoint.cs",
-            "hash": "f6f119e4bbcbbee17d1016925cfd1e12",
-            "guid": "43d85e359ea125548b9ce5e8ae7c46e1",
-            "size": 20952
-        },
-        {
-            "path": "Game/Module/Narrative/NovelSession.Checkpoint.cs.meta",
-            "hash": "178fedbf594f3c36643ab292dfcc436f",
-            "guid": "43d85e359ea125548b9ce5e8ae7c46e1",
-            "size": 59
-        },
-        {
-            "path": "Game/Module/Narrative/NovelSession.Media.cs",
-            "hash": "8014a00cede626b6870c6447ebc113f4",
-            "guid": "6ac309aadfc24418b981fe9b9563694e",
-            "size": 24581
-        },
-        {
-            "path": "Game/Module/Narrative/NovelSession.Media.cs.meta",
-            "hash": "627d131ba290b4df408a4e50621901e9",
-            "guid": "6ac309aadfc24418b981fe9b9563694e",
-            "size": 62
-        },
-        {
-            "path": "Game/Module/Narrative/NovelSession.Reading.cs",
-            "hash": "f5a1e8f330051e06a6a1a4cd597b512e",
-            "guid": "203d9995753729d47aee90a785ad70bf",
-            "size": 13187
-        },
-        {
-            "path": "Game/Module/Narrative/NovelSession.Reading.cs.meta",
-            "hash": "0cd93c52abfb876259928feec8e1827b",
-            "guid": "203d9995753729d47aee90a785ad70bf",
-            "size": 59
-        },
-        {
-            "path": "Game/Module/Narrative/NovelSession.Screen.cs",
-            "hash": "20a34108763486ef11607177a5d33473",
-            "guid": "00f63dda5c3fc724ba3ff97e40f6b161",
-            "size": 10420
-        },
-        {
-            "path": "Game/Module/Narrative/NovelSession.Screen.cs.meta",
-            "hash": "8ca4831dab8feb44a8707d4ee46a6295",
-            "guid": "00f63dda5c3fc724ba3ff97e40f6b161",
-            "size": 59
-        },
-        {
-            "path": "Game/Module/Narrative/NovelSession.StepCleanup.cs",
-            "hash": "2a787eb4a8ee5f9894f36ed5b5d408e9",
-            "guid": "5b9bf71897ac5584f887e521500ac965",
-            "size": 1952
-        },
-        {
-            "path": "Game/Module/Narrative/NovelSession.StepCleanup.cs.meta",
-            "hash": "3587515f3b1fdcbe0a511b157021d5e3",
-            "guid": "5b9bf71897ac5584f887e521500ac965",
-            "size": 59
-        },
-        {
-            "path": "Game/Module/Narrative/NovelSession.Text.cs",
-            "hash": "a2b8a84c7c289c4c5b1b3986538def90",
-            "guid": "d33c0982631e49ca9c6efdd5deaaf384",
-            "size": 6377
-        },
-        {
-            "path": "Game/Module/Narrative/NovelSession.Text.cs.meta",
-            "hash": "1afd90fec33db14228a0995e1a00d390",
-            "guid": "d33c0982631e49ca9c6efdd5deaaf384",
-            "size": 62
-        },
-        {
-            "path": "Game/Module/Narrative/NovelSession.cs",
-            "hash": "ad4dd6687923593753f66cf8fc530b8c",
-            "guid": "475c6edda5dc7ec40b8c2d6499146df8",
-            "size": 26635
-        },
-        {
-            "path": "Game/Module/Narrative/NovelSession.cs.meta",
-            "hash": "b74c5cbe68996f4971a08d691766244b",
-            "guid": "475c6edda5dc7ec40b8c2d6499146df8",
-            "size": 59
-        },
-        {
-            "path": "Game/Module/Narrative/NovelSkin.cs",
-            "hash": "aef875e58c77f5ec2835863e436ffd36",
-            "guid": "08723112e71c34445aa5a174234eaa90",
-            "size": 7181
-        },
-        {
-            "path": "Game/Module/Narrative/NovelSkin.cs.meta",
-            "hash": "470b54269a1de563e26b862bb3a80226",
-            "guid": "08723112e71c34445aa5a174234eaa90",
-            "size": 59
-        },
-        {
-            "path": "Game/Module/Narrative/NovelStepService.cs",
-            "hash": "8d86d2c74b1251db3483b3add5f4b44e",
-            "guid": "85aa5661743aef441aab2edc8484386e",
-            "size": 9001
-        },
-        {
-            "path": "Game/Module/Narrative/NovelStepService.cs.meta",
-            "hash": "a24df5bdf78492ea665d65e891fdbb94",
-            "guid": "85aa5661743aef441aab2edc8484386e",
-            "size": 59
-        },
-        {
-            "path": "Game/Module/Narrative/NovelText.cs",
-            "hash": "e53d378ec4166bda5a175076febc0c76",
-            "guid": "0f392630246d4c4696f7c6c620c25fde",
-            "size": 6621
-        },
-        {
-            "path": "Game/Module/Narrative/NovelText.cs.meta",
-            "hash": "813fa92e69d75f2398cf87033d1cec75",
-            "guid": "0f392630246d4c4696f7c6c620c25fde",
-            "size": 62
-        },
-        {
-            "path": "Game/Module/Narrative/NovelTextBindings.cs",
-            "hash": "f5a129f022e1a845302f3715c5315b89",
-            "guid": "3fa20299c24890049aad84fc71d0744b",
-            "size": 4945
-        },
-        {
-            "path": "Game/Module/Narrative/NovelTextBindings.cs.meta",
-            "hash": "7aa7487e05a8c9dc0ada809610adf351",
-            "guid": "3fa20299c24890049aad84fc71d0744b",
-            "size": 59
-        },
-        {
-            "path": "Game/Module/Narrative/NovelUISkin.cs",
-            "hash": "9c7b973f6705162532359bb9b295f067",
-            "guid": "400f6dab41a9eaf4abf3ffe6cbfb62e9",
-            "size": 1132
-        },
-        {
-            "path": "Game/Module/Narrative/NovelUISkin.cs.meta",
-            "hash": "96fbcd88fd3a9ebd3f87aca014b43141",
-            "guid": "400f6dab41a9eaf4abf3ffe6cbfb62e9",
-            "size": 59
-        },
-        {
-            "path": "Game/Module/Narrative/NovelUISkinAssignments.cs",
-            "hash": "bd83322378dab6bf28d0cd0ca13ebff6",
-            "guid": "10a2ae5cd9f0e67408e02d1c7e5007a9",
-            "size": 805
-        },
-        {
-            "path": "Game/Module/Narrative/NovelUISkinAssignments.cs.meta",
-            "hash": "c38fe8ecbc5db49c86a9fbb3c86def5d",
-            "guid": "10a2ae5cd9f0e67408e02d1c7e5007a9",
-            "size": 59
-        },
-        {
-            "path": "Game/Module/Narrative/NovelUISkinRuntime.cs",
-            "hash": "1dd52de4dc2337200404aa9ef4d935e1",
-            "guid": "40e234b024edc264f8031577be5b5087",
-            "size": 4464
-        },
-        {
-            "path": "Game/Module/Narrative/NovelUISkinRuntime.cs.meta",
-            "hash": "9effde249aef3aa849711723fa6858e5",
-            "guid": "40e234b024edc264f8031577be5b5087",
-            "size": 59
-        },
-        {
             "path": "Game/Module/Narrative/NovelVariables.cs",
             "hash": "071d78d03b99260a65e398db6669da0d",
             "guid": "34398aeefdb8e294fadd9d01da31804f",
@@ -3341,6 +3000,366 @@
             "path": "Game/Module/Narrative/NovelVariables.cs.meta",
             "hash": "0094bc046c5f45eaba72e18a1bf49551",
             "guid": "34398aeefdb8e294fadd9d01da31804f",
+            "size": 59
+        },
+        {
+            "path": "Game/Module/Narrative/Presentation.meta",
+            "hash": "31e9677a80ad2c4b292594a9bf2c835c",
+            "guid": "8b79c615d45448745874e33150c42b57",
+            "size": 172
+        },
+        {
+            "path": "Game/Module/Narrative/Presentation/NovelActorRules.cs",
+            "hash": "152e5a69a9f0076ffcf2fc8f9822491c",
+            "guid": "d6542ca35a34228459416e6ffc087525",
+            "size": 4540
+        },
+        {
+            "path": "Game/Module/Narrative/Presentation/NovelActorRules.cs.meta",
+            "hash": "cdcabd69c38d7272720aad74dad64bd9",
+            "guid": "d6542ca35a34228459416e6ffc087525",
+            "size": 59
+        },
+        {
+            "path": "Game/Module/Narrative/Presentation/NovelCamera.cs",
+            "hash": "4d249f72ace71f4cb5fee707e9b40101",
+            "guid": "56a9e53415504b6e94b4b11b758712b6",
+            "size": 3021
+        },
+        {
+            "path": "Game/Module/Narrative/Presentation/NovelCamera.cs.meta",
+            "hash": "2938cad1401b18ae4cab91ea4811d9ee",
+            "guid": "56a9e53415504b6e94b4b11b758712b6",
+            "size": 62
+        },
+        {
+            "path": "Game/Module/Narrative/Presentation/NovelLoopPlayback.cs",
+            "hash": "821228bd7391ecb92b1cc6f6ed73a6e2",
+            "guid": "ffc69efbb144482fadb0323f9e1cf742",
+            "size": 4284
+        },
+        {
+            "path": "Game/Module/Narrative/Presentation/NovelLoopPlayback.cs.meta",
+            "hash": "85d58b8d18deed3b14b1a08e86560595",
+            "guid": "ffc69efbb144482fadb0323f9e1cf742",
+            "size": 62
+        },
+        {
+            "path": "Game/Module/Narrative/Presentation/NovelMedia.cs",
+            "hash": "f192b3fdbe9a591c358266b50ccc3714",
+            "guid": "a609bbb2d0b44d62ac9da3826eb2639b",
+            "size": 6814
+        },
+        {
+            "path": "Game/Module/Narrative/Presentation/NovelMedia.cs.meta",
+            "hash": "c946fd140788600314678ce2d6bd5689",
+            "guid": "a609bbb2d0b44d62ac9da3826eb2639b",
+            "size": 62
+        },
+        {
+            "path": "Game/Module/Narrative/Presentation/NovelOpeningSegment.cs",
+            "hash": "6851c4f79302e142c59bf3948bbd6d9b",
+            "guid": "1e0fb7ce5b08c4b47a87b0c53e962db1",
+            "size": 5322
+        },
+        {
+            "path": "Game/Module/Narrative/Presentation/NovelOpeningSegment.cs.meta",
+            "hash": "b24bce148b68aaf077c8d22d2b49b57b",
+            "guid": "1e0fb7ce5b08c4b47a87b0c53e962db1",
+            "size": 59
+        },
+        {
+            "path": "Game/Module/Narrative/Presentation/NovelPresentation.cs",
+            "hash": "4dd7a2206419f7e44004060304654d60",
+            "guid": "ec551490b12c0ad458dcd01e8ac34647",
+            "size": 7963
+        },
+        {
+            "path": "Game/Module/Narrative/Presentation/NovelPresentation.cs.meta",
+            "hash": "6525cd48a807cfcc99d8fce9bfbd21a6",
+            "guid": "ec551490b12c0ad458dcd01e8ac34647",
+            "size": 59
+        },
+        {
+            "path": "Game/Module/Narrative/Presentation/NovelScreenRules.cs",
+            "hash": "f4739307b620614d4b787cabc89100df",
+            "guid": "9bb0e7e8aa3f3084da4a424ea22bfea0",
+            "size": 3901
+        },
+        {
+            "path": "Game/Module/Narrative/Presentation/NovelScreenRules.cs.meta",
+            "hash": "63beb66344ef6ba42b577e36ff6bdc8d",
+            "guid": "9bb0e7e8aa3f3084da4a424ea22bfea0",
+            "size": 59
+        },
+        {
+            "path": "Game/Module/Narrative/Presentation/NovelText.cs",
+            "hash": "e53d378ec4166bda5a175076febc0c76",
+            "guid": "0f392630246d4c4696f7c6c620c25fde",
+            "size": 6621
+        },
+        {
+            "path": "Game/Module/Narrative/Presentation/NovelText.cs.meta",
+            "hash": "813fa92e69d75f2398cf87033d1cec75",
+            "guid": "0f392630246d4c4696f7c6c620c25fde",
+            "size": 62
+        },
+        {
+            "path": "Game/Module/Narrative/Presentation/NovelTextBindings.cs",
+            "hash": "f5a129f022e1a845302f3715c5315b89",
+            "guid": "3fa20299c24890049aad84fc71d0744b",
+            "size": 4945
+        },
+        {
+            "path": "Game/Module/Narrative/Presentation/NovelTextBindings.cs.meta",
+            "hash": "7aa7487e05a8c9dc0ada809610adf351",
+            "guid": "3fa20299c24890049aad84fc71d0744b",
+            "size": 59
+        },
+        {
+            "path": "Game/Module/Narrative/Runner.meta",
+            "hash": "d0bff079b165dc7a2b4dca41b14090ee",
+            "guid": "6badca8aef69e474b91511adee21b503",
+            "size": 172
+        },
+        {
+            "path": "Game/Module/Narrative/Runner/NarrativeRunner.Checkpoint.cs",
+            "hash": "2b766c462bfc5a35e7df9a7291a8b16b",
+            "guid": "a57f2280ccb4e534b80f589ef4a6a75c",
+            "size": 7768
+        },
+        {
+            "path": "Game/Module/Narrative/Runner/NarrativeRunner.Checkpoint.cs.meta",
+            "hash": "cbefabd9e689c715ef0616052f76022b",
+            "guid": "a57f2280ccb4e534b80f589ef4a6a75c",
+            "size": 59
+        },
+        {
+            "path": "Game/Module/Narrative/Runner/NarrativeRunner.Flow.cs",
+            "hash": "b65de6fadf6ee919573d7969ba3f1256",
+            "guid": "36a3838529bd24744aa28f4aaf09fda8",
+            "size": 5075
+        },
+        {
+            "path": "Game/Module/Narrative/Runner/NarrativeRunner.Flow.cs.meta",
+            "hash": "38c7d25759b656212290ed5d19e88699",
+            "guid": "36a3838529bd24744aa28f4aaf09fda8",
+            "size": 59
+        },
+        {
+            "path": "Game/Module/Narrative/Runner/NarrativeRunner.cs",
+            "hash": "a0f21caa657f36b16f347110af391f9a",
+            "guid": "c54b8bbe231dab24daecfa913c03cd73",
+            "size": 18300
+        },
+        {
+            "path": "Game/Module/Narrative/Runner/NarrativeRunner.cs.meta",
+            "hash": "99386101d618bd8a64708d51d294bc82",
+            "guid": "c54b8bbe231dab24daecfa913c03cd73",
+            "size": 59
+        },
+        {
+            "path": "Game/Module/Narrative/Runner/NovelCustomStep.cs",
+            "hash": "1b1460f7ac44c343ea432e10371e568c",
+            "guid": "ef75bf7f3b881ae45b49309f87025711",
+            "size": 6246
+        },
+        {
+            "path": "Game/Module/Narrative/Runner/NovelCustomStep.cs.meta",
+            "hash": "1ef8c3ce74428889867aedee2ab6c17a",
+            "guid": "ef75bf7f3b881ae45b49309f87025711",
+            "size": 59
+        },
+        {
+            "path": "Game/Module/Narrative/Runner/NovelCustomStepContext.cs",
+            "hash": "29dab76b2e330394015bb5144f4f5dc9",
+            "guid": "d89df15abca4de841a9f10de37378a88",
+            "size": 6747
+        },
+        {
+            "path": "Game/Module/Narrative/Runner/NovelCustomStepContext.cs.meta",
+            "hash": "b5193887c4f30c8e3a20c5e17de7af3e",
+            "guid": "d89df15abca4de841a9f10de37378a88",
+            "size": 59
+        },
+        {
+            "path": "Game/Module/Narrative/Runner/NovelStepService.cs",
+            "hash": "8d86d2c74b1251db3483b3add5f4b44e",
+            "guid": "85aa5661743aef441aab2edc8484386e",
+            "size": 9001
+        },
+        {
+            "path": "Game/Module/Narrative/Runner/NovelStepService.cs.meta",
+            "hash": "a24df5bdf78492ea665d65e891fdbb94",
+            "guid": "85aa5661743aef441aab2edc8484386e",
+            "size": 59
+        },
+        {
+            "path": "Game/Module/Narrative/Session.meta",
+            "hash": "fbecad0a2b2463f0ae7b1dc85d6a20f6",
+            "guid": "499b3223dc894fd47a24b9c93ca196c2",
+            "size": 172
+        },
+        {
+            "path": "Game/Module/Narrative/Session/NovelSession.Actions.cs",
+            "hash": "8e628e9600876f9e4a0e6fed2bc888b8",
+            "guid": "03fc5580475efd54aaad9af47d583f60",
+            "size": 8403
+        },
+        {
+            "path": "Game/Module/Narrative/Session/NovelSession.Actions.cs.meta",
+            "hash": "ba83fdb7919d4f97ac30ac778810b8a9",
+            "guid": "03fc5580475efd54aaad9af47d583f60",
+            "size": 59
+        },
+        {
+            "path": "Game/Module/Narrative/Session/NovelSession.Actors.cs",
+            "hash": "34017c0ed6042ae6402ed425da99b923",
+            "guid": "90c8ea6509a4300478cd46608cee6f93",
+            "size": 16521
+        },
+        {
+            "path": "Game/Module/Narrative/Session/NovelSession.Actors.cs.meta",
+            "hash": "a12b0a33580052a898668051766291a3",
+            "guid": "90c8ea6509a4300478cd46608cee6f93",
+            "size": 59
+        },
+        {
+            "path": "Game/Module/Narrative/Session/NovelSession.Checkpoint.cs",
+            "hash": "f6f119e4bbcbbee17d1016925cfd1e12",
+            "guid": "43d85e359ea125548b9ce5e8ae7c46e1",
+            "size": 20952
+        },
+        {
+            "path": "Game/Module/Narrative/Session/NovelSession.Checkpoint.cs.meta",
+            "hash": "178fedbf594f3c36643ab292dfcc436f",
+            "guid": "43d85e359ea125548b9ce5e8ae7c46e1",
+            "size": 59
+        },
+        {
+            "path": "Game/Module/Narrative/Session/NovelSession.Media.cs",
+            "hash": "8014a00cede626b6870c6447ebc113f4",
+            "guid": "6ac309aadfc24418b981fe9b9563694e",
+            "size": 24581
+        },
+        {
+            "path": "Game/Module/Narrative/Session/NovelSession.Media.cs.meta",
+            "hash": "627d131ba290b4df408a4e50621901e9",
+            "guid": "6ac309aadfc24418b981fe9b9563694e",
+            "size": 62
+        },
+        {
+            "path": "Game/Module/Narrative/Session/NovelSession.Reading.cs",
+            "hash": "f5a1e8f330051e06a6a1a4cd597b512e",
+            "guid": "203d9995753729d47aee90a785ad70bf",
+            "size": 13187
+        },
+        {
+            "path": "Game/Module/Narrative/Session/NovelSession.Reading.cs.meta",
+            "hash": "0cd93c52abfb876259928feec8e1827b",
+            "guid": "203d9995753729d47aee90a785ad70bf",
+            "size": 59
+        },
+        {
+            "path": "Game/Module/Narrative/Session/NovelSession.Screen.cs",
+            "hash": "20a34108763486ef11607177a5d33473",
+            "guid": "00f63dda5c3fc724ba3ff97e40f6b161",
+            "size": 10420
+        },
+        {
+            "path": "Game/Module/Narrative/Session/NovelSession.Screen.cs.meta",
+            "hash": "8ca4831dab8feb44a8707d4ee46a6295",
+            "guid": "00f63dda5c3fc724ba3ff97e40f6b161",
+            "size": 59
+        },
+        {
+            "path": "Game/Module/Narrative/Session/NovelSession.StepCleanup.cs",
+            "hash": "2a787eb4a8ee5f9894f36ed5b5d408e9",
+            "guid": "5b9bf71897ac5584f887e521500ac965",
+            "size": 1952
+        },
+        {
+            "path": "Game/Module/Narrative/Session/NovelSession.StepCleanup.cs.meta",
+            "hash": "3587515f3b1fdcbe0a511b157021d5e3",
+            "guid": "5b9bf71897ac5584f887e521500ac965",
+            "size": 59
+        },
+        {
+            "path": "Game/Module/Narrative/Session/NovelSession.Text.cs",
+            "hash": "a2b8a84c7c289c4c5b1b3986538def90",
+            "guid": "d33c0982631e49ca9c6efdd5deaaf384",
+            "size": 6377
+        },
+        {
+            "path": "Game/Module/Narrative/Session/NovelSession.Text.cs.meta",
+            "hash": "1afd90fec33db14228a0995e1a00d390",
+            "guid": "d33c0982631e49ca9c6efdd5deaaf384",
+            "size": 62
+        },
+        {
+            "path": "Game/Module/Narrative/Session/NovelSession.cs",
+            "hash": "ad4dd6687923593753f66cf8fc530b8c",
+            "guid": "475c6edda5dc7ec40b8c2d6499146df8",
+            "size": 26635
+        },
+        {
+            "path": "Game/Module/Narrative/Session/NovelSession.cs.meta",
+            "hash": "b74c5cbe68996f4971a08d691766244b",
+            "guid": "475c6edda5dc7ec40b8c2d6499146df8",
+            "size": 59
+        },
+        {
+            "path": "Game/Module/Narrative/Skin.meta",
+            "hash": "6cc8c45cebd228f5b39830e9ac873123",
+            "guid": "0e2091039d02cd546888bc97f4d1fbf1",
+            "size": 172
+        },
+        {
+            "path": "Game/Module/Narrative/Skin/NovelSkin.cs",
+            "hash": "aef875e58c77f5ec2835863e436ffd36",
+            "guid": "08723112e71c34445aa5a174234eaa90",
+            "size": 7181
+        },
+        {
+            "path": "Game/Module/Narrative/Skin/NovelSkin.cs.meta",
+            "hash": "470b54269a1de563e26b862bb3a80226",
+            "guid": "08723112e71c34445aa5a174234eaa90",
+            "size": 59
+        },
+        {
+            "path": "Game/Module/Narrative/Skin/NovelUISkin.cs",
+            "hash": "9c7b973f6705162532359bb9b295f067",
+            "guid": "400f6dab41a9eaf4abf3ffe6cbfb62e9",
+            "size": 1132
+        },
+        {
+            "path": "Game/Module/Narrative/Skin/NovelUISkin.cs.meta",
+            "hash": "96fbcd88fd3a9ebd3f87aca014b43141",
+            "guid": "400f6dab41a9eaf4abf3ffe6cbfb62e9",
+            "size": 59
+        },
+        {
+            "path": "Game/Module/Narrative/Skin/NovelUISkinAssignments.cs",
+            "hash": "bd83322378dab6bf28d0cd0ca13ebff6",
+            "guid": "10a2ae5cd9f0e67408e02d1c7e5007a9",
+            "size": 805
+        },
+        {
+            "path": "Game/Module/Narrative/Skin/NovelUISkinAssignments.cs.meta",
+            "hash": "c38fe8ecbc5db49c86a9fbb3c86def5d",
+            "guid": "10a2ae5cd9f0e67408e02d1c7e5007a9",
+            "size": 59
+        },
+        {
+            "path": "Game/Module/Narrative/Skin/NovelUISkinRuntime.cs",
+            "hash": "1dd52de4dc2337200404aa9ef4d935e1",
+            "guid": "40e234b024edc264f8031577be5b5087",
+            "size": 4464
+        },
+        {
+            "path": "Game/Module/Narrative/Skin/NovelUISkinRuntime.cs.meta",
+            "hash": "9effde249aef3aa849711723fa6858e5",
+            "guid": "40e234b024edc264f8031577be5b5087",
             "size": 59
         },
         {
@@ -4298,6 +4317,36 @@
             "size": 59
         },
         {
+            "path": "Game/Module/Narrative/Validation.meta",
+            "hash": "f58e0d0192e5d5e30412b173adf176eb",
+            "guid": "221207f16dbfbc44188ab00f13ec2207",
+            "size": 172
+        },
+        {
+            "path": "Game/Module/Narrative/Validation/NarrativeValidator.cs",
+            "hash": "603d72284c09983cbf27568216f52308",
+            "guid": "db9fb2b977721484f86486ef97385a34",
+            "size": 15478
+        },
+        {
+            "path": "Game/Module/Narrative/Validation/NarrativeValidator.cs.meta",
+            "hash": "72d437557d159206e9cd27418cee4fec",
+            "guid": "db9fb2b977721484f86486ef97385a34",
+            "size": 59
+        },
+        {
+            "path": "Game/Module/Narrative/Validation/NovelFlowValidation.cs",
+            "hash": "33b06f4b4f4009079d74c50d5d0db17c",
+            "guid": "c471e5f6fda266d4a9e82ccf30d28e6f",
+            "size": 7031
+        },
+        {
+            "path": "Game/Module/Narrative/Validation/NovelFlowValidation.cs.meta",
+            "hash": "18b9521edd03d409d2faa5930ce51dcd",
+            "guid": "c471e5f6fda266d4a9e82ccf30d28e6f",
+            "size": 59
+        },
+        {
             "path": "Game/Module/NovelSave.meta",
             "hash": "e76518eb5324cabddb4ff7ff98b5455c",
             "guid": "95489415b7fd6fa4587870a45c89713b",
@@ -5067,9 +5116,9 @@
         },
         {
             "path": "Game/Scenes/ExampleGameplayScene.unity",
-            "hash": "e6a078111d48e1788b15f3d565195197",
+            "hash": "932a5aee0a9520ae2d58739cc9f736a4",
             "guid": "4c97a8e9eb881a878a1117946df1183b",
-            "size": 8014
+            "size": 9887
         },
         {
             "path": "Game/Scenes/ExampleGameplayScene.unity.meta",
@@ -5079,9 +5128,9 @@
         },
         {
             "path": "Game/Scenes/ExampleMainScene.unity",
-            "hash": "27e32b9696bc7a753f57866065c0d9ef",
+            "hash": "1620ffa5effd34a989ff0b47d9e1daaa",
             "guid": "a9a3785235b5dee5d24b11877c3b107c",
-            "size": 7997
+            "size": 9867
         },
         {
             "path": "Game/Scenes/ExampleMainScene.unity.meta",
@@ -5103,9 +5152,9 @@
         },
         {
             "path": "Game/Scenes/FrameworkScene.unity",
-            "hash": "cc6b583db31054f6eae1399bade4cdc3",
+            "hash": "78a8253803743af8ce28eeb1e9032e93",
             "guid": "30fc7ce87c922d343a7920d067a6930e",
-            "size": 42157
+            "size": 47820
         },
         {
             "path": "Game/Scenes/FrameworkScene.unity.meta",
@@ -5115,9 +5164,9 @@
         },
         {
             "path": "Game/Scenes/GameplayScene.unity",
-            "hash": "e6a078111d48e1788b15f3d565195197",
+            "hash": "932a5aee0a9520ae2d58739cc9f736a4",
             "guid": "5ec98bca5bd440c6886024e8c003fc40",
-            "size": 8014
+            "size": 9887
         },
         {
             "path": "Game/Scenes/GameplayScene.unity.meta",
