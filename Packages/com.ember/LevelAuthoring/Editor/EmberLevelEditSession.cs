@@ -668,14 +668,15 @@ namespace Ember.LevelAuthoring.Editor.Editing
             return new EmberLevelEditSession(key,slot,EmberLevelDraftStore.DraftPath(key,slot));
         }
 
-        internal EmberLevelEditSession OpenPrepared()
+        internal EmberLevelEditSession OpenPrepared(bool presentation=false)
         {
             ApplyTransaction.Ready();
             var edit=(EmberLevelEditSession)MemberwiseClone();
             edit._pending=new();
             edit._scope=new Scope();
             edit.InvalidatePlans();
-            Sessions.Add(_path,edit);
+            // 挂起展示没有编辑租约，也不占用原接线的草稿会话。
+            if (!presentation) Sessions.Add(_path,edit);
             return edit;
         }
 
@@ -932,7 +933,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
             if (_disposed) return;
             _disposed = true;
             _pending.Clear();
-            Sessions.Remove(_path);
+            if (Sessions.TryGetValue(_path,out var active) && active==this) Sessions.Remove(_path);
             Changed = null;
             _replica = null;
             _lease = null;

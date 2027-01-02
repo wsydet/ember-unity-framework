@@ -477,7 +477,7 @@ namespace Ember.LevelAuthoring.Editor.Editing
         private void Transition(bool retry)
         {
             using var host=Host();
-            Require(!_busy && !_disposed && !EditorApplication.isPaused && !_pendingFrame &&
+            Require(!_busy && !_disposed && _game?.Suspended!=true && !EditorApplication.isPaused && !_pendingFrame &&
                 _edit.Version==ConfirmedVersion && (Phase==EmberMakingPhase.Running || Editable()) &&
                 !_world.Busy && !Canvas.IsInteracting && (!Independent || GameBound),
                 "请先选择 Game，结束手势并等待世界空闲");

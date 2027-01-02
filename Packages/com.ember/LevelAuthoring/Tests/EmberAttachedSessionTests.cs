@@ -6,6 +6,7 @@ using Ember.Core.Editor;
 using Ember.LevelAuthoring.Editor;
 using Ember.LevelAuthoring.Editor.Editing;
 using NUnit.Framework;
+using Unity.Profiling;
 using UnityEditor;
 using UnityEngine;
 using Trial = Ember.LevelAuthoring.Editor.EmberLevelTrialSession;
@@ -65,6 +66,7 @@ namespace Ember.LevelAuthoring.Tests
             internal int Reads;
             internal int BoundPanels;
             internal bool Tracking;
+            internal readonly System.Collections.Generic.Dictionary<EmberWorkspaceRole, EmberWorkspaceContext> Views = new();
 
             public void Changed(EmberWorkspaceContext context, EmberWorkspaceEvent change,
                 EmberWorkspaceAction? action, EmberWorkspaceResult result)
@@ -72,9 +74,14 @@ namespace Ember.LevelAuthoring.Tests
                 if (change is EmberWorkspaceEvent.Bound or EmberWorkspaceEvent.Rebound)
                 {
                     BoundPanels++;
+                    Views[context.Role] = context;
                     Tracking = context.PlayerFeet.HasValue;
                 }
-                if (change is EmberWorkspaceEvent.Unbound or EmberWorkspaceEvent.Destroyed) BoundPanels--;
+                if (change is EmberWorkspaceEvent.Unbound or EmberWorkspaceEvent.Destroyed)
+                {
+                    BoundPanels--;
+                    Views.Remove(context.Role);
+                }
             }
 
             internal Source() : base("-" + EmberAttachedSessionTests.Id())
@@ -87,7 +94,9 @@ namespace Ember.LevelAuthoring.Tests
             public override SourceSnapshot Read(RoomKey key)
             {
                 Reads++;
-                return base.Read(key);
+                var snapshot = base.Read(key);
+                if (key.roomId == B?.roomId) snapshot.initialDraftVersion = 7;
+                return snapshot;
             }
 
             public override EmberCanvasStyle Style(RoomKey key, Part part, Shape shape) =>
@@ -156,14 +165,15 @@ namespace Ember.LevelAuthoring.Tests
                 var bindings = panels.Select(p => p.Binding).ToArray();
                 EmberWorkspaceTiming.Start(2048);
                 EmberWorkspaceTiming.Sample[] samples;
+                string allocations;
                 try
                 {
-                    RunRoute(source, game);
+                    RunRoute(source, game, out allocations);
                     CollectionAssert.AreEqual(bindings, panels.Select(p => p.Binding).ToArray());
                     Assert.IsTrue(bindings.All(b => b.Active));
                 }
                 finally { samples = EmberWorkspaceTiming.Stop(); }
-                return (temporary ? "temporary panels" : "original panels") + "\n" + Timings(samples);
+                return (temporary ? "temporary panels" : "original panels") + "\n" + allocations + Timings(samples);
             }
             finally
             {
@@ -175,12 +185,32 @@ namespace Ember.LevelAuthoring.Tests
             }
         }
 
-        private static void RunRoute(Source source, Game game)
+        private static void RunRoute(Source source, Game game, out string allocations)
         {
+            // Mono 线程分配字节计数不可用时，独立记录主线程 GC.Alloc 次数。含计时插桩，不计断言。
+            const int CAPACITY = 65536;
+            using var recorder = new ProfilerRecorder(ProfilerCategory.Memory, "GC.Alloc", CAPACITY,
+                ProfilerRecorderOptions.CollectOnlyOnCurrentThread);
+            var report = new System.Text.StringBuilder();
+            T Measure<T>(string stage, Func<T> operation)
+            {
+                int gc = GC.CollectionCount(0);
+                if (recorder.Valid)
+                {
+                    recorder.Reset();
+                    recorder.Start();
+                }
+                T result;
+                try { result = operation(); }
+                finally { if (recorder.Valid) recorder.Stop(); }
+                int count = recorder.Valid && recorder.Count < CAPACITY ? recorder.Count : -1;
+                report.AppendLine($"{stage} GC.Alloc blocks={count} gen0={GC.CollectionCount(0) - gc}");
+                return result;
+            }
             var workspace = EmberWorkbenchSession.Shared;
             using var observer = EmberWorkspace.Register(source, "sample", source);
             using var session = Trial.BeginGame(Id());
-            var a = session.Prepare(source.A, source.SlotA, new object(), 1, () => "v1");
+            var a = Measure("Prepare A", () => session.Prepare(source.A, source.SlotA, new object(), 1, () => "v1"));
             Link link = null;
 
             EmberMakingSession Enter(EmberPreparedRoom target, float width)
@@ -189,7 +219,7 @@ namespace Ember.LevelAuthoring.Tests
                 game.Room = target.RoomInstance;
                 link = new Link(game, target.Key, game.Room);
                 int reads = source.Reads;
-                var owner = session.Activate(target, link);
+                var owner = Measure("Activate " + target.Key.roomId, () => session.Activate(target, link));
                 Assert.AreEqual(reads, source.Reads, "已预备的房间在切换时重复读取来源");
                 Assert.AreSame(target, session.Current);
                 Assert.AreSame(owner.Canvas, workspace.Room);
@@ -209,21 +239,113 @@ namespace Ember.LevelAuthoring.Tests
 
             var first = Enter(a, 32);
             using (first.Host()) first.Canvas.SetWhite(true);
-            var b = session.Prepare(source.B, source.SlotB, new object(), 1, () => "v1");
+            string revision = "v1";
+            var b = Measure("Prepare B", () => session.Prepare(source.B, source.SlotB, new object(), 1, () => revision ??
+                throw new InvalidOperationException("revision")));
+            Assert.AreNotEqual(a.Version, b.Version);
+            Assert.IsFalse(session.PresentSuspended(first, first.PlayerGeneration, b));
             Assert.AreSame(first.Canvas, workspace.Room);
             Assert.AreSame(a, session.Current);
             Assert.AreEqual(0, link.Releases);
             long generation = first.PlayerGeneration;
             game.Player = null;
-            Assert.IsTrue(session.Suspend(first, generation));
+            Assert.IsTrue(Measure("Suspend", () => session.Suspend(first, generation)));
             Assert.IsFalse(first.PlayerAvailable);
             Assert.AreEqual(3, source.BoundPanels);
             Assert.IsFalse(source.Tracking);
             Assert.Throws<InvalidOperationException>(() => first.ToggleEdit());
             Assert.IsTrue(link.White && session.White);
             Assert.AreSame(first.Canvas, workspace.Room);
+            void Present(EmberMakingSession owner, EmberPreparedRoom room, float width)
+            {
+                game.Room = room.RoomInstance;
+                var prior = source.Views.Values.ToArray();
+                int reads = source.Reads, checks = link.Checks;
+                bool white = session.White;
+                long token = owner.PlayerGeneration;
+                Assert.IsTrue(Measure("Present " + room.Key.roomId, () => session.PresentSuspended(owner, token, room)));
+                Assert.Greater(owner.PlayerGeneration, token);
+                Assert.IsFalse(session.PresentSuspended(owner, token, a));
+                Assert.IsFalse(session.Resume(owner, token));
+                Assert.AreSame(room, session.Presented);
+                Assert.AreSame(owner.Canvas, workspace.Room);
+                Assert.IsFalse(owner.PlayerAvailable);
+                Assert.Throws<InvalidOperationException>(() => _ = owner.PlayerFeet);
+                Assert.Throws<InvalidOperationException>(() => owner.ToggleEdit());
+                Assert.Throws<InvalidOperationException>(() => owner.Retry());
+                foreach (var action in new[] { EmberWorkspaceAction.Pause, EmberWorkspaceAction.Commit,
+                             EmberWorkspaceAction.Preview, EmberWorkspaceAction.Undo, EmberWorkspaceAction.Retry })
+                    Assert.IsNotNull(owner.CommandDenied(null, action));
+                using (owner.Host())
+                {
+                    Assert.Throws<InvalidOperationException>(() => owner.Canvas.SetWhite(!white));
+                    Assert.Throws<InvalidOperationException>(() => owner.Canvas.Edit.Snapshot());
+                }
+                Assert.AreEqual(white, link.White);
+                Assert.AreEqual(white, session.White);
+                Assert.AreEqual(3, source.BoundPanels);
+                Assert.AreEqual(3, source.Views.Count);
+                foreach (var old in prior)
+                {
+                    var view = source.Views[old.Role];
+                    Assert.IsTrue(Codec.Equal(room.Key, view.Key));
+                    Assert.AreEqual(room.Key.roomId, view.Stamp.Room);
+                    Assert.AreEqual(room.Key.placementId, view.Stamp.Placement);
+                    Assert.AreEqual(room.Key.adapterId, view.Stamp.Source);
+                    Assert.AreEqual(room.Slot, view.Stamp.Slot);
+                    Assert.AreEqual(room.Version, view.Stamp.ConfirmedVersion);
+                    Assert.AreEqual(room.Version, view.DraftVersion);
+                    Assert.AreEqual(width, view.Size.x);
+                    Assert.IsTrue(Codec.Equal(room.Document, view.Snapshot()));
+                    Assert.IsTrue(view.GameBound);
+                    Assert.IsNull(view.PlayerFeet);
+                    Assert.AreEqual(white, view.White);
+                    Assert.AreEqual(owner.RequestId, view.Stamp.Request);
+                    Assert.AreEqual(owner.GameBinding, view.Stamp.GameBinding);
+                    Assert.AreNotEqual(old.Stamp.GameBinding, view.Stamp.GameBinding);
+                    Assert.AreNotEqual(old.Stamp.Binding, view.Stamp.Binding);
+                    Assert.Throws<InvalidOperationException>(() => view.CandidateCopy(old.Snapshot()));
+                }
+                long binding = owner.GameBinding;
+                Assert.IsTrue(session.PresentSuspended(owner, owner.PlayerGeneration, room));
+                owner.Tick();
+                Assert.AreEqual(binding, owner.GameBinding);
+                Assert.AreEqual(reads, source.Reads);
+                Assert.AreEqual(checks, link.Checks);
+            }
+
+            Assert.IsFalse(session.PresentSuspended(first, generation, b));
+            long suspended = first.PlayerGeneration;
+            revision = "v2";
+            Assert.Throws<InvalidOperationException>(() => session.PresentSuspended(first, suspended, b));
+            revision = null;
+            Assert.Throws<InvalidOperationException>(() => session.PresentSuspended(first, suspended, b));
+            revision = "v1";
+            string path = EmberLevelDraftStore.DraftPath(source.B, b.Slot);
+            Assert.IsFalse(File.Exists(path));
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            try
+            {
+                File.WriteAllText(path, "changed");
+                Assert.Throws<InvalidOperationException>(() => session.PresentSuspended(first, suspended, b));
+            }
+            finally
+            {
+                File.Delete(path);
+                if (!Directory.EnumerateFileSystemEntries(Path.GetDirectoryName(path)).Any())
+                    Directory.Delete(Path.GetDirectoryName(path));
+            }
+            Assert.AreSame(a, session.Presented);
+            Present(first, b, 19);
+            Assert.AreSame(a, session.Current);
+            Assert.IsFalse(session.Resume(first));
+            var rejected = new Link(game, b.Key, b.RoomInstance);
+            Assert.Throws<InvalidOperationException>(() => session.Activate(b, rejected));
+            Assert.AreEqual(1, rejected.Releases);
+            Assert.AreSame(b, session.Presented);
+            Present(first, a, 32);
             game.Player = new object();
-            Assert.IsTrue(session.Resume(first, first.PlayerGeneration));
+            Assert.IsTrue(Measure("Resume", () => session.Resume(first, first.PlayerGeneration)));
             Assert.IsTrue(first.PlayerAvailable);
             Assert.IsTrue(source.Tracking);
             Assert.IsFalse(session.Suspend(first, generation));
@@ -232,9 +354,25 @@ namespace Ember.LevelAuthoring.Tests
             game.Player = null;
             Assert.IsTrue(session.Suspend(first));
             Assert.AreNotEqual(EmberMakingPhase.Editing, first.Phase);
+            Present(first, b, 19);
+            var oldB = b;
+            Assert.IsTrue(session.Release(b));
+            Assert.AreSame(a, session.Presented);
+            Assert.IsFalse(first.PlayerAvailable);
+            Assert.IsTrue(link.White && session.White);
+            b = session.Prepare(source.B, source.SlotB, new object(), 2, () => "v1");
+            Assert.IsFalse(session.PresentSuspended(first, first.PlayerGeneration, oldB));
+            Present(first, b, 19);
+            var stale = source.Views[EmberWorkspaceRole.Room].Snapshot();
             game.Player = new object();
-            Enter(b, 19);
+            var second = Enter(b, 19);
+            Assert.IsFalse(session.PresentSuspended(first, first.PlayerGeneration, a));
+            Assert.Throws<InvalidOperationException>(() => source.Views[EmberWorkspaceRole.Room].CandidateCopy(stale));
             Assert.IsFalse(session.Resume(first));
+            game.Player = null;
+            Assert.IsTrue(session.Suspend(second));
+            Present(second, a, 32);
+            game.Player = new object();
             Enter(a, 32);
             Enter(b, 19);
             Assert.IsTrue(session.Release(a));
@@ -247,7 +385,11 @@ namespace Ember.LevelAuthoring.Tests
             Assert.AreSame(replacement, session.Current);
             using (final.Host()) final.Canvas.SetWhite(false);
             Assert.IsFalse(session.White || link.White);
+            Assert.IsTrue(session.Suspend(final));
+            Present(final, b, 19);
             session.Dispose();
+            Assert.IsNull(session.Presented);
+            Assert.IsFalse(session.PresentSuspended(final, final.PlayerGeneration, b));
             Assert.IsNull(workspace.Room);
             Assert.Zero(source.BoundPanels);
             Assert.IsFalse(Trial.Active);
@@ -257,18 +399,57 @@ namespace Ember.LevelAuthoring.Tests
             using var restart = Trial.BeginGame(Id());
             var fresh = restart.Prepare(source.A, source.SlotA, game.Room, 1, () => "v1");
             var current = new Link(game, source.A, game.Room);
-            restart.Activate(fresh, current);
+            var next = restart.Activate(fresh, current);
+            var original = next.Canvas;
+            var renewed = restart.Prepare(source.A, source.SlotA, game.Room, 1, () => "v1");
+            Assert.IsTrue(restart.Suspend(next));
+            Assert.IsFalse(restart.PresentSuspended(next, next.PlayerGeneration, b));
+            var other = restart.Prepare(source.B, source.SlotB, new object(), 1, () => "v1");
+            game.Room = other.RoomInstance;
+            Assert.IsTrue(restart.PresentSuspended(next, next.PlayerGeneration, other));
             session.Dispose();
             Assert.AreSame(fresh, restart.Current);
-            Assert.IsTrue(restart.Release(fresh));
+
+            // 重备原房 A 后卸载展示房 B，保留原接线并在游戏回到 A 后正常恢复。
+            game.Room = fresh.RoomInstance;
+            int reads = source.Reads;
+            Assert.IsTrue(restart.Release(other));
+            Assert.AreEqual(reads, source.Reads);
+            Assert.AreSame(next, Trial.Making);
+            Assert.AreSame(fresh, restart.Presented);
+            Assert.AreSame(original, workspace.Room);
+            Assert.Zero(current.Releases);
+            Assert.IsFalse(next.PlayerAvailable);
+            Assert.AreEqual(3, source.BoundPanels);
+            Assert.IsTrue(source.Views.Values.All(v => !v.PlayerFeet.HasValue && Codec.Equal(v.Key, fresh.Key)));
+            Assert.IsTrue(restart.Resume(next, next.PlayerGeneration));
+            Assert.IsTrue(next.PlayerAvailable);
+
+            // A2 已接替 A1 的同代登记，迟到的 Release(A1) 不得撤掉 A2 或原接线。
+            Assert.IsTrue(restart.Suspend(next));
+            Assert.IsTrue(restart.PresentSuspended(next, next.PlayerGeneration, renewed));
+            long binding = next.GameBinding;
+            Assert.IsFalse(restart.Release(fresh));
+            Assert.AreSame(renewed, restart.Presented);
+            Assert.AreSame(next, Trial.Making);
+            Assert.AreEqual(binding, next.GameBinding);
+            Assert.AreEqual(3, source.BoundPanels);
+            Assert.Zero(current.Releases);
+            Assert.IsTrue(restart.Release(renewed));
+            Assert.IsFalse(restart.Release(renewed));
+            Assert.IsNull(restart.Current);
+            Assert.IsNull(restart.Presented);
+            Assert.IsNull(Trial.Making);
             Assert.AreEqual(1, current.Releases);
             Assert.IsNull(workspace.Room);
             Assert.Zero(source.BoundPanels);
+            allocations = report.ToString();
         }
 
         private static string Timings(EmberWorkspaceTiming.Sample[] samples)
         {
-            var stages = new[] { "Game.Prepare", "Game.Activate", "Game.Verify", "Game.Window" };
+            var stages = new[] { "Game.Prepare", "Game.Activate", "Game.Verify", "Game.Window",
+                "Game.Present", "Game.Suspend", "Game.Resume", "Game.Release" };
             foreach (var stage in stages) Assert.IsTrue(samples.Any(s => s.stage == stage), stage);
             return string.Join("\n", samples.Where(s => stages.Contains(s.stage)).Select(s =>
                 $"{s.stage} {s.request} {s.detail} frame={s.frame} total={s.milliseconds:F4}ms " +

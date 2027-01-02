@@ -451,9 +451,13 @@ namespace Ember.LevelAuthoring.Editor.Editing
             SetScope(s);
         }
 
+        internal void SetPresentationWhite(bool white) => White=white;
+
         public void SetWhite(bool value)
         {
             Require();
+            if (Making?.Following==true && !Making.PlayerAvailable)
+                throw new InvalidOperationException("等待玩家恢复后再切换显示");
             if (Making==null && EmberLevelEditSession.Playing) { White=value; return; }
             bool reset=!value && HasPalette && EmberWorkspace.For(Source).Any(entry=>
                 !entry.PaletteFailed && entry.Invoke<IEmberWorkspacePalette>("ResetArtVisibility",x=>x.ResetArtVisibility));

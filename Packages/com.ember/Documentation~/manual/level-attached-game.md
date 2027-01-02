@@ -39,9 +39,34 @@ static class ChapterExample
 - 用 `EmberCanvasRole.Hazard` 和 `EmberCanvasStyle.tint` 传递危险区语义与颜色。游戏画面由项目的 Display 实现绘制，画布和游戏使用同一份真实范围。框架不推断伤害值或危险位置。
 - 短测前调用 `EmberWorkspaceTiming.Start()`，操作结束后在 finally 中调用 `Stop()` 取样。按 request、frame、depth 对照项目回调与框架调用。milliseconds 包含子调用，selfMilliseconds 仅扣除已插桩子调用。bytes 为 -1 表示无法取得分配计数。同步重绘请求耗时不含后续绘制帧。
 
+### 玩家挂起时跟随展示房
+
+游戏世界可能先切换，玩家稍后才可用。此时在 Editor 主线程使用 [EmberAttachedSession](../../LevelAuthoring/Editor/EmberAttachedSession.cs) 的 `PresentSuspended`。已有接入如果只等玩家就绪再 Activate，可以继续沿用原流程。
+
+以下片段接续上例，在已预备 next 后替换同房复活步骤。先由游戏确定实际展示实例，预载完成本身不触发切换。
+
+~~~csharp
+if (!game.Suspend(owner, owner.PlayerGeneration)) return;
+long generation = owner.PlayerGeneration;
+// 此处游戏已确认 next.RoomInstance 正在展示。异步通知应使用登记时的凭证。
+if (!game.PresentSuspended(owner, generation, next)) return;
+// 只读回调通过 context.Key、context.Stamp、context.Snapshot() 取得目标。
+// 收到另一条有效的玩家就绪事件后，再核对房间、玩家并创建新接线。
+owner = game.Activate(next, open(next));
+~~~
+
+- `Current` 标识原游戏接线对应的预备房，`Presented` 标识正在展示的房间。两者在正常附着时一致。预备凭证记录预备时的版本，编辑后的实时版本以当前上下文为准。
+- `PresentSuspended(EmberMakingSession owner, long generation, EmberPreparedRoom target)` 只接受本会话已挂起的 owner、它的玩家代次和最新登记的目标凭证。成功切换时旧采样和命令失效。三窗共享新 GameBinding，各窗有自己的 Binding。原 Request 只标识接线，不能单独用来选房或判定可写。
+- 保存原会话、owner、挂起后的 PlayerGeneration、目标实例及房间代次。每次展示改变后为后续事件重新捕获玩家代次。重复提交同一有效目标不会重新绑定。若多条事件可能乱序，还需在项目侧比较当前展示实例与事件序号，丢弃已被新意图取代的事件。不要给迟到事件补发当前凭证。
+- 只读时上下文的 PlayerFeet 为空。读取 owner.PlayerFeet 或依赖它的 owner.Start 前先确认 PlayerAvailable，挂起时直接读取会抛出 InvalidOperationException。禁止暂停编辑、提交或借用旧房命令。白盒和美术沿用会话选择，恢复后才可切换。实际场景的显示、碰撞采样和渲染资源仍由项目按真实实例管理。仅在展示或数据发生变化时调用，避免每帧校验草稿。
+- 过期通知或不满足挂起条件时返回 false。来源、依赖或草稿校验失败可抛出异常。在项目事件边界处理失败，停止使用不匹配的采样，核对 Making、Current、Presented 后等待新的有效事件。必要时重新 Prepare。不要为了纠正展示提前 Activate。
+- 同房恢复沿用 Resume。展示已切到其他房时，玩家就绪后用全新的世界、隔离存储和请求 ID 调用 Activate。若展示先回到原房，可在挂起期间传回仍有效的原凭证，再按原接线的实际有效性恢复。卸载要 Release 对应凭证，整局退出才 Dispose。
+- Release 展示目标时，原房仍有效则返回原挂起画布，不恢复写权。无法安全返回时解除接线，校验异常会继续上抛。释放原接线房会同时清空展示。两种情况都可在同一游戏会话中等待下次有效 Activate。
+- 同一实例同代次重新 Prepare 后，卸载须传最新登记凭证，旧凭证的 Release 返回 false。Current 仍可指向较早的原接线凭证。释放其他展示房并回到原画布时，框架按原接线的实际确认稿与来源核验。若已把重备后的新凭证作为单独展示目标，使用 Activate 接管它。
+
 ### 失效、恢复与释放
 
-同一会话内按 roomId 记录正整数代次。同代次只允许同一实例、完整键与槽重新 Prepare。新凭证替代预备记录，当前画布由 Activate 或 Release 改变。卸载后重新加载要增加代次。项目应在卸载时移除自己的凭证引用。草稿提交或来源改变后重新预备，不能沿用首次快照。版本回调必须覆盖目录授权变化。激活时核对原文摘要和版本，编辑、恢复和定期检查仍会复核完整来源。
+同一会话内按 roomId 记录正整数代次。同代次只允许同一实例、完整键与槽重新 Prepare。新凭证替代预备记录，不会抢占画布。卸载后重新加载要增加代次。项目应在卸载时移除自己的凭证引用。草稿提交或来源改变后重新预备，不能沿用首次快照。版本回调必须覆盖目录授权变化。激活时核对原文摘要和版本，编辑、恢复和定期检查仍会复核完整来源。
 
 异步通知在注册时捕获 owner 和 owner.PlayerGeneration，使用 Suspend(owner, generation) 或 Resume(owner, generation)。每次成功挂起或恢复后重新取代次。迟到事件返回 false 时不要对当前新绑定重试旧操作。自动撤权后也需要项目显式恢复。工作台上下文的 PlayerFeet 在失去玩家时为空，实时绘制回调仍需允许读取有效房间。暂停编辑前确认 PlayerAvailable。只有游戏持有玩家生命周期。
 

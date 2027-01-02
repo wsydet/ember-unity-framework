@@ -51,7 +51,8 @@ namespace Ember.LevelAuthoring.Editor.Editing
         {
             using var timing=EmberWorkspaceTiming.Measure("Game.Revision");
             if (!EmberMakingSession.SameInstance(RoomInstance,RoomInstance) ||
-                !ReferenceEquals(_source,EmberLevelAdapters.Get(_key.adapterId)) || _revision()!=_expected)
+                _revision()!=_expected || !EmberMakingSession.SameInstance(RoomInstance,RoomInstance) ||
+                !ReferenceEquals(_source,EmberLevelAdapters.Get(_key.adapterId)))
                 throw new InvalidOperationException("游戏实例、来源或依赖已变化，请重新预备");
         }
 
@@ -61,7 +62,8 @@ namespace Ember.LevelAuthoring.Editor.Editing
             if (Stamp!=_prototype.MakingStamp()) throw new InvalidOperationException("隔离草稿已变化，请重新预备");
         }
 
-        internal EmberLevelEditSession Open() => _prototype.OpenPrepared();
+        internal EmberLevelEditSession Open(bool presentation=false) => _prototype.OpenPrepared(presentation);
+        internal IEmberIndependentMakingSource Source => _source;
         #endregion
     }
 
@@ -76,6 +78,9 @@ namespace Ember.LevelAuthoring.Editor.Editing
         public string SessionId { get; }
         public bool IsDisposed { get; private set; }
         public EmberPreparedRoom Current { get; internal set; }
+        /// <summary>三窗正在展示的房间。挂起期间可与拥有游戏接线的 Current 不同。</summary>
+        public EmberPreparedRoom Presented => EmberLevelTrialSession.Game==this
+            ? EmberLevelTrialSession.Making?.Presentation??Current : null;
         public bool White => EmberLevelTrialSession.Game==this &&
             (EmberLevelTrialSession.Making?.Canvas?.White??EmberWorkbenchSession.Shared.GameWhite);
         #endregion
@@ -83,6 +88,10 @@ namespace Ember.LevelAuthoring.Editor.Editing
         #region 内部方法
         private bool Registered(EmberPreparedRoom room) => room!=null &&
             _rooms.TryGetValue(room.Key.roomId,out var latest) && latest==room;
+
+        // 同代次重备已在 Prepare 核对过实例、完整键和槽。原接线仍按自己的最新确认稿恢复。
+        private bool Resident(EmberPreparedRoom room) => room!=null &&
+            _rooms.TryGetValue(room.Key.roomId,out var latest) && latest.Generation==room.Generation;
 
         internal bool Valid => !IsDisposed && !_closing &&
             EmberExtensionProject.AllowsScope(EmberExtensionProject.LevelTrial,_trial) &&
@@ -105,7 +114,8 @@ namespace Ember.LevelAuthoring.Editor.Editing
         private bool Track(EmberMakingSession owner,long generation,bool resume)
         {
             if (_busy || !Valid || owner==null || owner.Changing || EmberLevelTrialSession.Game!=this ||
-                owner!=EmberLevelTrialSession.Making || generation!=owner.PlayerGeneration) return false;
+                owner!=EmberLevelTrialSession.Making || generation!=owner.PlayerGeneration ||
+                resume && (owner.Presentation!=null || !Resident(Current))) return false;
             Enter();
             try { return owner.TrackPlayer(resume); }
             finally { Leave(); }
@@ -167,14 +177,54 @@ namespace Ember.LevelAuthoring.Editor.Editing
         public bool Suspend(EmberMakingSession owner,long generation) => Track(owner,generation,false);
         public bool Resume(EmberMakingSession owner,long generation) => Track(owner,generation,true);
 
-        public bool Release(EmberPreparedRoom room)
+        /// <summary>仅在挂起后按实际展示事件调用。切换成功后重新捕获 PlayerGeneration。
+        /// 过时通知返回 false，来源或草稿变化抛出异常。跨房接管仍须 Activate。</summary>
+        public bool PresentSuspended(EmberMakingSession owner,long generation,EmberPreparedRoom target)
         {
-            if (IsDisposed || room==null || !Registered(room) && Current!=room) return false;
+            if (_busy || !Valid || EmberLevelTrialSession.Game!=this || owner==null ||
+                owner!=EmberLevelTrialSession.Making || generation!=owner.PlayerGeneration ||
+                !owner.CanPresent || !Registered(target)) return false;
+            using var timing=EmberWorkspaceTiming.Measure("Game.Present",SessionId,target.Key.roomId);
             Enter();
             try
             {
-                if (Registered(room)) _rooms.Remove(room.Key.roomId);
-                if (Current==room) EmberLevelTrialSession.ReleaseRoom(this);
+                target.Check();
+                if (!Valid || !owner.CanPresent || !Registered(target)) return false;
+                if (Presented!=target) owner.Present(target==Current?null:target);
+                return Valid && owner==EmberLevelTrialSession.Making;
+            }
+            finally { Leave(); }
+        }
+
+        /// <summary>同实例同代次重备后，仅最新登记凭证可卸载该实例。</summary>
+        public bool Release(EmberPreparedRoom room)
+        {
+            if (IsDisposed || room==null) return false;
+            bool unload=Registered(room);
+            if (!unload && (Resident(room) || Current!=room && Presented!=room)) return false;
+            Enter();
+            try
+            {
+                if (unload) _rooms.Remove(room.Key.roomId);
+                bool Removed(EmberPreparedRoom candidate) => candidate==room || unload &&
+                    candidate?.Generation==room.Generation && candidate.Key.roomId==room.Key.roomId;
+                if (Removed(Current))
+                    EmberLevelTrialSession.ReleaseRoom(this);
+                else if (Removed(Presented))
+                {
+                    var owner=EmberLevelTrialSession.Making;
+                    try
+                    {
+                        if (!Resident(Current) || !owner.CanPresent) EmberLevelTrialSession.ReleaseRoom(this);
+                        else
+                        {
+                            owner.CheckAttached(_rooms[Current.Key.roomId]);
+                            if (Valid && owner.CanPresent) owner.Present(null);
+                            else EmberLevelTrialSession.ReleaseRoom(this);
+                        }
+                    }
+                    catch { EmberLevelTrialSession.ReleaseRoom(this); throw; }
+                }
                 return true;
             }
             finally { Leave(); }
@@ -200,7 +250,7 @@ namespace Ember.LevelAuthoring.Editor
     {
         #region 内部参数
         internal static EmberAttachedSession Game { get; private set; }
-        private static bool NormalPlay => EditorApplication.isPlaying && EditorApplication.isPlayingOrWillChangePlaymode &&
+        internal static bool NormalPlay => EditorApplication.isPlaying && EditorApplication.isPlayingOrWillChangePlaymode &&
             !EditorApplication.isCompiling && !EditorApplication.isUpdating && !EditorUtility.scriptCompilationFailed;
         #endregion
         // --------------------------------------------------------

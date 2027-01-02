@@ -94,8 +94,16 @@ namespace Ember.LevelAuthoring.Editor.Editing
         internal bool Following => _prepared!=null;
         public long PlayerGeneration { get; private set; }=1;
         public bool PlayerAvailable => IsAttached && !_disposed && Live();
-        public Vector2 PlayerFeet => IsAttached?_game.World.PlayerFeet:_start.feet;
-        internal bool GameBound => Following ? !_disposed && _game.RoomValid :
+        public Vector2 PlayerFeet => IsAttached ? _game.Suspended || _disposed
+            ? throw new InvalidOperationException("玩家尚未就绪") : _game.World.PlayerFeet : _start.feet;
+        internal EmberPreparedRoom Presentation { get; private set; }
+        private EmberRoomCanvas _attachedCanvas;
+        private Document _attachedDocument;
+        internal bool CanPresent => Following && !Changing && _game.Suspended &&
+            Phase==EmberMakingPhase.Running && EmberLevelTrialSession.NormalPlay && Owns(_request) &&
+            Isolated && _game.RoomValid && Canvas.Alive && Canvas.Workspace.Room==Canvas;
+        internal bool GameBound => Following ? !_disposed && _game.RoomValid &&
+            (Presentation==null || SameInstance(Presentation.RoomInstance,Presentation.RoomInstance)) :
             IsAttached ? !_disposed && Live() : _view?.Bound==true;
         internal bool Changing => _busy || _disposed || _dispatching || _pendingFrame;
         #endregion
@@ -151,10 +159,69 @@ namespace Ember.LevelAuthoring.Editor.Editing
             Canvas.Repaint();
         }
 
+        // 制作提交后预备时的 Stamp 可能落后。回退依据仍驻留的接线和最后一次确认稿。
+        internal void CheckAttached(EmberPreparedRoom latest)
+        {
+            _prepared.CheckSource();
+            if (latest!=_prepared) latest.CheckSource();
+            Require(_attachedCanvas?.Alive==true && _attachedCanvas.Making==this &&
+                _attachedCanvas.Session.MakingStamp()==_stamp && latest.SourceStamp==_sourceStamp &&
+                SameInstance(latest.RoomInstance,_game.World.RoomInstance),
+                "挂起期间原房间、来源或确认稿已变化");
+        }
+
+        // 原画布保留显示租约和已确认稿。展示副本没有 replica，不接管世界、输入或隔离槽。
+        internal void Present(EmberPreparedRoom target)
+        {
+            var previous=Canvas;
+            var workspace=previous.Workspace;
+            bool temporary=Presentation!=null;
+            var next=target==null?_attachedCanvas:workspace.CreatePresentation(target);
+            _busy=true;
+            try
+            {
+                try { workspace.SwitchPresentation(next); }
+                catch
+                {
+                    if (target!=null) next.Close();
+                    throw;
+                }
+                if (!temporary)
+                {
+                    _attachedCanvas=previous;
+                    _attachedDocument=_current;
+                }
+                Canvas=next;
+                _edit=next.Session;
+                _current=target?.Document??_attachedDocument;
+                ConfirmedVersion=_edit.Version;
+                Presentation=target;
+                if (target==null)
+                {
+                    _attachedCanvas=null;
+                    _attachedDocument=null;
+                }
+                next.Making=this;
+                next.Status="等待玩家恢复 · 只读";
+                PlayerGeneration++;
+                GameBinding=EmberWorkspace.NextBinding();
+                if (temporary)
+                {
+                    previous.Making=null;
+                    previous.Close();
+                }
+                using var host=Host();
+                workspace.Signal(next,EmberWorkspaceEvent.Phase,"PresentSuspended");
+                next.Repaint();
+            }
+            finally { _busy=false; }
+        }
+
         internal bool TrackPlayer(bool resume)
         {
             if (!Following || Changing || _game.Suspended!=resume || _pendingFrame ||
                 Phase is not (EmberMakingPhase.Running or EmberMakingPhase.Editing)) return false;
+            using var timing=EmberWorkspaceTiming.Measure(resume?"Game.Resume":"Game.Suspend",RequestId);
             using var host=Host();
             _busy=true;
             try
@@ -202,7 +269,18 @@ namespace Ember.LevelAuthoring.Editor.Editing
                     if (Canvas==null) _edit?.Close();
                     else Canvas.Workspace.DetachRoom(Canvas);
                 }
-                finally { _game.Dispose(); }
+                finally
+                {
+                    try
+                    {
+                        if (_attachedCanvas!=null)
+                        {
+                            _attachedCanvas.Making=null;
+                            _attachedCanvas.Workspace.DetachRoom(_attachedCanvas);
+                        }
+                    }
+                    finally { _game.Dispose(); }
+                }
             }
         }
         #endregion
@@ -226,12 +304,32 @@ namespace Ember.LevelAuthoring.Editor
             return _room=canvas;
         }
 
+        internal EmberRoomCanvas CreatePresentation(EmberPreparedRoom target)
+        {
+            var edit=target.Open(true);
+            try
+            {
+                var canvas=CreateCanvas(edit,target.Source);
+                canvas.SetPresentationWhite(_room.White);
+                return canvas;
+            }
+            catch { edit.Close(); throw; }
+        }
+
+        internal void SwitchPresentation(EmberRoomCanvas target)
+        {
+            foreach (var window in _windows.Keys.OfType<EmberLevelWorkbench>()) if (window) window.PrepareRoom();
+            UnbindAll();
+            _room=target;
+        }
+
         internal void DetachRoom(EmberRoomCanvas canvas)
         {
             try { UnbindAll(); }
             finally
             {
-                _rooms.Remove(EmberLevelDraftStore.DraftPath(canvas.Session.Key,canvas.Session.Slot));
+                string path=EmberLevelDraftStore.DraftPath(canvas.Session.Key,canvas.Session.Slot);
+                if (_rooms.TryGetValue(path,out var registered) && registered==canvas) _rooms.Remove(path);
                 if (_room==canvas) _room=null;
                 canvas.Close();
                 Repaint();
